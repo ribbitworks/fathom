@@ -134,12 +134,14 @@ The Speed workflow times a few main actions on a pull request's production build
   - **Panels:** opening and closing them is timed so a panel that draws the page again fails.
 - **How:** one runner builds and serves both versions, each with its own seeded database, and takes turns timing them. Each action's times are compared by their medians.
 - **Fails:** when an action does any of these:
-  - **Slower:** it is slower than the base by more than 5% or 50 ms, whichever is larger.
+  - **Slower:** it is slower than the base by more than 5% or 50 ms, whichever is larger. The 50 ms is at the reference runner's speed: a slower runner allows more in step with its kind's speed, such as 66 ms for first paints at 1.32, and a faster one no less.
   - **Over budget:** it goes over its budget by more than 5% or 10 ms. The budgets are 100 ms an action and 600 ms for a first paint.
   - **No reference:** it has no line in the reference.
 - **Against its base only:** both copies are timed on one runner, taking turns, so a change that adds no time reads close to its base. Over 96 runs, the most a change read above its base was 31 ms on an action and 50 ms on a first paint.
 - **Timed again:** a page with a failing action is timed again, and an action fails only if its second times fail too.
 - **Why 50 ms:** it is at the edge of those runs' spread, still less than a person notices, and a page that reaches it by chance is timed again before it fails.
+  - **On a slow runner:** a page timed again stays on the same runner. Over 38 runs on 2026-12-19, with first paint speeds from 0.81 to 1.43, no first paint read more than about 50 ms above its base. The run on the 1.32 runner read Drafts just past 50 ms above its base twice, though its change didn't touch what Drafts reads, and failed. With 50 ms taken at the reference runner's speed, that run passes, and no other run of the day comes near the wider margin.
+  - **When main gets slower:** the speeds rise with it until the reference is moved, so the margin over the base widens for every pull request. Moving the reference, as below, brings it back.
 - **Already over budget:** an action the base takes over its budget on isn't held to the budget, only to its base.
 - **The reference:** `scripts/speed-reference.json` holds each action's accepted time. It is a guide, never a failure: an action past it by more than 5% or 50 ms passes, and its result says "above its reference", so small steps that pile up, each within 50 ms of its base, still show. Nothing fails on them: such a creep shows only in the run's summary, until the reference is moved or the slowness fixed.
   - **Why not a failure:** over the same 96 runs, main's own time for submitting a change read from 11% below its reference to 21% above it. Holding a change to its reference failed nine of them, each on a change no slower than its base.

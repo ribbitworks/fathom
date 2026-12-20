@@ -33,6 +33,26 @@ test("allows 50 ms or 5% more than the base, whichever is larger", () => {
   assert.equal(judge(action([1200], [1261], 1500)).slower, true);
 });
 
+const firstPaint = (head) => action([814], [head], 600);
+const slowerAt = (timed, speed) =>
+  judgeTwice([timed], [], {
+    reference: { "Open a row's menu": 600 },
+    speeds: { "first paints": speed },
+  })[0].slower;
+
+test("allows a slower runner more over the base, in step with its speed", () => {
+  assert.equal(slowerAt(firstPaint(865), 1), true);
+  assert.equal(slowerAt(firstPaint(865), 1.32), false);
+  assert.equal(slowerAt(firstPaint(881), 1.32), true);
+});
+
+test("allows a faster runner no less over the base", () => {
+  assert.equal(slowerAt(firstPaint(860), 0.8), false);
+  assert.equal(slowerAt(firstPaint(865), 0.8), true);
+  assert.equal(judge(action([50], [100]), undefined, 0.8).slower, false);
+  assert.equal(judge(action([50], [101]), undefined, 0.8).slower, true);
+});
+
 test("takes the runner's speed for first paints and for actions as the middle of the base's times over their references", () => {
   const timed = [
     { ...action([60], []), name: "A" },
