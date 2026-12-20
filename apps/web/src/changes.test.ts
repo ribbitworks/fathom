@@ -371,6 +371,16 @@ describe("a value filled in or emptied in the change history", () => {
     ]);
   });
 
+  it("names who fills a planned hire straight after Filled by", () => {
+    expect(
+      describeField({
+        field: "filledBy",
+        oldValue: null,
+        newValue: "Fictional Joiner",
+      }),
+    ).toEqual([{ strong: "Filled by" }, " ", { value: "Fictional Joiner" }]);
+  });
+
   it("says a value emptied was emptied, with what it held", () => {
     expect(
       describeField({ field: "description", oldValue: "Where", newValue: "" }),

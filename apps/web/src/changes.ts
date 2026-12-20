@@ -281,6 +281,10 @@ function filesChangedPhrase(
   ]);
 }
 
+// Fields whose names lead into their values, such as Filled by, so a value given reads straight
+// after the name.
+const namedBefore = new Set(["filledBy"]);
+
 // What changed in one field of a record of the kind given, such as "Name from Sites to Locations"
 // or "Description filled in: Offices", with the field and its values marked. A value emptied says
 // what it was the same way, as in "Description emptied, was Offices".
@@ -306,7 +310,11 @@ export function describeField(change: ChangedField, kind?: string): Phrase {
   const after = valueText(change.field, change.newValue);
   // A view's filters and sort are not shown, and nor is a value whose names are gone.
   if (before === null && after === null) return [name, " changed"];
-  if (before === null) return [name, " filled in: ", { value: String(after) }];
+  if (before === null) {
+    return namedBefore.has(change.field)
+      ? [name, " ", { value: String(after) }]
+      : [name, " filled in: ", { value: String(after) }];
+  }
   if (after === null) return [name, " emptied, was ", { value: before }];
   return [name, " from ", { value: before }, " to ", { value: after }];
 }

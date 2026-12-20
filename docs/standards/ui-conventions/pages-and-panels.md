@@ -122,6 +122,7 @@ Part of [UI Conventions](../ui-conventions.md): the top bar, the sidebar, the pa
   - **Drawn by:** `EntryList`, `EntryRow`, `EntryDetails` and `WorthChecking` in `apps/web/src/history-entries.tsx`.
   - **Example:** The seeded rejections on the Change history page.
 - **A change in words:** Wherever a change is described (a record's menu, a draft's details on the Drafts page, the change history), the field is semibold and each value sits on a light ground, like a value in code.
+  - **A value given:** A value given where there was none reads Description filled in: Offices, except where the field's name leads into it, as a fill's Filled by Fictional Joiner does.
   - **Punctuation and short values:** A comma or semicolon straight after a value sits against it, and a short field's name or value, such as Week starts on or Mon, Tue, Wed, Thu, Fri, is never split over two lines.
   - **In a table's cell:** In a table's cell, such as the Drafts table's What changes, it is lighter: the field in medium weight and each value on a fainter ground, so a column of changes doesn't outweigh the rows' names. Cut short, it ends at the last value that fits whole, then an ellipsis, so no ground runs past the cut; its tip gives the whole change.
   - **Drawn by:** `PhraseText` and `PhraseList` in `apps/web/src/phrase.tsx`, with `PhraseList`'s `light` for the lighter form.
