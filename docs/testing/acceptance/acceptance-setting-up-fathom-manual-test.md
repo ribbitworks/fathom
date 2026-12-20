@@ -388,8 +388,8 @@ Covered by [SETUP-09](#setup-09-the-project-manager-signs-in-and-approves-the-fi
 - [ ] `30FC` Paste.
   - **Expected:**
     - Six rows are shown under `Odile Brandt`, one for each line. All but `Ada Quill` and `Dara Finch` have a hollow violet dot in their slot.
-    - Under the row of `Ada Quill`, red text reads "Choose Yes or No for Has reports", and her **Has reports** box is clear.
-    - Under the row of `Dara Finch`, red text reads "No Position called Sofware Engineer", and her **Position** cell is empty.
+    - Under the row of `Ada Quill`, red text reads "Choose Yes or No for Has reports.", and her **Has reports** box is clear.
+    - Under the row of `Dara Finch`, red text reads "No Position called Sofware Engineer.", and her **Position** cell is empty.
     - `Bram Oakes` reads "Software Engineer" in **Position**, with capitals.
     - The count still reads "1 person on" and today's date.
   - **Notes:**

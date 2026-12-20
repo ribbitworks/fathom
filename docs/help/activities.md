@@ -23,7 +23,7 @@ See [Drafts](drafts.md) for more.
 1. Fill in anything else you know.
 1. Select **Add**.
 
-If you choose neither, Fathom says "Choose a release or a project" under **Release**, and adds nothing. If you choose both, it says "Choose a release or a project, not both".
+If you choose neither, Fathom says "Choose a release or a project." under **Release**, and adds nothing. If you choose both, it says "Choose a release or a project, not both."
 
 You're done when the activity shows in the table with a hollow violet dot.
 

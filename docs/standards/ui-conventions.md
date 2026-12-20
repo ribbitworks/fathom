@@ -89,7 +89,7 @@ The rest follow from them:
 - **Good and bad words:** Words that failed on screen, then the words that replaced them, and why. Match every new string against them, and against the examples in [Words people say](#principles).
   - **Say what is refused, with the day:** Name what can't be done and give the date, never a field's name for it.
     - **Bad:** "Their manager can change only from their Reporting since day"
-    - **Good:** "Changes to manager cannot be made before May 6, 2025."
+    - **Good:** "Changes to manager can't be made before May 6, 2025."
   - **Name the fields and say what happens:** Never "one of them", and never a fact without what follows from it.
     - **Bad:** "Pick a column for one of them", "The start day counts."
     - **Good:** "Start or Add needs to be a column", "The start date counts as day 1."
@@ -110,6 +110,9 @@ The rest follow from them:
 - **Tips:** A tip of one phrase has no period, such as Also under Search; a tip of several sentences ends each with one.
   - **Drawn by:** The words themselves, shown by `TableTips` or `Tipped` in `apps/web/src/table-tips.tsx` on tables.
   - **Example:** On People, choose Feature teams in Group by, and point at the +1 after Lorenza Thiel's name.
+- **Refusals:** A refusal of one phrase has no period, such as ID needed. A refusal of one or more sentences ends each with one, such as Another page has that name. This holds wherever it shows: under its field, in a notification or in a dialog. Its words are written once, in the shared package or the server, and every place that shows it uses them.
+  - **Drawn by:** The words themselves, with those shared across screens in `packages/shared/src/refusal-words.ts`, such as `tooLong`.
+  - **Example:** As Product Manager, on Features, give a new row the name of another feature, and the line under Name reads Another feature has that name.
 - **A menu item's or button's "…":** A menu item that opens a dialog or a confirmation ends in "…", such as Edit column…, Approve draft… or Change password….
   - **Buttons:** A button that acts on something already there and opens a dialog ends in "…" too, such as Edit list…, Change class…, Edit…, Approve draft… or Reject draft….
   - **Asking only sometimes:** One that asks first only sometimes has one too, such as Submit for approval…, which asks only when other changes go with it.

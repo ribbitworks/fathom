@@ -62,7 +62,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 - [ ] `D3FE` Select **Add column**.
   - **Expected:**
     - The dialog stays open.
-    - "Start or Add needs to be a column" shows in red at the dialog's foot, above its buttons.
+    - "Start or Add needs to be a column." shows in red at the dialog's foot, above its buttons.
   - **Notes:**
 
 - [ ] `4365` Choose **Award** in **Start** and **After** in **Add**, then select **Add column**.
