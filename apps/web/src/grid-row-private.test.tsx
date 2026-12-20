@@ -532,9 +532,9 @@ describe("a read-only table's rows under a private change over a published draft
     expect(marksOf(sharedCellOf("g1", "name"))).toEqual([undefined, undefined]);
   });
 
-  it("marks on the published draft's row a value the private change sets back to live", () => {
-    // Given g1's private change to its code over a published draft renaming it, which the private
-    // change sets back to its live name
+  // g1's private change to its code over a published draft renaming it, which the private change
+  // sets back to its live name.
+  const renderSetBack = () =>
     renderReadOnly({
       gadgets: [
         gadget("g1", {
@@ -560,6 +560,11 @@ describe("a read-only table's rows under a private change over a published draft
         }),
       ],
     });
+
+  it("marks on the published draft's row a value the private change sets back to live", () => {
+    // Given g1's private change to its code over a published draft renaming it, which the private
+    // change sets back to its live name
+    renderSetBack();
 
     // Then the published draft's row shows and marks its name, and the private row its live one
     expect([
@@ -578,31 +583,7 @@ describe("a read-only table's rows under a private change over a published draft
   it("names the live value a private change sets back as what the published draft changed, and on the Live row", () => {
     // Given g1's private change to its code over a published draft renaming it, which the private
     // change sets back to its live name, so the read sends no live name
-    renderReadOnly({
-      gadgets: [
-        gadget("g1", {
-          code: "MINE",
-          draft: {
-            ...waiting,
-            action: "changed",
-            changed: ["code"],
-            live: { code: "OLD", values: {}, links: {} },
-            unpublished: true,
-            shared: {
-              action: "changed",
-              state: "waiting",
-              fields: {
-                name: "Gadget Published",
-                code: "OLD",
-                values: {},
-                links: {},
-              },
-              changed: ["code", "name"],
-            },
-          },
-        }),
-      ],
-    });
+    renderSetBack();
     const shared = sharedCellOf("g1", "name");
     const own = cellOf("g1", "name");
     const liveName = (shared.closest("tr")?.nextElementSibling as HTMLElement)
