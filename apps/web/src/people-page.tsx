@@ -560,6 +560,7 @@ export function PeoplePage({
                           showHireDates={seesHiringPlan}
                           canEditHires={canEditHires}
                           seesFeatureTeams={seesFeatureTeams}
+                          hiresBeside
                           narrow={narrow}
                           elsewhere={(person) => {
                             const chartSearch = isHire(person)

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Tests for opening a planned hire's card on the Org chart page: its own details, or, on a feature
-// team, the details of the person filling it.
+// team, the details of the person filling it; and a manager's details listing their planned hires.
 
 import {
   act,
@@ -12,7 +12,7 @@ import {
 } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
-import { serverAnswers, renderApp } from "./test-support.tsx";
+import { detailRow, serverAnswers, renderApp } from "./test-support.tsx";
 import {
   setUpEachTest,
   viewer,
@@ -153,6 +153,42 @@ describe("a planned hire's card on Reporting teams", () => {
     await waitFor(() => {
       expect(history.location.search).toContain("open=REQ-7");
     });
+  });
+});
+
+describe("a manager's details on Reporting teams", () => {
+  it("list the planned hires their card counts", async () => {
+    // Given a manager whose reports include a planned hire, which People would list beside them
+    serverAnswers({
+      "GET /api/session": viewer,
+      "GET /api/org-chart": () =>
+        chartJson({ people: [...people, { ...opening, managerId: "p1" }] }),
+      ...peopleListing([
+        row({
+          id: "p1",
+          preferredName: "Robin Fictional",
+          employeeId: "FX-p1",
+        }),
+        { ...hireRow, manager: { id: "p1", preferredName: "Robin Fictional" } },
+      ]),
+    });
+    renderApp("/org-chart");
+
+    // When the manager's details open
+    await userEvent.click(
+      await screen.findByRole("link", { name: "Robin Fictional" }),
+    );
+
+    // Then their direct reports name the planned hire
+    const details = await screen.findByRole("region", {
+      name: "Robin Fictional",
+    });
+    await within(details).findByText("Direct reports");
+    expect(
+      await within(detailRow("Direct reports", details)).findByText(
+        "Fictional Opening",
+      ),
+    ).toBeDefined();
   });
 });
 
