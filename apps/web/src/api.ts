@@ -349,8 +349,9 @@ const nextStep = {
 } as const;
 
 // Puts a failed request plainly for users: the server's own words when it gave some, and otherwise
-// the fallback naming what failed, then what to do next; never a raw error.
-export function describeProblem(error: unknown, fallback: string): string {
+// the fallback naming what failed, without what to do next, for a place that offers it itself, such
+// as a page's Try again; never a raw error.
+export function problemWords(error: unknown, fallback: string): string {
   const failure = failureOf(error);
   switch (failure.kind) {
     case "worded refusal":
@@ -363,7 +364,21 @@ export function describeProblem(error: unknown, fallback: string): string {
     case "signed out":
     case "no answer":
     case "fault in the page":
+      return fallback;
+  }
+}
+
+// A failed request's words, then, where the server gave none, what to do next.
+export function describeProblem(error: unknown, fallback: string): string {
+  const failure = failureOf(error);
+  switch (failure.kind) {
+    case "unworded refusal":
+    case "signed out":
+    case "no answer":
+    case "fault in the page":
       return `${fallback} ${nextStep[failure.kind]}`;
+    default:
+      return problemWords(error, fallback);
   }
 }
 

@@ -64,7 +64,7 @@ function useMessageChanges(subject: Subject, now: () => Date) {
             editedAt: now().toISOString(),
           })),
         save: () => editMessage(message.id, body),
-        failure: "Fathom could not save the message. Try again.",
+        failure: "Fathom could not save the message.",
         about: "body",
         onRefused: ({ reason }) => ending.onRefused(reason),
         onFailed: ending.onFailed,
@@ -79,7 +79,7 @@ function useMessageChanges(subject: Subject, now: () => Date) {
         next: (data) =>
           withMessage(data, message.id, (shown) => ({ ...shown, body: null })),
         save: () => deleteMessage(message.id),
-        failure: "Fathom could not delete the message. Try again.",
+        failure: "Fathom could not delete the message.",
         onSaved: (changeSetId, before) => {
           saving.done(
             "Deleted the message.",

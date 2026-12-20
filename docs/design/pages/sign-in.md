@@ -27,6 +27,6 @@ The sign-in page, the first password change and the problem pages each show a si
   - **No answer:** Fathom could not reach its server. Try again in a moment.
 - **Problem pages:** Each in red, with Try again, which loads the page again:
   - **No answer as a page opens:** Fathom could not reach its server.
-  - **A refusal as a page opens:** The server's words where it gives some, and otherwise Fathom could not open this page. Reload the page, then try again.
+  - **A refusal as a page opens:** The server's words where it gives some, and otherwise Fathom could not open this page.
   - **A fault in the page itself:** Something went wrong on this page. The browser's console names the fault for whoever looks into it.
   - **An address naming no page:** There is no page at this address, with a link to the start page in place of Try again.

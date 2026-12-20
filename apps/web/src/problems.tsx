@@ -11,7 +11,7 @@ import {
   useRouter,
 } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import { describeProblem, failureOf } from "./api.ts";
+import { failureOf, problemWords } from "./api.ts";
 import { Brand } from "./brand.tsx";
 import { pageClasses } from "./page-styles.ts";
 
@@ -48,7 +48,7 @@ export function RouteProblem({ error }: ErrorComponentProps) {
         ? "Something went wrong on this page."
         : kind === "no answer"
           ? "Fathom could not reach its server."
-          : describeProblem(error, "Fathom could not open this page.")}
+          : problemWords(error, "Fathom could not open this page.")}
     </FailedPage>
   );
 }

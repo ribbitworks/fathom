@@ -3,7 +3,11 @@
 // A stored value in words, by what it is rather than which field holds it, so the server and the
 // browser word a day, a month or a cycle alike, each in its own language.
 
-import { type AllocationMonths, percentageIn } from "./allocations.ts";
+import {
+  type AllocationMonths,
+  changedSpans,
+  percentageIn,
+} from "./allocations.ts";
 import { isDay, isMonth } from "./days.ts";
 
 // What a value is: a day, such as 2027-03-01; a month, such as 2027-03; or a cycle, kept as the day
@@ -40,21 +44,19 @@ export interface MonthChange {
   after: string;
 }
 
-// The months an allocation's change gives another percentage, each with the percentage in force
-// from it on either side, "0%" where it stops; every month after it names where none changes what
-// is in force.
+// The months an allocation's change gives another percentage, as changedSpans finds them, each with
+// the percentage in force from it on either side, "0%" where it stops; every month after it names
+// where none changes what is in force.
 export function changedMonthsInWords(
-  before: AllocationMonths | undefined,
+  before: AllocationMonths | null | undefined,
   after: AllocationMonths,
   wording: Pick<ValueWording, "month">,
 ): MonthChange[] {
   const was = { ...before };
-  const named = [...new Set([...Object.keys(after), ...Object.keys(was)])]
-    .sort()
-    .filter((month) => percentageIn(after, month) !== percentageIn(was, month));
+  const changed = changedSpans(was, after).map(({ from }) => from);
   const inForce = (months: AllocationMonths, month: string) =>
     `${String(percentageIn(months, month) ?? 0)}%`;
-  return (named.length === 0 ? Object.keys(after).sort() : named).map(
+  return (changed.length === 0 ? Object.keys(after).sort() : changed).map(
     (month) => ({
       month: wording.month(month),
       before: inForce(was, month),
