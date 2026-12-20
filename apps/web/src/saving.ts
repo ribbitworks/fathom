@@ -125,6 +125,35 @@ export function isUndo(event: KeyboardEvent): boolean {
   );
 }
 
+// A change's undo, with the change's count, as changeMade gave it.
+export interface LatestUndo {
+  run: () => void;
+  change: number;
+}
+
+// Undoes a change by Cmd+Z or Ctrl+Z from anywhere on the page, while no change has been made since,
+// here or elsewhere on the page, and nothing blocks it, as a dialog over the page does.
+export function useUndoKeys(undo: LatestUndo | undefined, blocked = false) {
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (
+        undo === undefined ||
+        blocked ||
+        !isUndo(event) ||
+        !isLatestChange(undo.change)
+      ) {
+        return;
+      }
+      event.preventDefault();
+      undo.run();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [undo, blocked]);
+}
+
 // What the saves to some data leave to do once none is still saving: the answers to merge in, each
 // save's after the one before it, and whether the data must be read again instead.
 interface Waiting {
@@ -241,7 +270,7 @@ export function useSaving<Data, Row = never>({
   const changeKey = changesOf(queryKey);
   // The latest change's undo, with the change's count, which is undone only while no change has
   // been made since, here or elsewhere on the page.
-  const [undo, setUndo] = useState<{ run: () => void; change: number }>();
+  const [undo, setUndo] = useState<LatestUndo>();
 
   // The count of the change saved last, as made, so only the latest change made can be undone, even
   // when an earlier one finishes saving after it.
@@ -323,24 +352,7 @@ export function useSaving<Data, Row = never>({
     },
   });
 
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (
-        undo === undefined ||
-        blocked ||
-        !isUndo(event) ||
-        !isLatestChange(undo.change)
-      ) {
-        return;
-      }
-      event.preventDefault();
-      undo.run();
-    };
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [undo, blocked]);
+  useUndoKeys(undo, blocked);
 
   // Undoes a saved change set, showing the data as it was before it at once.
   const revert = (before: Data, changeSetId: string, onUndone?: () => void) => {
