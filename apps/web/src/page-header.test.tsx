@@ -368,3 +368,31 @@ describe("a page heading's tabs and switch", () => {
     ).toContain("--title-whole: 90px");
   });
 });
+
+describe("a page's heading tabs", () => {
+  it("open another tab, and leave the open one as it is when it is selected again", () => {
+    // Given the first of two tabs open
+    const onTab = vi.fn();
+    render(
+      <MantineProvider theme={testTheme}>
+        <HeadingTabs
+          id="fictional-tabs"
+          label="Fictional tabs"
+          tabs={[
+            { value: "first", label: "First" },
+            { value: "second", label: "Second" },
+          ]}
+          tab="first"
+          onTab={onTab}
+        />
+      </MantineProvider>,
+    );
+
+    // When the open tab is selected, then the other
+    act(() => screen.getByRole("tab", { name: "First" }).click());
+    act(() => screen.getByRole("tab", { name: "Second" }).click());
+
+    // Then only the other is opened
+    expect(onTab.mock.calls).toEqual([["second"]]);
+  });
+});
