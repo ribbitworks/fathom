@@ -17,6 +17,7 @@ import { timelineChangeSchema } from "./timeline.ts";
 import { columnTableSchema } from "./column-tables.ts";
 import { draftActionSchema, draftShape, sharedDraftOf } from "./drafts.ts";
 import { hiddenRowsShape } from "./hidden-rows.ts";
+import { isPlainText, plainTextNeeded } from "./text.ts";
 import {
   changedColumnValues,
   requestedColumnValues,
@@ -591,7 +592,14 @@ const lookupShowsLength = 64;
 
 export const fieldRequestSchema = z
   .object({
-    name: z.string().trim().min(1).max(personLengths.column),
+    // Plain, as a role's name is, so no hidden character turns the words after it round wherever
+    // the column is named.
+    name: z
+      .string()
+      .trim()
+      .min(1)
+      .max(personLengths.column)
+      .refine(isPlainText, plainTextNeeded),
     type: fieldTypeSchema.default("choice"),
     listId: z.uuid().optional(),
     newList: newListSchema.optional(),

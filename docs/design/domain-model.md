@@ -295,7 +295,7 @@ How custom fields and tables are stored is proposed in [ADR 0005](../adr/0005-fl
 
 ### Tables and Columns
 
-- **Field definition:** A custom field on a built-in or custom table, with a name, [field type](#field-types), class, and whether it must be filled in or be unique. A Person or Record field also names the table it links to. Its name is unique on its table ignoring letter case, and is never a built-in column's name.
+- **Field definition:** A custom field on a built-in or custom table, with a name, [field type](#field-types), class, and whether it must be filled in or be unique. A Person or Record field also names the table it links to. Its name is plain text, unique on its table ignoring letter case, and never a built-in column's name.
   - **Built:** columns are built on People, planned hires, Features, Activities, Proposals, Projects, Customers, Milestones, Releases and Schedules, with the field types below. Unique columns and Person fields are not built yet.
   - **At most 100 a table:** as `mostAddedColumns` in `packages/shared/src/column-policies.ts` sets, counting the live columns and the drafts adding one: those submitted, rejected ones included, and the editor's own unpublished ones. A column drafted to be removed counts until its removal is approved. Drafting, submitting or undoing the discard of a column past it is refused, and so is approving drafts that together would pass it.
   - **Choice from a list:** names its list, takes its class from the list's, and says whether it takes one choice or several.

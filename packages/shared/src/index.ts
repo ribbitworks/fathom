@@ -246,7 +246,12 @@ export {
   layOutDropsDigits,
   type Typing,
 } from "./days.ts";
-export { byName, capitalized } from "./text.ts";
+export {
+  byName,
+  capitalized,
+  isPlainText,
+  plainTextNeeded,
+} from "./text.ts";
 export {
   changedMonthsInWords,
   type ValueKind,

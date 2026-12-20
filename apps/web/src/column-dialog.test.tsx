@@ -1,10 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for the types the column dialog offers on each table.
+// Tests for the column dialog: the types it offers on each table, and the names it refuses.
 
 import { screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
-import { type ColumnTable, defaultClasses } from "@fathom/shared";
+import {
+  type ColumnTable,
+  defaultClasses,
+  plainTextNeeded,
+} from "@fathom/shared";
 import { describe, expect, it } from "vitest";
 import { ColumnDialog, linkableTables } from "./column-dialog.tsx";
 import { tablePlace } from "./column-places.ts";
@@ -43,6 +47,29 @@ describe("the column dialog's types", () => {
     const types = await typesOn("proposals");
     expect(types).not.toContain("Record");
     expect(types).toContain("Web link");
+  });
+});
+
+describe("a new column's name", () => {
+  it("is refused under Name when it holds a character that turns the words after it round", async () => {
+    show(() => (
+      <ColumnDialog
+        place={tablePlace("people")}
+        fields={[]}
+        order={[]}
+        lists={[]}
+        access={{ permissions: ["people:view"], dataClasses: defaultClasses }}
+        onSaved={() => undefined}
+        onChanged={() => undefined}
+        onCancel={() => undefined}
+        onBusy={() => undefined}
+      />
+    ));
+    await userEvent.type(
+      screen.getByRole("textbox", { name: "Name" }),
+      "Due\u202Eetad",
+    );
+    expect(screen.getByText(plainTextNeeded)).toBeTruthy();
   });
 });
 
