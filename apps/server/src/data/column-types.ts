@@ -19,6 +19,7 @@ import {
   fileLimits,
   type FileRef,
   fileRefSchema,
+  fitsTextColumn,
   isDay,
   isEffortHours,
   isLink,
@@ -30,7 +31,6 @@ import {
   seesClass,
   seesColumnOf,
   seesLinkedTable,
-  textProblem,
   type Tier,
 } from "@fathom/shared";
 import { type fieldValues, linkedTableRows } from "@fathom/db";
@@ -265,7 +265,7 @@ const text = holdingOne({
   type: "text",
   holds: isText,
   fits: (_settings, value) =>
-    isNone(value) || (isText(value) && textProblem(value.text) === undefined),
+    isNone(value) || (isText(value) && fitsTextColumn(value.text)),
   map: "texts",
   shown: ({ text: held }) => held,
   row: ({ text: held }) => ({ text: held }),
