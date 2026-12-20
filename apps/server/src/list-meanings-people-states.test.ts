@@ -282,7 +282,7 @@ describe("people's states", () => {
     const live = await send("DELETE", choiceUrl(kept));
     expect(live.statusCode).toBe(409);
     expect(errorOf(live)).toBe(
-      "This choice cannot be removed while it is in use; retire it instead",
+      "This choice can't be removed while it is in use; retire it instead.",
     );
     const drafting = await addLeftState();
     const other = await addPerson({ endDate: "2021-01-01" });

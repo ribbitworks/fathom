@@ -98,7 +98,7 @@ describe("uploading a file", () => {
     [
       "no name",
       () => upload(user.cookie, columnId, pdfOf(9), undefined),
-      () => `Choose a file with a name for ${called}`,
+      () => `Choose a file with a name for ${called}.`,
     ],
     [
       "a badly encoded name",
@@ -106,18 +106,18 @@ describe("uploading a file", () => {
         upload(user.cookie, columnId, pdfOf(9), undefined, {
           "x-file-name": "%E0%A4%A",
         }),
-      () => `Choose a file with a name for ${called}`,
+      () => `Choose a file with a name for ${called}.`,
     ],
     [
       "content that isn't what its ending says",
       () => upload(user.cookie, columnId, pdfOf(9), "chart.png"),
-      () => `Choose an image, PDF or document for ${called}, not chart.png`,
+      () => `Choose an image, PDF or document for ${called}, not chart.png.`,
     ],
     [
       "no declared size",
       () =>
         upload(user.cookie, columnId, Readable.from([pdfOf(9)]), "notes.pdf"),
-      () => `Choose a file with something in it for ${called}, not notes.pdf`,
+      () => `Choose a file with something in it for ${called}, not notes.pdf.`,
     ],
   ])(
     "refuses %s in words naming the column",
@@ -152,7 +152,7 @@ describe("uploading a file", () => {
     });
     expect(response.statusCode).toBe(400);
     expect(errorOf(response)).toBe(
-      `Choose a file up to 10 MB for ${called}, not ${name}`,
+      `Choose a file up to 10 MB for ${called}, not ${name}.`,
     );
     expect(body.read).toBe(false);
   });
@@ -168,7 +168,7 @@ describe("uploading a file", () => {
     );
     expect(response.statusCode).toBe(400);
     expect(errorOf(response)).toBe(
-      `${name} didn't arrive whole. Add it to ${called} again`,
+      `${name} didn't arrive whole. Add it to ${called} again.`,
     );
     const [cut] = (await filesOf(user)).filter((file) => file.name === name);
     const pieces = await test.connection

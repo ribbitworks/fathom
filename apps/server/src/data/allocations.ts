@@ -35,6 +35,7 @@ import {
   type WorkEffort,
   seesEmployment,
   seesView,
+  noSuch,
 } from "@fathom/shared";
 import { inArray } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
@@ -140,7 +141,7 @@ const subjectOf = (change: AllocationChange) =>
   ].join("/");
 
 const nothingToStop = (work: string) =>
-  `There is no allocation to stop on that ${work}`;
+  `There is no allocation to stop on that ${work}.`;
 
 // Why a change can't be drafted outside someone's employment, naming them and the month in words.
 function draftingRefusal(
@@ -174,7 +175,7 @@ function outsideInWords(outside: Outside, person: boolean): string {
 }
 
 const notAllocatedYet = "This planned hire can't be allocated yet.";
-const chooseSomeone = "Choose someone from People";
+const chooseSomeone = "Choose someone from People.";
 
 async function employmentOf(
   reader: Reader,
@@ -569,7 +570,7 @@ function checkWork(state: RecordsState, work: Work): void {
     );
   }
   if (!stateOf(state, type).live.has(id)) {
-    throw new NotFoundError(`There is no such ${type}.`);
+    throw new NotFoundError(noSuch(type));
   }
 }
 

@@ -484,7 +484,7 @@ describe("creating accounts", () => {
         password,
         roleId: teamMember,
       }),
-    ).rejects.toThrow("Another account has that name");
+    ).rejects.toThrow("Another account has that name.");
   });
 
   it("refuses a second account with the same email address", async () => {
@@ -496,7 +496,7 @@ describe("creating accounts", () => {
         password,
         roleId: teamMember,
       }),
-    ).rejects.toThrow("An account with this email address already exists");
+    ).rejects.toThrow("An account with this email address already exists.");
   });
 
   it("refuses email addresses that are not valid", async () => {
@@ -507,7 +507,7 @@ describe("creating accounts", () => {
         password,
         roleId: teamMember,
       }),
-    ).rejects.toThrow("The email address is not valid");
+    ).rejects.toThrow("The email address is not valid.");
   });
 
   it("refuses passwords that are too short or too long", async () => {
@@ -648,7 +648,7 @@ describe("account command", () => {
       [["--name", "Fictional Person", "--unknown"], /^error: Unknown option/u],
       [
         ["--name", "Fictional Person", "--email", "not an address"],
-        /^error: The email address is not valid$/u,
+        /^error: The email address is not valid\.$/u,
       ],
     ] as const) {
       const result = await run([...args]);

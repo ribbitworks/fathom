@@ -596,12 +596,12 @@ describe("an owner who has left", () => {
 
     for (const refused of [await owning(gone), await owning(randomUUID())]) {
       expect(refused.statusCode).toBe(400);
-      expect(refused.body).toContain("Choose an owner from People");
+      expect(refused.body).toContain("Choose an owner from People.");
     }
     for (const refused of [await linking(gone), await linking(randomUUID())]) {
       expect(refused.statusCode).toBe(400);
       expect(refused.body).toContain(
-        `${columnName} links to a record that no longer exists`,
+        `${columnName} links to a record that no longer exists.`,
       );
     }
     expect((await owning(current)).statusCode).toBe(201);

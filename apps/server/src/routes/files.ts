@@ -39,7 +39,7 @@ const declaredSize = (header: string | undefined) => {
   return Number(header);
 };
 
-export const tooManyAtOnce = "Too many files at once. Try again soon";
+export const tooManyAtOnce = "Too many files at once. Try again soon.";
 
 export function fileRoutes(files: FileAccess): FastifyPluginCallbackZod {
   const underWay = new Map<string, number>();

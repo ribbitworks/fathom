@@ -322,10 +322,10 @@ describe.each(tables)(
         });
 
       expect(errorOf(await change({ multiple: true, required: true }))).toMatch(
-        / ha(s|ve) no .+, so it cannot be required yet$/u,
+        / ha(s|ve) no .+, so it can't be required yet\.$/u,
       );
       expect(errorOf(await change({ multiple: false }))).toBe(
-        `1 ${table === "releases" ? "release" : "schedule"} has several choices for ${field.name}, so it cannot take only one yet`,
+        `1 ${table === "releases" ? "release" : "schedule"} has several choices for ${field.name}, so it can't take only one yet.`,
       );
     });
 
@@ -337,7 +337,7 @@ describe.each(tables)(
         linkedTable: "features",
       });
 
-      expect(errorOf(response)).toMatch(/ columns can't link to records$/u);
+      expect(errorOf(response)).toMatch(/ columns can't link to records\.$/u);
     });
 
     it("can't be a required note, which the dialog adding a record can't take", async () => {
@@ -349,7 +349,7 @@ describe.each(tables)(
       });
 
       expect(errorOf(response)).toMatch(
-        /^A note column on .+ can't be required$/u,
+        /^A note column on .+ can't be required\.$/u,
       );
     });
 

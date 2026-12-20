@@ -147,7 +147,7 @@ describe("customers", () => {
       ],
     });
     expect(response.statusCode).toBe(409);
-    expect(errorOf(response)).toBe("Another customer has that name");
+    expect(errorOf(response)).toBe("Another customer has that name.");
   });
 
   it("refuses changing one that does not exist", async () => {
@@ -194,7 +194,7 @@ describe("customers", () => {
     const response = await send("DELETE", `/api/customers/${customer.id}`);
     expect(response.statusCode).toBe(409);
     expect(errorOf(response)).toBe(
-      `This is used by the project ${project.name}; change that first`,
+      `This is used by the project ${project.name}; change that first.`,
     );
   });
 
@@ -213,7 +213,7 @@ describe("customers", () => {
     // Then it is refused, naming the project and what to do with it
     expect(response.statusCode).toBe(409);
     expect(errorOf(response)).toBe(
-      `This is used by the project ${project.name}, whose removal was rejected; send that draft again or discard it first`,
+      `This is used by the project ${project.name}, whose removal was rejected; send that draft again or discard it first.`,
     );
   });
 
@@ -237,7 +237,7 @@ describe("customers", () => {
     );
     expect(response.statusCode).toBe(409);
     expect(errorOf(response)).toBe(
-      "This is used by a feature; change that first",
+      "This is used by a feature; change that first.",
     );
   });
 
@@ -392,7 +392,7 @@ describe("projects", () => {
         },
       ],
     });
-    expect(errorOf(sameId)).toBe("Another project has that Project ID");
+    expect(errorOf(sameId)).toBe("Another project has that Project ID.");
     const sameName = await send("POST", "/api/projects", {
       records: [
         {
@@ -400,7 +400,7 @@ describe("projects", () => {
         },
       ],
     });
-    expect(errorOf(sameName)).toBe("Another project has that name");
+    expect(errorOf(sameName)).toBe("Another project has that name.");
     await addProject({ externalId: "" });
     expect((await addProject()).externalId).toBeNull();
   });
@@ -414,7 +414,7 @@ describe("projects", () => {
       ownerId: missing,
     });
     expect(response.statusCode).toBe(400);
-    expect(errorOf(response)).toBe("Choose an owner from People");
+    expect(errorOf(response)).toBe("Choose an owner from People.");
   });
 
   it("refuse changing one that does not exist", async () => {

@@ -232,7 +232,7 @@ describe("the Position column", () => {
     await setVisibility("positions", "personal");
     const response = await save();
     expect(response.statusCode).toBe(400);
-    expect(errorOf(response)).toBe("Choose only columns this role can see");
+    expect(errorOf(response)).toBe("Choose only columns this role can see.");
   });
 
   it("shows a placeholder's position only to those who see the Positions list's tier", async () => {
@@ -259,7 +259,7 @@ describe("the State column", () => {
     await setVisibility("hiring-states", "personal");
     const response = await save();
     expect(response.statusCode).toBe(400);
-    expect(errorOf(response)).toBe("Choose only columns this role can see");
+    expect(errorOf(response)).toBe("Choose only columns this role can see.");
   });
 
   it("shows a placeholder's state to those who see the Hiring states list's tier", async () => {

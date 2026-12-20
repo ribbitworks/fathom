@@ -119,31 +119,31 @@ describe("the last view of a page", () => {
       "a table of another page",
       "projects",
       { table: "people", definition: {} },
-      "Choose a table of this page",
+      "Choose a table of this page.",
     ],
     [
       "a mode the page doesn't have",
       "people",
       { table: "people", definition: {}, mode: "board" },
-      "Choose a mode this page has",
+      "Choose a mode this page has.",
     ],
     [
       "a mode on a page with none",
       "releases",
       { table: "releases", definition: {}, mode: "timeline" },
-      "Choose a mode this page has",
+      "Choose a mode this page has.",
     ],
     [
       "a column the role can't see",
       "people",
       { table: "people", definition: { sort: ["endDate"] } },
-      "Choose only columns this role can see",
+      "Choose only columns this role can see.",
     ],
     [
       "a choice the page doesn't offer",
       "people",
       { table: "people", definition: { choices: { teams: "feature" } } },
-      "Choose only what this page offers",
+      "Choose only what this page offers.",
     ],
   ])("refuses %s", async (_, page, body, error) => {
     const { cookie } = await test.signedIn(generalReader);
@@ -192,7 +192,7 @@ describe("the last view of a page", () => {
     // Then it is refused, and the view before it stays
     expect([response.statusCode, response.json()]).toEqual([
       400,
-      { worded: true, error: "Choose only what this page offers" },
+      { worded: true, error: "Choose only what this page offers." },
     ]);
     expect(await lastOf(cookie, "people")).toEqual({
       table: "people",
@@ -416,7 +416,7 @@ describe("the last view's added columns", () => {
 
     // Then it is refused, as a published column of that class is
     expect(kept.statusCode).toBe(400);
-    expect(errorOf(kept)).toBe("Choose only columns this role can see");
+    expect(errorOf(kept)).toBe("Choose only columns this role can see.");
   });
 
   it("is kept without a column removed since, rather than refused", async () => {

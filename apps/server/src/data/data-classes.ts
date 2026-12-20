@@ -18,6 +18,7 @@ import {
   type Tier,
   needsClassify,
   whyNoMove,
+  asSentence,
 } from "@fathom/shared";
 import { type Actor, storedTier } from "../access.ts";
 import { BadRequestError, ForbiddenError } from "../errors.ts";
@@ -43,13 +44,13 @@ export async function readDataClasses(reader: Reader): Promise<DataClasses> {
 // Refuses a role without Classify data, before what it would move is read.
 export function requireClassify(actor: Actor): void {
   if (!actor.permissions.includes("data:classify")) {
-    throw new ForbiddenError(needsClassify);
+    throw new ForbiddenError(asSentence(needsClassify));
   }
 }
 
 export function requireMove(actor: Actor, from: Tier, to: Tier): void {
   const why = whyNoMove(actor.permissions, from, to);
-  if (why !== undefined) throw new ForbiddenError(why);
+  if (why !== undefined) throw new ForbiddenError(asSentence(why));
 }
 
 // Records a move in the access history, naming what moved as it is named now.

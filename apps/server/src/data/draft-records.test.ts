@@ -151,7 +151,7 @@ describe("resubmitting a draft", () => {
     }).toThrow(ConflictError);
     expect(() => {
       requireRejected(waiting);
-    }).toThrow("Only a rejected draft can be resubmitted");
+    }).toThrow("Only a rejected draft can be resubmitted.");
   });
 
   it("is allowed for a rejected draft", () => {

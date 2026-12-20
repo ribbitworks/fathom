@@ -92,13 +92,13 @@ describe("who may read and change people", () => {
       "POST",
       "/api/drafts/approval",
       { people: [randomUUID()] },
-      "This role can't approve drafts of people",
+      "This role can't approve drafts of people.",
     ],
     [
       "POST",
       "/api/drafts/rejection",
       { people: [randomUUID()], reason: "Fictional" },
-      "This role can't reject drafts of people",
+      "This role can't reject drafts of people.",
     ],
   ];
   it.each(

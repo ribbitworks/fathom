@@ -104,7 +104,7 @@ describe("the cycle changed", () => {
     ["is past two years from today with nothing on it", plan(), "2028-07-01"],
   ])("is missing when the day given %s", (_, state, startsOn) => {
     expect(lengthChanged(state, startsOn, 1)).toEqual({
-      missing: "There is no such cycle in this schedule",
+      missing: "There is no such cycle in this schedule.",
     });
   });
 

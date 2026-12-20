@@ -113,7 +113,7 @@ describe("a lookup", () => {
     );
     const refused = await lookup(cookie, mentor.id, name.id);
     expect(refused.statusCode).toBe(400);
-    expect(errorOf(refused)).toBe("Choose a column of the table it links to");
+    expect(errorOf(refused)).toBe("Choose a column of the table it links to.");
   });
 
   it("refuses following a column that isn't a Record column", async () => {
@@ -121,7 +121,7 @@ describe("a lookup", () => {
     const date = await added(cookie, { type: "date" });
     const refused = await lookup(cookie, date.id, "preferredName");
     expect(refused.statusCode).toBe(400);
-    expect(errorOf(refused)).toBe("Choose a Record column on this table");
+    expect(errorOf(refused)).toBe("Choose a Record column on this table.");
   });
 
   it("changes what it follows and shows through one draft, named in the history and approved", async () => {

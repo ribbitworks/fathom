@@ -72,7 +72,7 @@ describe("a column that changes over time", () => {
       column(unique("Fictional Demo"), { dated: true }),
     );
     expect(response.statusCode).toBe(400);
-    expect(errorOf(response)).toBe("Only a People column changes over time");
+    expect(errorOf(response)).toBe("Only a People column changes over time.");
   });
 
   it("can't be turned on or off once the column is made, but is kept by a change naming it or not", async () => {
@@ -97,7 +97,7 @@ describe("a column that changes over time", () => {
     // Then it is refused, while changes naming the setting as it is, or not at all, are kept
     expect(turned.statusCode).toBe(400);
     expect(errorOf(turned)).toBe(
-      "A column cannot start or stop changing over time",
+      "A column can't start or stop changing over time.",
     );
     await ok(await send(cookie, "PUT", path, column(name, { dated: false })));
     await ok(await send(cookie, "PUT", path, column(`${name} 2`)));

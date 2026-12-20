@@ -561,7 +561,7 @@ describe("a new list drafted with a column on Features", () => {
     expect(refused.statusCode).toBe(409);
     expect(refused.json()).toEqual({
       worded: true,
-      error: "There is already a list with that name",
+      error: "Another list has that name.",
       field: "newList.name",
     });
   });
@@ -581,7 +581,7 @@ describe("a new list drafted with a column on Features", () => {
     );
     expect(refused.statusCode).toBe(400);
     expect(errorOf(refused)).toBe(
-      "A list for this table's columns is made on Lists",
+      "A list for this table's columns is made on Lists.",
     );
     expect(
       (await draftsOf("list")).some(

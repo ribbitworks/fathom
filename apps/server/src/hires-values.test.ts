@@ -239,7 +239,7 @@ describe("values in People's columns", () => {
     );
     expect(refused.statusCode).toBe(409);
     expect(errorOf(refused)).toBe(
-      `1 planned hire has several choices for ${column.name}, so it cannot take only one yet`,
+      `1 planned hire has several choices for ${column.name}, so it can't take only one yet.`,
     );
     await changed(id, { values: { [column.id]: [String(choices[0])] } });
     await approved({ plannedHires: [id] });

@@ -210,7 +210,7 @@ describe("who reads a page", () => {
     for (const id of [pageId, missingRecord]) {
       const response = await test.request(other.cookie, "GET", pageUrl(id));
       expect(response.statusCode).toBe(404);
-      expect(errorOf(response)).toBe("There is no such page");
+      expect(errorOf(response)).toBe("There is no such page.");
     }
   });
 
@@ -220,7 +220,7 @@ describe("who reads a page", () => {
     await test.holdOnly(maker.id, ["features:view", "people:view"]);
     const response = await test.request(maker.cookie, "GET", pageUrl(pageId));
     expect(response.statusCode).toBe(404);
-    expect(errorOf(response)).toBe("There is no such page");
+    expect(errorOf(response)).toBe("There is no such page.");
   });
 
   it("refuses listing pages to a role that may not make them, and every read to anyone signed out", async () => {

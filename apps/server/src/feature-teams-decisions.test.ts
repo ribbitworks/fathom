@@ -125,7 +125,7 @@ describe("discarding and resubmitting a team's draft", () => {
     const { id } = await drafted();
     const response = await resubmit(id);
     expect(response.statusCode).toBe(409);
-    expect(errorOf(response)).toBe("Only a rejected draft can be resubmitted");
+    expect(errorOf(response)).toBe("Only a rejected draft can be resubmitted.");
   });
 
   it("is resent by a proposer when the draft renames a live team", async () => {

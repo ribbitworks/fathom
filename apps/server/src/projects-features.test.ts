@@ -132,12 +132,12 @@ describe("the features projects and proposals name", () => {
     const refused = await send("DELETE", `/api/features/${feature.id}`);
     expect(refused.statusCode).toBe(409);
     expect(errorOf(refused)).toBe(
-      `This is used by the proposal ${proposal.name}; change that first`,
+      `This is used by the proposal ${proposal.name}; change that first.`,
     );
     await send("DELETE", `/api/proposals/${proposal.id}`);
     const project = await addProject({ featureIds: [feature.id] });
     expect(errorOf(await send("DELETE", `/api/features/${feature.id}`))).toBe(
-      `This is used by the project ${project.name}; change that first`,
+      `This is used by the project ${project.name}; change that first.`,
     );
   });
 });

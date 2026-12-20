@@ -62,7 +62,7 @@ export async function submittedAtOnce(
   );
   if (left > 0) {
     throw new ConflictError(
-      "Part of this was made as another role, so it can't take effect at once",
+      "Part of this was made as another role, so it can't take effect at once.",
     );
   }
   if (waiting > 0) {

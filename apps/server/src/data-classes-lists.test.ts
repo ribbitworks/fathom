@@ -5,7 +5,7 @@
 // change history and their drafts.
 
 import { accessHistory, fields, lists, users } from "@fathom/db";
-import { planListGeneral } from "@fathom/shared";
+import { asSentence, planListGeneral } from "@fathom/shared";
 import { eq } from "drizzle-orm";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { errorOf, unique } from "./test-app.ts";
@@ -162,7 +162,7 @@ describe("a list's class", () => {
       mover.cookie,
     );
     expect(response.statusCode).toBe(403);
-    expect(errorOf(response)).toBe("This role can't see Confidential data");
+    expect(errorOf(response)).toBe("This role can't see Confidential data.");
   });
 
   it("is not changed in a draft once the list is approved", async () => {
@@ -364,7 +364,7 @@ describe("a list's class", () => {
         "confidential",
       );
       expect(response.statusCode).toBe(409);
-      expect(errorOf(response)).toBe(planListGeneral);
+      expect(errorOf(response)).toBe(asSentence(planListGeneral));
     },
   );
 
@@ -466,7 +466,7 @@ describe("a column's class", () => {
     const response = await move(`/api/columns/${id}/class`, "personal");
     expect(response.statusCode).toBe(400);
     expect(errorOf(response)).toBe(
-      "This column takes its list's class, so change the list's class instead",
+      "This column takes its list's class, so change the list's class instead.",
     );
   });
 
@@ -518,7 +518,7 @@ describe("a column's class", () => {
     const response = await move(`/api/columns/${id}/class`, "personal");
     expect(response.statusCode).toBe(409);
     expect(errorOf(response)).toBe(
-      "Everyone who sees Features sees its columns, so they stay General",
+      "Everyone who sees Features sees its columns, so they stay General.",
     );
   });
 
@@ -674,7 +674,7 @@ describe("a column's class", () => {
     const response = await move(`/api/columns/${id}/class`, "personal");
     expect(response.statusCode).toBe(400);
     expect(errorOf(response)).toBe(
-      "This column takes its list's class, so change the list's class instead",
+      "This column takes its list's class, so change the list's class instead.",
     );
   });
 

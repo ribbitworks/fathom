@@ -100,7 +100,7 @@ describe("allocations changed together", () => {
     ]);
     expect([response.statusCode, errorOf(response)]).toEqual([
       400,
-      "Past months can't be changed",
+      "Past months can't be changed.",
     ]);
     expect(await draftsOf([id])).toEqual([]);
   });

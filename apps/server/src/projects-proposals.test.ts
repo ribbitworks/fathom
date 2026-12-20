@@ -117,7 +117,7 @@ describe("proposals", () => {
         },
       ],
     });
-    expect(errorOf(sameName)).toBe("Another proposal has that name");
+    expect(errorOf(sameName)).toBe("Another proposal has that name.");
     const response = await send("POST", "/api/proposals", {
       records: [
         {
@@ -126,7 +126,7 @@ describe("proposals", () => {
         },
       ],
     });
-    expect(errorOf(response)).toBe("Another proposal has that Proposal ID");
+    expect(errorOf(response)).toBe("Another proposal has that Proposal ID.");
   });
 
   it("cannot be removed while a project links to them", async () => {
@@ -135,7 +135,7 @@ describe("proposals", () => {
     const project = await addProject({ proposalIds: [proposal.id] });
     const response = await send("DELETE", `/api/proposals/${proposal.id}`);
     expect(errorOf(response)).toBe(
-      `This is used by the project ${project.name}; change that first`,
+      `This is used by the project ${project.name}; change that first.`,
     );
   });
 
@@ -145,7 +145,7 @@ describe("proposals", () => {
     const proposal = await addProposal({ customerIds: [customer.id] });
     const response = await send("DELETE", `/api/customers/${customer.id}`);
     expect(errorOf(response)).toBe(
-      `This is used by the proposal ${proposal.name}; change that first`,
+      `This is used by the proposal ${proposal.name}; change that first.`,
     );
   });
 

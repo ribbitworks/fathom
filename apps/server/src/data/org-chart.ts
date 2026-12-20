@@ -655,6 +655,6 @@ export async function setTeamColour(
     { table: teams, key: teams.managerId },
     managerId,
     colour,
-    "This team has no name yet, so it cannot have a colour",
+    "This team has no name yet, so it can't have a colour.",
   );
 }

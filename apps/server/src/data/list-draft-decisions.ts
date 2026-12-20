@@ -3,6 +3,7 @@
 // Discarding and resubmitting a draft of a list, a choice or a list's order. Part of the data
 // access layer.
 
+import { noSuch } from "@fathom/shared";
 import { type Database, type Transactor } from "@fathom/db";
 
 import { type Actor } from "../access.ts";
@@ -41,7 +42,7 @@ import {
   removeDiscarded,
 } from "./lists.ts";
 
-const noDraft = "There is no such draft";
+const noDraft = noSuch("draft");
 
 export type ListDraftKind = "list" | "choice" | "order";
 

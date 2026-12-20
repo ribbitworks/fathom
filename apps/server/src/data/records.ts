@@ -13,6 +13,7 @@ import {
   type RecordType,
   recordTypeSchema,
   togetherWith,
+  noSuch,
 } from "@fathom/shared";
 import { inArray } from "drizzle-orm";
 import type { PgColumn, PgTable } from "drizzle-orm/pg-core";
@@ -89,8 +90,8 @@ function linkedProblem(
       if (user !== undefined) {
         const subject = subjectFor(kind, state, user, access);
         return versionOf(state, kind.type, user) === undefined
-          ? `This is used by ${subject}, whose removal was rejected; send that draft again or discard it first`
-          : `This is used by ${subject}; change that first`;
+          ? `This is used by ${subject}, whose removal was rejected; send that draft again or discard it first.`
+          : `This is used by ${subject}; change that first.`;
       }
     }
   }
@@ -127,7 +128,7 @@ export const isRecordType = (type: string): type is RecordType =>
   recordTypeSchema.safeParse(type).success;
 
 export const noRecord = "This was removed. Refresh to see the latest.";
-export const noDraft = "There is no such draft";
+export const noDraft = noSuch("draft");
 export const gone =
   "A draft here was decided or discarded since. Refresh to see the latest.";
 

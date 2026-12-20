@@ -192,7 +192,7 @@ describe("adding several customers at once with names taken", () => {
     );
 
     expect(response.statusCode, response.body).toBe(conflict);
-    const refusal = "Another customer has that name";
+    const refusal = "Another customer has that name.";
     expect(response.json()).toMatchObject({
       error: refusal,
       field: "name",
@@ -256,7 +256,7 @@ describe.each([
     );
 
     expect(response.statusCode).toBe(400);
-    expect(errorOf(response)).toBe("Choose an owner from People");
+    expect(errorOf(response)).toBe("Choose an owner from People.");
     const kept = records(await readPlan()).map(({ name }) => name);
     expect(kept).not.toContain(asked[0]);
   });
@@ -290,7 +290,7 @@ describe("adding several at once with refusals at more than one stage", () => {
     expect(response.json()).toMatchObject({
       refusals: [
         { row: 0, error: "Choose a feature team that has been approved." },
-        { row: 1, field: "name", error: "Another feature has that name" },
+        { row: 1, field: "name", error: "Another feature has that name." },
       ],
     });
   });
@@ -312,7 +312,7 @@ describe("adding several at once with refusals at more than one stage", () => {
 
     expect(response.statusCode).toBe(400);
     expect(response.json()).toMatchObject({
-      refusals: [{ row: 1, error: "Choose a release or a project" }],
+      refusals: [{ row: 1, error: "Choose a release or a project." }],
     });
   });
 });

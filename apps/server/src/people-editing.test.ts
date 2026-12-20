@@ -81,10 +81,10 @@ describe("adding people", () => {
     expect(response.statusCode).toBe(409);
     expect(response.json()).toEqual({
       worded: true,
-      error: "Someone already has that ID",
+      error: "Someone already has that ID.",
       field: "employeeId",
       refusals: [
-        { row: 1, field: "employeeId", error: "Someone already has that ID" },
+        { row: 1, field: "employeeId", error: "Someone already has that ID." },
       ],
     });
     expect(
@@ -109,9 +109,9 @@ describe("adding people", () => {
     expect(response.statusCode).toBe(409);
     expect(response.json()).toMatchObject({
       refusals: [
-        { row: 0, field: "employeeId", error: "Someone already has that ID" },
-        { row: 1, error: "Another team has that name" },
-        { row: 2, error: "Another team has that name" },
+        { row: 0, field: "employeeId", error: "Someone already has that ID." },
+        { row: 1, error: "Another team has that name." },
+        { row: 2, error: "Another team has that name." },
       ],
     });
   });
@@ -131,7 +131,7 @@ describe("adding people", () => {
     expect(response.json()).toMatchObject({
       refusals: [
         { row: 0, error: `Choose ${field.name} from the column's list.` },
-        { row: 1, field: "employeeId", error: "Someone already has that ID" },
+        { row: 1, field: "employeeId", error: "Someone already has that ID." },
         { row: 2, error: "Choose a position from its list." },
       ],
     });
@@ -160,7 +160,7 @@ describe("adding people", () => {
     expect(response.statusCode).toBe(400);
     expect(response.json()).toEqual({
       worded: true,
-      error: "The end date cannot be before the start date.",
+      error: "The end date can't be before the start date.",
     });
   });
 

@@ -150,7 +150,7 @@ export async function approveColumnDrafts(
         (list.retired && live?.listId !== after.listId)
       ) {
         throw new ConflictError(
-          `The list the column ${after.name} uses is no longer offered; change the column, then approve it`,
+          `The list the column ${after.name} uses is no longer offered; change the column, then approve it.`,
         );
       }
     }

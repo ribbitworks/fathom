@@ -9,6 +9,7 @@ import {
   discussedKindSchema,
   readsDiscussionsOf,
   isId,
+  noSuch,
 } from "@fathom/shared";
 import { inArray } from "drizzle-orm";
 import type { Actor } from "../access.ts";
@@ -16,9 +17,9 @@ import { NotFoundError } from "../errors.ts";
 import { shownRecords } from "./shown-records.ts";
 import { type ReadByRole, readByPermissions } from "./permission-readers.ts";
 
-export const noDiscussion = "There is no such discussion";
+export const noDiscussion = noSuch("discussion");
 
-export const noMessage = "There is no such message";
+export const noMessage = noSuch("message");
 
 export interface Subject {
   kind: DiscussedKind;

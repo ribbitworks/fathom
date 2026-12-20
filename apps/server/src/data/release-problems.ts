@@ -44,7 +44,7 @@ const cycleRefusals: Readonly<Record<OnCyclesType, CycleRefusals>> = {
   release: {
     offCycles: (name) =>
       `The release ${name} would no longer start and end with cycles of its schedule. Change the release first.`,
-    notOfStream: "Choose a first and last cycle of the release's schedule",
+    notOfStream: "Choose a first and last cycle of the release's schedule.",
   },
   feature: {
     offCycles: (name) =>
@@ -160,7 +160,7 @@ export function retiredTargetProblem(
     if (stream?.retired !== true) continue;
     const live = stateOf(state, "feature").live.get(id);
     if (live === undefined || featureAsCycles(live).streamId !== streamId) {
-      return `${String(stream.name)} is retired, so its cycles take no new features`;
+      return `${String(stream.name)} is retired, so its cycles take no new features.`;
     }
   }
   return undefined;

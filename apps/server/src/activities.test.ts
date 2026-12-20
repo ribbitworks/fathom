@@ -204,7 +204,7 @@ describe("adding an activity", () => {
       ],
     });
     expect(response.statusCode).toBe(400);
-    expect(errorOf(response)).toBe("Choose a release or a project");
+    expect(errorOf(response)).toBe("Choose a release or a project.");
   });
 
   it("refuses a name its project already has, and takes one a release has", async () => {
@@ -220,7 +220,7 @@ describe("adding an activity", () => {
     });
     expect(repeated.statusCode).toBe(409);
     expect(errorOf(repeated)).toBe(
-      "This project already has an activity with that name",
+      "This project already has an activity with that name.",
     );
     const elsewhere = await send("POST", "/api/activities", {
       records: [
@@ -475,7 +475,7 @@ describe("removing an activity", () => {
     );
     expect(response.statusCode).toBe(409);
     expect(errorOf(response)).toBe(
-      "This is used by an activity; change that first",
+      "This is used by an activity; change that first.",
     );
   });
 
@@ -518,7 +518,7 @@ describe("a column on Activities", () => {
 
     expect(response.statusCode).toBe(400);
     expect(errorOf(response)).toBe(
-      "Everyone who sees Activities sees its columns, so choose a General list or visibility",
+      "Everyone who sees Activities sees its columns, so choose a General list or visibility.",
     );
   });
 
@@ -539,7 +539,7 @@ describe("a column on Activities", () => {
     });
     expect(response.statusCode).toBe(409);
     expect(errorOf(response)).toMatch(
-      /activit(y has|ies have) no .+, so it cannot be required yet$/u,
+      /activit(y has|ies have) no .+, so it can't be required yet\.$/u,
     );
   });
 });
@@ -753,7 +753,7 @@ describe("an activity's colour", () => {
     const response = await colour(activity.id, "teal");
     expect(response.statusCode).toBe(404);
     expect(errorOf(response)).toBe(
-      "Only an approved activity can have a colour",
+      "Only an approved activity can have a colour.",
     );
   });
 

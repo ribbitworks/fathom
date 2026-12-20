@@ -113,7 +113,7 @@ describe("changing release streams", () => {
     const response = await changeEnd(stream.id, "2026-12-31");
     expect(response.statusCode).toBe(409);
     expect(response.json<{ error: string }>().error).toBe(
-      "The schedule can't end before its first cycle starts",
+      "The schedule can't end before its first cycle starts.",
     );
   });
 
@@ -148,7 +148,7 @@ describe("changing release streams", () => {
     );
     expect(response.statusCode).toBe(409);
     expect(response.json<{ error: string }>().error).toBe(
-      "Another schedule has that name",
+      "Another schedule has that name.",
     );
   });
 
@@ -185,7 +185,7 @@ describe("a schedule only drafted to be added", () => {
       expect(response.json()).toEqual({
         worded: true,
         error:
-          "This schedule is only drafted to be added, so it can't be retired or restored until it's approved",
+          "This schedule is only drafted to be added, so it can't be retired or restored until it's approved.",
       });
     }
   });

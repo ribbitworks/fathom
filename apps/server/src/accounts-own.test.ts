@@ -297,7 +297,7 @@ describe("recording one's own password change", () => {
       internalAdapter.updateAccount(String(account?.id), {
         password: "not a hash",
       }),
-    ).rejects.toThrow("Sign in to change the password");
+    ).rejects.toThrow("Sign in to change the password.");
     await internalAdapter.updateAccount(String(account?.id), {
       scope: "fictional",
     });
@@ -411,7 +411,7 @@ describe("changing one's own name", () => {
     });
     expect(response.statusCode).toBe(409);
     expect(response.json()).toMatchObject({
-      error: "Another account has that name",
+      error: "Another account has that name.",
     });
   });
 

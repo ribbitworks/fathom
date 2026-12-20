@@ -163,7 +163,7 @@ describe("administering accounts", () => {
     expect(response.statusCode).toBe(409);
     expect(response.json()).toEqual({
       worded: true,
-      error: "An account with this email address already exists",
+      error: "An account with this email address already exists.",
     });
   });
 
@@ -181,7 +181,7 @@ describe("administering accounts", () => {
     });
     expect(response.statusCode).toBe(409);
     expect(response.json()).toMatchObject({
-      error: "Another account has that name",
+      error: "Another account has that name.",
       field: "name",
     });
     const kept = await connection
@@ -362,7 +362,7 @@ describe("administering accounts", () => {
     expect(taken.statusCode).toBe(409);
     expect(taken.json()).toEqual({
       worded: true,
-      error: "An account with this email address already exists",
+      error: "An account with this email address already exists.",
     });
     const kept = await request(cookie, "PATCH", `/api/accounts/${other.id}`, {
       name: "Fictional Kept",
@@ -387,7 +387,7 @@ describe("administering accounts", () => {
     });
     expect(taken.statusCode).toBe(409);
     expect(taken.json()).toMatchObject({
-      error: "Another account has that name",
+      error: "Another account has that name.",
       field: "name",
     });
     const recased = await request(

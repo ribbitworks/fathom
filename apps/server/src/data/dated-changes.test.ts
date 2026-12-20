@@ -136,9 +136,7 @@ describe("a draft's dated details as it is submitted", () => {
     (name, after) => {
       expect(() => {
         submitted({}, after);
-      }).toThrow(
-        `Changes to ${named(name)} cannot be made before Mar 1, 2026.`,
-      );
+      }).toThrow(`Changes to ${named(name)} can't be made before Mar 1, 2026.`);
     },
   );
 
@@ -160,7 +158,7 @@ describe("a draft's dated details as it is submitted", () => {
         { end: "2026-03-31" },
       );
     }).toThrow(
-      "Changes to this person cannot be made after Mar 31, 2026, their end date.",
+      "Changes to this person can't be made after Mar 31, 2026, their end date.",
     );
     expect(() => {
       submitted(
@@ -171,7 +169,7 @@ describe("a draft's dated details as it is submitted", () => {
         },
       );
     }).toThrow(
-      "Changes to this person cannot be made before Apr 1, 2026, their start date.",
+      "Changes to this person can't be made before Apr 1, 2026, their start date.",
     );
   });
 

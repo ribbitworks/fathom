@@ -122,7 +122,7 @@ describe("a person's position by day", () => {
     );
     expect(response.statusCode).toBe(409);
     expect(errorOf(response)).toBe(
-      "This choice cannot be removed while it is in use; retire it instead",
+      "This choice can't be removed while it is in use; retire it instead.",
     );
   });
 });

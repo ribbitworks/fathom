@@ -77,7 +77,7 @@ describe("adding a feature team", () => {
     for (const name of [live.toUpperCase(), ` ${draftedName.toLowerCase()} `]) {
       const response = await create({ name });
       expect(response.statusCode).toBe(409);
-      expect(errorOf(response)).toBe("Another feature team has that name");
+      expect(errorOf(response)).toBe("Another feature team has that name.");
     }
   });
 
@@ -93,7 +93,7 @@ describe("adding a feature team", () => {
 
     // Then only the user whose draft names it is refused
     expect(own.statusCode).toBe(409);
-    expect(errorOf(own)).toBe("Another feature team has that name");
+    expect(errorOf(own)).toBe("Another feature team has that name.");
     await ok(taken, 201);
     await ok(await send(other, "POST", "/api/unpublished/discard"));
   });
@@ -104,7 +104,7 @@ describe("adding a feature team", () => {
       leadId: randomUUID(),
     });
     expect(response.statusCode).toBe(400);
-    expect(errorOf(response)).toBe("Choose the lead from People");
+    expect(errorOf(response)).toBe("Choose the lead from People.");
   });
 
   it("is refused with someone who has not started to a proposer who does not see Personal details, as People hides them", async () => {
@@ -114,7 +114,7 @@ describe("adding a feature team", () => {
       proposer,
     );
     expect(response.statusCode).toBe(400);
-    expect(errorOf(response)).toBe("Choose the lead from People");
+    expect(errorOf(response)).toBe("Choose the lead from People.");
 
     const manager = await test.signedIn("engineering-manager");
     await drafted({ leadId: starting, from: "2099-01-01" }, manager);
@@ -197,7 +197,7 @@ describe("changing a feature team", () => {
     const response = await change(id, { leadId: left, from: "2026-08-03" });
 
     expect(response.statusCode).toBe(400);
-    expect(errorOf(response)).toBe("Someone who has left can't lead a team");
+    expect(errorOf(response)).toBe("Someone who has left can't lead a team.");
   });
 
   it("keeps the day of a drafted change of lead when a later change gives none", async () => {
@@ -374,7 +374,7 @@ describe("changing a feature team", () => {
 
     expect(response.statusCode).toBe(400);
     expect(errorOf(response)).toBe(
-      "Someone can't lead a team after their end date",
+      "Someone can't lead a team after their end date.",
     );
   });
 
@@ -468,7 +468,7 @@ describe("the day someone takes over as a team's lead", () => {
       from: "2025-01-01",
     });
     expect(response.statusCode).toBe(400);
-    expect(errorOf(response)).toBe("Choose the lead from People");
+    expect(errorOf(response)).toBe("Choose the lead from People.");
   });
 
   it("is refused to take effect at approval once it is before the person's start date", async () => {
@@ -482,7 +482,7 @@ describe("the day someone takes over as a team's lead", () => {
 
     expect(response.statusCode).toBe(400);
     expect(errorOf(response)).toBe(
-      `${preferredName}'s day in the draft of ${name} is now before their start date; reject the draft so it can be changed`,
+      `${preferredName}'s day in the draft of ${name} is now before their start date; reject the draft so it can be changed.`,
     );
     expect(await liveRow(id)).toBeUndefined();
   });

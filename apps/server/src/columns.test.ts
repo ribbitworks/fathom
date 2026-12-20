@@ -90,7 +90,7 @@ describe("required columns", () => {
     // A draft that adds someone without a value keeps a column from becoming required.
     expect((await addColumn("Desk", true)).json()).toEqual({
       worded: true,
-      error: "Drafts leave Desk empty, so it cannot be required yet",
+      error: "Drafts leave Desk empty, so it can't be required yet.",
     });
     await approve([firstId]);
     const made = await test.request(
@@ -104,7 +104,7 @@ describe("required columns", () => {
     await test.approveLists();
     expect((await addColumn("Desk", true)).json()).toEqual({
       worded: true,
-      error: "1 person has no Desk, so it cannot be required yet",
+      error: "1 person has no Desk, so it can't be required yet.",
     });
 
     // So does a draft that clears someone's value.
@@ -135,7 +135,7 @@ describe("required columns", () => {
       ).json(),
     ).toEqual({
       worded: true,
-      error: "Drafts leave Desk empty, so it cannot be required yet",
+      error: "Drafts leave Desk empty, so it can't be required yet.",
     });
     await test.request(cookie, "DELETE", `/api/people/${firstId}/draft`);
 
@@ -226,7 +226,7 @@ describe("required columns", () => {
     // Then only the editor whose draft leaves it empty is refused
     expect(own.json()).toEqual({
       worded: true,
-      error: "Drafts leave Floor empty, so it cannot be required yet",
+      error: "Drafts leave Floor empty, so it can't be required yet.",
     });
     expect(theirs.statusCode, theirs.body).toBe(200);
     for (const who of [cookie, other.cookie]) {

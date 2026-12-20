@@ -498,13 +498,13 @@ describe("publishing and discarding", () => {
           positionId: testPosition,
         },
       ]);
-    }, "Fictional Clash: Someone already has that ID");
+    }, "Fictional Clash: Someone already has that ID.");
 
     const listName = unique("Fictional Clash List");
     await clash(async () => {
       await saved(bob, "POST", "/api/lists", { name: listName });
       await test.connection.insert(lists).values({ name: listName });
-    }, `The list ${listName}: There is already a list with that name`);
+    }, `The list ${listName}: Another list has that name.`);
 
     await clash(async () => {
       await saved(bob, "POST", `/api/lists/${siteList.id}/choices`, {
@@ -513,7 +513,7 @@ describe("publishing and discarding", () => {
       await test.connection
         .insert(listItems)
         .values({ listId: siteList.id, label: "Fictional Clash" });
-    }, `The choice Fictional Clash in ${siteList.name}: This list already has a choice with that name`);
+    }, `The choice Fictional Clash in ${siteList.name}: This list already has a choice with that name.`);
 
     // A list only drafted to be added whose draft goes, taking its choices' list and order.
     const draftedList = async () => {
@@ -541,7 +541,7 @@ describe("publishing and discarding", () => {
       await test.connection
         .delete(drafts)
         .where(eq(drafts.recordId, gone.list.id));
-    }, "The choice Fictional Orphan in a removed list: There is no such list");
+    }, "The choice Fictional Orphan in a removed list: There is no such list.");
     const goneOrder = await draftedList();
     await clash(async () => {
       await saved(
@@ -553,7 +553,7 @@ describe("publishing and discarding", () => {
       await test.connection
         .delete(drafts)
         .where(eq(drafts.recordId, goneOrder.list.id));
-    }, "The new order for a removed list: There is no such list");
+    }, "The new order for a removed list: There is no such list.");
 
     const columnName = unique("Fictional Clash Column");
     await clash(
@@ -568,7 +568,7 @@ describe("publishing and discarding", () => {
           listId: siteList.id,
         });
       },
-      `The column ${named(columnName)}: There is already a column with that name`,
+      `The column ${named(columnName)}: Another column has that name.`,
     );
 
     const loneColumn = unique("Fictional Lone Column");
@@ -580,7 +580,7 @@ describe("publishing and discarding", () => {
         });
         await test.connection.delete(lists).where(eq(lists.id, lone.id));
       },
-      `The column ${named(loneColumn)}: There is no such list`,
+      `The column ${named(loneColumn)}: There is no such list.`,
     );
   });
 });

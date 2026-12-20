@@ -10,6 +10,7 @@ import {
   type FeatureTeamRequest,
   type PaletteColour,
   seesField,
+  noSuch,
 } from "@fathom/shared";
 import { randomUUID } from "node:crypto";
 import { type Actor, requireFieldEdit } from "../access.ts";
@@ -74,7 +75,7 @@ import { readToday } from "./settings.ts";
 import { setColourOf } from "./colours.ts";
 import { withSetBack } from "./discard-parts.ts";
 
-const noTeam = "There is no such feature team.";
+const noTeam = noSuch("feature team");
 
 // A team's fields as drafts and the change history hold them: its name, lead, and the day a draft's
 // change of lead takes effect, under the new lead, or the old one if none replaces them, when given.

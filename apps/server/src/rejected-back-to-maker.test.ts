@@ -496,7 +496,7 @@ describe("giving a rejected draft back", () => {
       "DELETE",
       `/api/people/${person}/draft/rejection`,
       undefined,
-      "This rejected change is back with its maker; submit it instead",
+      "This rejected change is back with its maker; submit it instead.",
     );
   });
 
@@ -729,7 +729,7 @@ describe("giving a rejected draft back", () => {
       "DELETE",
       `/api/lists/${list.id}/choices/${String(choice?.id)}/draft/rejection`,
       undefined,
-      "This rejected change is back with its maker; submit it instead",
+      "This rejected change is back with its maker; submit it instead.",
     );
     await discard(alice);
   });

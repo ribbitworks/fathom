@@ -77,7 +77,7 @@ describe("built-in columns in saved views", () => {
         (await save(cookie, "By a former column", { sort: [key] })).json(),
       ).toEqual({
         worded: true,
-        error: "Choose only columns this role can see",
+        error: "Choose only columns this role can see.",
       });
     },
   );
@@ -103,7 +103,7 @@ describe("built-in columns in saved views", () => {
       const byNext = { sort: ["nextChange"] };
       expect((await save(viewer.cookie, "Next", byNext)).json()).toEqual({
         worded: true,
-        error: "Choose only columns this role can see",
+        error: "Choose only columns this role can see.",
       });
       await moveClass(test, dates("endDate"), "general");
       expect((await save(viewer.cookie, "Next", byNext)).statusCode).toBe(201);
@@ -117,6 +117,9 @@ describe("built-in columns in saved views", () => {
     const viewer = await test.signedIn(generalReader);
     expect(
       (await save(viewer.cookie, "Since", { sort: ["managerFrom"] })).json(),
-    ).toEqual({ worded: true, error: "Choose only columns this role can see" });
+    ).toEqual({
+      worded: true,
+      error: "Choose only columns this role can see.",
+    });
   });
 });

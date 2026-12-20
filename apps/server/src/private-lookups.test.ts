@@ -115,7 +115,7 @@ describe("a lookup on a private page", () => {
 
     // Then it is refused
     expect(elsewhere.statusCode).toBe(400);
-    expect(errorOf(elsewhere)).toBe("Choose a Record column on this page");
+    expect(errorOf(elsewhere)).toBe("Choose a Record column on this page.");
   });
 
   it("keeps the Record column it follows from a stricter class than its own", async () => {
@@ -283,7 +283,7 @@ describe("a lookup on a private page", () => {
     expect(JSON.stringify(history)).not.toContain(column.name);
     const undoing = await undo(as, renamed.changeSetId);
     expect(undoing.statusCode).toBe(409);
-    expect(errorOf(undoing)).toBe("Choose a column of the table it links to");
+    expect(errorOf(undoing)).toBe("Choose a column of the table it links to.");
   });
 
   it("is taken off with its Record column once hidden, and put back hidden by Undo", async () => {
@@ -370,6 +370,6 @@ describe("a lookup on a private page", () => {
 
     // Then it is refused as a conflict, naming no column
     expect(undoing.statusCode).toBe(409);
-    expect(errorOf(undoing)).toBe("Choose a column of the table it links to");
+    expect(errorOf(undoing)).toBe("Choose a column of the table it links to.");
   });
 });

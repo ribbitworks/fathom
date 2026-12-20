@@ -148,7 +148,7 @@ describe("making a page", () => {
     expect(response.statusCode).toBe(409);
     expect(response.json()).toEqual({
       worded: true,
-      error: "Another page has that name",
+      error: "Another page has that name.",
       field: "name",
     });
   });
@@ -162,7 +162,7 @@ describe("making a page", () => {
       ],
     });
     expect(missing.statusCode).toBe(400);
-    expect(errorOf(missing)).toBe("There is no such list");
+    expect(errorOf(missing)).toBe("There is no such list.");
     const lead = await test.signedIn("feature-lead");
     const unseen = await test.request(
       lead.cookie,
@@ -194,7 +194,7 @@ describe("making a page", () => {
     );
     expect(response.statusCode).toBe(403);
     expect(errorOf(response)).toBe(
-      "Choose a list, or a visibility, whose details this role can see",
+      "Choose a list, or a visibility, whose details this role can see.",
     );
   });
 
@@ -209,7 +209,7 @@ describe("making a page", () => {
       columns: [numberColumn("Number"), { name: "Mood", listId: list.id }],
     });
     expect(response.statusCode).toBe(400);
-    expect(errorOf(response)).toBe("Choose a list that is not retired");
+    expect(errorOf(response)).toBe("Choose a list that is not retired.");
   });
 });
 
@@ -547,7 +547,7 @@ describe("a page's columns", () => {
     expect(taken.statusCode).toBe(409);
     expect(taken.json()).toEqual({
       worded: true,
-      error: "There is already a column with that name",
+      error: "Another column has that name.",
       field: "name",
     });
     const other = (await makePage()).page;
@@ -581,7 +581,7 @@ describe("a page's columns", () => {
     const { page } = await makePage();
     const taken = {
       worded: true,
-      error: "There is already a column with that name",
+      error: "Another column has that name.",
       field: "name",
     };
     const added = await send(
@@ -616,7 +616,7 @@ describe("a page's columns", () => {
     );
     expect(first.statusCode).toBe(409);
     expect(errorOf(first)).toBe(
-      "The first column names each row, so it can't be removed",
+      "The first column names each row, so it can't be removed.",
     );
     const retyped = await send(
       "PUT",
@@ -624,7 +624,7 @@ describe("a page's columns", () => {
       numberColumn("Note"),
     );
     expect(retyped.statusCode).toBe(400);
-    expect(errorOf(retyped)).toBe("A column's type cannot change");
+    expect(errorOf(retyped)).toBe("A column's type can't change.");
     const elsewhere = await send(
       "DELETE",
       `${pageUrl(page)}/columns/${columnOf(other, "Note")}`,
@@ -658,7 +658,7 @@ describe("a page's columns", () => {
     const single = await change({ listId: list.id, multiple: false });
     expect(single.statusCode).toBe(409);
     expect(errorOf(single)).toBe(
-      "1 row has several choices for Mood, so it cannot take only one yet",
+      "1 row has several choices for Mood, so it can't take only one yet.",
     );
     const moved = await change({ listId: other.list.id, multiple: true });
     expect(moved.statusCode).toBe(409);
@@ -691,7 +691,7 @@ describe("a page's columns", () => {
     );
     expect(response.statusCode).toBe(403);
     expect(errorOf(response)).toBe(
-      "Choose a list, or a visibility, whose details this role can see",
+      "Choose a list, or a visibility, whose details this role can see.",
     );
   });
 });

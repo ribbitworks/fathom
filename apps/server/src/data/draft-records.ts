@@ -44,11 +44,11 @@ export function requireRejected(
   draft: Draft | undefined,
 ): asserts draft is Draft {
   if (draft?.state !== "rejected") {
-    throw new ConflictError("Only a rejected draft can be resubmitted");
+    throw new ConflictError("Only a rejected draft can be resubmitted.");
   }
   if (draft.unpublished === true) {
     throw new ConflictError(
-      "This rejected change is back with its maker; submit it instead",
+      "This rejected change is back with its maker; submit it instead.",
     );
   }
 }

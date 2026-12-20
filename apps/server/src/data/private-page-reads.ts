@@ -19,6 +19,7 @@ import {
   type PrivatePage,
   type RandomKeyKind,
   recordsReads,
+  noSuch,
 } from "@fathom/shared";
 import { and, asc, eq, inArray } from "drizzle-orm";
 import { type Actor, requirePermission } from "../access.ts";
@@ -42,7 +43,7 @@ export type PageRow = typeof privatePages.$inferSelect;
 export type RowRow = typeof privateRows.$inferSelect;
 
 // The same answer as for a page nobody made, so a refusal never says that a page exists.
-const noPage = "There is no such page";
+const noPage = noSuch("page");
 
 const readerOf = (actor: Actor) => ({
   id: actor.user.id,

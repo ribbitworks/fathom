@@ -18,7 +18,7 @@ import { text } from "./reporting.ts";
 
 export { daysIn } from "./feature-team-records.ts";
 
-const chooseFromPeople = "Choose the lead from People";
+const chooseFromPeople = "Choose the lead from People.";
 
 export type Person = Recorded & {
   kind: "person";
@@ -202,7 +202,7 @@ export function leadRefusal(
   ) {
     return chooseFromPeople;
   }
-  if (hasLeft(lead)) return "Someone who has left can't lead a team";
+  if (hasLeft(lead)) return "Someone who has left can't lead a team.";
   return lead.kind === "planned-hire"
     ? plannedHireRefusal(lead, {
         fill: seesPeople,
@@ -229,8 +229,8 @@ export interface DayRefusals {
 
 // Only those who see the exact days choose another day, so they are told them.
 export const draftingRefusals: DayRefusals = {
-  beforeStart: () => "Someone can't lead a team before their start date",
-  afterEnd: () => "Someone can't lead a team after their end date",
+  beforeStart: () => "Someone can't lead a team before their start date.",
+  afterEnd: () => "Someone can't lead a team after their end date.",
   beforeExpected: (_, month) =>
     `This planned hire is expected in ${month}. Choose a day from then on.`,
 };

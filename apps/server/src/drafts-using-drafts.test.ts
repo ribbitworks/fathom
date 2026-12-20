@@ -585,7 +585,7 @@ describe("rejecting a draft only with the drafts that use it", () => {
     expect(refused.statusCode).toBe(403);
     expect(refused.json()).toEqual({
       worded: true,
-      error: "This role can't reject drafts of people",
+      error: "This role can't reject drafts of people.",
     });
     const states = await test.connection
       .select({ state: drafts.state })

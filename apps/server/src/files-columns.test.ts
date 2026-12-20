@@ -454,7 +454,7 @@ describe("a file a save names", () => {
     const id = await addedId(user.cookie);
     expect(
       errorOf(await changePerson(user.cookie, id, { [field.id]: [file.id] })),
-    ).toBe(`${field.name} names a file that no longer exists`);
+    ).toBe(`${field.name} names a file that no longer exists.`);
   });
 
   it("is refused as an 11th in a cell", async () => {
@@ -470,7 +470,7 @@ describe("a file a save names", () => {
           [field.id]: eleven.map((file) => file.id),
         }),
       ),
-    ).toBe(`${field.name} takes up to 10 files`);
+    ).toBe(`${field.name} takes up to 10 files.`);
   });
 });
 
@@ -547,7 +547,7 @@ describe("Undo of a change to files", () => {
       const response = await undo();
       expect(response.statusCode).toBe(409);
       expect(errorOf(response)).toBe(
-        "A file this would put back has been deleted",
+        "A file this would put back has been deleted.",
       );
     },
   );

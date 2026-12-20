@@ -227,11 +227,11 @@ describe("approving a filled planned hire as a team's lead", () => {
       // Then the first is told the hire's day no longer fits, and the second who leaves
       expect(unseen.statusCode).toBe(409);
       expect(errorOf(unseen)).toBe(
-        `${name}'s day in the draft of ${team} no longer fits; reject the draft so it can be changed`,
+        `${name}'s day in the draft of ${team} no longer fits; reject the draft so it can be changed.`,
       );
       expect(seen.statusCode).toBe(409);
       expect(errorOf(seen)).toBe(
-        `${fillerName} leaves before they would lead one of the planned hire's feature teams; change the team's lead day or ${fillerName}'s end date first`,
+        `${fillerName} leaves before they would lead one of the planned hire's feature teams; change the team's lead day or ${fillerName}'s end date first.`,
       );
     } finally {
       await moveTeamDates("personal");
