@@ -97,6 +97,21 @@ test("highlights the work whose name is typed before work of a team with that na
   );
 });
 
+test("chooses the work whose name is pasted with Enter, before its list is drawn", async ({
+  page,
+}) => {
+  // Given New allocation, from the first row's menu
+  const { work } = await openNewAllocation(page);
+
+  // When a feature's whole name is pasted, and Enter pressed at once
+  await page.keyboard.insertText("Data Retention Controls");
+  await page.keyboard.press("Enter");
+
+  // Then the feature is chosen, and its list closed
+  await expect(work).toHaveValue("Data Retention Controls");
+  await expect(page.getByRole("listbox")).toBeHidden();
+});
+
 test("opens an allocation's details from a click on its line, and ends it from there", async ({
   page,
 }) => {

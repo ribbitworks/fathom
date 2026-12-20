@@ -224,29 +224,36 @@ describe("menus, popovers and drop-down lists", () => {
     ]).toEqual([true, true, true]);
   });
 
-  it("put focus on a menu's first item as it opens from the keyboard", async () => {
-    render(
-      <MantineProvider theme={testTheme}>
-        <Menu withinPortal={false}>
-          <Menu.Target>
-            <button type="button">Account</button>
-          </Menu.Target>
-          <Menu.Dropdown>
-            <Menu.Item>Account settings</Menu.Item>
-            <Menu.Item>Sign out</Menu.Item>
-          </Menu.Dropdown>
-        </Menu>
-      </MantineProvider>,
-    );
-    await userEvent.tab();
-    await userEvent.keyboard("{Enter}");
-    const first = await screen.findByRole("menuitem", {
-      name: "Account settings",
-    });
-    await waitFor(() => {
-      expect(document.activeElement).toBe(first);
-    });
-  });
+  it.each(["keyboard", "click"])(
+    "put focus on a menu's first item as it opens from a %s",
+    async (opening) => {
+      render(
+        <MantineProvider theme={testTheme}>
+          <Menu withinPortal={false}>
+            <Menu.Target>
+              <button type="button">Account</button>
+            </Menu.Target>
+            <Menu.Dropdown>
+              <Menu.Item>Account settings</Menu.Item>
+              <Menu.Item>Sign out</Menu.Item>
+            </Menu.Dropdown>
+          </Menu>
+        </MantineProvider>,
+      );
+      if (opening === "click") {
+        await userEvent.click(screen.getByRole("button", { name: "Account" }));
+      } else {
+        await userEvent.tab();
+        await userEvent.keyboard("{Enter}");
+      }
+      const first = await screen.findByRole("menuitem", {
+        name: "Account settings",
+      });
+      await waitFor(() => {
+        expect(document.activeElement).toBe(first);
+      });
+    },
+  );
 });
 
 describe("words only screen readers hear", () => {
