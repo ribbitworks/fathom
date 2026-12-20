@@ -372,6 +372,11 @@ export async function checkFillManager(
     : new ConflictError(notMarked(manager));
 }
 
+// The refusal of a requisition taken, under the column a requisition is shown in, so it goes under it
+// as a person's Employee ID's does.
+export const requisitionTaken = () =>
+  new ConflictError(duplicateEmployeeId, "employeeId");
+
 // Refuses a requisition that a person's Employee ID or another hire's requisition already is, live
 // or in a draft, ignoring letter case.
 export async function checkRequisition(
@@ -385,8 +390,7 @@ export async function checkRequisition(
     (await takenEmployeeIds(transaction, [requisition], [id], editor)).length >
       0
   ) {
-    // The column a requisition is shown in, so the refusal goes under it as a person's does.
-    throw new ConflictError(duplicateEmployeeId, "employeeId");
+    throw requisitionTaken();
   }
 }
 
