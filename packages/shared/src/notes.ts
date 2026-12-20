@@ -98,6 +98,27 @@ const keptAddress = (address: string, noun: NoteNoun): string | null =>
     ? address
     : null);
 
+const linksProblem = (noun: NoteNoun) =>
+  `A ${noun}'s links must be web addresses, starting with http or https, or Help pages, such as lists.md.`;
+
+// Why Markdown holds a link cleaning would drop, keeping only its text, if it does, so the writer
+// learns of it rather than finding the text alone later. A link cleaning only rewrites, such as an
+// address without its https, isn't refused.
+export function droppedLinkProblem(
+  markdown: string,
+  noun: NoteNoun = "note",
+): string | undefined {
+  const dropsLink = (nodes: readonly Nodes[]): boolean =>
+    nodes.some(
+      (node) =>
+        (node.type === "link" && keptAddress(node.url, noun) === null) ||
+        (hasChildren(node) && dropsLink(node.children)),
+    );
+  return dropsLink(parseNote(markdown).children)
+    ? linksProblem(noun)
+    : undefined;
+}
+
 // Every node the parser gives that a note may not hold is named below.
 const cannotHold = (node: Nodes, noun: NoteNoun) =>
   `A ${noun} can't hold ${nodeNames[node.type] as string}.`;
@@ -133,7 +154,7 @@ function inlineProblem(
       (keptAddress(node.url, noun) !== node.url ||
         (node.title !== null && node.title !== undefined))
     ) {
-      return `A ${noun}'s links must be web addresses, starting with http or https, or Help pages, such as lists.md.`;
+      return linksProblem(noun);
     }
     const problem = hasChildren(node)
       ? inlineProblem(node.children, noun)
