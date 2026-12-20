@@ -73,8 +73,8 @@ export const cellAround = (element: Element) =>
   element.closest('td[id^="cell-"]');
 
 // Whether an element is in one of a row's cells.
-export const inRowCell = (element: Element, row: string) =>
-  cellAround(element)?.id.startsWith(cellIdOf({ row, column: "" })) === true;
+export const inRowCell = (element: Element | null, row: string) =>
+  Boolean(element?.closest(`td[id^="${cellIdOf({ row, column: "" })}"]`));
 
 // The cell selected, kept apart from the table's state, so selecting another redraws only the cell
 // left and the cell reached, not every cell: each cell listens for whether it is the one.

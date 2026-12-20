@@ -653,7 +653,7 @@ export function gridSaving<Rec extends GridRecord, Change, Request>(
     setTimeout(() => {
       const now = document.activeElement;
       if (now?.closest('[role="menu"]')) return;
-      if (now !== null && inRowCell(now, key)) return;
+      if (inRowCell(now, key)) return;
       submitNewRows(grid.latestNewRows.current);
     }, 0);
   };
