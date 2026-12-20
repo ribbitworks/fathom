@@ -4,7 +4,8 @@
 // values back to live puts every submitted value back, and the private change over them, for each
 // kind of record whose discard can be undone.
 
-import type { Choice, Field, Hire, List } from "@fathom/shared";
+import type { Choice, FeatureTeam, Field, Hire, List } from "@fathom/shared";
+import { planningSettingsId } from "@fathom/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { testPosition, unique } from "./test-app.ts";
 import {
@@ -41,6 +42,11 @@ interface Kind {
     byBob: () => Promise<Fields>;
   }>;
 }
+
+const teamOf = async (who: User, id: string) =>
+  (await send(who, "GET", "/api/feature-teams"))
+    .json<{ teams: FeatureTeam[] }>()
+    .teams.find((team) => team.id === id);
 
 const listsOf = async (who: User) =>
   (await send(who, "GET", "/api/lists")).json<{ lists: List[] }>().lists;
@@ -158,6 +164,63 @@ const kinds: Record<string, Kind> = {
             description: described,
           });
           return { label: harbour.label, description: described };
+        },
+      };
+    },
+  },
+  "feature team": {
+    live: async () => {
+      const { id } = await saved<{ id: string }>(
+        alice,
+        "POST",
+        "/api/feature-teams",
+        { name: unique("Fictional Feature Team") },
+      );
+      await publish(alice);
+      expect(
+        (await decide("approval", { featureTeams: [id] })).statusCode,
+      ).toBe(200);
+      const live = (await teamOf(alice, id))?.name;
+      const [leadId = ""] = await livePeople(1);
+      const path = `/api/feature-teams/${id}`;
+      const renamed = unique("Fictional Renamed");
+      return {
+        draftUrl: `${path}/draft`,
+        read: (who) => teamOf(who, id),
+        byAlice: async () => {
+          await saved(alice, "PATCH", path, { name: renamed, leadId });
+          return { name: renamed, leadId };
+        },
+        byBob: async () => {
+          await saved(bob, "PATCH", path, { name: live });
+          return { name: live, leadId };
+        },
+      };
+    },
+  },
+  "the planning settings": {
+    live: async () => {
+      const path = "/api/planning-settings";
+      const read = async (who: User) =>
+        (await send(who, "GET", path)).json<{
+          focusPercent: number;
+          bufferPercent: number;
+        }>();
+      const { focusPercent, bufferPercent } = await read(alice);
+      return {
+        draftUrl: `/api/records/planning-settings/${planningSettingsId}/draft`,
+        read,
+        byAlice: async () => {
+          const changed = {
+            focusPercent: focusPercent - 5,
+            bufferPercent: bufferPercent + 5,
+          };
+          await saved(alice, "PATCH", path, changed);
+          return changed;
+        },
+        byBob: async () => {
+          await saved(bob, "PATCH", path, { focusPercent });
+          return { focusPercent, bufferPercent: bufferPercent + 5 };
         },
       };
     },

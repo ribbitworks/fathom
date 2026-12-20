@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Integration tests that undoing the discard of a change a rejection gave back gives it back rejected,
-// for its reason, as it was, for each kind of record whose discard can be undone.
+// for its reason, as it was: a person's, and a list's, which the same rule records.
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { unique } from "./test-app.ts";

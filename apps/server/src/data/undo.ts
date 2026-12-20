@@ -50,7 +50,7 @@ import {
   type StoredChange,
   type Transaction,
 } from "./changes.ts";
-import { keepRejections, lockDrafts, setRejection } from "./drafts.ts";
+import { lockDrafts, setRejection } from "./drafts.ts";
 import { rejectedField } from "./draft-records.ts";
 import { columnAsSeenBy } from "./column-state.ts";
 import { editsDraft } from "./draft-editors.ts";
@@ -85,6 +85,7 @@ import {
   type Undone,
 } from "./undo-records.ts";
 import {
+  keepRejections,
   undoColumnDrafts,
   undoListDrafts,
   undoPersonDrafts,

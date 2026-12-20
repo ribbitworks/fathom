@@ -581,27 +581,6 @@ export async function withoutOwnFields(
 
 export type Rejection = Pick<Draft, "state" | "reason">;
 
-// Gives the editor's private changes back the rejections they came back with, by record, as undoing
-// a discard of them does.
-export async function keepRejections(
-  transaction: Transaction,
-  editor: string,
-  rejected: readonly { recordType: string; recordId: string; reason: string }[],
-): Promise<void> {
-  for (const { recordType, recordId, reason } of rejected) {
-    await transaction
-      .update(privateChanges)
-      .set({ reason })
-      .where(
-        and(
-          eq(privateChanges.recordType, recordType),
-          eq(privateChanges.recordId, recordId),
-          eq(privateChanges.userId, editor),
-        ),
-      );
-  }
-}
-
 // Keeps the editor's draft of a record as wanted, as their unpublished draft.
 export async function writeDraft(
   transaction: Transaction,

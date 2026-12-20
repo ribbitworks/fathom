@@ -8,10 +8,12 @@ import {
   daysHidden,
   type DiscardChange,
   discardRecordKey,
+  publishedUnder,
   rejectionsTaken,
   shownInHistory,
   undoneParts,
   withOwnMarked,
+  withSetBack,
 } from "./discard-parts.ts";
 
 const person = { recordType: "person", recordId: "person-1" };
@@ -410,6 +412,58 @@ describe("the rejections a discard records", () => {
         rejected("Fictional reason"),
       ),
     ]).toEqual([[], [], []]);
+  });
+});
+
+describe("the values a discard takes back that a private change had set back", () => {
+  const live = { name: "Live", code: "L1", note: "Kept" };
+  // The kind's own rule: a change for each field that differs from what the discard leaves.
+  const changesFrom = (from: Record<string, unknown> | undefined) =>
+    Object.entries(from ?? {}).flatMap(([field, value]) =>
+      value === live[field as keyof typeof live]
+        ? []
+        : [
+            {
+              field,
+              oldValue: value,
+              newValue: live[field as keyof typeof live],
+            },
+          ],
+    );
+
+  it("adds a change from the live value for each published value set back, beside the rest", () => {
+    const published = { ...live, name: "Published", code: "P1" };
+    const shown = { ...live, code: "Mine" };
+
+    expect(withSetBack(changesFrom, shown, published)).toEqual([
+      { field: "code", oldValue: "Mine", newValue: "L1" },
+      { field: "name", oldValue: "Live", newValue: "Live" },
+    ]);
+  });
+
+  it("adds none with no published draft beneath, or no version shown", () => {
+    const shown = { ...live, code: "Mine" };
+
+    expect([
+      withSetBack(changesFrom, shown, undefined),
+      withSetBack(changesFrom, undefined, live),
+    ]).toEqual([[{ field: "code", oldValue: "Mine", newValue: "L1" }], []]);
+  });
+
+  it("reads the published draft beneath a private change, and none beneath any other", () => {
+    const shared = {
+      action: "changed" as const,
+      fields: { name: "Published" },
+      state: "waiting" as const,
+      reason: null,
+      sequence: 1,
+    };
+
+    expect([
+      publishedUnder(live, { ...shared, unpublished: true, shared }),
+      publishedUnder(live, shared),
+      publishedUnder(live, undefined),
+    ]).toEqual([{ ...live, name: "Published" }, undefined, undefined]);
   });
 });
 

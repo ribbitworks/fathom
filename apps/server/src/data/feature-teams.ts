@@ -569,7 +569,6 @@ export async function discardFeatureTeamDraft(
       transaction,
       actor,
       [
-        // A published value they had set back goes too, though their own version shows no change.
         ...asDraft(
           withSetBack(
             (from) =>

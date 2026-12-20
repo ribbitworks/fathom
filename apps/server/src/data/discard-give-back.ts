@@ -24,8 +24,10 @@ export type GiveBackFinder = (
   recordType: DraftKind,
   ids: readonly string[],
   liveOf: (id: string) => Recorded | undefined,
-  untold?: Untold,
-  withheld?: (id: string) => readonly string[],
+  given: {
+    untold?: Untold | undefined;
+    withheld?: ((id: string) => readonly string[]) | undefined;
+  },
 ) => Promise<void>;
 
 // Set only while a discard at once is made, so this module needs nothing the kinds' discards use.
@@ -60,13 +62,8 @@ export async function othersGivenBackIn(
   untold?: Untold,
 ): Promise<void> {
   const withheld = withholding.getStore();
-  await finding.getStore()?.(
-    transaction,
-    actor,
-    recordType,
-    ids,
-    liveOf,
+  await finding.getStore()?.(transaction, actor, recordType, ids, liveOf, {
     untold,
-    withheld && ((id) => withheld(recordType, id)),
-  );
+    withheld: withheld && ((id) => withheld(recordType, id)),
+  });
 }

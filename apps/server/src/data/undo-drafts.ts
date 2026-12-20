@@ -16,6 +16,8 @@ import {
   refuseUnusableColumns,
 } from "./calculated-columns.ts";
 import { ConflictError, ForbiddenError, NotFoundError } from "../errors.ts";
+import { privateChanges } from "@fathom/db";
+import { and, eq, or, sql } from "drizzle-orm";
 import type { Transaction } from "./changes.ts";
 import {
   type Draft,
@@ -558,4 +560,28 @@ export async function undoSettingsDrafts(
       wanted,
     );
   }
+}
+
+// Gives the editor's private changes back the rejections they came back with, by record, as undoing
+// a discard of them does.
+export async function keepRejections(
+  transaction: Transaction,
+  editor: string,
+  rejected: readonly { recordType: string; recordId: string; reason: string }[],
+): Promise<void> {
+  if (rejected.length === 0) return;
+  const of = ({ recordType, recordId }: (typeof rejected)[number]) =>
+    and(
+      eq(privateChanges.recordType, recordType),
+      eq(privateChanges.recordId, recordId),
+    );
+  await transaction
+    .update(privateChanges)
+    .set({
+      reason: sql`CASE ${sql.join(
+        rejected.map((record) => sql`WHEN ${of(record)} THEN ${record.reason}`),
+        sql` `,
+      )} END`,
+    })
+    .where(and(eq(privateChanges.userId, editor), or(...rejected.map(of))));
 }
