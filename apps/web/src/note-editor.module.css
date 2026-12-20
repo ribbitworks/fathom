@@ -7,6 +7,11 @@
   min-height: 15rem;
 }
 
+/* Above what scrolls under it: Mantine raises a checklist item's text to 2, over the toolbar's own 1. */
+.editor :global(.mantine-RichTextEditor-toolbar) {
+  z-index: 3;
+}
+
 /* A message written among the messages: two lines at first, growing to eight, then scrolling, so
    its buttons stay in view in a panel stacked under a record's details. Its height holds its
    padding, so the lines are counted apart from it. */
