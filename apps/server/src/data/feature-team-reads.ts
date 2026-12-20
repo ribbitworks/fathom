@@ -46,7 +46,6 @@ import {
   hireDayOn,
   hireLeadDaySeen,
   hireOnTeamSeen,
-  isToldOf,
   membersSeen,
   type LeadRecord,
   type LeadRun,
@@ -57,7 +56,7 @@ import {
   seesTeamField,
   type TeamSight,
   teamSight,
-  toldBeneathOwn,
+  toldOf,
   withoutLeavers,
 } from "./feature-team-sight.ts";
 import { expectedShown, recordType as hireRecordType } from "./hire-fields.ts";
@@ -348,9 +347,12 @@ async function teamDraftsTold(
     [
       ...(await readTeamDrafts(reader, ids, actor.user.id, {
         shown: true,
-        beneathOwn: (submitted) => toldBeneathOwn(actor, submitted),
+        beneathOwn: (submitted) => toldOf(actor, submitted),
       })),
-    ].filter(([, draft]) => isToldOf(actor, draft)),
+    ].flatMap(([id, draft]) => {
+      const told = toldOf(actor, draft);
+      return told === undefined ? [] : [[id, told] as const];
+    }),
   );
 }
 

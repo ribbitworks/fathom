@@ -34,6 +34,9 @@ export interface Draft {
   unpublished?: boolean;
   // For the viewer's own changes over a published draft, that draft, as everyone else sees it.
   shared?: Draft;
+  // Whether the viewer is told only part of the draft, as of a team's later lead, so may not decide
+  // it.
+  toldInPart?: boolean;
 }
 
 // Refuses sending a draft for approval again unless it was rejected.
