@@ -30,5 +30,12 @@ export default defineConfig({
       dependencies: ["accounts"],
       use: { ...devices["Desktop Chrome"] },
     },
+    // Faults only Safari shows are tested in its engine as well.
+    {
+      name: "webkit",
+      dependencies: ["accounts"],
+      testMatch: /\.webkit\.test\.ts$/,
+      use: { ...devices["Desktop Safari"] },
+    },
   ],
 });

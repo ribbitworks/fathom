@@ -85,6 +85,14 @@ export function ResizeEdge({
         dragging.current = true;
         onStart?.(event.currentTarget, { x: event.clientX, y: event.clientY });
       }}
+      // A press's default starts selecting words in Safari, on a drag and on a double click, and
+      // cancelling it also stops the press focusing a separator, so it is focused here.
+      onMouseDown={(event) => {
+        event.preventDefault();
+        if (separator !== undefined) {
+          event.currentTarget.focus({ preventScroll: true });
+        }
+      }}
       onPointerMove={(event) => {
         if (dragging.current) onDrag({ x: event.clientX, y: event.clientY });
       }}
