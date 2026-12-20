@@ -60,7 +60,7 @@ describe("adding a column linking to the other table", () => {
         linkedTable: "features",
       },
     );
-    expect(errorOf(response)).toBe("This role can't see Features");
+    expect(errorOf(response)).toBe("This role can't see Features.");
   });
 });
 

@@ -275,7 +275,7 @@ export async function refuseLeadingAfterEnd(
   hireId: string,
   filler: Filler,
   today: string,
-  refusal = `${filler.name} leaves before they would lead one of the planned hire's feature teams; change the team's lead day or ${filler.name}'s end date first`,
+  refusal = `${filler.name} leaves before they would lead one of the planned hire's feature teams; change the team's lead day or ${filler.name}'s end date first.`,
 ): Promise<void> {
   const { leads } = await readCarried(reader, hireId, filler, today);
   if (leadsAfterEnd(leads, filler.endDate)) {

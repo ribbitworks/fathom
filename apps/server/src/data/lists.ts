@@ -10,7 +10,7 @@ import type {
   List,
   ListRequest,
 } from "@fathom/shared";
-import { draftKey, duplicateList, type Tier } from "@fathom/shared";
+import { draftKey, duplicateList, type Tier, noSuch } from "@fathom/shared";
 import { eq } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import {
@@ -98,9 +98,9 @@ import {
 } from "./list-state.ts";
 import { publishedUnder, withSetBack } from "./discard-parts.ts";
 
-export const noList = "There is no such list";
-export const noChoice = "There is no such choice";
-export const duplicateChoice = "This list already has a choice with that name";
+export const noList = noSuch("list");
+export const noChoice = noSuch("choice");
+export const duplicateChoice = "This list already has a choice with that name.";
 export const choicesDrafted =
   "This list's choices have drafts. Approve or discard them before removing the list.";
 const listToBeRemoved =
@@ -200,7 +200,7 @@ function refuseUnseenVisibility(actor: Actor, tier: Tier, message: string) {
   if (!seesSensitivity(actor, tier)) throw new ForbiddenError(message);
 }
 
-const unseenVisibility = "Give the list a visibility this role can see";
+const unseenVisibility = "Give the list a visibility this role can see.";
 
 export const unseenDetails = (name: string) =>
   `${name} holds people's details this role can't see, so this role can't change it.`;
@@ -726,7 +726,7 @@ export async function moveChoice(
   after: string | null,
 ): Promise<string | null> {
   if (after === id) {
-    throw new BadRequestError("A choice cannot follow itself");
+    throw new BadRequestError("A choice can't follow itself.");
   }
   return drafting(database, maker.user.id, async (transaction, state) => {
     changeableChoice(maker, state, listId, id);

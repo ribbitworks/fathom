@@ -154,7 +154,7 @@ describe("refuseUnusableColumns for a team size's Effort", () => {
     ["an Effort column on another table", ids.proposalEffort],
   ])("refuses %s", (_which, effort) => {
     expect(refusalOf(teamSize("startCycle", "targetCycle", effort))).toBe(
-      "Effort needs to be an Effort column",
+      "Effort needs to be an Effort column.",
     );
   });
 });
@@ -183,7 +183,7 @@ describe("refuseUnusableColumns for an end date's team size", () => {
 
   it("refuses a text column", () => {
     expect(refusalOf(endDate({ column: ids.theme }))).toBe(
-      "Team size needs to be a Number or Calculated team size column",
+      "Team size needs to be a Number or Calculated team size column.",
     );
   });
 });

@@ -23,6 +23,7 @@ import {
   type DraftSight,
   type RecordRef,
   type RecordType,
+  noSuch,
 } from "@fathom/shared";
 import { randomUUID } from "node:crypto";
 import type { Actor } from "../access.ts";
@@ -256,7 +257,7 @@ async function refuseOwnersUnseen(
   const shown = await shownPeople(transaction, actor, asked, today);
   const untold = await untoldPeople(transaction, actor, asked);
   if (asked.some((id) => !shown.has(id) || untold.has(id))) {
-    throw new BadRequestError("Choose an owner from People");
+    throw new BadRequestError("Choose an owner from People.");
   }
 }
 
@@ -567,7 +568,7 @@ export async function changeFeatureProjects(
 ): Promise<Saved<PlanRecords>> {
   return changingPlan(database, maker, async (transaction, state) => {
     if (shownVersion(state, "feature", featureId) === undefined) {
-      throw new NotFoundError("There is no such feature.");
+      throw new NotFoundError(noSuch("feature"));
     }
     const wanted = Object.entries(featureNamerKeys).flatMap(([kind, key]) => {
       const type = kind as keyof typeof featureNamerKeys;
@@ -648,7 +649,7 @@ function projectMilestone(
 ): Recorded {
   const milestone = changeableRecord(state, "milestone", id);
   if (milestone.projectId !== projectId) {
-    throw new NotFoundError("There is no such milestone in this project.");
+    throw new NotFoundError(noSuch("milestone in this project"));
   }
   return milestone;
 }

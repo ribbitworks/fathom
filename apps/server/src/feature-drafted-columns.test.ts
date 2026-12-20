@@ -232,7 +232,7 @@ describe("a feature given a value in a column drafted to be added", () => {
 
     // Then the column is refused, and nothing is approved
     expect(response.statusCode, response.body).toBe(409);
-    expect(errorOf(response)).toContain("cannot take only one yet");
+    expect(errorOf(response)).toContain("can't take only one yet.");
     expect(await isLive(features, feature.id)).toBe(false);
     expect(await isLive(listItems, choiceId)).toBe(false);
   });
@@ -293,7 +293,7 @@ describe("a feature given a value in a column drafted to be added", () => {
 
     expect(refused.statusCode).toBe(403);
     expect(errorOf(refused)).toBe(
-      "This role can't approve drafts of features and releases",
+      "This role can't approve drafts of features and releases.",
     );
     expect(await isLive(features, feature.id)).toBe(false);
     expect(await isLive(fields, column.id)).toBe(false);

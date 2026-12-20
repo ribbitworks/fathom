@@ -102,7 +102,7 @@ describe("columns", () => {
     expect(taken.statusCode).toBe(409);
     expect(taken.json()).toEqual({
       worded: true,
-      error: "There is already a column with that name",
+      error: "Another column has that name.",
       field: "name",
     });
     const missing = await send(cookie, "POST", "/api/people/columns", {
@@ -111,7 +111,7 @@ describe("columns", () => {
     });
     expect(missing.json()).toEqual({
       worded: true,
-      error: "There is no such list",
+      error: "There is no such list.",
     });
     const retired = await listWith(cookie, ["A"]);
     await send(cookie, "PUT", `/api/lists/${retired.list.id}/retired`, {
@@ -125,7 +125,7 @@ describe("columns", () => {
     expect(onRetired.statusCode).toBe(400);
     expect(onRetired.json()).toEqual({
       worded: true,
-      error: "Choose a list that is not retired",
+      error: "Choose a list that is not retired.",
     });
   });
 
@@ -177,7 +177,7 @@ describe("columns", () => {
     const settings = { name: field.name, listId: list.id, multiple: true };
     const attempts: [object, RegExp][] = [
       [{ ...settings, multiple: false }, /^1 person has several choices for/],
-      [{ ...settings, listId: other.list.id }, /so its list cannot change$/],
+      [{ ...settings, listId: other.list.id }, /so its list can't change\.$/],
     ];
     for (const [request, error] of attempts) {
       const response = await send(
@@ -226,7 +226,7 @@ describe("columns", () => {
     // Then only the editor whose draft has several is refused
     expect(own.statusCode).toBe(409);
     expect(own.json<{ error: string }>().error).toBe(
-      `Drafts have several choices for ${field.name}, so it cannot take only one yet`,
+      `Drafts have several choices for ${field.name}, so it can't take only one yet.`,
     );
     expect(theirs.statusCode, theirs.body).toBe(200);
     for (const who of [cookie, other]) {
@@ -336,7 +336,7 @@ describe("lists and choices in use", () => {
     expect(removed.json()).toEqual({
       worded: true,
       error:
-        "This choice cannot be removed while it is in use; retire it instead",
+        "This choice can't be removed while it is in use; retire it instead.",
     });
     const unused = await send(
       cookie,

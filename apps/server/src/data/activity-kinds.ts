@@ -99,12 +99,12 @@ export const activityKind: RecordKind = {
     {
       field: "name",
       within: "projectId",
-      message: "This project already has an activity with that name",
+      message: "This project already has an activity with that name.",
     },
     {
       field: "name",
       within: "releaseId",
-      message: "This release already has an activity with that name",
+      message: "This release already has an activity with that name.",
     },
   ],
   readWith: ["features:view"],

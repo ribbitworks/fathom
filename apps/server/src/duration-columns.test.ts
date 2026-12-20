@@ -105,8 +105,8 @@ describe("adding Duration columns", () => {
   it("refuses one with no unit, and a unit on another type", async () => {
     const { cookie } = await editor();
     for (const [settings] of [
-      [{ type: "duration" }, "Choose a unit"],
-      [{ type: "number", unit: "wk" }, "Only a Duration column has a unit"],
+      [{ type: "duration" }, "Choose a unit."],
+      [{ type: "number", unit: "wk" }, "Only a Duration column has a unit."],
     ] as const) {
       const refused = await send(cookie, "POST", "/api/people/columns", {
         name: unique(duration.name),

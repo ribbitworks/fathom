@@ -284,7 +284,7 @@ describe("several roles", () => {
     expect(outside.statusCode).toBe(400);
     expect(outside.json()).toEqual({
       worded: true,
-      error: "The default role must be one of the account's roles",
+      error: "The default role must be one of the account's roles.",
     });
     const other = await newAccount("team-member");
     const url = `/api/accounts/${other.id}`;
@@ -485,7 +485,7 @@ describe("several roles", () => {
     expect(refused.statusCode).toBe(404);
     expect(refused.json()).toEqual({
       worded: true,
-      error: "This account doesn't have that role",
+      error: "This account doesn't have that role.",
     });
     expect((await sessionOf(holder.cookie)).role?.key).toBe("team-member");
   });
@@ -548,7 +548,7 @@ describe("several roles", () => {
     );
     await expect(
       data.switchRole(actor, "no-such-session", await roleId("team-member")),
-    ).rejects.toThrow("This account doesn't have that role");
+    ).rejects.toThrow("This account doesn't have that role.");
     const admin = await signedIn("administrator");
     expect(await historyOf(admin.cookie, holder.id)).toMatchObject([
       { action: "role-switched", details: { role: "Administrator" } },

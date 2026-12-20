@@ -4,7 +4,11 @@
 // the data access layer.
 
 import { type Database } from "@fathom/db";
-import { type PersonChange, type PersonRequest } from "@fathom/shared";
+import {
+  duplicateEmployeeId,
+  type PersonChange,
+  type PersonRequest,
+} from "@fathom/shared";
 import { randomUUID } from "node:crypto";
 import {
   type Actor,
@@ -71,7 +75,6 @@ import {
   checkedValues,
   checkedColumnValues,
 } from "./person-fields.ts";
-import { duplicateEmployeeId } from "./drafted-values.ts";
 import { draftTiers } from "./person-tiers.ts";
 import { refuseChangingFilled } from "./hire-checks.ts";
 import { checkBuiltInChoice } from "./built-in-lists.ts";

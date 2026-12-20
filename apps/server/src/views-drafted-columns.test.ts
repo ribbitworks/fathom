@@ -104,7 +104,7 @@ describe("a saved view on a drafted column", () => {
 
     // Then it is refused
     expect(saved.statusCode, saved.body).toBe(400);
-    expect(errorOf(saved)).toBe("Choose only columns this role can see");
+    expect(errorOf(saved)).toBe("Choose only columns this role can see.");
   });
 
   it("names a live column by its live name to one whose view it leaves, not by its drafted one", async () => {

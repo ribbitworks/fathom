@@ -3,17 +3,17 @@
 // The rules a person as a change makes them goes through, and their removal, shared by drafting a
 // change and by publishing a private one. Part of the data access layer.
 
-import { plansReorganizations, seesField } from "@fathom/shared";
+import {
+  duplicateEmployeeId,
+  plansReorganizations,
+  seesField,
+} from "@fathom/shared";
 import { type Actor, requireSensitivityEdit } from "../access.ts";
 import { ConflictError } from "../errors.ts";
 import { type Change, type Transaction } from "./changes.ts";
 import { checkBuiltInChoice } from "./built-in-lists.ts";
 import { type Recorded, same } from "./draft-records.ts";
-import {
-  duplicateEmployeeId,
-  rowsTaken,
-  takenEmployeeIds,
-} from "./drafted-values.ts";
+import { rowsTaken, takenEmployeeIds } from "./drafted-values.ts";
 import {
   onTeamsRefusals,
   refuseRemovingOnTeams,

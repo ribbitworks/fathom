@@ -62,7 +62,7 @@ const refusalWhenApproving =
   (teamNames: ReadonlyMap<string, string>, everyone: Everyone) =>
   (fact: string): DayRefusal =>
   ({ teamId, memberId }) =>
-    `${nameIn(everyone, memberId)}'s day in the draft of ${String(teamNames.get(teamId))} ${fact}; reject the draft so it can be changed`;
+    `${nameIn(everyone, memberId)}'s day in the draft of ${String(teamNames.get(teamId))} ${fact}; reject the draft so it can be changed.`;
 
 function refusalsWhenApproving(
   teamNames: ReadonlyMap<string, string>,

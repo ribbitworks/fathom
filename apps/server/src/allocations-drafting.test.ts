@@ -49,7 +49,7 @@ describe("allocating", () => {
     expect(response.statusCode).toBe(400);
     expect(response.json()).toEqual({
       worded: true,
-      error: "There is no allocation to stop on that feature",
+      error: "There is no allocation to stop on that feature.",
     });
   });
 
@@ -147,7 +147,10 @@ describe("allocating", () => {
 
     expect([again.statusCode, again.json()]).toEqual([
       400,
-      { worded: true, error: "There is no allocation to stop on that feature" },
+      {
+        worded: true,
+        error: "There is no allocation to stop on that feature.",
+      },
     ]);
     await test.request(director.cookie, "POST", "/api/unpublished/discard");
   });
@@ -350,7 +353,7 @@ describe("allocating", () => {
       from: month(0),
     });
     expect(response.statusCode).toBe(404);
-    expect(errorOf(response)).toBe("Choose someone from People");
+    expect(errorOf(response)).toBe("Choose someone from People.");
   });
 
   it("refuses a feature that does not exist", async () => {
@@ -456,7 +459,7 @@ describe("allocating", () => {
     });
     expect(response.statusCode).toBe(400);
     expect(errorOf(response)).toBe(
-      "There is no allocation to stop on that activity",
+      "There is no allocation to stop on that activity.",
     );
   });
 

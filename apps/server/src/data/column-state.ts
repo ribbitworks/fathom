@@ -35,6 +35,9 @@ import {
   linkedTableSchema,
   seesLinkedTable,
   type Tier,
+  nameTaken,
+  retiredList,
+  noSuch,
 } from "@fathom/shared";
 import { and, asc, eq, inArray, min } from "drizzle-orm";
 import {
@@ -69,7 +72,7 @@ import { type FieldRow, privateTable, readBuiltInTiers } from "./values.ts";
 
 // The table whose columns these are.
 export const table = "people";
-export const noField = "There is no such column.";
+export const noField = noSuch("column");
 
 // The built-in columns of each table other than People, in the order the tables show them.
 const ownColumnKeys: Readonly<Record<RecordTable, readonly string[]>> = {
@@ -94,7 +97,7 @@ export function columnEditor(actor: Actor, table: ColumnTable): Actor {
   return actor;
 }
 
-export const duplicateField = "There is already a column with that name";
+export const duplicateField = nameTaken("column");
 export const toBeRemoved =
   "This column is drafted to be removed. Discard that draft to change the column.";
 
@@ -221,7 +224,7 @@ export function refuseAddedColumnsPast(
 
 // Whether another column on the same table has the name: a built-in one, or an added one live or in
 // a draft the editor sees, as for lists' names.
-export function nameTaken(
+export function columnNameTaken(
   state: ColumnsState,
   name: string,
   except?: string,
@@ -294,9 +297,9 @@ export async function checkList(
   const list = listExists(state.lists, listId)
     ? keptList(state.lists, listId)
     : undefined;
-  if (list === undefined) throw refusal("There is no such list");
+  if (list === undefined) throw refusal(noSuch("list"));
   if ((state.lists.lists.get(listId) ?? list).retired === true) {
-    throw refusal("Choose a list that is not retired");
+    throw refusal(retiredList);
   }
   // Locked shared, so the list cannot be approved as retired until this draft is saved. A list only
   // drafted to be added has no row yet; the drafts lock keeps its draft in place instead.
@@ -361,11 +364,11 @@ export function refuseUnseenLinkedTable(editor: Actor, field: Recorded) {
   if (!table.success) return;
   const { name } = policyOf(field.tableName);
   if (firstLinkedTables[columnTableOf(field.tableName)] === undefined) {
-    throw new BadRequestError(`${name} columns can't link to records`);
+    throw new BadRequestError(`${name} columns can't link to records.`);
   }
   if (!seesLinkedTable(editor, table.data)) {
     throw new BadRequestError(
-      `This role can't see ${linkedTablePolicies[table.data].name}`,
+      `This role can't see ${linkedTablePolicies[table.data].name}.`,
     );
   }
 }
@@ -380,7 +383,7 @@ export function refuseRequiredNote(field: Recorded) {
     )
   ) {
     throw new BadRequestError(
-      `A note column on ${policyOf(field.tableName).name} can't be required`,
+      `A note column on ${policyOf(field.tableName).name} can't be required.`,
     );
   }
 }
@@ -481,7 +484,7 @@ export function refuseSensitivePlanColumn(
     columnTier(state, field) !== "general"
   ) {
     throw new BadRequestError(
-      `${seenByAll(field.tableName)}, so choose a General list or visibility`,
+      `${seenByAll(field.tableName)}, so choose a General list or visibility.`,
     );
   }
 }

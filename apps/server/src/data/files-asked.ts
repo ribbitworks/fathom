@@ -47,7 +47,7 @@ export interface UndoneFiles {
   now: readonly (Recorded | undefined)[];
 }
 
-export const fileGone = "A file this would put back has been deleted";
+export const fileGone = "A file this would put back has been deleted.";
 
 // Refuses Undo putting back versions that newly name a file given up since, each beside the versions
 // its record holds now. A file a version now holds stays, so a deleted file never blocks the files
@@ -81,7 +81,7 @@ export async function withoutGoneFiles<
 }
 
 const noFile = (column: ColumnInfo) =>
-  `${column.name} names a file that no longer exists`;
+  `${column.name} names a file that no longer exists.`;
 
 // Each column's files as asked for, by column, with their details, in the order they're read back,
 // or null for none. A file may be named if the cell already holds it, in the version the save

@@ -12,6 +12,7 @@ import {
   beforeFilling,
   type HireChange,
   type HireRequest,
+  noSuch,
 } from "@fathom/shared";
 import { eq, sql } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
@@ -111,7 +112,7 @@ async function idAsChanged(
   };
 }
 
-const noHire = "There is no such planned hire.";
+const noHire = noSuch("planned hire");
 const toBeRemoved =
   "This planned hire is drafted to be removed. Discard that draft to change the planned hire.";
 

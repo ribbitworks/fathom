@@ -60,7 +60,7 @@ describe("a column's draft", () => {
 
       expect(refused.statusCode).toBe(403);
       expect(errorOf(refused)).toBe(
-        `This role can't ${asking === "approval" ? "approve" : "reject"} drafts of features and releases`,
+        `This role can't ${asking === "approval" ? "approve" : "reject"} drafts of features and releases.`,
       );
       expect(await isLive(fields, column.id)).toBe(false);
     },
@@ -103,7 +103,7 @@ describe("a column's draft", () => {
     });
 
     expect(refused.statusCode).toBe(403);
-    expect(errorOf(refused)).toBe("This role can't approve drafts of people");
+    expect(errorOf(refused)).toBe("This role can't approve drafts of people.");
     expect(approved.statusCode, approved.body).toBe(200);
     expect(await isLive(fields, column.id)).toBe(true);
   });
@@ -144,7 +144,7 @@ describe("a new list made with a column on Features", () => {
 
     expect(refused.statusCode).toBe(403);
     expect(errorOf(refused)).toBe(
-      "This role can't approve drafts of features and releases",
+      "This role can't approve drafts of features and releases.",
     );
     expect(await isLive(lists, listId)).toBe(false);
   });
@@ -196,7 +196,7 @@ describe("a list made with a column, changed or added to on Lists", () => {
 
     expect(refused.statusCode).toBe(403);
     expect(errorOf(refused)).toBe(
-      "This role can't approve drafts of features and releases",
+      "This role can't approve drafts of features and releases.",
     );
     expect(approved.statusCode, approved.body).toBe(200);
   });
@@ -289,7 +289,7 @@ describe("a list made on Lists", () => {
     });
     expect(refused.statusCode).toBe(403);
     expect(errorOf(refused)).toBe(
-      "This role can't approve drafts of configuration",
+      "This role can't approve drafts of configuration.",
     );
   });
 
@@ -350,7 +350,7 @@ describe("a list made on Lists", () => {
 
     expect(refused.statusCode).toBe(403);
     expect(errorOf(refused)).toBe(
-      "This role can't approve drafts of configuration",
+      "This role can't approve drafts of configuration.",
     );
     expect(approved.statusCode, approved.body).toBe(200);
   });

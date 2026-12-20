@@ -23,6 +23,8 @@ import {
   columnTableOf,
   type FieldRequest,
   type Tier,
+  retiredList,
+  noSuch,
 } from "@fathom/shared";
 import {
   and,
@@ -112,10 +114,10 @@ export async function checkLiveLists(
     .where(inArray(lists.id, wanted))
     .for("share");
   if (found.length < wanted.length) {
-    throw new BadRequestError("There is no such list");
+    throw new BadRequestError(noSuch("list"));
   }
   if (found.some(({ retired }) => retired)) {
-    throw new BadRequestError("Choose a list that is not retired");
+    throw new BadRequestError(retiredList);
   }
 }
 
@@ -214,17 +216,17 @@ export async function checkValuesFit(
     )
   ) {
     throw new ConflictError(
-      `Drafts leave ${field.name} empty, so it cannot be required yet`,
+      `Drafts leave ${field.name} empty, so it can't be required yet.`,
     );
   }
   if (!request.multiple && inDrafts.some(({ held }) => (held ?? 0) > 1)) {
     throw new ConflictError(
-      `Drafts have ${severalValues} for ${field.name}, so it cannot take only one yet`,
+      `Drafts have ${severalValues} for ${field.name}, so it can't take only one yet.`,
     );
   }
   if (listChanges && inDrafts.some(({ held }) => (held ?? 0) > 0)) {
     throw new ConflictError(
-      `Drafts have values from the list of ${field.name}, so its list cannot change`,
+      `Drafts have values from the list of ${field.name}, so its list can't change.`,
     );
   }
   if (request.required && !field.required) {
@@ -258,7 +260,7 @@ export async function checkValuesFit(
     if (missing > 0) {
       const have = haveNone(missing);
       throw new ConflictError(
-        `${have} no ${field.name}, so it cannot be required yet`,
+        `${have} no ${field.name}, so it can't be required yet.`,
       );
     }
   }
@@ -277,7 +279,7 @@ export async function checkValuesFit(
       (field.dated ? await peopleWithSeveral(transaction, field.id) : 0);
     if (people > 0) {
       throw new ConflictError(
-        `${peopleHave(people)} ${severalValues} for ${field.name}, so it cannot take only one yet`,
+        `${peopleHave(people)} ${severalValues} for ${field.name}, so it can't take only one yet.`,
       );
     }
     for (const owner of soleOwners) {
@@ -286,7 +288,7 @@ export async function checkValuesFit(
         throw new ConflictError(
           // The owner is always one of the fixed kinds.
           // eslint-disable-next-line security/detect-object-injection
-          `${recordsOf[soleOwnerTableOf[owner]].have(holding.length)} ${severalValues} for ${field.name}, so it cannot take only one yet`,
+          `${recordsOf[soleOwnerTableOf[owner]].have(holding.length)} ${severalValues} for ${field.name}, so it can't take only one yet.`,
         );
       }
     }
@@ -295,12 +297,12 @@ export async function checkValuesFit(
     ).length;
     if (rows > 0) {
       throw new ConflictError(
-        `${rowsHave(rows)} ${severalValues} for ${field.name}, so it cannot take only one yet`,
+        `${rowsHave(rows)} ${severalValues} for ${field.name}, so it can't take only one yet.`,
       );
     }
     if (several.length > 0) {
       throw new ConflictError(
-        `${hiresHave(several.length)} ${severalValues} for ${field.name}, so it cannot take only one yet`,
+        `${hiresHave(several.length)} ${severalValues} for ${field.name}, so it can't take only one yet.`,
       );
     }
   }
@@ -319,7 +321,7 @@ export async function checkValuesFit(
       (field.dated && (await holdsChoices(transaction, field.id)))
     ) {
       throw new ConflictError(
-        `${field.name} has values from its list, so its list cannot change`,
+        `${field.name} has values from its list, so its list can't change.`,
       );
     }
   }

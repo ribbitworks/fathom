@@ -15,6 +15,7 @@ import {
   type ReleaseMove,
   removingProblem,
   samePattern,
+  noSuch,
 } from "@fathom/shared";
 import type { Recorded } from "./draft-records.ts";
 import { type RecordsState, shownVersion, stateOf } from "./record-state.ts";
@@ -111,7 +112,7 @@ export function cycleLengthChange(
   const until = laidOutUntil(state, streamId, today);
   const cycles = cyclesOf(patterns, until, endsOn);
   if (!cycles.some((cycle) => cycle.startsOn === startsOn)) {
-    return { missing: "There is no such cycle in this schedule" };
+    return { missing: noSuch("cycle in this schedule") };
   }
   const { unit } = patterns
     .filter((pattern) => pattern.startsOn <= startsOn)

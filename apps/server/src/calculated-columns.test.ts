@@ -103,8 +103,8 @@ describe("a calculated date", () => {
   });
 
   it.each([
-    ["a Duration column as its start", "Start needs to be a Date column"],
-    ["a Date column as its length", "Add needs to be a Duration column"],
+    ["a Duration column as its start", "Start needs to be a Date column."],
+    ["a Date column as its length", "Add needs to be a Duration column."],
   ])("refuses %s", async (which, refusal) => {
     const { cookie } = await editor();
     const award = await dates.column(cookie);
@@ -130,7 +130,7 @@ describe("a calculated date", () => {
       start: { column: onFeatures.id },
       add: { length: { amount: 2, unit: "wk" } },
     });
-    expect(errorOf(refused)).toBe("Start needs to be a Date column");
+    expect(errorOf(refused)).toBe("Start needs to be a Date column.");
   });
 
   it("refuses a fixed day plus a fixed length, which never changes", async () => {
@@ -529,7 +529,7 @@ describe("a calculated duration", () => {
       start: { today: true },
       end: { column: after.id },
     });
-    expect(errorOf(refused)).toBe("End needs to be a Date column");
+    expect(errorOf(refused)).toBe("End needs to be a Date column.");
   });
 });
 

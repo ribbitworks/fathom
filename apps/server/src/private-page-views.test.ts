@@ -127,7 +127,7 @@ describe("a private page's saved views", () => {
       for (const [method, url, body] of requests) {
         const response = await test.request(as.cookie, method, url, body);
         expect(response.statusCode, `${method} ${url}`).toBe(404);
-        expect(errorOf(response)).toBe("There is no such page");
+        expect(errorOf(response)).toBe("There is no such page.");
       }
     };
 

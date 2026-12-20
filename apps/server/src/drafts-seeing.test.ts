@@ -361,7 +361,7 @@ describe("changing drafts", () => {
       expect(response.statusCode).toBe(409);
       expect(response.json()).toEqual({
         worded: true,
-        error: "Someone already has that ID",
+        error: "Someone already has that ID.",
         field: "employeeId",
       });
     }
@@ -389,11 +389,11 @@ describe("changing drafts", () => {
     expect(response.statusCode).toBe(409);
     expect(response.json()).toEqual({
       worded: true,
-      error: "Someone already has that ID",
+      error: "Someone already has that ID.",
       field: "employeeId",
       refusals: [
-        { row: 0, error: "Someone already has that ID", field: "employeeId" },
-        { row: 1, error: "Someone already has that ID", field: "employeeId" },
+        { row: 0, error: "Someone already has that ID.", field: "employeeId" },
+        { row: 1, error: "Someone already has that ID.", field: "employeeId" },
       ],
     });
   });

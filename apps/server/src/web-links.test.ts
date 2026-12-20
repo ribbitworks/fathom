@@ -117,7 +117,7 @@ describe("adding web link columns", () => {
   });
 
   it.each([
-    { settings: { visibility: undefined }, reason: "Choose a visibility" },
+    { settings: { visibility: undefined }, reason: "Choose a visibility." },
     { settings: { listId: missingRecord }, reason: "has no list" },
     { settings: { multiple: true }, reason: "holds one link" },
   ])(
@@ -153,7 +153,7 @@ describe("adding web link columns", () => {
     expect(response.statusCode).toBe(400);
     expect(response.json()).toEqual({
       worded: true,
-      error: "A column's type cannot change",
+      error: "A column's type can't change.",
     });
   });
 
@@ -290,7 +290,7 @@ describe("people's links", () => {
     expect(
       response
         .json<{ error: string }>()
-        .error.endsWith(`no ${field.name}, so it cannot be required yet`),
+        .error.endsWith(`no ${field.name}, so it can't be required yet.`),
     ).toBe(true);
   });
 

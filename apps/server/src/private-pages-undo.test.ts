@@ -242,7 +242,7 @@ describe("undoing once a column or list has changed since", () => {
     for (const { changeSetId } of [moved, removed]) {
       const response = await undo(maker, changeSetId);
       expect(response.statusCode).toBe(400);
-      expect(errorOf(response)).toBe("Choose a list that is not retired");
+      expect(errorOf(response)).toBe("Choose a list that is not retired.");
     }
   });
 });

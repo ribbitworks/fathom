@@ -51,7 +51,7 @@ const inDraftRefusal =
 
 const endRefusal = async (id: string) => {
   const name = await nameOf(id);
-  return `${name} leaves before they would lead one of the planned hire's feature teams; change the team's lead day or ${name}'s end date first`;
+  return `${name} leaves before they would lead one of the planned hire's feature teams; change the team's lead day or ${name}'s end date first.`;
 };
 
 const nameOf = async (id: string) =>

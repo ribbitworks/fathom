@@ -54,7 +54,7 @@ describe("saved views", () => {
     expect(await viewsOf(cookie)).toContainEqual(view);
     expect((await save(cookie, "BY NAME", {})).json()).toEqual({
       worded: true,
-      error: "Another view has that name",
+      error: "Another view has that name.",
     });
 
     const renamed = await test.request(
@@ -189,7 +189,10 @@ describe("saved views", () => {
     ).toBe(404);
     expect(
       (await save(viewer.cookie, "Mine", { sort: ["startDate"] })).json(),
-    ).toEqual({ worded: true, error: "Choose only columns this role can see" });
+    ).toEqual({
+      worded: true,
+      error: "Choose only columns this role can see.",
+    });
     expect(
       (await save(viewer.cookie, "Unknown", { sort: ["nothing"] })).statusCode,
     ).toBe(400);
@@ -380,7 +383,10 @@ describe("saved views", () => {
     ).toBe(false);
     expect(
       (await save(viewer.cookie, "Mine", { breakdown: ["endDate"] })).json(),
-    ).toEqual({ worded: true, error: "Choose only columns this role can see" });
+    ).toEqual({
+      worded: true,
+      error: "Choose only columns this role can see.",
+    });
     expect(
       (await save(viewer.cookie, "Unknown", { breakdown: ["nothing"] }))
         .statusCode,
@@ -394,7 +400,10 @@ describe("saved views", () => {
     ).toBe(400);
     expect(
       (await save(viewer.cookie, "By draft", { breakdown: ["draft"] })).json(),
-    ).toEqual({ worded: true, error: "Choose only columns this role can see" });
+    ).toEqual({
+      worded: true,
+      error: "Choose only columns this role can see.",
+    });
     expect(
       (
         await save(viewer.cookie, "Three", {
@@ -437,7 +446,10 @@ describe("saved views", () => {
           sum: "endDate",
         })
       ).json(),
-    ).toEqual({ worded: true, error: "Choose only columns this role can see" });
+    ).toEqual({
+      worded: true,
+      error: "Choose only columns this role can see.",
+    });
     const { view } = (
       await share(sharer.cookie, unique("Adding ends"), {
         breakdown: ["employeeId"],
@@ -479,7 +491,10 @@ describe("saved views", () => {
     // Drafts are filtered on, but not sorted on.
     expect(
       (await save(viewer.cookie, "By draft", { sort: ["-draft"] })).json(),
-    ).toEqual({ worded: true, error: "Choose only columns this role can see" });
+    ).toEqual({
+      worded: true,
+      error: "Choose only columns this role can see.",
+    });
   });
 
   it("ignore columns deleted since they were saved", async () => {

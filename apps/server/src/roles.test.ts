@@ -228,7 +228,7 @@ describe("creating a role", () => {
     expect(response.statusCode).toBe(409);
     expect(response.json()).toEqual({
       worded: true,
-      error: "Another role has that name",
+      error: "Another role has that name.",
     });
   });
 
@@ -252,7 +252,7 @@ describe("creating a role", () => {
       expect(response.statusCode).toBe(409);
       expect(response.json()).toEqual({
         worded: true,
-        error: "Another role has that name",
+        error: "Another role has that name.",
       });
     } finally {
       client.release();

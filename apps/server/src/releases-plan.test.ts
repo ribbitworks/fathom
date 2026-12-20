@@ -95,7 +95,7 @@ describe("releases", () => {
     });
     expect(response.statusCode).toBe(409);
     expect(response.json<{ error: string }>().error).toBe(
-      "Choose a first and last cycle of the release's schedule",
+      "Choose a first and last cycle of the release's schedule.",
     );
   });
 });

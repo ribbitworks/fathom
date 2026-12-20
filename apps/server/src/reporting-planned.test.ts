@@ -163,7 +163,7 @@ describe("a change of manager planned for a later day", () => {
     });
     expect(afterLeaving.statusCode).toBe(400);
     expect(errorOf(afterLeaving)).toBe(
-      "Changes to this person cannot be made after Aug 31, 2026, their end date.",
+      "Changes to this person can't be made after Aug 31, 2026, their end date.",
     );
   });
 

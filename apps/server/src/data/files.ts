@@ -18,7 +18,7 @@ export interface NewFile {
   uploadedBy: string;
 }
 
-export const noRoom = "Fathom has no room for more files";
+export const noRoom = "Fathom has no room for more files.";
 
 export const tooManyToday = "Too many files added today";
 

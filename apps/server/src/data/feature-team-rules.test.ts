@@ -298,13 +298,13 @@ describe("the day someone becomes a team's lead", () => {
 
   it("is refused before their start date", () => {
     expect(refusal("2025-02-28")).toBe(
-      "Someone can't lead a team before their start date",
+      "Someone can't lead a team before their start date.",
     );
   });
 
   it("is refused after their end date", () => {
     expect(refusal("2099-01-01")).toBe(
-      "Someone can't lead a team after their end date",
+      "Someone can't lead a team after their end date.",
     );
   });
 

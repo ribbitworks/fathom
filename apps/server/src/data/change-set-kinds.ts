@@ -28,7 +28,7 @@ interface KindRules {
 }
 
 const decision =
-  "Approving and rejecting drafts cannot be undone; change the draft or the data instead.";
+  "Approving and rejecting drafts can't be undone; change the draft or the data instead.";
 
 export const changeSetKinds: Record<ChangeSetKind, KindRules> = {
   edit: {

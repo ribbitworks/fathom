@@ -37,7 +37,7 @@ import {
   hiddenColumns,
   fieldExists,
   refuseSensitivePlanColumn,
-  nameTaken,
+  columnNameTaken,
   noField,
   readColumnsState,
   refuseAddedColumnsPast,
@@ -460,7 +460,9 @@ export async function undoColumnDrafts(
     }
     // What drafting checks, checked again, since the data may have changed since.
     if (wanted !== undefined) {
-      if (nameTaken(state, String(wanted.name), record.id, wanted.tableName)) {
+      if (
+        columnNameTaken(state, String(wanted.name), record.id, wanted.tableName)
+      ) {
         throw new ConflictError(changedSince);
       }
       refuseSensitivePlanColumn(state, wanted);

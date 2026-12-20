@@ -38,8 +38,8 @@ import {
   tableKeys,
 } from "./views.ts";
 
-const otherPage = "Choose a table of this page";
-const unknownMode = "Choose a mode this page has";
+const otherPage = "Choose a table of this page.";
+const unknownMode = "Choose a mode this page has.";
 
 // A view with only the filters, sorts, breakdowns, sum and groupings on what the actor may see.
 const seenParts = (

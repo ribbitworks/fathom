@@ -127,7 +127,7 @@ describe("columns and choices that drafts use", () => {
     expect(deleteChoice.json()).toEqual({
       worded: true,
       error:
-        "This choice cannot be removed while it is in use; retire it instead",
+        "This choice can't be removed while it is in use; retire it instead.",
     });
     const other = (
       await send(editor.cookie, "POST", "/api/lists", {

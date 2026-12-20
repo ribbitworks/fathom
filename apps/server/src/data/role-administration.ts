@@ -22,6 +22,8 @@ import {
   type RoleSummary,
   sameItems,
   withImplied,
+  nameTaken,
+  noSuch,
 } from "@fathom/shared";
 import { and, asc, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
@@ -46,7 +48,7 @@ export interface RoleAdministration {
   ): Promise<RoleEffects>;
 }
 
-const nameTaken = "Another role has that name";
+const roleNameTaken = nameTaken("role");
 
 // The permissions a role stores that the server knows, in the shared list's order.
 const known = (stored: readonly string[]): Permission[] =>
@@ -107,7 +109,7 @@ export function createRoleAdministration(
 
   async function readRole(reader: Reader, id: string): Promise<RoleSummary> {
     const [role] = await readRoles(reader, id);
-    if (role === undefined) throw new NotFoundError("There is no such role.");
+    if (role === undefined) throw new NotFoundError(noSuch("role"));
     return role;
   }
 
@@ -128,7 +130,7 @@ export function createRoleAdministration(
         ),
       )
       .limit(1);
-    if (taken !== undefined) throw new ConflictError(nameTaken);
+    if (taken !== undefined) throw new ConflictError(roleNameTaken);
   }
 
   async function grant(
@@ -148,7 +150,7 @@ export function createRoleAdministration(
       return await change();
     } catch (error) {
       if (hasDatabaseCode(error, databaseCodes.uniqueViolation)) {
-        throw new ConflictError(nameTaken);
+        throw new ConflictError(roleNameTaken);
       }
       throw error;
     }

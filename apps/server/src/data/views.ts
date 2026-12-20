@@ -32,6 +32,8 @@ import {
   type ViewTable,
   daysSeenBy,
   keptDaySent,
+  nameTaken,
+  noSuch,
 } from "@fathom/shared";
 import { and, asc, eq, ne, or, sql } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
@@ -59,8 +61,8 @@ import {
   viewRulesOf,
 } from "./view-tables.ts";
 
-const noView = "There is no such view";
-const duplicateView = "Another view has that name";
+const noView = noSuch("view");
+const duplicateView = nameTaken("view");
 export const notYours =
   "Only the view's maker, or a role that shares views on its table, can change it.";
 export const notSharer = "This role can't share views on this table.";
@@ -68,8 +70,8 @@ export const notMaker =
   "Only the view's maker can share it or stop sharing it.";
 export const notSharedViewMaker =
   "This role can't save shared views on this table.";
-const hiddenColumns = "Choose only columns this role can see";
-const unknownChoices = "Choose only what this page offers";
+const hiddenColumns = "Choose only columns this role can see.";
+const unknownChoices = "Choose only what this page offers.";
 
 export type ViewRow = typeof savedViews.$inferSelect;
 
@@ -646,7 +648,7 @@ export async function updateView(
         const refusal =
           after.scope === before.scope
             ? duplicateView
-            : `Another ${after.scope} view is named ${after.name}`;
+            : `Another ${after.scope} view is named ${after.name}.`;
         if (
           after.scope === "shared" &&
           (after.scope !== before.scope || after.name !== before.name)

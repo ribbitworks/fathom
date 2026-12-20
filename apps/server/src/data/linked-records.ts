@@ -102,7 +102,7 @@ async function refuseUnknownRecords(
     );
     if (unknown !== undefined) {
       throw new BadRequestError(
-        `${unknown.column.name} links to a record that no longer exists`,
+        `${unknown.column.name} links to a record that no longer exists.`,
       );
     }
   }
@@ -280,7 +280,7 @@ export async function linksAsked(
 }
 
 // Said of a record still linked to from a column the approver can't see, which isn't named.
-const linkedFromUnseen = "A column this role can't see still links to this";
+const linkedFromUnseen = "A column this role can't see still links to this.";
 
 // Changes with the links they would put back to records since removed left out, as removing a record
 // takes private pages' links to it for good.
@@ -491,7 +491,7 @@ export async function refuseLinkedRemovals(
         ...inUse,
         tier: storedTier(inUse.visibility),
       })
-        ? `This is linked from ${inUse.column}; remove that link first`
+        ? `This is linked from ${inUse.column}; remove that link first.`
         : linkedFromUnseen,
     );
   }

@@ -378,7 +378,7 @@ describe("a change of Position from another day", () => {
       positionFrom: later,
     });
     expect(errorOf(afterEnd)).toBe(
-      "Changes to this person cannot be made after Aug 31, 2026, their end date.",
+      "Changes to this person can't be made after Aug 31, 2026, their end date.",
     );
     const reader = await test.signedIn([
       "people:view",

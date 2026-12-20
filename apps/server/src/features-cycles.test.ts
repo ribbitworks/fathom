@@ -271,7 +271,7 @@ describe("target cycles", () => {
       ...target(await liveStream(), "2027-02-01"),
     });
     expect(response.statusCode).toBe(409);
-    expect(errorOf(response)).toBe("Choose a cycle of the feature's schedule");
+    expect(errorOf(response)).toBe("Choose a cycle of the feature's schedule.");
   });
 
   it("refuses a stream that does not exist", async () => {
@@ -386,7 +386,7 @@ describe("start cycles", () => {
       ...span(await liveStream(), cycle.fourth, cycle.third),
     });
     expect(response.statusCode).toBe(400);
-    expect(errorOf(response)).toBe("Start cycle is after the Target cycle");
+    expect(errorOf(response)).toBe("Start cycle is after the Target cycle.");
   });
 
   it("refuses moving the target before the start", async () => {
@@ -399,7 +399,7 @@ describe("start cycles", () => {
       ...span(streamId, cycle.second, cycle.first),
     });
     expect(response.statusCode).toBe(400);
-    expect(errorOf(response)).toBe("Target cycle is before the Start cycle");
+    expect(errorOf(response)).toBe("Target cycle is before the Start cycle.");
   });
 
   it("refuses a start of another schedule than its target's", async () => {
@@ -409,7 +409,7 @@ describe("start cycles", () => {
       ...target(await liveStream()),
     });
     expect(response.statusCode).toBe(409);
-    expect(errorOf(response)).toBe("Choose a cycle of the feature's schedule");
+    expect(errorOf(response)).toBe("Choose a cycle of the feature's schedule.");
   });
 
   it("refuses a start day that starts none of the schedule's cycles", async () => {
@@ -419,7 +419,7 @@ describe("start cycles", () => {
       ...span(streamId, "2027-02-01", cycle.third),
     });
     expect(response.statusCode).toBe(409);
-    expect(errorOf(response)).toBe("Choose a cycle of the feature's schedule");
+    expect(errorOf(response)).toBe("Choose a cycle of the feature's schedule.");
   });
 
   it("shows the live start's stream and cycle together when only the cycle changes", async () => {
@@ -633,7 +633,7 @@ describe("a retired stream's cycles", () => {
     });
     expect(response.statusCode).toBe(409);
     expect(errorOf(response)).toBe(
-      `${String(stream?.name)} is retired, so its cycles take no new features`,
+      `${String(stream?.name)} is retired, so its cycles take no new features.`,
     );
   });
 });

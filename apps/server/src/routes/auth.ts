@@ -27,7 +27,7 @@ const changedPasswordAnswer = z.object({ token: z.string() });
 const noContent = 204;
 const unauthorized = 401;
 const tooManyRequests = 429;
-const tooManyAttempts = { error: "Too many attempts; try again in a minute" };
+const tooManyAttempts = { error: "Too many attempts; try again in a minute." };
 const refusedSignIn = {
   code: "INVALID_EMAIL_OR_PASSWORD",
   message: "Invalid email or password",

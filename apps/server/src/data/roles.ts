@@ -14,7 +14,7 @@ import {
   users,
 } from "@fathom/db";
 import type { AccountRole, DataClasses } from "@fathom/shared";
-import { keptPermissions } from "@fathom/shared";
+import { keptPermissions, noSuch } from "@fathom/shared";
 import { and, asc, eq, isNull, notInArray } from "drizzle-orm";
 import { BadRequestError, ConflictError, NotFoundError } from "../errors.ts";
 import type { Transaction } from "./changes.ts";
@@ -72,7 +72,7 @@ export async function findRole(
     .select({ id: roleTable.id, name: roleTable.name })
     .from(roleTable)
     .where(eq(roleTable.id, roleId));
-  if (found === undefined) throw new BadRequestError("There is no such role.");
+  if (found === undefined) throw new BadRequestError(noSuch("role"));
   return found;
 }
 
@@ -92,7 +92,7 @@ export async function findStartingRole(
 }
 
 export const defaultRoleOutside =
-  "The default role must be one of the account's roles";
+  "The default role must be one of the account's roles.";
 
 // Gives an account its roles, in place of any it held, with one of them its default, which callers
 // check is among them. Each role must exist. Takes the database or a transaction.
@@ -264,7 +264,7 @@ export async function switchRole(
     const { roles } = await readRoles(transaction, userId);
     const role = roles.find(({ id }) => id === roleId);
     if (session === undefined || role === undefined) {
-      throw new NotFoundError("This account doesn't have that role");
+      throw new NotFoundError("This account doesn't have that role.");
     }
     if (session.activeRoleId === roleId) return;
     const previous = roles.find(({ id }) => id === session.activeRoleId);

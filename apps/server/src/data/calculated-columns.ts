@@ -153,11 +153,11 @@ export function refuseUnusableColumns(
       throw refusal(problem);
     }
   };
-  needs(calculation.start, "date", "Start needs to be a Date column");
+  needs(calculation.start, "date", "Start needs to be a Date column.");
   if ("add" in calculation) {
-    needs(calculation.add, "duration", "Add needs to be a Duration column");
+    needs(calculation.add, "duration", "Add needs to be a Duration column.");
   } else {
-    needs(calculation.end, "date", "End needs to be a Date column");
+    needs(calculation.end, "date", "End needs to be a Date column.");
   }
 }
 
@@ -201,7 +201,7 @@ function refuseUnusableTeamInputs(
     column === "estimateHours"
       ? own !== undefined && hasPlannedEffort(own)
       : addedOfType(state, column, table, (held) => held === "effort");
-  if (!effortOk) throw refusal("Effort needs to be an Effort column");
+  if (!effortOk) throw refusal("Effort needs to be an Effort column.");
   if (
     "team" in calculation &&
     "column" in calculation.team &&
@@ -213,7 +213,7 @@ function refuseUnusableTeamInputs(
     )
   ) {
     throw refusal(
-      "Team size needs to be a Number or Calculated team size column",
+      "Team size needs to be a Number or Calculated team size column.",
     );
   }
 }

@@ -160,7 +160,7 @@ describe("refuseUnusableLookup", () => {
     ["an added column of Feature teams, which have none", ids.team, ids.note],
   ])("refuses showing %s", (_which, via, shows) => {
     expect(refusalOf(via, shows)).toBe(
-      "Choose a column of the table it links to",
+      "Choose a column of the table it links to.",
     );
   });
 
@@ -169,7 +169,7 @@ describe("refuseUnusableLookup", () => {
     ["a Record column on another table", ids.featureSponsor],
   ])("refuses following %s", (_which, via) => {
     expect(refusalOf(via, "preferredName")).toBe(
-      "Choose a Record column on this table",
+      "Choose a Record column on this table.",
     );
   });
 
@@ -178,7 +178,7 @@ describe("refuseUnusableLookup", () => {
       refuseUnusableLookup(state, lookup(ids.mentor, ids.note), undefined, {
         has: (id) => id === ids.note,
       });
-    }).toThrow("Choose a column of the table it links to");
+    }).toThrow("Choose a column of the table it links to.");
   });
 
   it("checks nothing for a column that isn't a lookup", () => {
@@ -393,7 +393,7 @@ describe("a lookup or calculated column on a private page", () => {
     ["a Date column of People", ids.start],
   ])("refuses a calculated date working out from %s", (_, start) => {
     expect(refusalOfPage(added, twoWeeksAfter(start))).toBe(
-      "Start needs to be a Date column",
+      "Start needs to be a Date column.",
     );
   });
 
@@ -412,7 +412,7 @@ describe("a lookup or calculated column on a private page", () => {
     [
       "a plan's own Effort",
       endDateFrom(page.due, "estimateHours", { people: 2 }),
-      "Effort needs to be an Effort column",
+      "Effort needs to be an Effort column.",
     ],
     [
       "a plan's own Start cycle",
@@ -427,7 +427,7 @@ describe("a lookup or calculated column on a private page", () => {
     [
       "a Number column of People as its team",
       endDateFrom(page.due, page.estimate, { column: ids.headcount }),
-      "Team size needs to be a Number or Calculated team size column",
+      "Team size needs to be a Number or Calculated team size column.",
     ],
   ])("refuses an end date working from %s", (_, field, refusal) => {
     expect(refusalOfPage(added, field)).toBe(refusal);
@@ -455,7 +455,7 @@ describe("a lookup or calculated column on a private page", () => {
   it("refuses following a Record column that isn't on its page", () => {
     expect(
       refusalOfPage(added, pageLookup("preferredName"), { viaOnPage: false }),
-    ).toBe("Choose a Record column on this page");
+    ).toBe("Choose a Record column on this page.");
   });
 
   it.each([
@@ -464,7 +464,7 @@ describe("a lookup or calculated column on a private page", () => {
     ["a column a lookup can't show", ids.featureNote],
   ])("refuses showing %s", (_which, shows) => {
     expect(refusalOfPage(added, pageLookup(shows))).toBe(
-      "Choose a column of the table it links to",
+      "Choose a column of the table it links to.",
     );
   });
 
@@ -473,7 +473,7 @@ describe("a lookup or calculated column on a private page", () => {
       refusalOfPage(added, pageLookup(page.confidential, "confidential"), {
         permissions: withoutConfidential,
       }),
-    ).toBe("Choose a column of the table it links to");
+    ).toBe("Choose a column of the table it links to.");
   });
 
   it("refuses a looser class than the column it shows", () => {

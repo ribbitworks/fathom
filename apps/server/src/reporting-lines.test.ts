@@ -171,7 +171,7 @@ describe("a reporting line", () => {
 
     expect(response.statusCode, response.body).toBe(400);
     expect(response.json<{ error: string }>().error).toMatch(
-      /^Changes to manager cannot be made before /,
+      /^Changes to manager can't be made before /,
     );
   });
 

@@ -309,7 +309,7 @@ describe.each(tables)("columns on $table", ({ table, kind, keys, holder }) => {
 
       expect(response.statusCode).toBe(409);
       expect(errorOf(response)).toMatch(
-        / ha(s|ve) no .+, so it cannot be required yet$/u,
+        / ha(s|ve) no .+, so it can't be required yet\.$/u,
       );
     });
 
@@ -327,7 +327,7 @@ describe.each(tables)("columns on $table", ({ table, kind, keys, holder }) => {
           },
         );
 
-        expect(errorOf(response)).toMatch(/ columns can't link to records$/u);
+        expect(errorOf(response)).toMatch(/ columns can't link to records\.$/u);
       }
     });
 
@@ -345,7 +345,7 @@ describe.each(tables)("columns on $table", ({ table, kind, keys, holder }) => {
 
       expect(response.statusCode).toBe(409);
       expect(errorOf(response)).toBe(
-        `1 ${kind} has several choices for ${field.name}, so it cannot take only one yet`,
+        `1 ${kind} has several choices for ${field.name}, so it can't take only one yet.`,
       );
     });
   });

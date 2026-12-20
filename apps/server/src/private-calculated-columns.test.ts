@@ -101,7 +101,7 @@ describe("a calculated date on a private page", () => {
     // Then it is refused, naming what its start needs
     expect([added.statusCode, errorOf(added)]).toEqual([
       400,
-      "Start needs to be a Date column",
+      "Start needs to be a Date column.",
     ]);
   });
 
@@ -289,7 +289,7 @@ describe("undoing a change to a private page's calculated column", () => {
     // Then it is refused, naming what its start needs
     expect([undoing.statusCode, errorOf(undoing)]).toEqual([
       409,
-      "Start needs to be a Date column",
+      "Start needs to be a Date column.",
     ]);
   });
 
@@ -433,7 +433,7 @@ describe("a team size or end date on a private page", () => {
     // Then it is refused, naming what its effort needs
     expect([added.statusCode, errorOf(added)]).toEqual([
       400,
-      "Effort needs to be an Effort column",
+      "Effort needs to be an Effort column.",
     ]);
   });
 

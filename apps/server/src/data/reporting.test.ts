@@ -138,7 +138,7 @@ describe("the days a line can't start on", () => {
       { endDate: "2026-08-31" },
       "2026-09-01",
       true,
-      "Changes to this person cannot be made after Aug 31, 2026, their end date.",
+      "Changes to this person can't be made after Aug 31, 2026, their end date.",
     ],
     [
       "the day the person leaves",
@@ -168,17 +168,17 @@ describe("the lines refused before any manager is read", () => {
     [
       "a line before the person starts",
       { startDate: "2026-02-01", managerId: "c", managerFrom: "2026-01-15" },
-      "Changes to this person cannot be made before Feb 1, 2026, their start date.",
+      "Changes to this person can't be made before Feb 1, 2026, their start date.",
     ],
     [
       "a new manager before the line now in force",
       { managerId: "c", managerFrom: "2026-02-01" },
-      "Changes to manager cannot be made before Mar 1, 2026.",
+      "Changes to manager can't be made before Mar 1, 2026.",
     ],
     [
       "the line now in force moved to or before the one before it",
       { managerId: "b", managerFrom: "2026-01-01" },
-      "Changes to manager cannot be made before Jan 2, 2026.",
+      "Changes to manager can't be made before Jan 2, 2026.",
     ],
   ])("refuse %s", async (_, person, refused) => {
     await expect(

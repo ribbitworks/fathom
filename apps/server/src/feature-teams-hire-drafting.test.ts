@@ -286,7 +286,7 @@ describe("a planned hire as a team's lead, refused", () => {
     // Then the approval is refused, naming the month, not the target date
     expect(response.statusCode).toBe(400);
     expect(errorOf(response)).toMatch(
-      /^Fictional Moved Hire's day in the draft of .+ is now before Sep 2027, the month Fictional Moved Hire is expected; reject the draft so it can be changed$/,
+      /^Fictional Moved Hire's day in the draft of .+ is now before Sep 2027, the month Fictional Moved Hire is expected; reject the draft so it can be changed\.$/,
     );
   });
 

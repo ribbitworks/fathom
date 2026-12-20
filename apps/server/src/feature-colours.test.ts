@@ -84,7 +84,7 @@ describe("a feature's colour", () => {
     const response = await colour(feature.id, "grape");
     expect(response.statusCode).toBe(404);
     expect(errorOf(response)).toBe(
-      "Only an approved feature can have a colour",
+      "Only an approved feature can have a colour.",
     );
   });
 

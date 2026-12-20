@@ -264,7 +264,7 @@ describe("adding a hire", () => {
       expect(response.statusCode).toBe(409);
       expect(response.json()).toEqual({
         worded: true,
-        error: "Someone already has that ID",
+        error: "Someone already has that ID.",
         field: "employeeId",
       });
     }
@@ -296,8 +296,8 @@ describe("adding a hire", () => {
     expect(response.statusCode).toBe(409);
     expect(response.json()).toMatchObject({
       refusals: [
-        { row: 0, error: "Someone already has that ID", field: "employeeId" },
-        { row: 2, error: "Someone already has that ID", field: "employeeId" },
+        { row: 0, error: "Someone already has that ID.", field: "employeeId" },
+        { row: 2, error: "Someone already has that ID.", field: "employeeId" },
       ],
     });
     await draftHire({ requisition: free });

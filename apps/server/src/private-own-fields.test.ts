@@ -146,7 +146,7 @@ describe("a private change's own fields", () => {
 });
 
 describe("an Employee ID in a published draft", () => {
-  const taken = "Someone already has that ID";
+  const taken = "Someone already has that ID.";
   const addingWith = (who: User, employeeId: string) =>
     test.request(who.cookie, "POST", "/api/people", {
       people: [

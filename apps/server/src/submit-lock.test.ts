@@ -196,7 +196,7 @@ describe("Submit while another's draft waits", () => {
     await discard(bob);
   });
 
-  it("leaves a change to one record whole and private where the draft holds one of its values", async () => {
+  it("leaves a change to one record whole and private where the draft holds one of its values.", async () => {
     // Given Alice's waiting rename, and Bob's private rename and new employee ID for the person
     const person = await waitingRename();
     await saved(bob, "PATCH", `/api/people/${person}`, {
