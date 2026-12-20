@@ -32,7 +32,9 @@ describe("the mark of a new row being filled in", () => {
     });
     await userEvent.keyboard("Far too long a name{Tab}{Escape}");
     expect(
-      screen.getByText(", New, not saved yet: Name is too long."),
+      screen.getByText(
+        ", New, not saved yet: Name is too long. Use 10 characters or fewer.",
+      ),
     ).toBeDefined();
     act(() => {
       document.getElementById("cell-new-0-name")?.focus();

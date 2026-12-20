@@ -20,13 +20,13 @@ describe("a text column's value", () => {
     expect(textRefusal("Desk", "x".repeat(200))).toBeUndefined();
     expect(fitsTextColumn("x".repeat(200))).toBe(true);
     expect(textRefusal("Desk", "x".repeat(201))).toBe(
-      "Desk: use 200 characters or fewer",
+      "Desk is too long. Use 200 characters or fewer.",
     );
     expect(fitsTextColumn("x".repeat(201))).toBe(false);
   });
 
   it("is refused on several lines", () => {
-    expect(textRefusal("Desk", "North\nwing")).toBe("Desk: use one line");
+    expect(textRefusal("Desk", "North\nwing")).toBe("Desk: use one line.");
   });
 
   it("refuses characters that aren't plain text, as every plain text field does", () => {

@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The words of a refusal of a value of the wrong kind in a record's column, wherever the column is
-// edited: under a table's row, in a details panel or in a New form, as UI Conventions sets out.
+// Refusals' words, written once for the server and the screens: a value of the wrong kind in a
+// record's column, wherever the column is edited, as UI Conventions sets out, and others shown in
+// more than one place, such as sign-in's or a list's.
+
+import { capped } from "./caps.ts";
 
 export const daySample = "2026-10-31";
 export const monthSample = "2027-03";
@@ -28,6 +31,22 @@ export const nameTaken = (kind: string) => `Another ${kind} has that name.`;
 
 // Such as Description is too long.
 export const tooLong = (label: string) => `${label} is too long.`;
+
+// Such as Desk is too long. Use 200 characters or fewer.
+export const tooLongAt = (label: string, most: number) =>
+  `${tooLong(label)} Use ${capped(most)} characters or fewer.`;
+
+// Such as Desk: use one line.
+export const oneLineFor = (label: string) => `${label}: use one line.`;
+
+// Such as This person has no manager yet. Choose a manager, or leave Reporting since empty.
+export const noManagerYet = (reportingSince: string) =>
+  `This person has no manager yet. Choose a manager, or leave ${reportingSince} empty.`;
+
+export const duplicateChoice = nameTaken("choice");
+export const unknownTimeZone = "Fathom does not know that time zone.";
+export const tooManyAttempts =
+  "Too many attempts. Wait a minute, then try again.";
 
 // Such as Type a date for Start, such as 2026-10-31.
 export const typeFor = (noun: string, label: string, sample: string) =>

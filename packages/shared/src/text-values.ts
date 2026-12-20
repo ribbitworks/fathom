@@ -3,6 +3,7 @@
 // The values text columns hold: plain text with no formatting, on one line, and never empty.
 
 import { z } from "zod";
+import { oneLineFor, tooLongAt } from "./refusal-words.ts";
 import { isPlainText, plainTextNeeded } from "./text.ts";
 
 // The most characters a text column's value may hold.
@@ -26,11 +27,11 @@ export const fitsTextColumn = (text: string): boolean =>
 export function textRefusal(column: string, text: string): string | undefined {
   switch (textFault(text)) {
     case "lines":
-      return `${column}: use one line`;
+      return oneLineFor(column);
     case "hidden":
       return plainTextNeeded;
     case "length":
-      return `${column}: use ${textLimit.toLocaleString("en")} characters or fewer`;
+      return tooLongAt(column, textLimit);
     case undefined:
       return undefined;
   }
