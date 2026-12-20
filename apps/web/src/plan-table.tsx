@@ -249,28 +249,34 @@ export const savedKind = "saved";
 // What a record's draft changes, field by field, with each value as the table shows it, the value
 // before in the column's own words where it has them, such as a release renamed, which keeps its
 // identifier. A field whose value and words are the same either way, such as the next release where
-// its colour alone changed, says nothing, so is left out.
+// its colour alone changed, says nothing, so is left out. A record added names each value it is
+// added with but its name, which names the record already.
 export function draftFieldsOf<Rec extends GridRecord, Change>(
   columns: readonly Column<Rec, Change>[],
   record: Rec,
   draft: NonNullable<Rec["draft"]>,
 ): DraftField[] {
-  if (draft.action !== "changed") return [];
+  const adding = draft.action === "created";
+  if (draft.action !== "changed" && !adding) return [];
   const words = (column: Column<Rec, Change>, value: CellValue) =>
     cellKinds[column.kind].inDetail(column, value);
   return columns
-    .filter(({ key }) => draft.changed.includes(key))
+    .filter(
+      ({ key }) => draft.changed.includes(key) && !(adding && key === "name"),
+    )
     .flatMap((column) => {
       const before = column.live(draft);
       const after = column.value(record);
       const field = {
         field: column.label,
-        oldValue: column.liveWords?.(record) ?? words(column, before),
+        oldValue: adding
+          ? null
+          : (column.liveWords?.(record) ?? words(column, before)),
         newValue: words(column, after),
         ...column.changeMark?.(record, draft),
       };
       return sameValue(before, after) &&
-        sameValue(field.oldValue, field.newValue)
+        (adding || sameValue(field.oldValue, field.newValue))
         ? []
         : [{ key: column.key, field }];
     });
