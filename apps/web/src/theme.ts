@@ -160,14 +160,19 @@ export const theme = createTheme({
     // Every menu, popover and drop-down list stands out from the page by a darker edge and a clear
     // shadow; drop-down lists take it through Popover, while Menu passes its own classes to it. A
     // menu is held to the room left in the window, flipping and shifting as Mantine's do, and
-    // scrolls inside itself rather than running past the window's edge.
+    // scrolls inside itself rather than running past the window's edge. It opens with focus on its
+    // first item, highlighted, rather than on Mantine's empty placeholder, so the arrows move on
+    // from the item that shows it has focus.
     Menu: Menu.extend({
       classNames: {
         dropdown: [overlayClasses.dropdown, overlayClasses.menuDropdown].join(
           " ",
         ),
       },
-      defaultProps: { middlewares: heldToWindow },
+      defaultProps: {
+        middlewares: heldToWindow,
+        withInitialFocusPlaceholder: false,
+      },
     }),
     Input: Input.extend({
       classNames: { input: inputClasses.input },
