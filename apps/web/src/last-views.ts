@@ -150,14 +150,18 @@ export function useLastView(shown: Shown, keys?: TableKeys): void {
       namesNoView(shown) &&
       shown.table === firstTableOf(page));
   const key = JSON.stringify(requestFor(shown, keys));
-  // The view waiting to be kept, kept at once if the page is left first.
+  // The view waiting to be kept, kept at once if the page is left or reloaded first.
   const pending = useRef<() => void>(undefined);
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    const keepNow = () => {
       pending.current?.();
-    },
-    [],
-  );
+    };
+    window.addEventListener("pagehide", keepNow);
+    return () => {
+      window.removeEventListener("pagehide", keepNow);
+      keepNow();
+    };
+  }, []);
   useEffect(() => {
     pending.current = undefined;
     if (!isFetched) return;
@@ -172,9 +176,9 @@ export function useLastView(shown: Shown, keys?: TableKeys): void {
         [page]: request,
       }));
       // Keeping the view is a convenience, so a failure is left unsaid.
-      sendJson("PUT", `${lastViewsPath}/${page}`, request).catch(
-        () => undefined,
-      );
+      sendJson("PUT", `${lastViewsPath}/${page}`, request, {
+        outlivesPage: true,
+      }).catch(() => undefined);
     };
     pending.current = keep;
     const timer = setTimeout(keep, keptAfter);
