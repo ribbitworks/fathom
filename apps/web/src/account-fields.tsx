@@ -10,7 +10,7 @@ import {
 } from "@fathom/shared";
 import { Anchor, Checkbox, Group, Radio, Stack, Text } from "@mantine/core";
 import { Link } from "@tanstack/react-router";
-import type { Ref } from "react";
+import { useId } from "react";
 import { Controller, type useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { defaultAmong, inListedOrder, nameProblem } from "./accounts.ts";
@@ -32,20 +32,18 @@ export type AccountForm = z.infer<typeof accountFormSchema>;
 function RoleBox({
   role,
   refused,
-  inputRef,
-  marked,
+  invalid,
 }: {
   role: RoleSummary;
   refused: boolean;
-  inputRef: Ref<HTMLInputElement> | undefined;
-  // Marked as refused, as the first box of the roles' field when none is chosen, so focus goes to
-  // it with the field's other refused fields, in order.
-  marked: boolean;
+  // The field's refusal, such as no role chosen, given to its first box that can be ticked, so
+  // focus goes there in turn with the dialog's other refused fields, and the reason is read with it.
+  invalid: { describedBy: string } | undefined;
 }) {
   return (
     <Checkbox
-      ref={inputRef}
-      aria-invalid={marked}
+      aria-invalid={invalid !== undefined || undefined}
+      aria-describedby={invalid?.describedBy}
       value={role.id}
       label={role.name}
       description={refused ? lastAccountManagerWords : role.description}
@@ -97,6 +95,7 @@ export function RolesChoice({
   const picked = useWatch({ control: form.control, name: "roleIds" });
   const { errors } = form.formState;
   const firstChoosable = roles.find(({ id }) => refused?.has(id) !== true)?.id;
+  const roleErrorId = useId();
   return (
     <Stack gap="md">
       <Controller
@@ -115,6 +114,7 @@ export function RolesChoice({
               );
             }}
             error={errors.roleIds && roleProblem}
+            errorProps={{ id: roleErrorId }}
           >
             <Stack gap="sm" mt="xs">
               {roles.map((role) => (
@@ -122,10 +122,10 @@ export function RolesChoice({
                   key={role.id}
                   role={role}
                   refused={refused?.has(role.id) === true}
-                  // A refused Save focuses the first role that can be chosen.
-                  inputRef={role.id === firstChoosable ? field.ref : undefined}
-                  marked={
+                  invalid={
                     role.id === firstChoosable && errors.roleIds !== undefined
+                      ? { describedBy: roleErrorId }
+                      : undefined
                   }
                 />
               ))}

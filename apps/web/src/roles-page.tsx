@@ -34,12 +34,12 @@ import { useNavigate, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import type { z } from "zod";
+import { accountsQuery, nameProblem } from "./accounts.ts";
 import {
-  accountsQuery,
-  footFailure,
-  nameProblem,
-  refuseFieldsIn,
-} from "./accounts.ts";
+  fieldRefusals,
+  focusFirstRefused,
+  focusInOrder,
+} from "./field-refusals.ts";
 import { CountedField } from "./counted-field.tsx";
 import { Count, countRoom, countShown } from "./counted-input.tsx";
 import { DialogActions, useDialogState, AppDialog } from "./dialog-actions.tsx";
@@ -163,8 +163,10 @@ function RoleForm({
   const form = useForm<Details>({
     resolver: zodResolver(detailsSchema),
     defaultValues: opening,
+    ...focusInOrder,
   });
   const { errors } = form.formState;
+  const refusals = fieldRefusals(["name"], form.setError);
   const first = source?.permissions ?? [];
   const [granted, setGranted] = useState<Permission[]>([...first]);
   const changeGranted = (next: Permission[]) => {
@@ -210,7 +212,7 @@ function RoleForm({
     onSettled: () => {
       onBusy(false);
     },
-    onError: refuseFieldsIn(["name"], form.setError),
+    onError: refusals.refuse,
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: rolesQuery.queryKey });
       // The user's own permissions may have changed with a role they hold.
@@ -261,7 +263,7 @@ function RoleForm({
       }
     }
     saving.mutate(details);
-  });
+  }, focusFirstRefused);
 
   if (effects !== null) {
     return (
@@ -344,7 +346,7 @@ function RoleForm({
           <Summary first={first} granted={granted} dataClasses={dataClasses} />
         </SimpleGrid>
         <DialogActions
-          error={footFailure(saving.error, ["name"]) ?? previewing.error}
+          error={refusals.footFailure(saving.error) ?? previewing.error}
           pending={busy}
           label={dialog.kind === "edit" ? "Save" : "Create role"}
           onCancel={onCancel}
