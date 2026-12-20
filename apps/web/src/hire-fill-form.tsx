@@ -15,7 +15,12 @@ import {
   allOf,
   isDay,
 } from "@fathom/shared";
-import { Button, Group, SegmentedControl, Stack, Text } from "@mantine/core";
+import { Button, SegmentedControl, Stack, Text } from "@mantine/core";
+import {
+  FormActions,
+  type FormPress,
+  useFocusKeptWhileSaving,
+} from "./form-actions.tsx";
 import { NewFormEnter, useAfterUpdate } from "./new-form-enter.ts";
 import { cellKinds } from "./cell-kinds.tsx";
 import { ColouredName } from "./colour-swatch.tsx";
@@ -413,14 +418,22 @@ export function HireFillForm({
     });
   };
 
-  const fillOnEnter = useAfterUpdate<undefined>(fill);
+  const press = useAfterUpdate((chosen: FormPress) => {
+    if (chosen === "act") fill();
+    else onCancel();
+  });
+  const form = useFocusKeptWhileSaving<HTMLElement>(saving);
   return (
     <NewFormEnter
       value={() => {
-        fillOnEnter(undefined);
+        press("act");
       }}
     >
-      <section aria-labelledby="hire-fill-heading" inert={saving}>
+      <section
+        ref={form}
+        aria-labelledby="hire-fill-heading"
+        inert={saving}
+      >
         <Stack gap="md">
           <h3 className={classes.heading} id="hire-fill-heading">
             Fill planned hire
@@ -452,14 +465,7 @@ export function HireFillForm({
             )}
             <TakenOnRow column={leadsColumn} teams={takenOn} day={day} />
           </dl>
-          <Group justify="flex-end" gap="xs">
-            <Button variant="default" onClick={onCancel} disabled={saving}>
-              Cancel
-            </Button>
-            <Button onClick={fill} loading={saving}>
-              Fill
-            </Button>
-          </Group>
+          <FormActions action="Fill" saving={saving} press={press} />
         </Stack>
       </section>
     </NewFormEnter>
