@@ -156,7 +156,7 @@ It applies the components and typeface chosen in [ADR 0004](../adr/0004-ui-compo
 
 - **Hiding columns:** As [Hiding columns](../standards/ui-conventions/tables.md#tables) sets out, for every column but the one naming each record. Focus moves to the heading that takes its place.
 - **Frozen columns:** Freeze to here keeps that column and those before it on the left while the rest scroll sideways. Which columns are frozen is part of the view.
-  - **Edge:** A thin line, with a soft shadow while scrolled sideways; a fade at either edge shows more columns that way.
+  - **Edge:** A thin line down the header and rows alike, with a soft shadow while scrolled sideways; a fade at either edge shows more columns that way.
   - **Limit:** Frozen columns take at most half the table's width.
   - **Default:** The first column is frozen; any other choice shows in the Views menu.
 - **Metrics:** A Metrics button, at the right end of the [bar](../standards/ui-conventions/tables.md#tables), opens the Metrics panel. Metrics in a column's menu opens it broken down by that column.

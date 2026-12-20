@@ -34,7 +34,12 @@ describe("frozen columns after a move", () => {
 });
 
 describe("where frozen columns sit", () => {
-  const measured = { widths: [80, 120, 100, 100, 60], room: 1000, height: 0 };
+  const measured = {
+    widths: [80, 120, 100, 100, 60],
+    room: 1000,
+    height: 0,
+    head: 0,
+  };
 
   it("starts each header cell where the ones before it end, a live copy's after its column's", () => {
     const layout = frozenLayout(measured, [1, 2, 1, 1], 3);
@@ -68,14 +73,23 @@ describe("where frozen columns sit", () => {
   });
 
   it("freezes those asked for before the table is measured, no more than it has", () => {
-    const layout = frozenLayout({ widths: [], room: 0, height: 0 }, [1, 1], 5);
+    const layout = frozenLayout(
+      { widths: [], room: 0, height: 0, head: 0 },
+      [1, 1],
+      5,
+    );
     expect(layout.frozen).toBe(2);
     expect(layout.width).toBe(0);
   });
 });
 
 describe("how wide a frozen column may be made", () => {
-  const measured = { widths: [80, 120, 100, 100, 60], room: 1000, height: 0 };
+  const measured = {
+    widths: [80, 120, 100, 100, 60],
+    room: 1000,
+    height: 0,
+    head: 0,
+  };
   const headerCells = [1, 2, 1, 1];
   const layout = frozenLayout(measured, headerCells, 3);
 
@@ -87,7 +101,7 @@ describe("how wide a frozen column may be made", () => {
 
   it("does not limit a column not frozen, or any before the table is measured", () => {
     expect(widestFrozen(measured, headerCells, layout, 3)).toBe(Infinity);
-    const unmeasured = { widths: [], room: 0, height: 0 };
+    const unmeasured = { widths: [], room: 0, height: 0, head: 0 };
     expect(
       widestFrozen(
         unmeasured,
@@ -100,7 +114,12 @@ describe("how wide a frozen column may be made", () => {
 });
 
 describe("frozen columns while one is made wider", () => {
-  const measured = { widths: [80, 120, 100, 100, 60], room: 1000, height: 0 };
+  const measured = {
+    widths: [80, 120, 100, 100, 60],
+    room: 1000,
+    height: 0,
+    head: 0,
+  };
   const headerCells = [1, 2, 1, 1];
   const layout = frozenLayout(measured, headerCells, 3);
   const leftsOf = (widened: ReturnType<typeof frozenWidened>) => [
@@ -153,7 +172,7 @@ describe("sameEdges", () => {
 });
 
 describe("measures that draw a table alike", () => {
-  const measured = { widths: [100, 100], room: 1000, height: 50 };
+  const measured = { widths: [100, 100], room: 1000, height: 50, head: 36 };
 
   it("are alike when only the width differs and the same columns fit among the frozen", () => {
     expect(drawsAlike(measured, { ...measured, room: 420 })).toBe(true);
@@ -167,6 +186,10 @@ describe("measures that draw a table alike", () => {
     expect(
       drawsAlike({ ...measured, room: 420 }, { ...measured, room: 400 }),
     ).toBe(false);
+  });
+
+  it("differ when the header's height changes", () => {
+    expect(drawsAlike(measured, { ...measured, head: 44 })).toBe(false);
   });
 
   it("count a table not yet measured as fitting every column", () => {
