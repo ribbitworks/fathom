@@ -7,6 +7,7 @@ import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { formatDay, formatMonth } from "./day-formats.ts";
 import {
+  bodyOf,
   detailRow,
   positions,
   queryDetailRow,
@@ -205,14 +206,9 @@ describe("changing a planned hire's details", () => {
     await userEvent.clear(field);
     await userEvent.type(field, "Fictional Lead{Enter}");
     await waitFor(() => {
-      expect(
-        fetch.mock.calls
-          .filter(
-            ([url, init]) =>
-              url === "/api/planned-hires/h1" && init?.method === "PATCH",
-          )
-          .map(([, init]) => JSON.parse(init?.body as string) as unknown),
-      ).toEqual([{ name: "Fictional Lead" }]);
+      expect(bodyOf(fetch, "PATCH", "/api/planned-hires/h1")).toEqual([
+        { name: "Fictional Lead" },
+      ]);
     });
   });
 

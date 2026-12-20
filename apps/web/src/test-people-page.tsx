@@ -216,14 +216,6 @@ export function focusCell(row: string, key: string) {
   });
 }
 
-export function undone(fetch: ReturnType<typeof serverAnswers>): string[] {
-  return fetch.mock.calls
-    .filter(
-      ([url, init]) => url.startsWith("/api/undo/") && init?.method === "POST",
-    )
-    .map(([url]) => url.slice("/api/undo/".length));
-}
-
 export async function settle() {
   await act(async () => {
     await new Promise((resolve) => setTimeout(resolve, 20));

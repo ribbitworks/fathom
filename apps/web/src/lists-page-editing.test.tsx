@@ -12,6 +12,7 @@ import {
   renderApp,
   serverAnswers,
   undoWithKeys,
+  undone,
 } from "./test-support.tsx";
 import {
   viewer,
@@ -32,7 +33,6 @@ import {
   row,
   focusRow,
   entryName,
-  undone,
   undoLast,
   listsGrid,
 } from "./test-lists-page.tsx";

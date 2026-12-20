@@ -5,7 +5,7 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { bodyOf, recordDraft } from "./test-support.tsx";
+import { bodyOf, recordDraft, undone } from "./test-support.tsx";
 import {
   choice,
   locations,
@@ -18,7 +18,6 @@ import {
   panel,
   row,
   focusRow,
-  undone,
   undoLast,
 } from "./test-lists-page.tsx";
 import { refusal } from "./test-refusal.ts";
