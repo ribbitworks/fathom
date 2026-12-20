@@ -59,8 +59,7 @@ export function ColourMenu({
       colour,
     }: {
       colour: PaletteColour | null;
-      // None when this is the undoing.
-      undoing?: { previous: PaletteColour | null; made: number };
+      undoable?: { previous: PaletteColour | null; change: number };
     }) => save(colour),
     onError: (error) => {
       notifyFailure(
@@ -70,8 +69,8 @@ export function ColourMenu({
         ),
       );
     },
-    onSuccess: (_, { colour, undoing }) => {
-      if (undoing === undefined) return;
+    onSuccess: (_, { colour, undoable }) => {
+      if (undoable === undefined) return;
       const shown = colour ?? inheritedShown;
       const done =
         shown !== null
@@ -79,14 +78,14 @@ export function ColourMenu({
           : `${name} no longer has a colour.`;
       const run = () => {
         changeMade();
-        change.mutate({ colour: undoing.previous });
+        change.mutate({ colour: undoable.previous });
       };
       // A change made since has its own Undo, so this one only says what was done.
-      if (!isLatestChange(undoing.made)) {
+      if (!isLatestChange(undoable.change)) {
         notifySuccess(done);
         return;
       }
-      offerUndo({ run, change: undoing.made });
+      offerUndo({ run, change: undoable.change });
       notifyUndoable(done, run);
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey: refreshes }),
@@ -95,7 +94,7 @@ export function ColourMenu({
     if (colour === current) return;
     change.mutate({
       colour,
-      undoing: { previous: current, made: changeMade() },
+      undoable: { previous: current, change: changeMade() },
     });
   };
   const ticked = (colour: PaletteColour | null) =>

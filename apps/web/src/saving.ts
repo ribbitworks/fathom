@@ -18,7 +18,6 @@ import {
   refusalOf,
   sendJsonFor,
 } from "./api.ts";
-import { useSteady } from "./steady.ts";
 import { focusSoon } from "./focus.ts";
 import {
   changeMade,
@@ -29,6 +28,7 @@ import {
   notifyUndoable,
 } from "./notices.tsx";
 import { changesOf } from "./saves-settled.ts";
+import { useSteady } from "./steady.ts";
 import { unpublishedQuery } from "./unpublished-read.ts";
 import { savedSchema, type RowsTouched } from "@fathom/shared";
 
@@ -128,7 +128,7 @@ export function isUndo(event: KeyboardEvent): boolean {
 
 // A change's undo, with the change's count, as changeMade gave it. It declines where what it would
 // undo has changed since, leaving the keys to do what they would.
-export interface LatestUndo {
+interface LatestUndo {
   run: () => void;
   change: number;
   declines?: () => boolean;
@@ -137,11 +137,17 @@ export interface LatestUndo {
 interface OfferedUndo {
   undo: LatestUndo;
   blocked: () => boolean;
+  path: string;
 }
 
 // The latest change's undo, kept for the page rather than for what made it, such as a menu, which
 // may close before the keys are pressed. Only the latest change can be undone, so one is enough.
 let offered: OfferedUndo | undefined;
+
+// Forgets the undo offered, as tests do between them, since they share one page.
+export function forgetUndo() {
+  offered = undefined;
+}
 let listening = false;
 
 function onUndoKeys(event: KeyboardEvent) {
@@ -149,6 +155,7 @@ function onUndoKeys(event: KeyboardEvent) {
   if (
     offer === undefined ||
     offer.blocked() ||
+    offer.path !== location.pathname ||
     !isUndo(event) ||
     !isLatestChange(offer.undo.change)
   ) {
@@ -160,9 +167,10 @@ function onUndoKeys(event: KeyboardEvent) {
   offer.undo.run();
 }
 
-// Undoes a change by Cmd+Z or Ctrl+Z from anywhere on the page, while no change has been made since,
-// here or elsewhere, and nothing blocks it, as a dialog over the page does. Gives back a withdrawal
-// of the offer, for what made it to call once it no longer applies.
+// Undoes a change by Cmd+Z or Ctrl+Z from anywhere on the page it was made on, while no change has
+// been made since, here or elsewhere, and nothing blocks it, as a dialog over the page does. An
+// older change's, answered late, is not offered, so it never takes a newer one's place. Gives back
+// a withdrawal of the offer, for what made it to call once it no longer applies.
 export function offerUndo(
   undo: LatestUndo,
   blocked: () => boolean = () => false,
@@ -171,7 +179,8 @@ export function offerUndo(
     document.addEventListener("keydown", onUndoKeys);
     listening = true;
   }
-  const offer = { undo, blocked };
+  if (!isLatestChange(undo.change)) return () => undefined;
+  const offer = { undo, blocked, path: location.pathname };
   offered = offer;
   return () => {
     if (offered === offer) offered = undefined;
@@ -179,7 +188,7 @@ export function offerUndo(
 }
 
 // Offers a change's undo while the component offering it is shown.
-export function useUndoKeys(undo: LatestUndo | undefined, blocked = false) {
+function useUndoKeys(undo: LatestUndo | undefined, blocked = false) {
   const isBlocked = useSteady(() => blocked);
   useEffect(
     () => (undo === undefined ? undefined : offerUndo(undo, isBlocked)),

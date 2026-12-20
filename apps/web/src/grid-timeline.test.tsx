@@ -404,4 +404,26 @@ describe("Undo once the table is gone", () => {
       expect(screen.queryByText("Added Gadget a to the timeline.")).toBeNull();
     });
   });
+
+  it("puts back no row taken off by the keyboard's undo, which would set the view of a table no longer there", async () => {
+    // Given a row taken off the timeline
+    renderTimeline({
+      shows: true,
+      initial: { ...emptyView, onTimeline: ["a.0", "b.1"] },
+    });
+    await userEvent.click(
+      screen.getByRole("button", { name: "Actions for Gadget a" }),
+    );
+    await userEvent.click(
+      await screen.findByRole("menuitem", { name: "Remove from timeline" }),
+    );
+
+    // When the table goes, then the keyboard's undo is pressed
+    await userEvent.click(screen.getByRole("button", { name: "Leave" }));
+    await userEvent.click(document.body);
+    await userEvent.keyboard("{Control>}z{/Control}");
+
+    // Then the view is left as it was
+    expect(onTimeline()).toBe("b.1");
+  });
 });

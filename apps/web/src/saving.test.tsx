@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Tests for saving changes on a page: that only the latest change made offers Undo, even when an
-// earlier one finishes saving after a later one was made, and which fields leave Cmd+Z to their own
-// undo.
+// earlier one finishes saving after a later one was made, which fields leave Cmd+Z to their own
+// undo, and which page an undo offered by the keys belongs to.
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react";
@@ -15,7 +15,7 @@ import {
   notifySuccess,
   notifyUndoable,
 } from "./notices.tsx";
-import { isUndo, useSaving } from "./saving.ts";
+import { isUndo, offerUndo, useSaving } from "./saving.ts";
 
 // Semgrep can't parse typeof import() as a type argument.
 type Notices = typeof import("./notices.tsx");
@@ -387,5 +387,45 @@ describe("Cmd+Z", () => {
     ],
   ])("in %s undoes %s", (_name, undone, element) => {
     expect(undoesFrom(element)).toBe(undone === "the saved change");
+  });
+});
+
+const pressUndo = () => {
+  document.dispatchEvent(
+    new KeyboardEvent("keydown", { key: "z", ctrlKey: true }),
+  );
+};
+
+describe("an undo offered for Cmd+Z", () => {
+  it("keeps a newer change's place though an older change's is offered after it", () => {
+    // Given a change and a newer one, whose undo is offered first
+    const older = changeMade();
+    const newer = changeMade();
+    const undoesOlder = vi.fn();
+    const undoesNewer = vi.fn();
+    offerUndo({ run: undoesNewer, change: newer });
+
+    // When the older change's undo is offered late, then the keys pressed
+    offerUndo({ run: undoesOlder, change: older });
+    pressUndo();
+
+    // Then the newer change is undone
+    expect(undoesNewer).toHaveBeenCalledOnce();
+    expect(undoesOlder).not.toHaveBeenCalled();
+  });
+
+  it("undoes nothing once the page has changed", () => {
+    // Given a change's undo offered on one page
+    const undoes = vi.fn();
+    const path = location.pathname;
+    offerUndo({ run: undoes, change: changeMade() });
+
+    // When the keys are pressed on another
+    history.pushState(null, "", "/elsewhere");
+    pressUndo();
+    history.pushState(null, "", path);
+
+    // Then nothing is undone
+    expect(undoes).not.toHaveBeenCalled();
   });
 });

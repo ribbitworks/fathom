@@ -57,6 +57,8 @@ afterEach(async () => {
   // Notifications are kept outside the page, so each test starts without any.
   notifications.clean();
   notifications.cleanQueue();
+  // Imported here, so a test file's mocks of what it uses still apply.
+  (await import("./saving.ts")).forgetUndo();
   // Some components tidy up on a timer once removed, such as drag and drop's announcer, which would
   // otherwise fire after a file's last test, once the simulated browser is gone.
   await new Promise((resolve) => realSetTimeout(resolve, 0));
