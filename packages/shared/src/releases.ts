@@ -3,6 +3,7 @@
 // Release streams, their cycle patterns and their releases, with their drafts.
 
 import { z } from "zod";
+import { namesTooLong } from "./refusal-words.ts";
 import type { Permission } from "./access.ts";
 import {
   type Cycle,
@@ -167,7 +168,7 @@ export const cyclePatternRequestSchema = z
     startsOn: day,
     length: z.number().int().min(1),
     unit: cycleUnitSchema,
-    naming: plainName(releaseLengths.naming),
+    naming: plainName(releaseLengths.naming, "Names are too long."),
   })
   .refine(
     ({ length, unit }) => length <= longestCycleIn(unit),
