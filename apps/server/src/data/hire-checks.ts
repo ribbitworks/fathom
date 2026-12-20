@@ -222,7 +222,8 @@ function reachesItself(
   return false;
 }
 
-// Refuses approving managers that, now applied, make a planned hire report to itself, naming it.
+// Refuses managers that, now applied by approving or undoing, make a planned hire report to itself,
+// naming it.
 export async function refuseHireLoopsLive(
   transaction: Transaction,
   ids: readonly string[],
@@ -235,7 +236,7 @@ export async function refuseHireLoopsLive(
     .select()
     .from(plannedHires)
     .where(eq(plannedHires.id, looping));
-  // The hire was just approved, so it is live.
+  // The hire was just approved or put back, so it is live.
   const hire = recordedHire(row as HireRow);
   throw new ConflictError(
     `${await nameWithPosition(transaction, hire, seesPositions)} would end up reporting to itself`,
@@ -270,6 +271,26 @@ export async function hiresAmong(
     }
   }
   return found;
+}
+
+export interface ManagerColumns {
+  managerId: string | null;
+  managerHireId: string | null;
+}
+
+// The columns that hold a hire's manager, of those given: a person's, or a planned hire's.
+export async function managerColumnsAmong(
+  reader: Reader,
+  managerIds: readonly unknown[],
+): Promise<(managerId: string | null) => ManagerColumns> {
+  const managingHires = await hiresAmong(
+    reader,
+    managerIds.filter((managerId) => typeof managerId === "string"),
+  );
+  return (managerId) =>
+    managerId !== null && managingHires.has(managerId)
+      ? { managerId: null, managerHireId: managerId }
+      : { managerId, managerHireId: null };
 }
 
 // Refuses naming as a manager a planned hire that a fill, in any draft, is filling.
