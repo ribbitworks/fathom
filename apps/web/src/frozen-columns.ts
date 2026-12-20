@@ -18,7 +18,7 @@ import {
 export const frozenByDefault = 1;
 
 // The most of the table's visible width the frozen columns may take, so the rest can still scroll.
-const frozenShare = 0.5;
+export const frozenShare = 0.5;
 
 export function frozenAfterMove(
   frozen: number,
