@@ -17,7 +17,7 @@ import { timelineChangeSchema } from "./timeline.ts";
 import { columnTableSchema } from "./column-tables.ts";
 import { draftActionSchema, draftShape, sharedDraftOf } from "./drafts.ts";
 import { hiddenRowsShape } from "./hidden-rows.ts";
-import { isPlainText, plainTextNeeded } from "./text.ts";
+import { plainName } from "./text.ts";
 import {
   changedColumnValues,
   requestedColumnValues,
@@ -569,7 +569,7 @@ export const newListNameField = "newList.name";
 // A General list drafted with the column that draws on it, and its choices, in order, approved with
 // the column; offered only on the plan's tables, whose editors don't make lists on Lists.
 export const newListSchema = z.object({
-  name: z.string().trim().min(1).max(listLengths.name),
+  name: plainName(listLengths.name),
   choices: z
     .array(choiceRequestSchema.pick({ label: true, description: true }))
     .min(1)
@@ -592,14 +592,7 @@ const lookupShowsLength = 64;
 
 export const fieldRequestSchema = z
   .object({
-    // Plain, as a role's name is, so no hidden character turns the words after it round wherever
-    // the column is named.
-    name: z
-      .string()
-      .trim()
-      .min(1)
-      .max(personLengths.column)
-      .refine(isPlainText, plainTextNeeded),
+    name: plainName(personLengths.column),
     type: fieldTypeSchema.default("choice"),
     listId: z.uuid().optional(),
     newList: newListSchema.optional(),

@@ -148,13 +148,13 @@ Percentages are whole.
 ## Release Entities
 
 - **Schedule:** `ReleaseStream` in the code. It groups its cycles and releases, and Fathom starts with none.
-  - **Fields:** a name, its place in the order of schedules, whether it is retired, and, for a schedule that ends, its last day, which cuts its last cycle short.
+  - **Fields:** a name, plain text, its place in the order of schedules, whether it is retired, and, for a schedule that ends, its last day, which cuts its last cycle short.
   - **Its cycles:** worked out whenever they are read, never stored, two years ahead of today, or to its last day, or as far as a release or feature on them reaches.
   - **Not modelled:** what a release is for, such as a patch, is up to the organization. Gaps between cycles, such as freezes, are not modelled.
   - **Ending:** a schedule's last day may move later freely, and earlier only while no release includes, and no feature targets, a cycle that would start after it, and never before its first cycle starts. Once the day has passed, the schedule is Ended, but not retired, since its releases and features are still worth seeing.
   - **Retired:** a retired schedule's cycles take no new features: a feature's draft onto one is refused unless the feature's live record already targets a cycle of that schedule, so a feature already there keeps its place and moves with its cycle.
 - **Cycle pattern:** A schedule's cycle length, in weeks or months, and its naming pattern, from a given date until the schedule's next pattern starts. A schedule has one or more, so a change of length leaves the cycles made before it as they are.
-  - **Naming:** a naming pattern numbers cycles within the year they end in, or counts them from the schedule's first cycle without restarting, as in Sprint 1, 2, 3.
+  - **Naming:** a naming pattern, plain text, numbers cycles within the year they end in, or counts them from the schedule's first cycle without restarting, as in Sprint 1, 2, 3.
   - **One cycle's length:** changing it, the person chooses whether the cycles after it move by the same amount or the next cycle keeps its end date. Fathom writes the patterns that give that result.
   - **What moves:** releases on cycles that move, and features targeting them, move with them. A release's Ships on date stays as set, and a change that would put the release's first cycle after it is refused.
   - **Its drafts:** the new patterns and the moved releases and features are drafts approved, rejected and discarded only together. Only someone who may change cycles can discard them.
@@ -163,7 +163,7 @@ Percentages are whole.
   - **Releases:** it is in at most one release. One in no release is not released yet, with no separate candidate state.
   - **Not stored:** cycles are worked out from the patterns rather than stored, so a cycle is known by its schedule and start date, as [ADR 0010](../adr/0010-cycles-from-patterns.md) sets out.
   - **Months:** a month in more than one cycle counts toward each in proportion to its days in it, for allocations, capacity and demand alone.
-- **Release:** A named delivery in one schedule, its name unique within the schedule, which includes one or more of its cycles, consecutive in the schedule.
+- **Release:** A named delivery in one schedule, its name plain text and unique within the schedule, which includes one or more of its cycles, consecutive in the schedule.
   - **Date and contents:** its date is its Ships on date, the end of its last cycle unless set earlier or later. Its contents are the features that target those cycles.
   - **Colour:** it can have a colour from the palette, chosen by whoever makes or changes it, never given automatically, and drafted and approved with the release. One with none has the default colour.
   - **Note:** it can have a note, as a Note column holds.
@@ -331,7 +331,7 @@ How custom fields and tables are stored is proposed in [ADR 0005](../adr/0005-fl
   - **On People:** planned hires have every field too, as [Planned Hires](#planned-hires) sets out.
   - **Changing:** its type is fixed once it is added. It can be made required only once every record has a value, and single-choice only once none has several. Its list cannot change while it has values.
 - **Column order:** A table's own order of its columns, built-in and custom alike, which every view starts from. A view may hold an order of its own.
-- **Saved view:** A table's view saved under a name, with the table it belongs to, one of a fixed set or a [private page's](#private-pages), the user who saved it, and whether it is personal to them or shared.
+- **Saved view:** A table's view saved under a name, plain text, with the table it belongs to, one of a fixed set or a [private page's](#private-pages), the user who saved it, and whether it is personal to them or shared.
   - **What it holds:** the table's search, filters, sort, what its Draft menu shows, the columns its metrics break down by and the one they add up (or Nothing), kept with or without a breakdown, its grouping, the columns it hides, and its page's own choices, such as the schedule the Features Board shows. On People and the Org chart it may also keep the day it opens on, and on Capacity's People and Features the month, as its first day.
   - **Name:** unique, ignoring letter case, among each user's personal views on the table, and among the table's shared views the saver sees.
   - **Sensitivity:** that of the most sensitive column it filters, sorts, breaks down, adds up, or groups by, and of the data its grouping needs. A People view may also filter on drafts, which is General, since each user is sent only the drafts they may see.
@@ -373,10 +373,10 @@ How custom fields and tables are stored is proposed in [ADR 0005](../adr/0005-fl
 
 ### Lists
 
-- **List:** A list of choices, with a name, up to 40 characters and unique, an optional description, the class of the values chosen from it, General unless set otherwise, and whether it is retired.
+- **List:** A list of choices, with a name, plain text up to 40 characters and unique, an optional description, the class of the values chosen from it, General unless set otherwise, and whether it is retired.
   - **Who defines them:** most are defined by people. The [built-in lists](#built-in-lists) are drawn on by built-in columns and cannot be removed or retired. A fresh Fathom starts with only the built-in lists.
   - **Columns:** columns elsewhere draw on lists. The column, not the list, says whether one choice or several are picked, whether a value is required, and what it is called.
-- **Choice:** One entry in a list, with a name, up to 60 characters and unique within its list, an optional description, its place in the list's order, and whether it is retired.
+- **Choice:** One entry in a list, with a name, plain text up to 60 characters and unique within its list, an optional description, its place in the list's order, and whether it is retired.
   - **Meaning:** in a list with meanings, the meaning it is tied to.
   - **Weight:** in the list of feature sizes, how many of the size S it counts as.
 - **Retiring and removing:** choices and lists are retired and restored. Only choices and lists nothing uses are removed. A list cannot be retired or removed while a column uses it.
@@ -414,7 +414,7 @@ erDiagram
   RANDOM_KEY |o--|| PRIVATE_ROW : names
 ```
 
-- **Private page:** A page under its maker's Mine, with its maker, a name unique among their pages ignoring letter case, its place in their order, and its first column.
+- **Private page:** A page under its maker's Mine, with its maker, a name, plain text and unique among their pages ignoring letter case, its place in their order, and its first column.
   - **Its columns:** [field definitions](#tables-and-columns) on the private table, each naming its page, with every field type's settings and class. A column's name is unique within its page, ignoring letter case, and is never Key or Actions, the names of the column of row keys and of the hidden column of row menus. A column has no record key.
   - **First column:** always first and always required, since its value names each row.
   - **Removing:** removes its columns, rows and values with it.

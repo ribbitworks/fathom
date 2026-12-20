@@ -19,6 +19,7 @@ import { valuedRecordShape } from "./features.ts";
 import { paletteColourSchema } from "./palette.ts";
 import { unseenKeyKinds } from "./record-keys.ts";
 import { planColumnsSchema } from "./projects.ts";
+import { plainName } from "./text.ts";
 
 export const releaseLengths = {
   name: 40,
@@ -138,7 +139,7 @@ export const releaseStreamsSchema = z.object({
 export type ReleaseStreams = z.infer<typeof releaseStreamsSchema>;
 
 export const releaseStreamRequestSchema = z.object({
-  name: z.string().trim().min(1).max(releaseLengths.name),
+  name: plainName(releaseLengths.name),
 });
 
 export type ReleaseStreamRequest = z.infer<typeof releaseStreamRequestSchema>;
@@ -164,7 +165,7 @@ export const cyclePatternRequestSchema = z
     startsOn: day,
     length: z.number().int().min(1),
     unit: cycleUnitSchema,
-    naming: z.string().trim().min(1).max(releaseLengths.naming),
+    naming: plainName(releaseLengths.naming),
   })
   .refine(
     ({ length, unit }) => length <= longestCycleIn(unit),
@@ -175,7 +176,7 @@ export type CyclePatternRequest = z.infer<typeof cyclePatternRequestSchema>;
 
 export const releaseRequestSchema = z
   .object({
-    name: z.string().trim().min(1).max(releaseLengths.name),
+    name: plainName(releaseLengths.name),
     firstCycle: day,
     lastCycle: day,
     shipsOn: day.nullable().default(null),
