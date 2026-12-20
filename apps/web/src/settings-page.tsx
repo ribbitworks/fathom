@@ -23,6 +23,7 @@ import { useRouter } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { sendJsonFor } from "./api.ts";
 import { Problem } from "./named-words.tsx";
+import { dayWithTime } from "./day-formats.ts";
 import { notifySuccess } from "./notices.tsx";
 import { PageHeader } from "./page-header.tsx";
 import { PasswordSettingsPanel } from "./password-settings.tsx";
@@ -37,15 +38,20 @@ const changeTimeZone = (request: TimeZoneRequest) =>
 // The day and time in a time zone, by the reader's own clock, 12-hour or 24-hour as their language
 // settings have it.
 const timeIn = (timeZone: string, moment: Date) =>
-  new Intl.DateTimeFormat(undefined, {
-    timeZone,
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  }).format(moment);
+  dayWithTime(
+    new Intl.DateTimeFormat(undefined, {
+      timeZone,
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    }).format(moment),
+    new Intl.DateTimeFormat(undefined, {
+      timeZone,
+      hour: "numeric",
+      minute: "2-digit",
+    }).format(moment),
+  );
 
 // Now, kept to the minute while the page is open.
 function useNow(): Date {
