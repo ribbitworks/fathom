@@ -29,7 +29,7 @@ import type {
   RecordTable,
   ShownRows,
 } from "./record-table.ts";
-import { isUndo } from "./saving.ts";
+import { offerUndo } from "./saving.ts";
 import { useSteady } from "./steady.ts";
 import type { ChangeView } from "./table-view-changes.ts";
 import {
@@ -146,12 +146,6 @@ export interface GridTimeline<Rec extends GridRecord> {
 
 // The row taken off last, put back by Cmd+Z or Ctrl+Z while that is still the latest change made on
 // the page and the timeline is as the removal left it, as the page's other changes are undone.
-interface LastRemoval {
-  removed: RemovedRow;
-  change: number;
-  left: string;
-}
-
 // The rows on the timeline, as one string, to tell whether they have changed.
 const rowsOn = (view: View) => (view.onTimeline ?? []).join(" ");
 
@@ -185,35 +179,11 @@ export function useGridTimeline<Rec extends GridRecord, Change, Request>({
   leavesOut: boolean;
 }): GridTimeline<Rec> {
   const viewNow = useViewNow(view);
-  const lastRemoval = useRef<LastRemoval>(undefined);
   const onOffered = timeline?.onOffered;
   useLayoutEffect(() => {
     onOffered?.(offers);
   }, [onOffered, offers]);
   const shows = offers && timeline?.shows === true;
-  useEffect(() => {
-    if (!shows) return;
-    const onKey = (event: KeyboardEvent) => {
-      const last = lastRemoval.current;
-      if (
-        last === undefined ||
-        !isLatestChange(last.change) ||
-        !isUndo(event)
-      ) {
-        return;
-      }
-      lastRemoval.current = undefined;
-      // Since removed, the view may have changed otherwise, such as by Clear view or another saved
-      // view, which the row is not put back into.
-      if (rowsOn(viewNow.current) !== last.left) return;
-      event.preventDefault();
-      onView(viewRestoring(viewNow.current, last.removed));
-    };
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [shows, onView, viewNow]);
   // The record a row on the timeline is, always one of the table's, since only they are drawn: an
   // early return for none could never run.
   const withRecord = (id: string, act: (record: Rec) => void) => {
@@ -222,16 +192,25 @@ export function useGridTimeline<Rec extends GridRecord, Change, Request>({
   const onShowDetails = useSteady((id: string) => {
     withRecord(id, (record) => table.showDetails?.(record));
   });
+  const hidden = useSteady(() => !shows);
   const onRemove = useSteady((id: string) => {
     withRecord(id, (record) => {
       const off = viewWithoutRow(viewNow.current, record, table);
       // A row drawn is on the timeline, so it is always taken off.
       const removed = off.removed as RemovedRow;
-      lastRemoval.current = {
-        removed,
-        change: changeMade(),
-        left: rowsOn(off.view),
-      };
+      const left = rowsOn(off.view);
+      offerUndo(
+        {
+          change: changeMade(),
+          // Since removed, the view may have changed otherwise, such as by Clear view or another saved
+          // view, which the row is not put back into.
+          declines: () => rowsOn(viewNow.current) !== left,
+          run: () => {
+            onView(viewRestoring(viewNow.current, removed));
+          },
+        },
+        hidden,
+      );
       onView(off.view);
     });
   });

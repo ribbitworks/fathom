@@ -7,6 +7,7 @@
 import { screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { changeMade } from "./notices.tsx";
 import { featureDraft, squareIn } from "./test-support.tsx";
 import {
   activity,
@@ -114,8 +115,9 @@ describe("a feature's colour in its details", () => {
     });
   });
 
-  it("is undone by Cmd+Z, as other changes saved at once are", async () => {
-    const { fetch } = await openFeature({ features: [onTeam] }, true);
+  // A colour chosen in a feature's details, saved.
+  const grapeChosen = async () => {
+    const opened = await openFeature({ features: [onTeam] }, true);
     await userEvent.click(
       await within(sidePanel()).findByRole("button", { name: "Change Colour" }),
     );
@@ -123,13 +125,74 @@ describe("a feature's colour in its details", () => {
       await screen.findByRole("menuitem", { name: "Grape" }),
     );
     await screen.findByText("Fictional First now has the colour Grape.");
-    await userEvent.keyboard("{Meta>}z{/Meta}");
+    return opened;
+  };
+
+  const undoneWith = async (
+    fetch: Awaited<ReturnType<typeof openFeature>>["fetch"],
+  ) => {
     await vi.waitFor(() => {
       expect(sent(fetch, `PUT /api/features/${first.id}/colour`)).toEqual([
         { colour: "grape" },
         { colour: null },
       ]);
     });
+  };
+
+  it("is undone by Cmd+Z, as other changes saved at once are", async () => {
+    // Given a colour chosen
+    const { fetch } = await grapeChosen();
+
+    // When Cmd+Z is pressed
+    await userEvent.keyboard("{Meta>}z{/Meta}");
+
+    // Then the colour before is put back
+    await undoneWith(fetch);
+  });
+
+  it("is undone by Cmd+Z once its details have closed", async () => {
+    // Given a colour chosen, then the feature's details closed
+    const { fetch } = await grapeChosen();
+    await userEvent.click(
+      within(sidePanel()).getByRole("button", { name: "Close details" }),
+    );
+
+    // When Cmd+Z is pressed
+    await userEvent.keyboard("{Meta>}z{/Meta}");
+
+    // Then the colour before is put back
+    await undoneWith(fetch);
+  });
+
+  it("only says it was chosen, offering no Undo, once a change is made while it saves", async () => {
+    // Given a colour's save the server has yet to answer
+    let answer: (response: Response) => void = () => undefined;
+    await openPage(
+      `/features?open=${first.id}`,
+      featurePlan({ canColourFeatures: true, features: [onTeam] }),
+      {
+        ...answers,
+        [`PUT /api/features/${first.id}/colour`]: () =>
+          new Promise<Response>((resolve) => {
+            answer = resolve;
+          }),
+      },
+      featureEditor,
+    );
+    await userEvent.click(
+      await within(sidePanel()).findByRole("button", { name: "Change Colour" }),
+    );
+    await userEvent.click(
+      await screen.findByRole("menuitem", { name: "Grape" }),
+    );
+
+    // When another change is made, then the save is answered
+    changeMade();
+    answer(new Response(null, { status: 204 }));
+
+    // Then the notification only says what was done
+    await screen.findByText("Fictional First now has the colour Grape.");
+    expect(screen.queryByRole("button", { name: "Undo" })).toBeNull();
   });
 
   it("goes back to its team's", async () => {

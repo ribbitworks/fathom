@@ -73,7 +73,7 @@ You can choose a team's colour once its name is approved, on today's chart:
 1. Select the small square of colour before the team's name.
 1. Choose a colour.
 
-The colour changes straight away, for everyone, with no draft, and a notification offers **Undo**. If your role changes people, you can also rename a team, or choose its colour, from **Teams**, which lists the reporting teams.
+The colour changes straight away, for everyone, with no draft. To take it back, select **Undo** in the notification, or press Cmd+Z on a Mac or Ctrl+Z elsewhere. If your role changes people, you can also rename a team, or choose its colour, from **Teams**, which lists the reporting teams.
 
 You're done when the card shows the new name with a hollow violet dot, or the new colour.
 
@@ -142,4 +142,4 @@ You're done when the chart shows the day you chose.
 
 ## Where Changes Go
 
-A team's colour, for a reporting team or a feature team, is the one change here that isn't a draft. It changes straight away for everyone, and a notification offers **Undo**.
+A team's colour, for a reporting team or a feature team, is the one change here that isn't a draft. It changes straight away for everyone, and you take it back with **Undo** in the notification, or Cmd+Z on a Mac or Ctrl+Z elsewhere.

@@ -166,7 +166,11 @@ export function useLastView(shown: Shown, keys?: TableKeys): void {
     pending.current = undefined;
     if (!isFetched) return;
     if (unchanged) return;
+    let kept = false;
+    // Once at most, since a page the browser keeps whole as it is left runs on when it comes back.
     const keep = () => {
+      if (kept) return;
+      kept = true;
       pending.current = undefined;
       // A view the server would refuse, such as one with too long a search, is not kept.
       const request = lastViewRequestSchema.safeParse(JSON.parse(key)).data;
