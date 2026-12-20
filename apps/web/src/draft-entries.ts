@@ -35,6 +35,7 @@ import {
   describeField,
   describeValue,
   setBackPhrase,
+  valueText,
 } from "./changes.ts";
 import {
   fieldPhrase,
@@ -132,13 +133,35 @@ const namedValue = (
     ? (wordsOf("cycle", cycleName)(value) ?? value)
     : draftValue(kind, field, value);
 
-// What a list's, choice's, or plan record's draft changes, field by field, from its live value.
+// The fields that name a record, which its entry is named by already.
+const namingFields = new Set(["name", "label"]);
+
+// What a list's, choice's, or plan record's draft changes, field by field, from its live value; for
+// one added, each value it is added with but its name, leaving out those empty or not ticked.
 function configFields(
   draft: { action: string; changed: string[]; live: object } & Credited,
   now: Record<string, unknown>,
   kind?: RecordType,
   cycles?: CycleNames,
 ): Phrase[] {
+  if (draft.action === "created") {
+    return draft.changed.flatMap((field) => {
+      // The fields are the record's own, as its draft names them.
+      // eslint-disable-next-line security/detect-object-injection
+      const value = namedValue(kind, field, now[field], cycles?.drafted);
+      return namingFields.has(field) ||
+        value === false ||
+        valueText(field, value) === null
+        ? []
+        : [
+            credited(
+              describeField({ field, oldValue: null, newValue: value }, kind),
+              field,
+              draft,
+            ),
+          ];
+    });
+  }
   if (draft.action !== "changed") return [];
   return draft.changed.map((field) =>
     credited(
@@ -189,7 +212,18 @@ function listEntries(lists: readonly List[]): Entry[] {
             "list",
             list.name,
             list.draft.action === "created"
-              ? addedClass(list.visibility)
+              ? [
+                  ...addedClass(list.visibility),
+                  ...configFields(
+                    {
+                      ...list.draft,
+                      changed: list.draft.changed.filter(
+                        (field) => field !== "visibility",
+                      ),
+                    },
+                    list,
+                  ),
+                ]
               : configFields(ownListChanges(list.draft), list),
             { kind: "list", listId: list.id },
             { kind: "list", keyNumber: list.keyNumber },

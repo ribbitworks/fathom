@@ -7,6 +7,8 @@ import { type DraftReads, entriesOf } from "./draft-entries.ts";
 import type { PeopleData } from "./people.ts";
 import { phraseText } from "./phrase.tsx";
 import { noPlanRecords } from "./test-drafts-page.tsx";
+import { fictionalRelease, fictionalStream } from "./test-releases.ts";
+import { fictionalFeature, noPlanColumns } from "./test-support.tsx";
 
 const now = "2026-06-15";
 
@@ -464,5 +466,200 @@ describe("the Drafts page's entries", () => {
         ["Fictional Choice in Kind", false],
       ]);
     });
+  });
+});
+
+describe("an entry adding a record", () => {
+  const adding = (changed: string[]) => ({
+    action: "created",
+    changed,
+    live: { values: {} },
+    state: "waiting",
+    madeBy: "Fictional Editor",
+    madeAt: "2026-10-30T15:00:00.000Z",
+  });
+  const noPeople = { people: [], fields: [], order: [] };
+  const detailsOf = (read: DraftReads) =>
+    entriesOf(read, now).map(({ details }) => details.map(phraseText));
+
+  it("names a list's class and description, but not its name", () => {
+    expect(
+      detailsOf({
+        ...reads(noPeople),
+        lists: [
+          {
+            id: "l1",
+            keyNumber: 1,
+            name: "Fictional Kinds",
+            description: "Fictional words",
+            visibility: "personal",
+            retired: false,
+            builtIn: null,
+            usedBy: [],
+            choices: [],
+            draft: adding(["name", "description", "visibility", "retired"]),
+          },
+        ],
+      } as never),
+    ).toEqual([["Class Personal", "Description filled in: Fictional words"]]);
+  });
+
+  it("names a choice's description, but not its label", () => {
+    expect(
+      detailsOf({
+        ...reads(noPeople),
+        lists: [
+          {
+            id: "l1",
+            keyNumber: 1,
+            name: "Fictional Kinds",
+            description: "",
+            visibility: "general",
+            retired: false,
+            builtIn: null,
+            usedBy: [],
+            choices: [
+              {
+                id: "c1",
+                label: "Fictional North",
+                description: "Fictional words",
+                retired: false,
+                draft: adding(["label", "description", "retired"]),
+              },
+            ],
+          },
+        ],
+      } as never),
+    ).toEqual([["Description filled in: Fictional words"]]);
+  });
+
+  it("names a customer's and a feature's values, but not their names", () => {
+    const read = reads(noPeople, {
+      ...noPlanRecords,
+      customers: [
+        {
+          id: "c0000000-0000-4000-8000-000000000001",
+          keyNumber: 1,
+          name: "Fictional Customer",
+          description: "Fictional words",
+          note: null,
+          values: {},
+          links: {},
+          draft: adding(["name", "description"]),
+        },
+      ],
+      features: [
+        fictionalFeature({
+          description: "Fictional aim",
+          neededBy: "2027-03",
+          draft: adding(["name", "description", "neededBy", "statusId"]),
+        } as never),
+      ],
+    } as never);
+    const status = {
+      id: fictionalFeature().statusId,
+      name: "Fictional Planned",
+      retired: false,
+      meaning: "planned",
+    };
+    expect(
+      detailsOf({
+        ...read,
+        choices: { ...read.choices, featureStatuses: [status] },
+      } as never),
+    ).toEqual([
+      [
+        "Status filled in: Fictional Planned",
+        "Description filled in: Fictional aim",
+        "Needed by filled in: Mar 2027",
+      ],
+      ["Description filled in: Fictional words"],
+    ]);
+  });
+
+  it("names a project's and its milestone's values, but not their names", () => {
+    const projectId = "p0000000-0000-4000-8000-000000000001";
+    expect(
+      detailsOf(
+        reads(noPeople, {
+          ...noPlanRecords,
+          projects: [
+            {
+              id: projectId,
+              keyNumber: 1,
+              name: "Fictional Project",
+              externalId: "FP-1",
+              ownerId: null,
+              customerIds: [],
+              proposalIds: [],
+              featureIds: [],
+              values: {},
+              links: {},
+              dates: { start: null, end: null },
+              draft: adding(["name", "externalId"]),
+              milestones: [
+                {
+                  id: "m1",
+                  keyNumber: 1,
+                  projectId,
+                  name: "Fictional Kickoff",
+                  date: "2027-02-01",
+                  customerDelivery: true,
+                  values: {},
+                  links: {},
+                  draft: adding([
+                    "projectId",
+                    "name",
+                    "date",
+                    "customerDelivery",
+                  ]),
+                },
+              ],
+            },
+          ],
+        } as never),
+      ),
+    ).toEqual([
+      ["Project ID filled in: FP-1"],
+      [
+        "Project filled in: FP-1 Fictional Project",
+        "Due filled in: Feb 1, 2027",
+        "Customer delivery filled in: Yes",
+      ],
+    ]);
+  });
+
+  it("names a schedule's and a release's values, but not their names", () => {
+    const streams = [
+      fictionalStream({
+        draft: adding(["name", "endsOn", "retired"]),
+        endsOn: "2027-12-31",
+        releases: [
+          fictionalRelease({
+            shipsOn: "2027-03-15",
+            draft: adding(["name", "firstCycle", "lastCycle", "shipsOn"]),
+          } as never),
+        ],
+      } as never),
+    ];
+    expect(
+      detailsOf({
+        ...reads(noPeople),
+        releases: {
+          streams,
+          releaseColumns: noPlanColumns,
+          scheduleColumns: noPlanColumns,
+          canEditStreams: false,
+          canEditReleases: false,
+        },
+      }),
+    ).toEqual([
+      ["Schedule ends filled in: Dec 31, 2027"],
+      [
+        "First cycle filled in: 27.1",
+        "Last cycle filled in: 27.1",
+        "Ships on filled in: Mar 15, 2027",
+      ],
+    ]);
   });
 });
