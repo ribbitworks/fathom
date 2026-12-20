@@ -4,7 +4,7 @@
 // what's missing and saving a whole change.
 
 import { MantineProvider } from "@mantine/core";
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -270,6 +270,27 @@ describe("NewAllocationPanel", () => {
     await userEvent.click(work as HTMLElement);
     expect(await screen.findByText("Features")).toBeDefined();
     expect(screen.queryByText("Activities")).toBeNull();
+  });
+
+  it("picks the first match of a name pasted in Work with Enter", async () => {
+    open();
+    const work = screen.getByRole("combobox", { name: "Work" });
+    act(() => {
+      work.focus();
+    });
+    await userEvent.paste("Harden");
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => {
+      expect((work as HTMLInputElement).value).toBe("Hardening");
+    });
+  });
+
+  it("chooses nothing on Enter in Work when nothing matches what is typed", async () => {
+    open();
+    const work = screen.getByRole("combobox", { name: "Work" });
+    await userEvent.type(work, "Nowhere{Enter}");
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    expect((work as HTMLInputElement).value).toBe("Nowhere");
   });
 
   it("picks the first match typed in Work with Enter, then adds on Enter in From", async () => {
