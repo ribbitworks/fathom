@@ -45,7 +45,6 @@ export function AddedValues({
         columns={columns}
         units={view}
         sections={[]}
-        saysHeld={false}
       />
     )
   );

@@ -59,7 +59,7 @@ import {
   projectActivityFields,
 } from "./activity-list.tsx";
 import { ColourMenu, ColourRow } from "./colour-menu.tsx";
-import { ColumnDetails } from "./column-details.tsx";
+import { ColumnDetails, HeldBackLine } from "./column-details.tsx";
 
 import { RecordPanel } from "./record-details.tsx";
 import type { Column, ColumnGroup, RecordTable } from "./record-table.ts";
@@ -364,6 +364,7 @@ export function recordPanel({
           <RecordKey record={{ kind: type, keyNumber: shown.keyNumber }} />
         }
       >
+        <HeldBackLine record={shown} />
         <ColumnDetails
           ownRows={
             type === "project" && (

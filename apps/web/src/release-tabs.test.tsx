@@ -249,7 +249,7 @@ describe("the rows beside a release's details", () => {
     const added: Row = {
       id,
       name: "Fictional New",
-      draft: { action: "added", state: "waiting" },
+      draft: { action: "created", state: "waiting" },
     };
     expect(
       detailRows(rowsOf({ both: [added] }), () => undefined, id, "live"),

@@ -13,7 +13,7 @@ import {
   allOf,
   draftFilterKey,
   draftRemoves,
-  takenBack,
+  removalRejected,
 } from "@fathom/shared";
 import { configDraftFields, draftLines } from "./draft-details.tsx";
 import { type DraftSelection, decidable, sameValue } from "./drafts.ts";
@@ -53,7 +53,7 @@ export const heldBack = (record: GridRecord) =>
 // Why a record held back can't be changed, where nothing else on it says so: one whose removal was
 // rejected stays as it is live until its draft is discarded.
 export const heldBackWhy = (record: GridRecord): string | undefined =>
-  draftRemoves(record) && takenBack(record.draft)
+  removalRejected(record)
     ? "Its removal was rejected. Discard the draft to change it."
     : undefined;
 

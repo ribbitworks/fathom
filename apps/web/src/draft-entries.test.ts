@@ -294,9 +294,7 @@ describe("the Drafts page's entries", () => {
       now,
     );
     expect([own?.takesBack, own?.setsBack]).toEqual([true, undefined]);
-    expect(own?.details.map(phraseText)).toEqual([
-      "Start filled in: Mar 1, 2027",
-    ]);
+    expect(own?.details.map(phraseText)).toEqual(["Start Mar 1, 2027"]);
   });
 
   it("names nothing a change takes back where everyone else sees no draft", () => {
@@ -501,7 +499,7 @@ describe("an entry adding a record", () => {
           },
         ],
       } as never),
-    ).toEqual([["Class Personal", "Description filled in: Fictional words"]]);
+    ).toEqual([["Class Personal", "Description Fictional words"]]);
   });
 
   it("names a choice's description, but not its label", () => {
@@ -530,7 +528,7 @@ describe("an entry adding a record", () => {
           },
         ],
       } as never),
-    ).toEqual([["Description filled in: Fictional words"]]);
+    ).toEqual([["Description Fictional words"]]);
   });
 
   it("names a customer's and a feature's values, but not their names", () => {
@@ -542,6 +540,16 @@ describe("an entry adding a record", () => {
           keyNumber: 1,
           name: "Fictional Customer",
           description: "Fictional words",
+          note: null,
+          values: {},
+          links: {},
+          draft: adding(["name", "description"]),
+        },
+        {
+          id: "c0000000-0000-4000-8000-000000000002",
+          keyNumber: 2,
+          name: "Fictional Quiet Customer",
+          description: "",
           note: null,
           values: {},
           links: {},
@@ -569,11 +577,12 @@ describe("an entry adding a record", () => {
       } as never),
     ).toEqual([
       [
-        "Status filled in: Fictional Planned",
-        "Description filled in: Fictional aim",
-        "Needed by filled in: Mar 2027",
+        "Status Fictional Planned",
+        "Description Fictional aim",
+        "Needed by Mar 2027",
       ],
-      ["Description filled in: Fictional words"],
+      ["Description Fictional words"],
+      [],
     ]);
   });
 
@@ -614,18 +623,35 @@ describe("an entry adding a record", () => {
                     "customerDelivery",
                   ]),
                 },
+                {
+                  id: "m2",
+                  keyNumber: 2,
+                  projectId,
+                  name: "Fictional Review",
+                  date: "2027-04-01",
+                  customerDelivery: false,
+                  values: {},
+                  links: {},
+                  draft: adding([
+                    "projectId",
+                    "name",
+                    "date",
+                    "customerDelivery",
+                  ]),
+                },
               ],
             },
           ],
         } as never),
       ),
     ).toEqual([
-      ["Project ID filled in: FP-1"],
+      ["Project ID FP-1"],
       [
-        "Project filled in: FP-1 Fictional Project",
-        "Due filled in: Feb 1, 2027",
-        "Customer delivery filled in: Yes",
+        "Project FP-1 Fictional Project",
+        "Due Feb 1, 2027",
+        "Customer delivery Yes",
       ],
+      ["Project FP-1 Fictional Project", "Due Apr 1, 2027"],
     ]);
   });
 
@@ -637,7 +663,14 @@ describe("an entry adding a record", () => {
         releases: [
           fictionalRelease({
             shipsOn: "2027-03-15",
-            draft: adding(["name", "firstCycle", "lastCycle", "shipsOn"]),
+            colour: "grape",
+            draft: adding([
+              "name",
+              "firstCycle",
+              "lastCycle",
+              "shipsOn",
+              "colour",
+            ]),
           } as never),
         ],
       } as never),
@@ -654,11 +687,12 @@ describe("an entry adding a record", () => {
         },
       }),
     ).toEqual([
-      ["Schedule ends filled in: Dec 31, 2027"],
+      ["Schedule ends Dec 31, 2027"],
       [
-        "First cycle filled in: 27.1",
-        "Last cycle filled in: 27.1",
-        "Ships on filled in: Mar 15, 2027",
+        "First cycle 27.1",
+        "Last cycle 27.1",
+        "Ships on Mar 15, 2027",
+        "Colour Grape",
       ],
     ]);
   });
