@@ -6,13 +6,13 @@
 // draft back afterwards.
 
 import type { Page } from "@playwright/test";
-import { expect, sentAfterEach, test } from "./test-fixtures.ts";
+import { expect, undoneAfterEach, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
 import { changesSent, listOnly, ok, send } from "./test-requests.ts";
 
 test.use({ storageState: signedInAs("engineeringDirector") });
 
-const sendAfter = sentAfterEach();
+const { sendAfter } = undoneAfterEach();
 
 interface ListRow {
   id: string;

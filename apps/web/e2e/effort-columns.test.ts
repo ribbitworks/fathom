@@ -5,21 +5,16 @@
 
 import type { Page } from "@playwright/test";
 
-import { expect, test } from "./test-fixtures.ts";
+import { expect, test, undoneAfterEach } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
-import {
-  addedColumn,
-  discardedAfterEach,
-  focusedCell,
-} from "./test-columns.ts";
-import { openNewPage, removedAfterEach } from "./test-private-pages.ts";
+import { addedColumn, focusedCell } from "./test-columns.ts";
+import { openNewPage } from "./test-private-pages.ts";
 import { send } from "./test-requests.ts";
 import { openDetailsOf } from "./test-details.ts";
 
 test.use({ storageState: signedInAs("engineeringOperationsManager") });
 
-const made = discardedAfterEach();
-const madePage = removedAfterEach();
+const { sendAfter } = undoneAfterEach();
 
 // An Effort column added to People through New column.
 async function addedEffortColumn(page: Page) {
@@ -31,7 +26,7 @@ async function addedEffortColumn(page: Page) {
   await dialog.getByLabel("Name").fill(name);
   await dialog.getByLabel("Type").click();
   await page.getByRole("option", { name: "Effort", exact: true }).click();
-  return { name, field: await addedColumn(page, dialog, made) };
+  return { name, field: await addedColumn(page, dialog) };
 }
 
 async function showIn(page: Page, name: string, unit: RegExp) {
@@ -49,7 +44,7 @@ test("adds an Effort column, refuses a negative amount, keeps hours, then shows 
   expect(field.type).toBe("effort");
 
   // When a negative amount is typed in a person's cell
-  const cell = await focusedCell(page, field.id, made);
+  const cell = await focusedCell(page, field.id);
   await page.keyboard.type("-4");
   await page.keyboard.press("Enter");
 
@@ -74,7 +69,7 @@ test("shows an amount in a person's details in the unit People shows, and saves 
 }) => {
   // Given a person's 20 hours, on People shown in person-days
   const { name, field } = await addedEffortColumn(page);
-  const cell = await focusedCell(page, field.id, made);
+  const cell = await focusedCell(page, field.id);
   await page.keyboard.type("20");
   await page.keyboard.press("Enter");
   await expect(cell).toContainText("20 h");
@@ -144,8 +139,7 @@ test("saves a new person's amount in the unit it was typed in, though People the
       response.url().endsWith("/api/people"),
   );
   await form.getByRole("button", { name: "Add", exact: true }).click();
-  const { ids } = (await (await saved).json()) as { ids: string[] };
-  made.personId = String(ids[0]);
+  await saved;
 
   // Then their details give 80 hours
   await expect(
@@ -164,7 +158,7 @@ test.describe("on a page under Mine", () => {
   }) => {
     // Given a row of 20 hours, shown in person-days
     const name = `Fictional handovers ${Date.now().toString(36)}`;
-    const { id, columnIds } = await openNewPage(page, madePage, name, [
+    const { id, columnIds } = await openNewPage(page, sendAfter, name, [
       { name: "Name", type: "text" },
       { name: "Work", type: "effort" },
     ]);

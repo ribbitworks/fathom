@@ -4,7 +4,7 @@
 // control.
 
 import type { Page } from "@playwright/test";
-import { expect, sentAfterEach, test } from "./test-fixtures.ts";
+import { expect, undoneAfterEach, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
 import { openDetailsOf } from "./test-details.ts";
 import { changesSent, send } from "./test-requests.ts";
@@ -13,7 +13,7 @@ test.use({ storageState: signedInAs("fathomAdministrator") });
 
 const why = "No other account can manage accounts.";
 
-const sendAfter = sentAfterEach();
+const { sendAfter } = undoneAfterEach();
 
 async function openAccount(page: Page, name: string) {
   await openDetailsOf(page, name);

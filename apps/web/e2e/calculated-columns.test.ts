@@ -3,13 +3,13 @@
 // UI tests of a calculated column on People: a Calculated date added through New column, refused
 // while its Start and Add would never change, and added once its Start is Today.
 
-import { expect, test } from "./test-fixtures.ts";
+import { expect, test, undoneAfterEach } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
-import { addedColumn, discardedAfterEach } from "./test-columns.ts";
+import { addedColumn } from "./test-columns.ts";
 
 test.use({ storageState: signedInAs("engineeringOperationsManager") });
 
-const made = discardedAfterEach();
+undoneAfterEach();
 
 test("refuses a fixed date plus a fixed duration, then adds Today plus it", async ({
   page,
@@ -52,6 +52,6 @@ test("refuses a fixed date plus a fixed duration, then adds Today plus it", asyn
 
   // And once its Start is Today, it's added
   await choose("Start", "Today");
-  const field = await addedColumn(page, dialog, made);
+  const field = await addedColumn(page, dialog);
   expect(field.type).toBe("calculated_date");
 });

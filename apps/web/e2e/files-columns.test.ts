@@ -11,21 +11,16 @@ import { readFile } from "node:fs/promises";
 
 import type { Locator, Page } from "@playwright/test";
 
-import { expect, test } from "./test-fixtures.ts";
+import { expect, test, undoneAfterEach } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
-import {
-  addedColumn,
-  discardedAfterEach,
-  focusedCell,
-} from "./test-columns.ts";
-import { openNewPage, removedAfterEach } from "./test-private-pages.ts";
+import { addedColumn, focusedCell } from "./test-columns.ts";
+import { openNewPage } from "./test-private-pages.ts";
 import { projectDetails } from "./test-projects.ts";
 import { clickTwice, openDetailsOf } from "./test-details.ts";
 
 test.use({ storageState: signedInAs("engineeringOperationsManager") });
 
-const made = discardedAfterEach();
-const madePage = removedAfterEach();
+const { sendAfter } = undoneAfterEach();
 
 const survey = {
   name: "site-survey.txt",
@@ -65,8 +60,8 @@ async function samuelsCell(page: Page): Promise<{
   await dialog.getByLabel("Name").fill(label);
   await dialog.getByLabel("Type").click();
   await page.getByRole("option", { name: "Files" }).click();
-  const { id } = await addedColumn(page, dialog, made);
-  return { label, cell: await focusedCell(page, id, made) };
+  const { id } = await addedColumn(page, dialog);
+  return { label, cell: await focusedCell(page, id) };
 }
 
 // A Files column added to People, and Samuel Richter's details opened.
@@ -206,7 +201,7 @@ test("brings back a removed row on a private page with its file, through Cmd+Z",
 }) => {
   // Given a page with a Files column, and a row holding a file
   const name = `Fictional site visits ${Date.now().toString(36)}`;
-  const { id } = await openNewPage(page, madePage, name, [
+  const { id } = await openNewPage(page, sendAfter, name, [
     { name: "Name", type: "text" },
     { name: "Papers", type: "files" },
   ]);

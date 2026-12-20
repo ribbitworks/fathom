@@ -3,23 +3,14 @@
 // UI tests of an added column on Releases: added through New column, then given a value in a
 // release's details, which the table shows.
 
-import { expect, test } from "./test-fixtures.ts";
+import { expect, test, undoneAfterEach } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
 import { send } from "./test-requests.ts";
 import { openDetailsOf } from "./test-details.ts";
 
 test.use({ storageState: signedInAs("productManager") });
 
-// What a test drafted, discarded after it: the release's draft first, since it uses the column's.
-const drafted: string[] = [];
-test.afterEach(async ({ page }) => {
-  for (const path of drafted.splice(0).reverse()) {
-    const answer = await send(page, "DELETE", path);
-    expect
-      .soft(answer.ok, `${path}: ${JSON.stringify(answer.body)}`)
-      .toBe(true);
-  }
-});
+const { sendAfter } = undoneAfterEach();
 
 test("adds a column to Releases, and takes a value in it in a release's details", async ({
   page,
@@ -37,7 +28,7 @@ test("adds a column to Releases, and takes a value in it in a release's details"
   const added = page.waitForResponse("**/api/releases/columns");
   await dialog.getByRole("button", { name: "Add column" }).click();
   const { field } = (await (await added).json()) as { field: { id: string } };
-  drafted.push(`/api/releases/columns/${field.id}/draft`);
+  sendAfter("DELETE", `/api/releases/columns/${field.id}/draft`);
   await expect(dialog).toHaveCount(0);
   await expect(grid.getByRole("columnheader", { name })).toBeVisible();
 
@@ -52,7 +43,7 @@ test("adds a column to Releases, and takes a value in it in a release's details"
     stream: { releases: { id: string; name: string }[] };
   };
   const release = stream.releases.find((one) => one.name === "Lantern 3");
-  drafted.push(`/api/records/release/${String(release?.id)}/draft`);
+  sendAfter("DELETE", `/api/records/release/${String(release?.id)}/draft`);
 
   // Then its details and the table show it
   await expect(panel).toContainText("Quieter alerts");
@@ -73,7 +64,7 @@ test("keeps New release open as a link's form closes, and makes one release howe
       visibility: "general",
     });
     const { field } = body as { field: { id: string } };
-    drafted.push(`/api/releases/columns/${field.id}/draft`);
+    sendAfter("DELETE", `/api/releases/columns/${field.id}/draft`);
     return name;
   };
   const spec = await add(`Fictional Spec ${ending}`, "link");
@@ -122,7 +113,7 @@ test("keeps New release open as a link's form closes, and makes one release howe
   const held = answer.stream.releases.find(({ texts }) =>
     Object.values(texts ?? {}).includes("Louder alerts"),
   );
-  drafted.push(`/api/records/release/${String(held?.id)}/draft`);
+  sendAfter("DELETE", `/api/records/release/${String(held?.id)}/draft`);
   await expect(dialog).toHaveCount(0);
   expect(sent).toHaveLength(1);
 });
@@ -143,7 +134,7 @@ test("adds a column to Schedules, and takes a value in it in a schedule's detail
   const added = page.waitForResponse("**/api/schedules/columns");
   await dialog.getByRole("button", { name: "Add column" }).click();
   const { field } = (await (await added).json()) as { field: { id: string } };
-  drafted.push(`/api/schedules/columns/${field.id}/draft`);
+  sendAfter("DELETE", `/api/schedules/columns/${field.id}/draft`);
   await expect(grid.getByRole("columnheader", { name })).toBeVisible();
 
   // And a schedule is given a value in it, in its details
@@ -154,7 +145,7 @@ test("adds a column to Schedules, and takes a value in it in a schedule's detail
   await panel.getByRole("textbox", { name }).fill("Site crews");
   await page.keyboard.press("Enter");
   const { stream } = (await (await saved).json()) as { stream: { id: string } };
-  drafted.push(`/api/records/release-stream/${stream.id}/draft`);
+  sendAfter("DELETE", `/api/records/release-stream/${stream.id}/draft`);
 
   // Then its details and the table show it
   await expect(panel).toContainText("Site crews");
@@ -174,7 +165,7 @@ test("adds a column to Schedules, and takes a value in it in a schedule's detail
   const answer = (await (await made).json()) as {
     stream: { id: string; texts: Record<string, string> };
   };
-  drafted.push(`/api/records/release-stream/${answer.stream.id}/draft`);
+  sendAfter("DELETE", `/api/records/release-stream/${answer.stream.id}/draft`);
   expect(answer.stream.texts).toEqual({ [field.id]: "Office staff" });
   await expect(form).toHaveCount(0);
 

@@ -3,7 +3,7 @@
 // UI tests of People's columns that change over time: New column sends Changes over time as ticked,
 // and a change to such a column on a later day is sent with that day.
 
-import { expect, test } from "./test-fixtures.ts";
+import { expect, test, undoneAfterEach } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
 import { send } from "./test-requests.ts";
 
@@ -17,23 +17,7 @@ const later = (() => {
     .slice(0, 10);
 })();
 
-// What a run drafted, discarded so no run leaves a column or a change behind.
-const made: { personId?: string; fieldId?: string } = {};
-
-test.afterEach(async ({ page }) => {
-  const { personId, fieldId } = made;
-  delete made.personId;
-  delete made.fieldId;
-  for (const path of [
-    ...(personId === undefined ? [] : [`/api/people/${personId}/draft`]),
-    ...(fieldId === undefined ? [] : [`/api/people/columns/${fieldId}/draft`]),
-  ]) {
-    const answer = await send(page, "DELETE", path);
-    expect
-      .soft(answer.ok, `${path}: ${JSON.stringify(answer.body)}`)
-      .toBe(true);
-  }
-});
+undoneAfterEach();
 
 test("adds a column that changes over time, as Changes over time starts ticked", async ({
   page,
@@ -63,7 +47,6 @@ test("adds a column that changes over time, as Changes over time starts ticked",
   const { field } = (await answer.json()) as {
     field: { id: string; dated: boolean };
   };
-  made.fieldId = field.id;
   expect(field.dated).toBe(true);
   await expect(dialog).toHaveCount(0);
 });
@@ -96,7 +79,6 @@ test("sends a change to a column that changes over time on a later day with that
     })
     .click();
   const request = await sent;
-  made.personId = new URL(request.url()).pathname.split("/").at(-1) as string;
 
   // Then the change is sent dated from that day, and saved
   expect(request.postDataJSON()).toMatchObject({

@@ -10,7 +10,7 @@ import type { Browser, Page } from "@playwright/test";
 import {
   expect,
   keepViewsInBrowser,
-  sentAfterEach,
+  undoneAfterEach,
   test,
 } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
@@ -19,7 +19,7 @@ import { ok, type PersonRow, personOnly, send } from "./test-requests.ts";
 
 test.use({ storageState: signedInAs("engineeringOperationsManager") });
 
-const sendAfter = sentAfterEach();
+const { sendAfter } = undoneAfterEach();
 
 type ManagedRow = PersonRow &
   Pick<Person, "isManager" | "manager" | "managerFrom" | "comingManager">;
@@ -48,10 +48,10 @@ async function withClash(
   await keepViewsInBrowser(directorContext);
   const director = await directorContext.newPage();
   await director.goto("/people");
-  sendAfter("POST", "/api/unpublished/discard", personOnly(person.id));
-  // Taken back as well by the one who changed it, which a discard does for everyone at once, so the
-  // next run starts from the person as they are live.
+  // After the discard, taken back for everyone who changed it at once, so the next run starts from
+  // the person as they are live.
   sendAfter("DELETE", `/api/people/${person.id}/draft`);
+  sendAfter("POST", "/api/unpublished/discard", personOnly(person.id));
   try {
     await ok(
       send(page, "PATCH", `/api/people/${person.id}`, { preferredName: mine }),

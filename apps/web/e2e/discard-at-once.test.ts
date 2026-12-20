@@ -6,7 +6,7 @@
 // someone to a name of its own, and takes its draft back afterwards.
 
 import type { Page } from "@playwright/test";
-import { expect, sentAfterEach, test } from "./test-fixtures.ts";
+import { expect, undoneAfterEach, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
 import {
   answeredAt,
@@ -21,7 +21,7 @@ import {
 
 test.use({ storageState: signedInAs("engineeringOperationsManager") });
 
-const sendAfter = sentAfterEach();
+const { sendAfter } = undoneAfterEach();
 
 // Someone with no draft, renamed and submitted, so their draft waits.
 async function waitingRename(page: Page) {

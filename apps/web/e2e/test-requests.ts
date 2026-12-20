@@ -126,8 +126,12 @@ export const readsSent = (page: Page): string[] =>
 // works before the page opens Fathom.
 export async function unpublishedChanges(page: Page) {
   const answer = await page.request.get("/api/unpublished");
+  // An account that drafts nothing, such as the Administrator, is refused them, having none.
+  if (answer.status() === forbidden) return [];
   return unpublishedSchema.parse(await answer.json()).changes;
 }
+
+const forbidden = 403;
 
 // The keys of the account's unpublished changes, noted before a test so that afterwards it acts on
 // only the changes it made, leaving the seeded ones for the tests after it. A change is told by its

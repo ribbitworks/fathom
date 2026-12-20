@@ -3,19 +3,12 @@
 // UI tests of a lookup column: adding one on Activities through New column, following the seeded For
 // customer and For feature columns, and its cells showing each linked record's words.
 
-import { expect, test } from "./test-fixtures.ts";
+import { expect, test, undoneAfterEach } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
-import { settleChangesSince, unpublishedKeys } from "./test-requests.ts";
 
 test.use({ storageState: signedInAs("productManager") });
 
-let before: ReadonlySet<string>;
-test.beforeEach(async ({ page }) => {
-  before = await unpublishedKeys(page);
-});
-test.afterEach(async ({ page }) => {
-  expect.soft(await settleChangesSince(page, before, "discard")).toBe(true);
-});
+undoneAfterEach();
 
 test("adds a lookup through For customer, showing each activity's customer's name", async ({
   page,

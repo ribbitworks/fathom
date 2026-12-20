@@ -5,24 +5,14 @@
 
 import type { Page } from "@playwright/test";
 
-import { expect, test } from "./test-fixtures.ts";
+import { expect, test, undoneAfterEach } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
-import {
-  changesSent,
-  settleChangesSince,
-  unpublishedKeys,
-} from "./test-requests.ts";
+import { changesSent } from "./test-requests.ts";
 import { openDetailsOf } from "./test-details.ts";
 
 test.use({ storageState: signedInAs("productManager") });
 
-let before: ReadonlySet<string>;
-test.beforeEach(async ({ page }) => {
-  before = await unpublishedKeys(page);
-});
-test.afterEach(async ({ page }) => {
-  expect.soft(await settleChangesSince(page, before, "discard")).toBe(true);
-});
+undoneAfterEach();
 
 async function openTab(page: Page, tab: string) {
   await page.goto(`/projects?tab=${tab.toLowerCase()}`);
