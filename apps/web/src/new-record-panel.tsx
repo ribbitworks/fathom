@@ -6,9 +6,7 @@
 // sections, and names the problems Add finds. The page holds what has been entered, so it can ask
 // before discarding it.
 
-import { Button, Group } from "@mantine/core";
 import {
-  type MouseEvent,
   type ReactNode,
   useEffect,
   useEffectEvent,
@@ -26,7 +24,12 @@ import {
 import { columnsOn, onRow, readOnlyFor } from "./grid-columns.tsx";
 import { newRecordProblems } from "./grid-saving.ts";
 import type { Column, GridRecord, RecordTable } from "./record-table.ts";
-import { checkTyped, NewFormEnter, useAfterUpdate } from "./new-form-enter.ts";
+import { NewFormEnter, useAfterUpdate } from "./new-form-enter.ts";
+import {
+  FormActions,
+  type FormPress,
+  useFocusKeptWhileSaving,
+} from "./form-actions.tsx";
 import { SidePanelFrame, sidePanelScroll } from "./side-panel.tsx";
 import type { CellValue } from "./table-view.ts";
 
@@ -188,47 +191,21 @@ export function NewRecordPanel<Rec extends GridRecord, Change, Request>({
       },
     );
   };
-  // Add and Cancel act once the field being typed in is left, and checked, so they act on its value
-  // as given. Pressing them leaves focus where it is, since leaving the field can show or take away
-  // the reason under it, which would move the button from under the pointer before the click.
-  const press = useAfterUpdate((chosen: "add" | "cancel") => {
-    if (chosen === "add") add();
+  const press = useAfterUpdate((chosen: FormPress) => {
+    if (chosen === "act") add();
     else onCancel();
   });
-  const leavingFor =
-    (chosen: "add" | "cancel") => (event: MouseEvent<HTMLButtonElement>) => {
-      checkTyped(event.currentTarget);
-      press(chosen);
-    };
-  const keepFocus = (event: MouseEvent) => {
-    event.preventDefault();
-  };
+  const form = useFocusKeptWhileSaving<HTMLDivElement>(saving);
   const body = (
     <DetailSections>
       {children}
-      <Group justify="flex-end" gap="xs">
-        <Button
-          variant="default"
-          onMouseDown={keepFocus}
-          onClick={leavingFor("cancel")}
-          disabled={saving}
-        >
-          Cancel
-        </Button>
-        <Button
-          onMouseDown={keepFocus}
-          onClick={leavingFor("add")}
-          loading={saving}
-        >
-          {action}
-        </Button>
-      </Group>
+      <FormActions action={action} saving={saving} press={press} />
     </DetailSections>
   );
   return (
     <NewFormEnter
       value={() => {
-        press("add");
+        press("act");
       }}
     >
       <SidePanelFrame
@@ -244,7 +221,7 @@ export function NewRecordPanel<Rec extends GridRecord, Change, Request>({
           },
         }}
       >
-        <div className={sidePanelScroll} inert={saving}>
+        <div ref={form} className={sidePanelScroll} inert={saving}>
           {body}
         </div>
       </SidePanelFrame>
