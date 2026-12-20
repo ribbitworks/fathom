@@ -160,7 +160,7 @@
   height: var(--mark-size);
   margin-top: calc(var(--kind-over-line, 0) * -1 * var(--mark-size));
   margin-left: 4px;
-  padding: 0 4px;
+  padding: 0 3px 0 4px;
   border: 1px solid var(--mantine-color-yellow-6);
   border-radius: var(--mantine-radius-sm);
   color: var(--mantine-color-yellow-9);
@@ -171,6 +171,17 @@
    baseline, and the box is centred whole. */
 .kind::before {
   margin-block: -1px;
+}
+
+/* A pixel of room after its words, in its padding's place, given up before any of theirs where the
+   box is squeezed: Safari cuts a word short at the least shortfall, so a box drawn a hair narrower
+   than its words would read "L…" for Left. So far ahead of the words' 1 that their share rounds
+   to nothing. */
+.kind::after {
+  flex: 0 1000000 auto;
+  width: 1px;
+  min-width: 0;
+  content: "";
 }
 
 .kindWords {
