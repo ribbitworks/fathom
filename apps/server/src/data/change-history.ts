@@ -57,6 +57,7 @@ import {
   type HistoryReader,
   nameByParts,
   nameLookupsShown,
+  namerFor,
   nameHires,
   partsOf,
   filesMark,
@@ -112,7 +113,7 @@ export interface ReadChangeHistory {
 // nowhere, such as a hire's manager. Who fills a hire is named only to readers who see Personal
 // details, since it tells of their reporting line to come.
 function valueNamer(
-  names: Map<string, string>,
+  name: (id: string) => string | undefined,
   hidden: Unseen,
   seesPersonal: boolean,
   access: ClassAccess,
@@ -126,7 +127,7 @@ function valueNamer(
         row.recordType === "planned-hire" &&
         row.field === "filledBy")
         ? undefined
-        : (unseen ?? names.get(id));
+        : (unseen ?? name(id));
   };
 }
 
@@ -134,7 +135,7 @@ function valueNamer(
 // named alone, or a field the history doesn't show.
 function changedField(
   row: StoredChange,
-  names: Map<string, string>,
+  name: (id: string) => string | undefined,
   valueName: (id: string) => string | undefined,
   cycleName: CycleNamer,
 ): ChangedField | undefined {
@@ -148,7 +149,7 @@ function changedField(
     return undefined;
   }
   const columnId = columnOfField(row.field);
-  const column = columnId === null ? undefined : names.get(columnId);
+  const column = columnId === null ? undefined : name(columnId);
   return {
     field:
       columnId === null
@@ -170,14 +171,15 @@ function changedField(
 // The records a change set changed, in the order first changed, each with the fields it changed.
 function recordsOf(
   rows: readonly StoredChange[],
-  { names, lists: listOf, pages, hidden, seesPersonal, subjects }: Named,
+  named: Named,
   access: ClassAccess,
   cycles: CycleNamer,
 ): ChangedRecord[] {
-  const name = (id: string) => names.get(id);
-  const valueName = valueNamer(names, hidden, seesPersonal, access);
+  const { lists: listOf, pages, subjects } = named;
+  const namers = rowNamers(named, access);
   const records = new Map<string, ChangedRecord>();
   for (const row of rows) {
+    const { name, valueName } = namers(row);
     const key = `${row.recordType} ${row.recordId} ${String(row.draft)}`;
     // A message is named by the record its discussion is on, and that record's own record, if any,
     // as a milestone's project.
@@ -196,10 +198,26 @@ function recordsOf(
       fields: [],
     };
     records.set(key, record);
-    const field = changedField(row, names, valueName(row), cycles);
+    const field = changedField(row, name, valueName, cycles);
     if (field !== undefined) record.fields.push(field);
   }
   return [...records.values()];
+}
+
+// How a change names the records it changed and those its values hold, as namerFor sets out.
+function rowNamers(named: Named, access: ClassAccess) {
+  const namers = (draft: boolean) => {
+    const name = namerFor(named, draft);
+    return {
+      name,
+      valueName: valueNamer(name, named.hidden, named.seesPersonal, access),
+    };
+  };
+  const [draft, approved] = [namers(true), namers(false)];
+  return (row: StoredChange) => {
+    const { name, valueName } = row.draft ? draft : approved;
+    return { name, valueName: valueName(row) };
+  };
 }
 
 // The changes the actor may see of those given, each with its tier, and the names their records
@@ -207,6 +225,7 @@ function recordsOf(
 interface Named {
   visible: { row: StoredChange; tier: Tier }[];
   names: Map<string, string>;
+  approvedNames: Map<string, string>;
   lists: Map<string, string>;
   pages: Map<string, string>;
   hidden: Unseen;
@@ -341,6 +360,7 @@ async function namedRows(
   return {
     visible,
     names: facts.names,
+    approvedNames: facts.approvedNames,
     lists: facts.lists,
     pages: facts.pages,
     hidden,
@@ -419,21 +439,16 @@ export async function shownChanges(
     rows.filter(showsChange(actor, tables)),
   );
   const named = await namedRows(database, actor, [...told.values()], tierNow);
-  const valueName = valueNamer(
-    named.names,
-    named.hidden,
-    named.seesPersonal,
-    actor,
-  );
+  const namers = rowNamers(named, actor);
   const visible = new Set(named.visible.map(({ row }) => row));
   const cycles = inWords ? await named.cycles() : unnamed;
   return new Map(
     [...told]
       .filter(([, row]) => visible.has(row))
-      .map(([change, row]) => [
-        change,
-        changedField(row, named.names, valueName(row), cycles),
-      ]),
+      .map(([change, row]) => {
+        const { name, valueName } = namers(row);
+        return [change, changedField(row, name, valueName, cycles)];
+      }),
   );
 }
 

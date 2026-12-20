@@ -442,6 +442,56 @@ describe("the change history of a team", () => {
     expect(names).not.toContain(renamed);
   });
 
+  it("names a team by its approved name in an approved change, and by its drafted name in a draft", async () => {
+    // Given a feature moved, with approval, from one team to another, and the first team then
+    // drafted to be renamed
+    const director = await test.signedIn("engineering-director");
+    const search = unique("Fictional Search");
+    const from = await liveTeam({ name: search });
+    const to = await liveTeam();
+    const platform = String((await teamSeen(to))?.name);
+    const name = unique("Fictional Feature");
+    const { ids } = await ok<{ ids: string[] }>(
+      await send(director, "POST", "/api/features", {
+        records: [{ name, featureTeamId: from }],
+      }),
+      201,
+    );
+    const feature = String(ids[0]);
+    const approveFeature = () =>
+      send(director, "POST", "/api/drafts/approval", {
+        records: [{ type: "feature", id: feature }],
+      });
+    await ok(await approveFeature());
+    await ok(
+      await send(director, "PUT", `/api/features/${feature}`, {
+        name,
+        featureTeamId: to,
+      }),
+    );
+    const { changeSetId: moved } = await ok<{ changeSetId: string }>(
+      await approveFeature(),
+    );
+    const renamed = unique("Fictional Search and Discovery");
+    const renaming = await changed(from, { name: renamed });
+
+    // When the Feature Lead reads the history
+    const { entries } = await ok<ChangeHistory>(
+      await send(await test.signedIn("feature-lead"), "GET", "/api/changes"),
+    );
+    const recordIn = (changeSetId: string | null, kind: string) =>
+      entries
+        .find((entry) => entry.id === changeSetId)
+        ?.records.find((record) => record.kind === kind);
+
+    // Then the approved move names the team as approved, and the draft renaming it its new name
+    const team = recordIn(moved, "feature")?.fields.find(
+      (field) => field.field === "featureTeamId",
+    );
+    expect(team).toMatchObject({ oldValue: search, newValue: platform });
+    expect(recordIn(renaming, "feature-team")?.name).toBe(renamed);
+  });
+
   it("is seen with the org chart", async () => {
     const { changeSetId } = await drafted();
     const reader = await test.signedIn(["plan:view"]);

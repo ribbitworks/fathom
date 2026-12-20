@@ -4,7 +4,7 @@ category: "Design"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/design/visual-design.md", "docs/standards/ui-conventions.md"]
-last_updated: "2026-12-17"
+last_updated: "2026-12-20"
 ---
 
 # Fathom: History Pages
@@ -18,6 +18,7 @@ Change history and Access history list what was done in Fathom, newest first. Th
 - **Parts:** A search field, then one row per entry, written as [History](../../standards/ui-conventions/pages-and-panels.md#history) sets out, with Show more at the end of Change history.
 - **Change history search:** Runs on the server, in who made each change and the names and values involved, a message's words among them, and finds only entries the reader is shown.
 - **A message's entry:** Posting, editing or deleting a message is an entry naming the record its discussion is on, with the message's words under the line, folded after two lines. It is shown to whoever reads that discussion now, at its class now, or, for a record not live, such as one removed or discarded, to whoever is still shown the record's own entries, as [Roles § Discussions](../../product/roles.md#discussions) sets out.
+- **Names in Change history:** A record is named by its latest name the reader may see. An approved entry uses the latest approved name, so a new name still waiting for approval shows only in its draft's entry. A record never approved under any name keeps its latest name.
 - **Access history search:** Covers only the entries shown.
 - **Someone yet to start or gone:** Readers who don't see the start and end date classes see no change naming someone who hasn't started or has left, such as a hire's manager, nor who fills a hire, nor a rejection whose draft adds, removes, replaces or dates them, as [Roles § Who Sees Which People](../../product/roles.md#who-sees-which-people) sets out.
 - **An owner who has left:** still named, to every reader of the change.

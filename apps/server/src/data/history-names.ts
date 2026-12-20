@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Naming what the change history refers to: each record by the latest name the reader may see, and
-// each value as it shows. Part of the data access layer.
+// Naming what the change history refers to: each record by the names the reader may see, and each
+// value as it shows. Part of the data access layer.
 
 import {
   changes,
@@ -181,6 +181,7 @@ export function nameLookupsShown(
       const heading = lookupShowable[linked].get(key);
       if (heading !== undefined) {
         facts.names.set(lookupShownName(row.recordId, key), heading);
+        facts.approvedNames.set(lookupShownName(row.recordId, key), heading);
       }
     }
   }
@@ -230,8 +231,10 @@ export function referencedIds(row: StoredChange): string[] {
 }
 
 export interface Facts {
-  // The latest name of each record.
+  // The latest name of each record, drafts included.
   names: Map<string, string>;
+  // The latest approved name of each record that has one.
+  approvedNames: Map<string, string>;
   // The list each choice and column belongs to, latest first.
   lists: Map<string, string>;
   // The private page each of its columns and rows is on.
@@ -242,14 +245,56 @@ export interface Facts {
   linkedTables: Map<string, unknown>;
 }
 
-// What the history the actor may see last recorded about each record: its name, its list, a list's
-// visibility, and the table a column links to.
+// The latest value the history the actor may see recorded in each of the fields given of each record,
+// of approved changes alone when asked.
+const latestRecorded = (
+  database: HistoryReader,
+  actor: Actor,
+  ids: readonly string[],
+  fields: Iterable<string>,
+  { approvedOnly = false } = {},
+) =>
+  database
+    .selectDistinctOn([changes.recordId, changes.field], {
+      recordId: changes.recordId,
+      field: changes.field,
+      value: changes.newValue,
+    })
+    .from(changes)
+    .innerJoin(changeSets, eq(changeSets.id, changes.changeSetId))
+    .where(
+      and(
+        inArray(changes.recordId, [...ids]),
+        inArray(changes.field, [...fields]),
+        sql`${changes.newValue} IS NOT NULL`,
+        seenBy(actor),
+        approvedOnly ? eq(changes.draft, false) : undefined,
+      ),
+    )
+    .orderBy(changes.recordId, changes.field, ...latestFirst);
+
+// Names a record as it is live, which is as approved, and as drafted unless a draft names it.
+const nameAsLive = (facts: Facts, id: string, name: string) => {
+  facts.approvedNames.set(id, name);
+  if (!facts.names.has(id)) facts.names.set(id, name);
+};
+
+// How a change names a record: a draft by its latest name, and an approved change by its latest
+// approved name, or its latest for one never approved.
+export const namerFor =
+  (facts: Pick<Facts, "names" | "approvedNames">, draft: boolean) =>
+  (id: string): string | undefined =>
+    (draft ? undefined : facts.approvedNames.get(id)) ?? facts.names.get(id);
+
+// What the history the actor may see last recorded about each record: its name, as drafted and as
+// approved, its list, a list's visibility, and the table a column links to.
 export async function readFacts(
   database: HistoryReader,
   actor: Actor,
   ids: readonly string[],
   facts: Facts = {
     names: new Map(),
+    approvedNames: new Map(),
     lists: new Map(),
     pages: new Map(),
     visibilities: new Map(),
@@ -257,28 +302,12 @@ export async function readFacts(
   },
 ): Promise<Facts> {
   for (const chunk of inChunks([...new Set(ids)])) {
-    const rows = await database
-      .selectDistinctOn([changes.recordId, changes.field], {
-        recordId: changes.recordId,
-        field: changes.field,
-        value: changes.newValue,
-      })
-      .from(changes)
-      .innerJoin(changeSets, eq(changeSets.id, changes.changeSetId))
-      .where(
-        and(
-          inArray(changes.recordId, chunk),
-          inArray(changes.field, [
-            ...namingFields,
-            ...new Set(belonging.values()),
-            "visibility",
-            "linkedTable",
-          ]),
-          sql`${changes.newValue} IS NOT NULL`,
-          seenBy(actor),
-        ),
-      )
-      .orderBy(changes.recordId, changes.field, ...latestFirst);
+    const rows = await latestRecorded(database, actor, chunk, [
+      ...namingFields,
+      ...new Set(belonging.values()),
+      "visibility",
+      "linkedTable",
+    ]);
     // Names, labels, lists, and pages are always recorded as text.
     for (const { recordId, field, value } of rows) {
       if (listFields.has(field)) facts.lists.set(recordId, String(value));
@@ -287,10 +316,19 @@ export async function readFacts(
       else if (field === "linkedTable") facts.linkedTables.set(recordId, value);
       else facts.names.set(recordId, String(value));
     }
-    // Lists and choices with no history of their name, such as Positions and the hiring states
-    // Fathom starts with, are named as they are.
+    for (const { recordId, value } of await latestRecorded(
+      database,
+      actor,
+      chunk,
+      namingFields,
+      { approvedOnly: true },
+    )) {
+      facts.approvedNames.set(recordId, String(value));
+    }
+    // Lists and choices with no approved history of their name, such as Positions and the hiring
+    // states Fathom starts with, are named as they are.
     const unnamed = chunk.filter(
-      (id) => !facts.names.has(id) && uuidPattern.test(id),
+      (id) => !facts.approvedNames.has(id) && uuidPattern.test(id),
     );
     if (unnamed.length > 0) {
       for (const choice of await database
@@ -301,14 +339,14 @@ export async function readFacts(
         })
         .from(listItems)
         .where(inArray(listItems.id, unnamed))) {
-        facts.names.set(choice.id, choice.label);
+        nameAsLive(facts, choice.id, choice.label);
         facts.lists.set(choice.id, choice.listId);
       }
       for (const list of await database
         .select({ id: lists.id, name: lists.name })
         .from(lists)
         .where(inArray(lists.id, unnamed))) {
-        facts.names.set(list.id, list.name);
+        nameAsLive(facts, list.id, list.name);
       }
     }
   }
@@ -333,12 +371,26 @@ export async function nameHires(
   facts: Facts,
 ): Promise<void> {
   const latest = new Map<string, Map<string, unknown>>();
+  const approved = new Map<string, Map<string, unknown>>();
+  const record = (
+    fieldsOf: Map<string, Map<string, unknown>>,
+    {
+      recordId,
+      field,
+      value,
+    }: { recordId: string; field: string; value: unknown },
+  ) => {
+    const fields = fieldsOf.get(recordId) ?? new Map<string, unknown>();
+    fields.set(field, value);
+    fieldsOf.set(recordId, fields);
+  };
   for (const chunk of inChunks([...new Set(ids)])) {
     const rows = await database
       .select({
         recordId: changes.recordId,
         field: changes.field,
         value: changes.newValue,
+        draft: changes.draft,
       })
       .from(changes)
       .innerJoin(changeSets, eq(changeSets.id, changes.changeSetId))
@@ -355,20 +407,21 @@ export async function nameHires(
         ),
       )
       .orderBy(...madeInOrder);
-    for (const { recordId, field, value } of rows) {
-      const fields = latest.get(recordId) ?? new Map<string, unknown>();
-      fields.set(field, value);
-      latest.set(recordId, fields);
+    for (const row of rows) {
+      record(latest, row);
+      if (!row.draft) record(approved, row);
     }
   }
   // A hire records its position and ID together when added, so every hire read has both.
-  const positions = [...latest.values()].map((fields) =>
+  const positions = [...latest.values(), ...approved.values()].map((fields) =>
     String(fields.get("positionId")),
   );
   await readFacts(
     database,
     actor,
-    positions.filter((id) => !facts.names.has(id)),
+    positions.filter(
+      (id) => !facts.names.has(id) || !facts.approvedNames.has(id),
+    ),
     facts,
   );
   const seesPositions = seesSensitivity(
@@ -381,14 +434,23 @@ export async function nameHires(
       shownId,
       seesPositions ? position : undefined,
     );
-  for (const [id, fields] of latest) {
-    const position = facts.names.get(String(fields.get("positionId")));
+  const nameOf = (
+    fields: Map<string, unknown>,
+    positionName: (id: string) => string | undefined,
+  ) => {
+    const position = positionName(String(fields.get("positionId")));
     const requisition = fields.get("requisition");
     const shownId =
       typeof requisition === "string"
         ? requisition
         : temporaryId(Number(fields.get("temporaryNumber")));
-    facts.names.set(id, named(fields.get("name"), String(position), shownId));
+    return named(fields.get("name"), String(position), shownId);
+  };
+  for (const [id, fields] of latest) {
+    facts.names.set(id, nameOf(fields, namerFor(facts, true)));
+  }
+  for (const [id, fields] of approved) {
+    facts.approvedNames.set(id, nameOf(fields, namerFor(facts, false)));
   }
   // Hires carried over from before they had positions and IDs are named as they are now.
   const unnamed = [...new Set(ids)].filter((id) => !latest.has(id));
@@ -404,7 +466,8 @@ export async function nameHires(
       .from(plannedHires)
       .innerJoin(listItems, eq(listItems.id, plannedHires.positionId))
       .where(inArray(plannedHires.id, chunk))) {
-      facts.names.set(
+      nameAsLive(
+        facts,
         hire.id,
         named(
           hire.name,
@@ -587,11 +650,15 @@ export async function nameByParts(
   await readFacts(database, actor, named(), facts);
   await nameHires(database, actor, named(), facts);
   // A part of a kind the actor doesn't read is named by its kind alone.
-  const partNamed = (linkedType: string | undefined, partId: string) => {
+  const partNamed = (
+    linkedType: string | undefined,
+    partId: string,
+    draft: boolean,
+  ) => {
     const linked = planKindOf.get(linkedType ?? "");
     return linked !== undefined && !readsKind(linked, actor)
       ? linked.unseenSubject
-      : facts.names.get(partId);
+      : namerFor(facts, draft)(partId);
   };
   for (const row of rows) {
     const kind = planKindOf.get(row.recordType);
@@ -600,14 +667,19 @@ export async function nameByParts(
     if (kind === undefined || naming === undefined || recorded === undefined)
       continue;
     const links = new Map(Object.entries(kind.links));
-    const name = naming.name(
-      Object.fromEntries(
-        Object.entries(recorded).map(([field, partId]) => [
-          field,
-          partNamed(links.get(field), partId),
-        ]),
-      ),
-    );
-    if (name !== undefined) facts.names.set(row.recordId, name);
+    for (const [draft, names] of [
+      [true, facts.names],
+      [false, facts.approvedNames],
+    ] as const) {
+      const name = naming.name(
+        Object.fromEntries(
+          Object.entries(recorded).map(([field, partId]) => [
+            field,
+            partNamed(links.get(field), partId, draft),
+          ]),
+        ),
+      );
+      if (name !== undefined) names.set(row.recordId, name);
+    }
   }
 }
