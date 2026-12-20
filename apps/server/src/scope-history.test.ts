@@ -187,6 +187,31 @@ describe("a project's and proposal's scope history", () => {
     expect(removal).toMatchObject({ added: false, at: drafted });
   });
 
+  it("dates a drafted change by when it was drafted, whatever else its draft changes later", async () => {
+    // Given a feature drafted to be added to a project
+    const { project } = await liveLinks();
+    const feature = await added("features", (plan) => plan.features);
+    await approve([{ type: "feature", id: feature.id }]);
+    await changeNamers(feature.id, { projectIds: [project.id] });
+    const plan = (
+      await test.request(planner.cookie, "GET", "/api/projects")
+    ).json<ProjectPlan>();
+    const drafted = plan.projects.find(({ id }) => id === project.id)?.draft
+      ?.madeAt;
+    // When the same draft renames the project
+    const renamed = await send("PUT", `/api/projects/${project.id}`, {
+      name: unique("Fictional Renamed"),
+    });
+    expect(renamed.statusCode, renamed.body).toBe(200);
+    // Then the addition keeps the day it was drafted
+    const history = await readHistory("projects", project.id);
+    expect(history.drafted).toContainEqual({
+      featureId: feature.id,
+      added: true,
+      at: drafted,
+    });
+  });
+
   it("dates a removal drafted again after a discard by its new draft", async () => {
     // Given a removal drafted, then discarded
     const { feature, proposal } = await liveLinks();

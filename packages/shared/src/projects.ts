@@ -503,8 +503,17 @@ export const scopeChangeSchema = z.object({
 
 export type ScopeChange = z.infer<typeof scopeChangeSchema>;
 
+// When a feature was last drafted to be given to or removed from the record, by a draft others see
+// or the reader's own private change, which dates the row of a draft still waiting.
+const scopeDraftedSchema = z.object({
+  featureId: z.string(),
+  added: z.boolean(),
+  at: z.iso.datetime({ offset: true }),
+});
+
 export const scopeHistorySchema = z.object({
   changes: z.array(scopeChangeSchema),
+  drafted: z.array(scopeDraftedSchema).default([]),
 });
 
 export type ScopeHistory = z.infer<typeof scopeHistorySchema>;

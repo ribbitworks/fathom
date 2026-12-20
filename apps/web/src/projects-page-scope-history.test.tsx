@@ -91,6 +91,24 @@ describe("the Features page", () => {
         ).toHaveLength(2);
       });
 
+      it("dates a draft's removal when that removal was drafted, not when its draft last changed", async () => {
+        const removed = "2026-10-12T09:00:00.000Z";
+        await openPage(
+          `/projects?tab=proposals&open=${proposalId}`,
+          removing(),
+          {
+            ...answers,
+            [historyPath("proposals", proposalId)]: () =>
+              Response.json({
+                changes: [],
+                drafted: [{ featureId: first.id, added: false, at: removed }],
+              }),
+          },
+          planEditor,
+        );
+        expect(await screen.findByText(`Removed ${day(removed)}`)).toBeTruthy();
+      });
+
       it("is left out for a role that doesn't see features, which it lists", async () => {
         await openPage(
           `/projects?tab=proposals&open=${proposalId}`,
