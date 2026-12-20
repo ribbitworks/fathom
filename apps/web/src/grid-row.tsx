@@ -33,7 +33,8 @@ import {
   fromShared,
 } from "./grid-drafts.ts";
 import { GroupLabel, NamedWithOthers } from "./grid-groups.tsx";
-import type { Row } from "./grid-places.ts";
+import { cellIdOf, type Row, rowEndPlace } from "./grid-places.ts";
+import { cellPressed } from "./cell-press.ts";
 import type { PanelGrid } from "./grid-panels.tsx";
 import { listClasses, recordTableClasses } from "./page-styles.ts";
 import { draftTintClass } from "./draft-tints.ts";
@@ -699,11 +700,22 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
           })}
           {withActions ? (
             <Table.Td
+              id={cellIdOf(rowEndPlace(key))}
               aria-colindex={columns.length + 1}
               className={[
                 recordTableClasses.recordCell,
                 recordTableClasses.recordActionsCell,
               ].join(" ")}
+              // Saving an edit as the ⋯ is pressed can move the rows before the release.
+              onMouseDownCapture={(event) => {
+                if (event.currentTarget.contains(event.target as Node)) {
+                  cellPressed(
+                    event.nativeEvent,
+                    event.currentTarget,
+                    rowEndPlace(key),
+                  );
+                }
+              }}
             >
               {hasRowMenu(row) &&
                 rowMenu(rowKey(row), rowMoreButton(row), () =>

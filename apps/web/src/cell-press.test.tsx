@@ -7,6 +7,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { followPresses } from "./cell-press.ts";
 import { secondClickWait } from "./second-click.ts";
+import { rowActions } from "./test-support.tsx";
 import { gadget, gadgetGrid, gadgetTable } from "./test-gadgets.tsx";
 
 let stop: () => void;
@@ -142,6 +143,22 @@ describe("a press let go on another row", () => {
     pass();
 
     expect(showDetails).not.toHaveBeenCalled();
+  });
+});
+
+describe("a press on a row's end", () => {
+  it("opens the menu of the row whose ⋯ was pressed, though the rows moved before the release", () => {
+    open();
+    const more = rowActions("Gadget g1");
+
+    press(more, {
+      landed: rowActions("Gadget g2"),
+      clicks: false,
+      moves: true,
+    });
+    pass(0);
+
+    expect(more.getAttribute("aria-expanded")).toBe("true");
   });
 });
 
