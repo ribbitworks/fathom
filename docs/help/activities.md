@@ -52,7 +52,7 @@ An activity is shown in its feature team's colour until it has one of its own. A
 1. In the activity's details, select the pencil at the right of **Colour**.
 1. Choose a colour, or the colour under **Feature team** to show the team's again.
 
-The colour changes straight away, for everyone, with no draft, and a notification offers **Undo**. One chosen in **New activity** is the activity's once its draft is approved.
+The colour changes straight away, for everyone, with no draft. To take it back, select **Undo** in the notification, or press Cmd+Z on a Mac or Ctrl+Z elsewhere. One chosen in **New activity** is the activity's once its draft is approved.
 
 You're done when **Colour** names the colour.
 

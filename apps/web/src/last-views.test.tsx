@@ -401,9 +401,11 @@ describe("keeping a page's view", () => {
       [`GET ${every}`]: () => Response.json({}),
       [`PUT ${path}`]: keepsIt,
     });
+    // Given a view changed, not yet kept
     const { rerender } = await keep(new QueryClient(), peopleShown());
-
     rerender({ shown: peopleShown({ view: sorted }) });
+
+    // When the page is left for a reload
     act(() => {
       window.dispatchEvent(new PageTransitionEvent("pagehide"));
     });
@@ -411,11 +413,31 @@ describe("keeping a page's view", () => {
       await Promise.resolve();
     });
 
+    // Then it is sent at once, to outlive the page
     expect(bodyOf(fetch, "PUT", path)).toEqual([kept]);
-    const sent = fetch.mock.calls.find(
-      ([, init]) => (init as RequestInit | undefined)?.method === "PUT",
-    );
-    expect((sent?.[1] as RequestInit | undefined)?.keepalive).toBe(true);
+    const sent = fetch.mock.calls.find(([, init]) => init?.method === "PUT");
+    expect(sent?.[1]?.keepalive).toBe(true);
+  });
+
+  it("keeps a view sent as the page was left only once, when the page comes back from the browser's cache", async () => {
+    const fetch = serverAnswers({
+      [`GET ${every}`]: () => Response.json({}),
+      [`PUT ${path}`]: keepsIt,
+    });
+    // Given a view changed, then sent as the page was left
+    const { rerender } = await keep(new QueryClient(), peopleShown());
+    rerender({ shown: peopleShown({ view: sorted }) });
+    act(() => {
+      window.dispatchEvent(new PageTransitionEvent("pagehide"));
+    });
+
+    // When the page, kept whole by the browser, runs on past the wait
+    await act(async () => {
+      await vi.runAllTimersAsync();
+    });
+
+    // Then the view was sent once
+    expect(bodyOf(fetch, "PUT", path)).toEqual([kept]);
   });
 
   it("keeps nothing more when a change is undone before it is kept", async () => {

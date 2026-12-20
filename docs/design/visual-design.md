@@ -4,7 +4,7 @@ category: "Design"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/standards/ui-conventions.md"]
-last_updated: "2026-12-19"
+last_updated: "2026-12-20"
 ---
 
 # Fathom: Visual Design
@@ -256,7 +256,7 @@ One component does each job, in `apps/web/src/`. A new screen uses or extends th
 - **A button a menu drops from:** `DropButton` in `app-menu.tsx`, its words followed by `DownArrow` there.
 - **Side panels:** `WithSidePanel` and `SidePanelFrame` in `side-panel.tsx`, the frame holding a panel's heading, with its marks beside it, its subtitle and its actions. A record's details panel is `RecordPanel` in `record-details.tsx`, on that frame, with its ⋯ menu from `usePanelMenu` in `panel-menu.tsx`, which a draft's details, `DraftPanel` in `drafts-panel.tsx`, use too. Every ⋯ menu in a side panel, `RecordMenu`'s and a list's drafts' included, is drawn by `PanelMoreMenu` there.
 - **Shown on hover or focus, one at a time:** `followLastInput` in `last-input.ts` marks the page with `data-pointing` while the pointer, not the keyboard, was used last, so such a control follows whichever the person uses, as a details panel's pencils do inside `pencilsArea` from `side-panel.tsx`.
-- **Choosing a record's colour:** `ColourMenu` in `colour-menu.tsx`, the palette and a way back to none, or to the team's for a record that takes its team's, saved at once with Undo in its notification, and `ColourRow`, the Colour row of a record's details, for reporting teams, feature teams, features and activities.
+- **Choosing a record's colour:** `ColourMenu` in `colour-menu.tsx`, the palette and a way back to none, or to the team's for a record that takes its team's, saved at once, undone from Undo in its notification or by Cmd+Z or Ctrl+Z, and `ColourRow`, the Colour row of a record's details, for reporting teams, feature teams, features and activities.
 - **A coloured name:** `ColouredName` in `colour-swatch.tsx`, as [A coloured name](../standards/ui-conventions/drafts-and-values.md#values) sets out.
 - **One tooltip for a whole table:** `TableTips` in `table-tips.tsx`, showing the tip of whatever carries `tipAttribute` under the pointer or in the cell with keyboard focus, such as a feature team's whole name or an estimate's hours. The pointer's tip shows above, and keyboard focus's below its cell, or before it at the window's foot, so a tip never covers the row just changed.
 - **Words naming something new:** `NewWords` in `new-words.tsx`, semibold in the link colour, with what is new read aloud after them, as the Discussion row's count and Mentions' Where are.

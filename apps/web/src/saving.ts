@@ -18,6 +18,7 @@ import {
   refusalOf,
   sendJsonFor,
 } from "./api.ts";
+import { useSteady } from "./steady.ts";
 import { focusSoon } from "./focus.ts";
 import {
   changeMade,
@@ -125,33 +126,65 @@ export function isUndo(event: KeyboardEvent): boolean {
   );
 }
 
-// A change's undo, with the change's count, as changeMade gave it.
+// A change's undo, with the change's count, as changeMade gave it. It declines where what it would
+// undo has changed since, leaving the keys to do what they would.
 export interface LatestUndo {
   run: () => void;
   change: number;
+  declines?: () => boolean;
+}
+
+interface OfferedUndo {
+  undo: LatestUndo;
+  blocked: () => boolean;
+}
+
+// The latest change's undo, kept for the page rather than for what made it, such as a menu, which
+// may close before the keys are pressed. Only the latest change can be undone, so one is enough.
+let offered: OfferedUndo | undefined;
+let listening = false;
+
+function onUndoKeys(event: KeyboardEvent) {
+  const offer = offered;
+  if (
+    offer === undefined ||
+    offer.blocked() ||
+    !isUndo(event) ||
+    !isLatestChange(offer.undo.change)
+  ) {
+    return;
+  }
+  offered = undefined;
+  if (offer.undo.declines?.() === true) return;
+  event.preventDefault();
+  offer.undo.run();
 }
 
 // Undoes a change by Cmd+Z or Ctrl+Z from anywhere on the page, while no change has been made since,
-// here or elsewhere on the page, and nothing blocks it, as a dialog over the page does.
+// here or elsewhere, and nothing blocks it, as a dialog over the page does. Gives back a withdrawal
+// of the offer, for what made it to call once it no longer applies.
+export function offerUndo(
+  undo: LatestUndo,
+  blocked: () => boolean = () => false,
+): () => void {
+  if (!listening) {
+    document.addEventListener("keydown", onUndoKeys);
+    listening = true;
+  }
+  const offer = { undo, blocked };
+  offered = offer;
+  return () => {
+    if (offered === offer) offered = undefined;
+  };
+}
+
+// Offers a change's undo while the component offering it is shown.
 export function useUndoKeys(undo: LatestUndo | undefined, blocked = false) {
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (
-        undo === undefined ||
-        blocked ||
-        !isUndo(event) ||
-        !isLatestChange(undo.change)
-      ) {
-        return;
-      }
-      event.preventDefault();
-      undo.run();
-    };
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [undo, blocked]);
+  const isBlocked = useSteady(() => blocked);
+  useEffect(
+    () => (undo === undefined ? undefined : offerUndo(undo, isBlocked)),
+    [undo, isBlocked],
+  );
 }
 
 // What the saves to some data leave to do once none is still saving: the answers to merge in, each
