@@ -9,7 +9,12 @@ import { addedColumnsTitle } from "./added-columns.ts";
 import { DiscussionRow } from "./discussion-row.tsx";
 import type { FilesPlace } from "./files-field.tsx";
 import { focusSoon } from "./focus.ts";
-import { heldBack, markedFor, marksColumn } from "./grid-drafts.ts";
+import {
+  heldBack,
+  heldBackWhy,
+  markedFor,
+  marksColumn,
+} from "./grid-drafts.ts";
 import type { NoteContext, NoteOpening } from "./note-editing.tsx";
 import { NamerName, partsShown } from "./plan-table.tsx";
 import {
@@ -21,6 +26,7 @@ import {
 } from "./record-details.tsx";
 import { inUnitsWords, Row, standInRead } from "./record-detail-row.tsx";
 import { standInInView, StandInWords } from "./stand-in-source.tsx";
+import { ReasonLine } from "./turned-off.tsx";
 import {
   changeId,
   type Editing,
@@ -366,5 +372,14 @@ function DetailRow<Change>({
         shown
       )}
     </Row>
+  );
+}
+
+export function HeldBackLine({ record }: { record: GridRecord }) {
+  const why = heldBackWhy(record);
+  return (
+    why !== undefined && (
+      <ReasonLine id={`held-back-${record.id}`}>{why}</ReasonLine>
+    )
   );
 }

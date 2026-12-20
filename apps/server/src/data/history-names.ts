@@ -30,6 +30,7 @@ import {
   isLink,
   isNoteField,
   linkInWords,
+  namingFields,
   notePlainText,
   type ClassAccess,
   temporaryId,
@@ -74,9 +75,6 @@ export const belonging = new Map<string, string>([
   ["private-column", pageField],
   ["private-row", pageField],
 ]);
-
-// The fields that name a record.
-const nameFields = ["name", "label", "preferredName"];
 
 // The records whose drafts a reader doesn't see, so that names labelling what they are shown come
 // only from approved changes: people's details, feature teams', and the hiring plan.
@@ -271,7 +269,7 @@ export async function readFacts(
         and(
           inArray(changes.recordId, chunk),
           inArray(changes.field, [
-            ...nameFields,
+            ...namingFields,
             ...new Set(belonging.values()),
             "visibility",
             "linkedTable",

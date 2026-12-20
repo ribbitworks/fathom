@@ -10,6 +10,7 @@ import {
   choiceNamed,
   type ColumnValues,
   isDay,
+  isPlainText,
   layOutDropsDigits,
   filesChangedIn,
   isLink,
@@ -36,6 +37,7 @@ import {
   durationRefusalWords,
   durationText,
   parseDuration,
+  plainTextNeeded,
 } from "@fathom/shared";
 import { fileIdsIn, fileNamesIn, filesValue } from "./file-values.ts";
 import { FilesCell } from "./files-field.tsx";
@@ -214,11 +216,13 @@ const detailText: Omit<CellKind, "change" | "inDetail"> = {
   empty: "",
   read: detail,
   inWords: (_column, value) => asText(value),
-  problem: (column, value) =>
-    column.maxLength !== undefined &&
-    asText(value).trim().length > column.maxLength
+  problem: (column, value) => {
+    const text = asText(value).trim();
+    if (!isPlainText(text)) return plainTextNeeded;
+    return column.maxLength !== undefined && text.length > column.maxLength
       ? `${column.label} is too long`
-      : undefined,
+      : undefined;
+  },
   pasted: (_column, content) => ({ value: content }),
   width: (_column, longestText) => longestText,
   measured: true,

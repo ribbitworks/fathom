@@ -72,6 +72,7 @@ import { markedInDiscard } from "./own-taken-back.ts";
 import { refuseRemovingNamed } from "./records.ts";
 import { readToday } from "./settings.ts";
 import { setColourOf } from "./colours.ts";
+import { withSetBack } from "./discard-parts.ts";
 
 const noTeam = "There is no such feature team.";
 
@@ -540,12 +541,6 @@ export async function discardFeatureTeamDraft(
     }
     await refuseDiscardingOthers(transaction, actor, recordType, id);
     const action = actionTo(team, left);
-    // A published rename they had set back goes too, though their own version shows no change.
-    const hidesRename =
-      published !== undefined &&
-      team !== undefined &&
-      same(team.name, left?.name);
-    const from = hidesRename ? { ...team, name: published.name } : team;
     const cleared = await clearedTeamRejection(
       transaction,
       id,
@@ -575,13 +570,15 @@ export async function discardFeatureTeamDraft(
       actor,
       [
         ...asDraft(
-          teamChanges(id, action, from, left, actor.dataClasses, before),
+          withSetBack(
+            (from) =>
+              teamChanges(id, action, from, left, actor.dataClasses, before),
+            team,
+            published,
+          ),
         ).map((change) => ({
           ...change,
           keepsDraft,
-          ...(hidesRename && change.field === "name"
-            ? { oldValue: team.name }
-            : {}),
           // Only a draft they were never shown keeps a name, so theirs goes back to the live one.
           ...(keepsDraft && change.field === "name"
             ? {

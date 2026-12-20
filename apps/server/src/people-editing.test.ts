@@ -83,12 +83,58 @@ describe("adding people", () => {
       worded: true,
       error: "Someone already has that ID",
       field: "employeeId",
+      refusals: [
+        { row: 1, field: "employeeId", error: "Someone already has that ID" },
+      ],
     });
     expect(
       (await readPeople(cookie)).people.some(
         ({ preferredName }) => preferredName === name,
       ),
     ).toBe(false);
+  });
+
+  it("names every row refused at once: an Employee ID taken, and a team name two rows share", async () => {
+    const { cookie } = await editor();
+    const employeeId = unique("Taken");
+    await addPerson(cookie, { employeeId });
+    const teamName = unique("Fictional Team");
+    const response = await send(cookie, "POST", "/api/people", {
+      people: [
+        personRequest({ employeeId: employeeId.toUpperCase() }),
+        personRequest({ isManager: true, teamName }),
+        personRequest({ isManager: true, teamName: teamName.toLowerCase() }),
+      ],
+    });
+    expect(response.statusCode).toBe(409);
+    expect(response.json()).toMatchObject({
+      refusals: [
+        { row: 0, field: "employeeId", error: "Someone already has that ID" },
+        { row: 1, error: "Another team has that name" },
+        { row: 2, error: "Another team has that name" },
+      ],
+    });
+  });
+
+  it("names a row refused for its values beside one refused for its ID and one for its position", async () => {
+    const { cookie } = await editor();
+    const { field } = await columnWith(cookie, ["Only"]);
+    const employeeId = unique("Taken");
+    await addPerson(cookie, { employeeId });
+    const response = await send(cookie, "POST", "/api/people", {
+      people: [
+        personRequest({ values: { [field.id]: [randomUUID()] } }),
+        personRequest({ employeeId }),
+        personRequest({ positionId: randomUUID() }),
+      ],
+    });
+    expect(response.json()).toMatchObject({
+      refusals: [
+        { row: 0, error: `Choose ${field.name} from the column's list.` },
+        { row: 1, field: "employeeId", error: "Someone already has that ID" },
+        { row: 2, error: "Choose a position from its list." },
+      ],
+    });
   });
 
   it.each([

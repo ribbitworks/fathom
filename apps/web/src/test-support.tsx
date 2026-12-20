@@ -56,9 +56,16 @@ export function serverAnswers(
   return fetch;
 }
 
+// Any stand-in for fetch whose calls are recorded, the server's simulation or the global one mocked.
+type MockedFetch = {
+  mock: {
+    calls: readonly (readonly [unknown, (RequestInit | undefined)?])[];
+  };
+};
+
 // The bodies of the requests sent with a method to an address, in order.
 export function bodyOf(
-  fetch: ReturnType<typeof serverAnswers>,
+  fetch: MockedFetch,
   method: string,
   url: string,
 ): unknown[] {
@@ -67,17 +74,18 @@ export function bodyOf(
     .map(([, init]) => JSON.parse(init?.body as string) as unknown);
 }
 
+// The change sets the page asked the server to undo, in order.
+export function undone(fetch: ReturnType<typeof serverAnswers>): string[] {
+  return fetch.mock.calls
+    .filter(
+      ([url, init]) => url.startsWith("/api/undo/") && init?.method === "POST",
+    )
+    .map(([url]) => url.slice("/api/undo/".length));
+}
+
 // How many times the app asked for an address, by any method or by the one given, a fetch given
 // none being a read.
-export const timesAsked = (
-  fetch: {
-    mock: {
-      calls: readonly (readonly [unknown, (RequestInit | undefined)?])[];
-    };
-  },
-  url: string,
-  method?: string,
-) =>
+export const timesAsked = (fetch: MockedFetch, url: string, method?: string) =>
   fetch.mock.calls.filter(
     ([called, init]) =>
       called === url &&

@@ -12,7 +12,7 @@ import {
   isToldOf,
   type TeamVersions,
   teamSight,
-  toldBeneathOwn,
+  toldOf,
 } from "./feature-team-sight.ts";
 import {
   draftOf,
@@ -247,6 +247,16 @@ describe("a team's draft as a reader sees it", () => {
       ).toBe(true);
     });
 
+    it("is marked when the reader is told it only in part, as without its later lead", () => {
+      expect(
+        seenAs(
+          approving(teamMember),
+          { name: "Fictional Renamed" },
+          { toldInPart: true },
+        )?.holdsUnseen,
+      ).toBe(true);
+    });
+
     it("is judged, beneath the reader's own change, by the draft submitted", () => {
       const submitted = draftOf({ leadId: starter });
       const own = (fields: Record<string, unknown>) =>
@@ -415,7 +425,7 @@ describe("a draft dated from another day", () => {
     );
   });
 
-  describe("beneath a reader's own change", () => {
+  describe("on its own or beneath a reader's own change", () => {
     it.each([
       ["a role that sees its days", workforceAdministrator, draftOf(later)],
       [
@@ -424,7 +434,7 @@ describe("a draft dated from another day", () => {
         draftOf({ name: "Fictional Renamed" }),
       ],
     ])("is told whole to %s", (_, access, submitted) => {
-      expect(toldBeneathOwn(access, submitted)).toBe(submitted);
+      expect(toldOf(access, submitted)).toBe(submitted);
     });
 
     it("keeps only its other changes, without its reason, for another role", () => {
@@ -433,16 +443,16 @@ describe("a draft dated from another day", () => {
         { state: "rejected", reason: "Fictional" },
       );
 
-      expect(toldBeneathOwn(teamMember, rejected)).toEqual(
+      expect(toldOf(teamMember, rejected)).toEqual(
         draftOf(
           { name: "Fictional Renamed" },
-          { state: "rejected", reason: null },
+          { state: "rejected", reason: null, toldInPart: true },
         ),
       );
     });
 
     it("goes for another role where the later lead is all it changes", () => {
-      expect(toldBeneathOwn(teamMember, draftOf(later))).toBeUndefined();
+      expect(toldOf(teamMember, draftOf(later))).toBeUndefined();
     });
   });
 });

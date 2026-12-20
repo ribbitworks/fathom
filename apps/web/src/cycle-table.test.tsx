@@ -148,6 +148,25 @@ describe("the Cycles tab's rows", () => {
       );
     });
 
+    it("names the release as it is live and as its draft renames it, in the menu", () => {
+      const row = rowOf(changedBoth());
+      const table = cycleTable({
+        streams: [changedBoth()],
+        rows: [row],
+        day: "2027-01-15",
+        onOpen: () => undefined,
+        approves: both,
+      });
+      const named = table
+        .draftFields(row, row.draft as NonNullable<CycleRow["draft"]>, [], [])
+        .find(({ key }) => key === "release");
+      expect(named?.field).toMatchObject({
+        field: "Release",
+        oldValue: "Fictional One",
+        newValue: "Harbour",
+      });
+    });
+
     it("decides both drafts for a role approving both", () => {
       expect(decided(changedBoth(), both)).toEqual({
         records: [pattern, release],
@@ -313,5 +332,44 @@ describe("the Cycles tab's rows", () => {
       expect(row.draft?.changedBy).toBeUndefined();
       expect(row.subject).not.toContain("Later");
     });
+  });
+
+  it("make the rows everyone else sees from the cycles a submitted pattern makes, under a private change to it", () => {
+    // Given a private change to a submitted new length, which makes cycles of its own
+    const stream = fictionalStream({
+      patterns: [
+        fictionalPattern({
+          draft: recordDraft({
+            changed: ["length"],
+            live: { length: 3 },
+            unpublished: true,
+            shared: {
+              action: "changed",
+              state: "waiting",
+              fields: { length: 2 },
+              changed: ["length"],
+            },
+          }),
+        }),
+      ],
+      cycles: [fictionalCycle("27.1", "2027-01-01", "2027-01-31")],
+      publishedCycles: [fictionalCycle("27.1", "2027-01-01", "2027-02-28")],
+      liveCycles: [fictionalCycle("27.1", "2027-01-01", "2027-03-31")],
+    });
+    const rows = cycleRows([stream], "both", "2027-01-15");
+    const table = cycleTable({
+      streams: [stream],
+      rows,
+      day: "2027-01-15",
+      onOpen: () => undefined,
+      approves: [],
+    });
+
+    // Then the submitted pattern's row ends where its cycle does, as its draft, not the private one
+    expect(
+      table
+        .sharedRecords?.(rows)
+        .map(({ endsOn, draft }) => [endsOn, draft?.unpublished]),
+    ).toEqual([["2027-02-28", undefined]]);
   });
 });

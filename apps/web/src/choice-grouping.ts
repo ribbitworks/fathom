@@ -74,6 +74,7 @@ export function byChoices<Rec>({
               {
                 key: choice.id,
                 label: choice.label,
+                choice: choice.id,
                 rank,
                 ...(choice.filledIn === true ? { filledIn: true } : {}),
                 ...(colourOf === undefined

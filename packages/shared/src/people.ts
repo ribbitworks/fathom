@@ -17,6 +17,7 @@ import { timelineChangeSchema } from "./timeline.ts";
 import { columnTableSchema } from "./column-tables.ts";
 import { draftActionSchema, draftShape, sharedDraftOf } from "./drafts.ts";
 import { hiddenRowsShape } from "./hidden-rows.ts";
+import { isPlainText, plainName, plainTextNeeded } from "./text.ts";
 import {
   changedColumnValues,
   requestedColumnValues,
@@ -193,11 +194,19 @@ const personLiveSchema = z.object({
   ...shownColumnValues,
 });
 
+// The day each change from another day in a draft takes effect, by the key it changes, such as a
+// Position from an earlier day; sent only where its change is.
+const takesEffectSchema = z.record(z.string(), day).optional();
+
 export const personDraftSchema = z.object({
   action: draftActionSchema,
   changed: z.array(z.string()),
   live: personLiveSchema,
-  shared: sharedDraftOf(personLiveSchema),
+  takesEffect: takesEffectSchema,
+  shared: sharedDraftOf(personLiveSchema)
+    .unwrap()
+    .extend({ takesEffect: takesEffectSchema })
+    .optional(),
   ...draftShape,
 });
 
@@ -347,16 +356,13 @@ export const recordIdSchema = z
   .trim()
   .min(1)
   .max(personLengths.employeeId)
+  .refine(isPlainText, plainTextNeeded)
   .refine(
     (id) => !id.toLowerCase().startsWith(temporaryIdPrefix.toLowerCase()),
     `An ID cannot start with ${temporaryIdPrefix}, which temporary IDs use`,
   );
 
-export const preferredNameSchema = z
-  .string()
-  .trim()
-  .min(1)
-  .max(personLengths.preferredName);
+export const preferredNameSchema = plainName(personLengths.preferredName);
 
 // A planned hire's name, any label that identifies it, or null for none.
 export const hireNameSchema = preferredNameSchema.nullable();
@@ -366,6 +372,7 @@ const teamName = z
   .string()
   .trim()
   .max(personLengths.teamName)
+  .refine(isPlainText, plainTextNeeded)
   .transform((name) => (name === "" ? null : name))
   .nullable();
 // A new manager, or null for none, from the date given, or from today, or the person's start date
@@ -568,7 +575,7 @@ export const newListNameField = "newList.name";
 // A General list drafted with the column that draws on it, and its choices, in order, approved with
 // the column; offered only on the plan's tables, whose editors don't make lists on Lists.
 export const newListSchema = z.object({
-  name: z.string().trim().min(1).max(listLengths.name),
+  name: plainName(listLengths.name),
   choices: z
     .array(choiceRequestSchema.pick({ label: true, description: true }))
     .min(1)
@@ -591,7 +598,7 @@ const lookupShowsLength = 64;
 
 export const fieldRequestSchema = z
   .object({
-    name: z.string().trim().min(1).max(personLengths.column),
+    name: plainName(personLengths.column),
     type: fieldTypeSchema.default("choice"),
     listId: z.uuid().optional(),
     newList: newListSchema.optional(),

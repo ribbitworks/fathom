@@ -390,6 +390,18 @@ export const emptyValue = (column: { kind: Kind }): CellValue =>
 export const centred = (column: { kind: Kind }): boolean =>
   kindOf(column).centred === true;
 
+// A cell's layout attributes: centred as its column's kind is, and shaded where the column says of
+// the record the row shows. A Live row's cell is shaded by the live column, which may differ.
+export const cellLayout = <Rec,>(
+  column: { kind: Kind; shaded?: ((record: Rec) => boolean) | undefined },
+  record: Rec | undefined,
+  shading: { shaded?: ((record: Rec) => boolean) | undefined } = column,
+) => ({
+  "data-centred": centred(column) ? "" : undefined,
+  "data-shaded":
+    (record !== undefined && shading.shaded?.(record)) || undefined,
+});
+
 // A kind edited in one step, such as a checkbox, is never empty: its cell draws its value either way.
 export const neverEmpty = (column: { kind: Kind }): boolean =>
   kindOf(column).toggled !== undefined;

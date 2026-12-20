@@ -55,8 +55,9 @@ export const draftShape = {
 // What the user's own private change stands over, as everyone else sees it: the published draft's
 // action and state, its reason once rejected where the reader may see it, and the fields the change
 // changes as that draft holds them, in the shape of the draft's live values, those fields' keys,
-// with who last changed each, and who made that draft, as draftShape names them. None where the
-// change stands over the live record.
+// with who last changed each, and who made that draft, as draftShape names them, and whether only
+// others made it, so discarding the change leaves it waiting. None where the change stands over the
+// live record.
 export const sharedDraftOf = <Fields extends z.ZodType>(fields: Fields) =>
   z
     .object({
@@ -70,6 +71,7 @@ export const sharedDraftOf = <Fields extends z.ZodType>(fields: Fields) =>
       madeAt: draftShape.madeAt.optional(),
       editors: draftShape.editors,
       reason: z.string().optional(),
+      othersOnly: z.literal(true).optional(),
     })
     .optional();
 
@@ -797,6 +799,14 @@ export const takenBack = (
 // Whether a record's draft leaves it out once drafts are applied: a removal not taken back.
 export const removedWhenApplied = (record: Removable): boolean =>
   draftRemoves(record) && !takenBack(record.draft);
+
+// The fields that name a record, such as a list's name, a choice's label, or a person's preferred
+// name: an added record's entry is named by it already.
+export const namingFields: ReadonlySet<string> = new Set([
+  "name",
+  "label",
+  "preferredName",
+]);
 
 // Whether an Approver rejected a record's removal, which keeps it.
 export const removalRejected = (record: Removable): boolean =>

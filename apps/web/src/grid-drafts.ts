@@ -13,11 +13,12 @@ import {
   allOf,
   draftFilterKey,
   draftRemoves,
+  removalRejected,
 } from "@fathom/shared";
 import { configDraftFields, draftLines } from "./draft-details.tsx";
 import { type DraftSelection, decidable, sameValue } from "./drafts.ts";
 import type { Phrase } from "./phrase.tsx";
-import { asPublishedDraft } from "./published-drafts.ts";
+import { asPublishedDraft, liveUnderShared } from "./published-drafts.ts";
 import type { AnyColumn, GridDraft, GridRecord } from "./record-table.ts";
 import { marksIn } from "./status-mark.tsx";
 import { type CellKind, cellKinds } from "./cell-kinds.tsx";
@@ -48,6 +49,13 @@ export const isPending = (record: GridRecord) => isPendingId(record.id);
 // discard of its waiting addition leaves nothing of theirs to change.
 export const heldBack = (record: GridRecord) =>
   draftRemoves(record) || takesBackAdding(record.draft) || isPending(record);
+
+// Why a record held back can't be changed, where nothing else on it says so: one whose removal was
+// rejected stays as it is live until its draft is discarded.
+export const heldBackWhy = (record: GridRecord): string | undefined =>
+  removalRejected(record)
+    ? "Its removal was rejected. Discard the draft to change it."
+    : undefined;
 
 // A column as a draft marks it: its key, the fields its values follow from, and whether it is the
 // copy no draft of the record marks, as markedFor gives it.
@@ -141,13 +149,20 @@ export const marksColumn = <Rec>(
 ): boolean => changedIn(draft, markedFor(column, record));
 
 // The draft a Live row marks the live values of. A private discard lists no changes of its own, so the
-// values its published draft changes, still waiting, are marked as well.
-export const liveRowDraft = <Draft extends GridDraft>(draft: Draft): Draft =>
+// values its published draft changes, still waiting, are marked as well, with the record's values of
+// those the private change puts back as they are live.
+export const liveRowDraft = <Draft extends GridDraft>(
+  draft: Draft,
+  record?: object,
+): Draft =>
   draft.shared === undefined
     ? draft
     : {
         ...draft,
         changed: [...new Set([...draft.changed, ...draft.shared.changed])],
+        ...(record === undefined
+          ? {}
+          : { live: liveUnderShared(draft, record) }),
       };
 
 // The draft a record's values are marked by in a view: live only, those of the live values, as its
@@ -482,15 +497,16 @@ type ValueColumn<Rec> = {
 };
 
 // Under a private change over a published draft, whether a column's value comes from that draft:
-// it changes the value, and the private change leaves it as that draft has it.
+// it changes the value, every value of a record it adds, and the private change leaves it as that
+// draft has it.
 export const fromShared = <Rec>(
   column: ValueColumn<Rec>,
   record: Rec,
   shared: Rec,
-  live: Rec,
+  live: Rec | undefined,
 ): boolean =>
   !showsOtherwise(column, record, shared) &&
-  sharedChanges(column, shared, live);
+  (live === undefined || sharedChanges(column, shared, live));
 
 // What a private change over a published draft changes itself, as its row rings them: each change
 // but those whose column takes its value from that draft. A change with no column stays.
@@ -501,7 +517,7 @@ export const ownChanges = <Rec, Change extends { key: string }>(
   shared: Rec | undefined,
   live: Rec | undefined,
 ): Change[] =>
-  shared === undefined || live === undefined
+  shared === undefined
     ? [...changes]
     : changes.filter(({ key }) => {
         const column = columns.find((each) => each.key === key);

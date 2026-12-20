@@ -5,13 +5,9 @@
 // as digits, a day that doesn't exist refused under the row with the editor kept open, and a day
 // that does saved and shown as the app's other days are.
 
-import { expect, test } from "./test-fixtures.ts";
+import { expect, test, undoneAfterEach } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
-import {
-  addedColumn,
-  discardedAfterEach,
-  focusedCell,
-} from "./test-columns.ts";
+import { addedColumn, focusedCell } from "./test-columns.ts";
 import { changesSent, send } from "./test-requests.ts";
 
 // The page's own key event, which the UI tests' types, made for Node, don't name.
@@ -22,7 +18,7 @@ declare const KeyboardEvent: new (
 
 test.use({ storageState: signedInAs("engineeringOperationsManager") });
 
-const made = discardedAfterEach();
+undoneAfterEach();
 
 test("adds a date column, refuses a day that doesn't exist, then keeps a person's day", async ({
   page,
@@ -50,11 +46,11 @@ test("adds a date column, refuses a day that doesn't exist, then keeps a person'
   ).toBe(true);
   await page.getByRole("option", { name: "Date", exact: true }).click();
   await expect(dialog.getByLabel("Required", { exact: true })).toBeVisible();
-  const field = await addedColumn(page, dialog, made);
+  const field = await addedColumn(page, dialog);
   expect(field.type).toBe("date");
 
   // And a day that doesn't exist is typed in a person's cell
-  const cell = await focusedCell(page, field.id, made);
+  const cell = await focusedCell(page, field.id);
   await page.keyboard.type("20260230");
   await page.keyboard.press("Enter");
 
@@ -93,7 +89,6 @@ test("refuses a day that doesn't exist typed fast with Enter in a date column's 
   });
   expect(added.ok, JSON.stringify(added.body)).toBe(true);
   const { field } = added.body as { field: { id: string } };
-  made.fieldId = field.id;
   await page.reload();
   await page
     .getByRole("textbox", { name: "Search people" })

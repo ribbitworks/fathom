@@ -520,7 +520,9 @@ describe("Allocations under a private change over a waiting draft", () => {
     const panel = await screen.findByRole("region", {
       name: "Casey Fictional: Checkout",
     });
-    expect(within(panel).getByText("None")).toBeTruthy();
+    const none = within(panel).getByText("None");
+    const dot = none.parentElement?.querySelector("[data-tip]");
+    expect(dot?.getAttribute("data-tip")).toMatch(/^Live\. /u);
   });
 
   it("shows the live row alone under Live only", async () => {

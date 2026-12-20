@@ -7,6 +7,7 @@ import type { CSSProperties } from "react";
 import { colouredChoices } from "./cell-kinds.tsx";
 import { colouredNameChars } from "./colour-swatch.tsx";
 import { columnWidthVariable, type KeptWidth } from "./column-widths.ts";
+import { frozenShare } from "./frozen-columns.ts";
 import { kindOf, shown } from "./grid-columns.tsx";
 import {
   cellDraft,
@@ -301,6 +302,11 @@ function roomBeside({ width, first }: PlacedColumn): string[] {
   ];
 }
 
+// The widest the first column starts, so it stays frozen in a narrow table, such as on a phone: its
+// share of the table's scrolling box, less a pixel, since the box's width is measured in whole
+// pixels.
+const frozenStart = `calc(${String(frozenShare * 100)}cqi - 1px)`;
+
 // The width a column starts at in CSS: to fit its cells' characters and its header's, or, when set,
 // in pixels.
 function startingWidth(column: PlacedColumn): string {
@@ -311,12 +317,13 @@ function startingWidth(column: PlacedColumn): string {
     name && width.cells > widestNameChars
       ? `min(${cells}, var(--widest-name, ${cells}))`
       : cells;
-  return `calc(${[
+  const fitting = `calc(${[
     `max(${held}, ${String(width.header)} * ${String(headerCharScale)}ch + ${String(headerMarksChars)}ch)`,
     drawnWiderRoom,
     cellSides,
     ...roomBeside(column),
   ].join(" + ")})`;
+  return column.first ? `min(${fitting}, ${frozenStart})` : fitting;
 }
 
 const actionsWidth = `calc(var(--fathom-small-button-size) + ${cellSides})`;

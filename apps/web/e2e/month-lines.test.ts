@@ -5,19 +5,13 @@
 // and past months left read only.
 
 import type { Locator, Page } from "@playwright/test";
-import { expect, test } from "./test-fixtures.ts";
+import { expect, test, undoneAfterEach } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
 import { clickTwice } from "./test-details.ts";
-import { settleChangesSince, unpublishedKeys } from "./test-requests.ts";
 
 test.use({ storageState: signedInAs("engineeringDirector") });
 
-// The account's unpublished changes before each test, so only the test's own are discarded after it.
-let noted = new Set<string>();
-
-test.afterEach(async ({ page }) => {
-  expect(await settleChangesSince(page, noted, "discard")).toBe(true);
-});
+undoneAfterEach();
 
 async function openTab(
   page: Page,
@@ -26,7 +20,6 @@ async function openTab(
   view = "",
 ) {
   await page.goto(`/capacity?mode=${mode}${view}`);
-  noted = await unpublishedKeys(page);
   const grid = page.getByRole("grid", {
     name: mode === "people" ? "Allocations by month" : "Features by month",
   });

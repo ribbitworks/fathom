@@ -34,8 +34,8 @@ Part of [UI Conventions](../ui-conventions.md): how days and months are shown an
 - **Today as a choice:** Where a choice of a day can follow the current day, such as a calculated column's Start or End, Today is offered as a choice like any other, last after the date columns, and worked out in Fathom's time zone.
   - **Drawn by:** `CalculationFields` in `apps/web/src/calculation-fields.tsx`, which offers the table's date columns, a fixed date and Today.
   - **Example:** The Start of a Calculated date column in New column on People.
-- **A time:** History entries, mentions and the Overview's new mentions show the day, its year and the time in the reader's language.
-  - **Drawn by:** `formatMoment` in `apps/web/src/day-formats.ts`, used by `EntryRow` in `apps/web/src/history-entries.tsx`, the Mentions page's When and the Overview's Mentions card.
+- **A time:** History entries, mentions and the Overview's new mentions show the day, its year and the time in the reader's language, joined by a comma in every browser, such as Dec 19, 2026, 3:55 AM.
+  - **Drawn by:** `formatMoment` and `dayWithTime` in `apps/web/src/day-formats.ts`, used by `EntryRow` in `apps/web/src/history-entries.tsx`, the Mentions page's When and the Overview's Mentions card.
   - **Example:** Any entry on the Change history page.
 
 ## Timelines
@@ -117,7 +117,7 @@ Every view with time across it (the Releases timeline, the Plan and the project 
     - The page's switch is `useTimelineSwitch` and `TableModeSwitch` in `apps/web/src/timeline-switch.tsx`, its mode in the address `modeProps` in `apps/web/src/table-view.ts`.
   - **Example:** On Features, Timeline beside the heading, then Add all.
 - **The strip:** One strip sits above every timeline, the Features Board and the month grids. It shows the whole range as quarters, or as cycles on the board when it shows a schedule's, each as wide as its share. ‹ comes before the strip; › and Today come after it.
-  - **When narrow:** The strip gives up its width first, then the words on the Board's Columns button are cut short, with the whole of them in a tip. Every other button stays whole.
+  - **When narrow:** The strip keeps room for a few periods' names. Where the Board's buttons leave it less, it goes with ‹, › and Today to a line of its own under them. Where even the buttons don't fit, the words on the Board's Columns button are cut short, with the whole of them in a tip; every other button stays whole.
   - Periods in view are tinted, the chosen one is filled with the accent colour, and the current one is underlined in today's red.
   - **A rail when narrow:** A period is never narrower than its name. When the names don't all fit, the strip scrolls sideways, with the [shared scroll bar](tables.md#tables).
     - **The bar:** shows only then, in the gap under the periods, so its coming moves nothing, with ‹, › and Today level with the periods whether it shows or not.

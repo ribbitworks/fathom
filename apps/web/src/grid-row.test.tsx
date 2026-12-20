@@ -546,6 +546,40 @@ describe("a value another record's draft changes", () => {
   });
 });
 
+describe("a row whose removal was rejected", () => {
+  it("locks its cells, saying why in each one's tip", () => {
+    // Given a gadget whose removal was rejected
+    renderGadgets({
+      gadgets: [
+        gadget("g1", {
+          draft: {
+            ...waiting,
+            state: "rejected",
+            reason: "Fictional reason",
+            action: "deleted",
+          },
+        }),
+      ],
+      fields: [],
+    });
+
+    // Then every cell is read only, with the reason as its tip
+    const cells = screen
+      .getAllByRole("gridcell")
+      .filter(({ id }) => id.startsWith("cell-g1-"));
+    expect(cells).toHaveLength(2);
+    for (const cell of cells) {
+      expect([
+        cell.getAttribute("aria-readonly"),
+        cell.getAttribute("data-tip"),
+      ]).toEqual([
+        "true",
+        "Its removal was rejected. Discard the draft to change it.",
+      ]);
+    }
+  });
+});
+
 describe("a row whose values have drafts of other records", () => {
   it("is tinted as waiting while one of them waits, though its own draft was rejected", () => {
     // Given a gadget whose rename was rejected, and whose code another record's waiting draft changes

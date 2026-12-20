@@ -80,14 +80,17 @@ describe("reading feature teams", () => {
     );
   });
 
-  it("sends a dated draft, with its lead's day, only to readers who see Personal details, and records that they saw them", async () => {
+  it("sends a dated draft's lead and day only to readers who see Personal details, and records that they saw them", async () => {
     const lead = await person();
     const { id } = await drafted({ leadId: lead, from: "2025-02-03" });
     const reader = await test.signedIn("engineering-director");
 
     expect((await teamSeen(id, reader))?.draft?.leadDay).toBe("2025-02-03");
     expect(await accessRecords("personal-viewed", reader.id)).not.toEqual([]);
-    expect((await teamSeen(id, planner))?.draft).toBeUndefined();
+    const told = await teamSeen(id, planner);
+    expect(told?.draft).toMatchObject({ changed: ["name"] });
+    expect(told?.draft).not.toHaveProperty("leadDay");
+    expect(JSON.stringify(told)).not.toContain(lead);
   });
 
   describe("a reader who sees feature teams with Personal details but not people", () => {

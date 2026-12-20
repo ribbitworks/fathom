@@ -292,11 +292,11 @@ describe("a release's rows for its details", () => {
     expect(detailOf(removing, "drafts")?.shown.draft?.action).toBe("deleted");
   });
 
-  it("show a release only drafted to be added as drafted, while it isn't live", () => {
+  it("are none for a release only drafted to be added in Live only, as its row is", () => {
     const added = fictionalRelease({
       draft: recordDraft({ action: "created" }),
     });
-    expect(detailOf(added, "live")?.shown.live).toBe(false);
+    expect(detailOf(added, "live")).toBeUndefined();
   });
 
   it("are none for a release its schedule doesn't hold", () => {
@@ -322,7 +322,7 @@ describe("the table of releases", () => {
     );
     expect([schedule?.label, schedule?.of(row as ReleaseRow)]).toEqual([
       "Schedule",
-      [{ key: "s2", label: "Fictional Minors", rank: 1 }],
+      [{ key: "s2", label: "Fictional Minors", rank: 1, choice: "s2" }],
     ]);
   });
 

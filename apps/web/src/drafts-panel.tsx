@@ -8,7 +8,8 @@ import { unpublishedWords, waitingSentence } from "./draft-details.tsx";
 import type { ReactNode } from "react";
 import type { NamedDraft } from "./draft-reading.ts";
 import { placeKey } from "./draft-places.ts";
-import type { DraftRow } from "./drafts-table.tsx";
+import { changesRecord, type DraftRow } from "./drafts-table.tsx";
+import { changedWord } from "./draft-marks.ts";
 import { useDetailsFocus } from "./details-focus.ts";
 import { usePanelMenu } from "./panel-menu.tsx";
 import { PhraseList } from "./phrase.tsx";
@@ -20,6 +21,7 @@ import {
   RecordLinkList,
   RecordSection,
 } from "./record-details.tsx";
+import { isEmpty } from "./grid-columns.tsx";
 import { Row, textRow } from "./record-detail-row.tsx";
 import { KeyedName, RecordKey } from "./record-key.tsx";
 import { SidePanelFrame, sidePanelScroll } from "./side-panel.tsx";
@@ -118,13 +120,33 @@ export function DraftPanel({
     waits,
     unseen,
   });
+  // Each value as its cell draws it, and What changes in its full form.
+  const shownIn = (
+    column: Column<DraftRow, never>,
+    value: ReturnType<Column<DraftRow, never>["value"]>,
+  ): ReactNode => {
+    if (column.key === "changes") {
+      return entry.details.length === 0 ? undefined : (
+        <Text>
+          <PhraseList phrases={entry.details} />
+        </Text>
+      );
+    }
+    return isEmpty(value) ? undefined : column.content?.(row);
+  };
   return (
     <SidePanelFrame
       id={draftPanelId}
       titleId={titleId}
       title={
         <span>
-          <DraftedItem draft={row.draft}>{row.record}</DraftedItem>
+          <DraftedItem
+            draft={row.draft}
+            // A change says nothing more on its own, where the other drafts name what they do.
+            named={changesRecord(row) ? changedWord : undefined}
+          >
+            {row.record}
+          </DraftedItem>
           {row.facts.map((fact) => (
             <span key={fact}>
               {" "}
@@ -143,15 +165,14 @@ export function DraftPanel({
           <RecordSection id="draft-details" title="Details">
             {columns
               .filter(({ key }) => key !== "record")
-              .map((column) => (
-                <Row key={column.key} column={column} value={column.value(row)}>
-                  {column.key === "changes" && entry.details.length > 0 ? (
-                    <Text>
-                      <PhraseList phrases={entry.details} />
-                    </Text>
-                  ) : undefined}
-                </Row>
-              ))}
+              .map((column) => {
+                const value = column.value(row);
+                return (
+                  <Row key={column.key} column={column} value={value}>
+                    {shownIn(column, value)}
+                  </Row>
+                );
+              })}
           </RecordSection>
           {related.length > 0 && (
             <RecordSection

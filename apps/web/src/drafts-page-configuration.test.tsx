@@ -9,6 +9,7 @@ import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   bodyOf,
+  openDetailsOf,
   recordDraft,
   renderApp,
   serverAnswers,
@@ -77,6 +78,33 @@ describe("the Drafts page", () => {
     expect((await entries()).join()).toContain("Fictional B");
   });
 
+  it("says in a change's details that its draft changes the record, as an addition's says it adds one", async () => {
+    await openDrafts(
+      {
+        "GET /api/people": peopleWith([]),
+        "GET /api/lists": () =>
+          Response.json({
+            lists: [
+              {
+                ...sites,
+                description: "Fictional A",
+                draft: draft({
+                  action: "changed",
+                  changed: ["description"],
+                  live: { description: "" },
+                }),
+              },
+            ],
+          }),
+      },
+      "/drafts?tab=all",
+    );
+    await openDetailsOf("Sites");
+    const heading = await screen.findByRole("heading", { name: /^Sites/u });
+    const dot = heading.querySelector("[data-tip]") as HTMLElement;
+    expect(dot.getAttribute("data-tip")).toBe("Draft: changed");
+  });
+
   it("names a record a decision takes along as everyone else sees it, not by the reader's private change", async () => {
     // Given a waiting new list with a new choice, which the reader has privately renamed
     const added = (more: object = {}) =>
@@ -136,7 +164,7 @@ describe("the Drafts page", () => {
     await openDrafts({}, "/drafts?tab=all");
     expect(await entries()).toEqual([
       "Avery Fictional, Draft | Changed | Waiting | Start filled in: Nov 2, 2026; Site from Northmere to Harbour; A removed column changed | Person | People | Fictional Editor | Oct 31, 2026 | ",
-      "Blake Fictional, Draft: added | Added | Waiting | ID filled in: E-p2; Site filled in: Harbour | Person | People | Fictional Editor | Oct 30, 2026 | ",
+      "Blake Fictional, Draft: added | Added | Waiting | ID E-p2; Site Harbour | Person | People | Fictional Editor | Oct 30, 2026 | ",
       "Casey Fictional, Draft: removed | Removed | Waiting |  | Person | People | Fathom | Oct 30, 2026 | ",
       "Drew Fictional, Rejected: Fictional reason | Changed | Rejected | Name from Drew Before to Drew Fictional | Person | People | Fictional Editor | Oct 29, 2026 | Fictional reason",
     ]);

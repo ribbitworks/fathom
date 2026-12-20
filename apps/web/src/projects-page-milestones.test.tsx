@@ -143,6 +143,16 @@ describe("a project's milestones in its panel", () => {
     });
   });
 
+  it("stars no field it needs, as a field is needed unless it says optional", async () => {
+    await openPage(atProject, plan());
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Add milestone" }),
+    );
+    const dialog = await screen.findByRole("dialog", { name: "New milestone" });
+    expect(within(dialog).getByRole("textbox", { name: "Name" })).toBeTruthy();
+    expect(dialog.querySelector("[class*='InputWrapper-required']")).toBeNull();
+  });
+
   it("closes the dialog on Cancel", async () => {
     await openPage(atProject, plan());
     await userEvent.click(

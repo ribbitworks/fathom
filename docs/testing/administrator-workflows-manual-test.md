@@ -334,7 +334,7 @@ Run the test cases in order, in about 40 minutes. Start with Start Fathom, then 
 
 - [ ] `773F` Select the **Application settings** page in the left-hand menu.
   - **Expected:**
-    - **Time zone** shows **America/Vancouver**, with the day and time in Vancouver under it, such as "It is Thursday, November 5, 2026 at 6:06 AM there."
+    - **Time zone** shows **America/Vancouver**, with the day and time in Vancouver under it, such as "It is Thursday, November 5, 2026, 6:06 AM there."
     - The **Time zone** panel's **Save** is turned off.
   - **Notes:**
 

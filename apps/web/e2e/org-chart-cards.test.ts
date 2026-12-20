@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // UI tests of how the Org chart's cards are drawn: a planned hire's box and its name's focus ring,
-// and the card left where a drafted move takes someone from, readable in light and dark.
+// the card left where a drafted move takes someone from, readable in light and dark, and a cut name
+// given whole in a tip.
 
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
@@ -62,3 +63,18 @@ for (const colorScheme of ["light", "dark"] as const) {
     expect(await contrastOf(position, "color")).toBeGreaterThanOrEqual(4.5);
   });
 }
+
+test("shows a cut card name whole in a tip", async ({ page }) => {
+  // Given the Org chart, with a planned hire whose position is cut short beside its ID
+  await page.goto("/org-chart");
+  const cut = page.getByRole("link", { name: "Software Engineer, REQ-2047" });
+  await expect(cut).toBeVisible();
+
+  // When the pointer rests on its name
+  await cut.hover();
+
+  // Then a tip gives the whole name
+  await expect(
+    page.getByRole("tooltip", { name: "Software Engineer, REQ-2047" }),
+  ).toBeVisible();
+});

@@ -6,7 +6,7 @@
 
 import { Table } from "@mantine/core";
 import { ColouredName } from "./colour-swatch.tsx";
-import { centred, isEmpty, liveContent } from "./grid-columns.tsx";
+import { cellLayout, isEmpty, liveContent } from "./grid-columns.tsx";
 import {
   marksColumn,
   type Renaming,
@@ -182,7 +182,7 @@ export function gridLiveRows<Rec extends GridRecord, Change, Request>(
                 frozenAt.className,
               ].join(" ")}
               style={frozenAt.style}
-              data-centred={centred(column) ? "" : undefined}
+              {...cellLayout(column, liveRecord, liveColumn(column))}
             >
               <MarkedItem
                 slot={columnIndex === 0}
@@ -305,7 +305,7 @@ export function gridLiveRows<Rec extends GridRecord, Change, Request>(
                 frozenAt.className,
               ].join(" ")}
               style={frozenAt.style}
-              data-centred={centred(column) ? "" : undefined}
+              {...cellLayout(column, shared)}
             >
               <DraftedItem
                 slot={columnIndex === 0}

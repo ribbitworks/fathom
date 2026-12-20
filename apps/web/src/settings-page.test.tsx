@@ -144,12 +144,12 @@ describe("the time zone", () => {
       ),
     ).toBe("America/Vancouver");
     expect(screen.getByText(/^It is/).textContent).toMatch(
-      /November 4, 2026.* PM there\.$/,
+      /November 4, 2026, \d{1,2}:\d{2}\sPM there\.$/,
     );
     expect(timeZoneSave().disabled).toBe(true);
     await choose("Asia/Tokyo");
     expect(screen.getByText(/^It is/).textContent).toMatch(
-      /November 5, 2026.*12:30\sPM there\.$/,
+      /November 5, 2026, 12:30\sPM there\.$/,
     );
   });
 

@@ -203,7 +203,7 @@ function StreamPanel({
             showScheduleIn("releases", stream.id);
           }}
         >
-          Show its releases
+          Show releases
         </Button>
         <Button
           variant="default"
@@ -211,7 +211,7 @@ function StreamPanel({
             showScheduleIn("cycles", stream.id);
           }}
         >
-          Show its cycles
+          Show cycles
         </Button>
       </Group>
     </RecordPanel>

@@ -39,6 +39,12 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+// The tip of the dot drawn beside an item, as DraftedItem places it.
+const dotBeside = (item: HTMLElement) =>
+  item.parentElement?.parentElement
+    ?.querySelector("[data-tip]")
+    ?.getAttribute("data-tip");
+
 describe("An allocation's details", () => {
   it("opens from a click on its line, naming the person, the work and its months", async () => {
     open();
@@ -378,6 +384,57 @@ describe("An allocation's details", () => {
     expect(panel.queryByText(/^Live:/u)).toBeNull();
   });
 
+  it("marks the live months a waiting draft changes with Live's dot under Live only, as their cells are, not in bold", async () => {
+    open(allocates, { answer: more, search: "?show=live" });
+    const panel = within(await fromMenu("Casey Fictional", "Retired Work"));
+    const run = panel.getByText("From Jan 2027, 25%");
+    expect(run.className).not.toMatch(/changedValue/u);
+    expect(dotBeside(run)).toMatch(/^Live\. .+ waiting for approval\./u);
+  });
+
+  describe("with a waiting draft allocating Offline Sync again after its live run", () => {
+    const again: Allocations = {
+      ...more,
+      allocations: more.allocations.map((allocation) =>
+        allocation.id === "a-sync"
+          ? {
+              ...allocation,
+              draft: {
+                ...waiting,
+                action: "changed",
+                months: { "2026-06": 25, "2026-09": null, "2027-05": 40 },
+              },
+            }
+          : allocation,
+      ),
+    };
+    const syncDetails = async (show: string) => {
+      open(allocates, { answer: again, search: `?show=${show}` });
+      return fromMenu("Casey Fictional", "Offline Sync");
+    };
+
+    it("marks the months it adds with Live's dot alone under Live only, not None beside the live run", async () => {
+      const panel = await syncDetails("live");
+      expect(within(panel).queryByText("None")).toBeNull();
+      const tips = [...panel.querySelectorAll("[data-tip]")].map((dot) =>
+        dot.getAttribute("data-tip"),
+      );
+      expect(tips.some((tip) => tip?.startsWith("Live. ") === true)).toBe(true);
+    });
+
+    const added = async (show: string) =>
+      within(await syncDetails(show)).getByText(/^From May 2027, 40%/u)
+        .className;
+
+    it("sets the run it adds in bold beside live, as a changed cell is", async () => {
+      expect(await added("both")).toMatch(/changedValue/u);
+    });
+
+    it("leaves the run it adds out of bold with drafts applied, as its cells are", async () => {
+      expect(await added("drafts")).not.toMatch(/changedValue/u);
+    });
+  });
+
   describe("with Checkout's draft rejected", () => {
     const rejected: Allocations = {
       ...allocations,
@@ -407,6 +464,37 @@ describe("An allocation's details", () => {
       expect(panel.getByText("Mar 2027 to Apr 2027, 50%")).toBeTruthy();
       expect(panel.queryByText(/^Live:/u)).toBeNull();
     });
+  });
+
+  it("says an allocation only a rejected draft adds has no months under Live only, with no dot", async () => {
+    const addedRejected: Allocations = {
+      ...allocations,
+      allocations: [
+        {
+          ...(allocations.allocations[0] as Allocations["allocations"][number]),
+          months: {},
+          draft: {
+            ...waiting,
+            state: "rejected",
+            action: "created",
+            months: { "2027-03": 25 },
+          },
+        },
+      ],
+    };
+    open(allocates, { answer: addedRejected });
+    await fromMenu("Casey Fictional", "Checkout");
+    await userEvent.click(
+      screen.getByRole("button", { name: "Draft: Drafts & Live" }),
+    );
+    await userEvent.click(
+      await screen.findByRole("menuitem", { name: "Live only" }),
+    );
+    const panel = await screen.findByRole("region", {
+      name: "Casey Fictional: Checkout",
+    });
+    const none = within(panel).getByText("None");
+    expect(none.parentElement?.querySelector("[data-tip]")).toBeNull();
   });
 
   it("refuses New allocation of work Casey already has at that share", async () => {

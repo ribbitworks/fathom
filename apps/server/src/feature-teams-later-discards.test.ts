@@ -52,6 +52,8 @@ afterEach(async () => {
   await ok(await send(proposer, "POST", "/api/unpublished/discard"));
 });
 
+// A role told of later days discards its private lead alone over a draft only others made, so in the
+// tests of undoing, the later lead it takes is its own.
 describe("undoing a discard made over one's own lead", () => {
   // Discards the team's draft over another lead chosen privately, and returns how to undo it.
   const discardedOverOwn = async (team: string, who: User) => {
@@ -62,21 +64,20 @@ describe("undoing a discard made over one's own lead", () => {
       await discard(team, who),
     );
     return async () => {
-      await ok(await send(who, "POST", `/api/undo/${changeSetId}`));
+      const undo = `/api/undo/${changeSetId}`;
+      await ok(await send(who, "POST", undo, undefined, { publish: false }));
       await ok(await send(who, "POST", "/api/unpublished/discard"));
     };
   };
 
   it("puts back a planned hire submitted to lead later, on its day", async () => {
     const team = await liveTeam();
-    await changed(team, { leadId: await plannedHire(), from: later });
+    const who = await test.signedIn("workforce-administrator");
+    await changed(team, { leadId: await plannedHire(), from: later }, who);
     const before = await teamSeen(team);
     expect(before?.draft).toMatchObject({ hireLeadDay: later });
 
-    const undo = await discardedOverOwn(
-      team,
-      await test.signedIn("workforce-administrator"),
-    );
+    const undo = await discardedOverOwn(team, who);
     await undo();
 
     const { leadId, draft } = (await teamSeen(team)) ?? {};
@@ -87,8 +88,8 @@ describe("undoing a discard made over one's own lead", () => {
     const [leads, leading] = [await named(), await named()];
     const name = unique("Fictional Feature Team");
     const team = await liveTeam({ name, leadId: leads.id });
-    await changed(team, { leadId: leading.id, from: later });
     const who = await test.signedIn("workforce-administrator");
+    await changed(team, { leadId: leading.id, from: later }, who);
     await ok(
       await change(team, { leadId: leading.id }, who, { publish: false }),
     );
@@ -97,7 +98,8 @@ describe("undoing a discard made over one's own lead", () => {
       await discard(team, who),
     );
     const discarded = await historyOf(name, proposer);
-    await ok(await send(who, "POST", `/api/undo/${changeSetId}`));
+    const undo = `/api/undo/${changeSetId}`;
+    await ok(await send(who, "POST", undo, undefined, { publish: false }));
 
     expect([discarded, await historyOf(name, proposer)]).toEqual([[], []]);
     expect((await teamSeen(team))?.draft).toMatchObject({ leadDay: later });
@@ -201,14 +203,16 @@ describe("undoing a discard made over one's own lead", () => {
       name,
       draft: { leadDay: later },
     });
-    expect((await teamSeen(team, proposer))?.draft).toBeUndefined();
+    const told = (await teamSeen(team, proposer))?.draft;
+    expect(told).toMatchObject({ changed: ["name"], needsOtherApprover: true });
+    expect(told).not.toHaveProperty("leadDay");
   });
 
   it("records in the access history whose day the discard took and the undo put back", async () => {
     const leading = await person();
     const team = await liveTeam();
-    await changed(team, { leadId: leading, from: later });
     const who = await test.signedIn("workforce-administrator");
+    await changed(team, { leadId: leading, from: later }, who);
     const recorded = async () =>
       (await accessRecords("personal-changed", who.id, leading)).length;
 
@@ -230,44 +234,46 @@ describe("undoing a discard made over one's own lead", () => {
 });
 
 describe("discarding a private change that sets a submitted name back", () => {
-  it("discards it, as for a person, with the submitted rename", async () => {
+  it("discards it alone where its role is told of later days, leaving the submitted rename", async () => {
     // Given the editor's submitted rename, which another Workforce Administrator set back privately
     const name = unique("Fictional Feature Team");
     const team = await liveTeam({ name });
-    await changed(team, { name: unique("Fictional Renamed") });
+    const renamed = unique("Fictional Renamed");
+    await changed(team, { name: renamed });
     const other = await test.signedIn("workforce-administrator");
     await ok(await change(team, { name }, other, { publish: false }));
 
     // When they discard the team's draft
     await ok(await discard(team, other));
 
-    // Then their change is gone, and the submitted rename too, for everyone
+    // Then their change is gone, and the submitted rename waits, for everyone
     for (const reader of [other, editor]) {
       const after = await teamSeen(team, reader);
-      expect([after?.name, after?.draft]).toEqual([name, undefined]);
+      expect([after?.name, after?.draft?.state]).toEqual([renamed, "waiting"]);
+      expect(after?.draft).not.toHaveProperty("unpublished");
     }
   });
 
-  it("tells a Feature Lead nothing of a later lead the submitted draft holds", async () => {
+  it("discards it alone where a Feature Lead does, telling them nothing of a later lead the draft holds", async () => {
     // Given the editor's submitted rename and later lead, the rename set back by a Feature Lead
     const leading = await named();
     const name = unique("Fictional Feature Team");
     const team = await liveTeam({ name });
-    await changed(team, {
-      name: unique("Fictional Renamed"),
-      leadId: leading.id,
-      from: later,
-    });
+    const renamed = unique("Fictional Renamed");
+    await changed(team, { name: renamed, leadId: leading.id, from: later });
     await ok(await change(team, { name }, proposer, { publish: false }));
 
     // When they discard the team's draft
-    await discard(team, proposer);
+    await ok(await discard(team, proposer));
 
-    // Then nothing they are told names the later lead
+    // Then nothing they are told names the later lead, and the editor's draft waits as it was
     expect(JSON.stringify(await historyOf(name, proposer))).not.toContain(
       leading.preferredName,
     );
-    expect((await teamSeen(team))?.draft).toMatchObject({ leadDay: later });
+    expect(await teamSeen(team, approver)).toMatchObject({
+      name: renamed,
+      draft: { leadDay: later },
+    });
   });
 });
 
@@ -278,6 +284,44 @@ describe("a Feature Lead discarding a team's draft", () => {
     const { changed: fields, leadDay } = seen?.draft ?? {};
     return { name: seen?.name, leadId: seen?.leadId, fields, leadDay };
   };
+
+  it("takes the whole draft over their own change, though only others made it, giving each maker their part back", async () => {
+    // Given the editor's submitted later lead, another's submitted rename, and the Feature Lead's own
+    // private rename over them
+    const name = unique("Fictional Feature Team");
+    const team = await liveTeam({ name });
+    await changed(team, { leadId: await person(), from: later });
+    const other = await test.signedIn("workforce-administrator");
+    const renamed = unique("Fictional Renamed");
+    await changed(team, { name: renamed }, other);
+    const privately = { publish: false };
+    await ok(
+      await change(
+        team,
+        { name: unique("Fictional Lead's Name") },
+        proposer,
+        privately,
+      ),
+    );
+    expect((await teamSeen(team, proposer))?.draft?.shared).not.toHaveProperty(
+      "othersOnly",
+    );
+
+    // When they discard the team's draft
+    await ok(await discard(team, proposer));
+
+    // Then the later lead waits with the editor, and the other has the rename back as their own
+    // private change
+    expect(await teamSeen(team, approver)).toMatchObject({
+      name,
+      draft: { leadDay: later },
+    });
+    expect(await teamSeen(team, other)).toMatchObject({
+      name: renamed,
+      draft: { unpublished: true },
+    });
+    await ok(await send(other, "POST", "/api/unpublished/discard"));
+  });
 
   it.each([
     ["starts leading", false, (one: string) => ({ leadId: one })],

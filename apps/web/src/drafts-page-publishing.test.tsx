@@ -63,7 +63,7 @@ describe("unpublished drafts on the Drafts page", () => {
     await userEvent.click(screen.getByRole("tab", { name: /^Private/u }));
     await waitFor(async () => {
       expect(await entries()).toEqual([
-        "Blake Fictional, Draft: added, private | Added | Private | ID filled in: E-p2; Site filled in: Harbour | Person | People | Oct 30, 2026 | ",
+        "Blake Fictional, Draft: added, private | Added | Private | ID E-p2; Site Harbour | Person | People | Oct 30, 2026 | ",
       ]);
     });
     expect(
@@ -225,6 +225,20 @@ describe("publishing and discarding one's own changes on the Drafts page", () =>
       "Engineering Operations Manager's draft is waiting.",
     );
     expect(reason.closest("[data-tip]")?.getAttribute("data-tip")).toBe(
+      "Engineering Operations Manager's draft is waiting. Submitted Dec 11, 2026.",
+    );
+  });
+
+  it("marks a held change's Reason in its details with the waiting dot, as its row does", async () => {
+    await openOwn(["Laptop"], heldAnswers());
+    await openDetailsOf("Blake Fictional");
+    const details = await screen.findByRole("region", { name: "Details" });
+    const reason = within(details).getByText(
+      "Engineering Operations Manager's draft is waiting.",
+    );
+    const marked = reason.closest("[data-tip]") as HTMLElement;
+    expect(marked.querySelector("[class*='draft']")).not.toBeNull();
+    expect(marked.getAttribute("data-tip")).toBe(
       "Engineering Operations Manager's draft is waiting. Submitted Dec 11, 2026.",
     );
   });

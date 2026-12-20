@@ -86,6 +86,7 @@ Features lists the plan's features in one table, with a board as a second way of
   - **Where it opens:** the month or cycle gone to, by opening the board, Today, choosing in the strip, or ‹ or ›, is the second column, so the one before it stays in view; it is the first only where one column fits. The strip's period holding it is filled with the accent colour.
   - **Views menu:** the board's Views menu leaves out the sort, units, and hidden, frozen, moved and widened columns, since the board orders its own cards and lays out no columns; they stay in the shared view.
 - **Cards:** name, key, status and priority, [Size and Risk marks](../../standards/ui-conventions/drafts-and-values.md#values), Needed by, and Not staffed, but no customers.
+  - **Not staffed:** has its allocations' drafts' dot where they make it, as the table's Staffed does.
   - The Card menu chooses which show.
 - **Rows:** Group by offers the table's choices except Cycle, starting at None, with no Then by.
 - **Card order:** priority, month needed by, status, customer count, then name, with empty values last.

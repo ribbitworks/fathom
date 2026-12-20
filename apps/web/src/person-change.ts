@@ -6,7 +6,9 @@
 
 import {
   askedColumnIds,
+  changedTogether,
   changesNotBefore,
+  defaultLineFrom,
   lineChangesFrom,
   lineFirstDay,
   type Person,
@@ -56,6 +58,12 @@ export function withRequested(
   if (managerId === undefined) return shown;
   const reporting: Person = {
     ...shown,
+    // A new manager with no day is from the day the server gives it, where the reader sees days.
+    ...(row.managerFrom !== undefined &&
+    request.managerFrom === undefined &&
+    managerId !== (row.manager?.id ?? null)
+      ? { managerFrom: defaultLineFrom(shown.startDate, now) }
+      : {}),
     manager:
       managerId === null
         ? null
@@ -72,7 +80,7 @@ export function withRequested(
 
 // A row with a change applied, as the table shows it before it is saved. A planned hire's ID
 // cleared shows empty until the server gives it a temporary one.
-function changed(
+export function withChangeShown(
   person: Person,
   change: RowChange,
   people: readonly Person[],
@@ -81,8 +89,19 @@ function changed(
   const next = withRequested(person, change, people, now);
   return draftedByServer(person, change)
     ? next
-    : withPendingChange(person, next, change);
+    : withPendingChange(
+        person,
+        next,
+        change,
+        isHire(person) ? [] : changedTogether.person,
+        managerHeld,
+      );
 }
+
+// A row holds its manager with their name, and a draft names them by identifier alone.
+const managerHeld = (person: Person) => ({
+  managerId: person.manager?.id ?? null,
+});
 
 // Changes whose draft only the server can tell: a planned hire's ID cleared, which it gives a
 // temporary one, and a state put back, since one never recorded is worked out from the dates.
@@ -98,12 +117,26 @@ export const personUpdate = (
   name: string,
   now: string,
 ): Change<PeopleData, Person> => ({
-  next: (data) => ({
-    ...data,
-    people: data.people.map((other) =>
-      other.id === person.id ? changed(other, change, data.people, now) : other,
-    ),
-  }),
+  next: (data) => {
+    const after = data.people.map((other) =>
+      other.id === person.id
+        ? withChangeShown(other, change, data.people, now)
+        : other,
+    );
+    const renamed = after.find(({ id }) => id === person.id);
+    return {
+      ...data,
+      // A manager's team renamed shows on their reports' rows too.
+      people:
+        change.teamName === undefined
+          ? after
+          : after.map((other) =>
+              other.manager?.id === person.id
+                ? withManagerTeam(other, renamed, now)
+                : other,
+            ),
+    };
+  },
   save: () =>
     isHire(person)
       ? updateHire(person.id, hireChange(change))

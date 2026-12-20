@@ -5,13 +5,20 @@
 // layer.
 
 import type { Transactor } from "@fathom/db";
-import { type ClassAccess, type RecordType } from "@fathom/shared";
+import {
+  type ClassAccess,
+  isPlainText,
+  plainTextNeeded,
+  type RecordType,
+} from "@fathom/shared";
 import type { Actor } from "../access.ts";
 import {
+  BadRequestError,
   ConflictError,
   NotFoundError,
   refuseRows,
   type RequestError,
+  type RowRefused,
 } from "../errors.ts";
 import {
   allGeneral,
@@ -180,6 +187,50 @@ export async function saveRecordDraft(
   ]);
 }
 
+const plainFields = ["name", "externalId", "description"] as const;
+
+// The first text held to plain text that isn't, checked only when given or changed, so a record
+// kept with one from before can still have its other details changed.
+export const unplainField = (
+  record: Recorded | undefined,
+  before: Recorded | undefined,
+): string | undefined =>
+  plainFields.find((field) => {
+    // The field is one of plainFields, never a name the request chose.
+    // eslint-disable-next-line security/detect-object-injection
+    const [text, was] = [record?.[field], before?.[field]];
+    return typeof text === "string" && text !== was && !isPlainText(text);
+  });
+
+// The records wanted that break a rule, each judged against the others as they will all be, by its
+// place among them.
+export function rowMisfits(
+  maker: Actor,
+  state: RecordsState,
+  wanted: readonly Wanted[],
+): RowRefused[] {
+  let after = state;
+  for (const { type, id, record } of wanted) {
+    after = withVersion(after, type, id, record);
+  }
+  return wanted.flatMap(({ type, id, record }, row) => {
+    const before = versionOf(state, type, id);
+    const unplain = unplainField(record, before);
+    const misfit: RequestError | undefined =
+      unplain === undefined
+        ? misfitOf(
+            kindOf(type),
+            after,
+            id,
+            record,
+            (before ?? record) as Recorded,
+            maker,
+          )
+        : new BadRequestError(plainTextNeeded, unplain);
+    return misfit === undefined ? [] : [{ row, error: misfit }];
+  });
+}
+
 // Keeps the editor's drafts of several records as wanted, in one change set, judging each against
 // the others as they will all be, so a change that needs them all is not refused part way. Records
 // asked for as rows, as when adding several, are each named where refused.
@@ -190,24 +241,7 @@ export async function saveRecordDrafts(
   wanted: readonly Wanted[],
   { asRows = false }: { asRows?: boolean } = {},
 ): Promise<string | null> {
-  let after = state;
-  for (const { type, id, record } of wanted) {
-    after = withVersion(after, type, id, record);
-  }
-  refuseRows(
-    wanted.flatMap(({ type, id, record }, row) => {
-      const misfit = misfitOf(
-        kindOf(type),
-        after,
-        id,
-        record,
-        (versionOf(state, type, id) ?? record) as Recorded,
-        maker,
-      );
-      return misfit === undefined ? [] : [{ row, error: misfit }];
-    }),
-    asRows ? wanted.length : 1,
-  );
+  refuseRows(rowMisfits(maker, state, wanted), asRows ? wanted.length : 1);
   const made: Change[] = [];
   for (const { type, id, record } of wanted) {
     const kind = kindOf(type);

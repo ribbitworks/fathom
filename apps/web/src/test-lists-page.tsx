@@ -170,15 +170,6 @@ export function entryName() {
   return screen.getByLabelText<HTMLInputElement>("New choice name");
 }
 
-// The change sets the page asked the server to undo, in order.
-export function undone(fetch: ReturnType<typeof serverAnswers>): string[] {
-  return fetch.mock.calls
-    .filter(
-      ([url, init]) => url.startsWith("/api/undo/") && init?.method === "POST",
-    )
-    .map(([url]) => url.slice("/api/undo/".length));
-}
-
 // Matches an accessible name that starts with the text, such as a menu item followed by its
 // shortcut.
 export function startsWith(text: string) {

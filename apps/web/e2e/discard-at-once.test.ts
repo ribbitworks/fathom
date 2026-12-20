@@ -2,11 +2,17 @@
 
 // UI test of discarding a submitted draft from a row's menu: it asks first, Cancel and Esc leave the
 // draft and send nothing, and Discard takes the draft away at once, saying so with Undo, which puts
-// it back; a private change over a submitted draft asks too, and goes with it. Each run renames
-// someone to a name of its own, and takes its draft back afterwards.
+// it back; a private change over a submitted draft of one's own asks too, and goes with it, while one
+// over a draft only someone else submitted goes alone, without asking. Each run renames someone to a
+// name of its own, and takes its draft back afterwards.
 
-import type { Page } from "@playwright/test";
-import { expect, sentAfterEach, test } from "./test-fixtures.ts";
+import type { Browser, Page } from "@playwright/test";
+import {
+  expect,
+  keepViewsInBrowser,
+  undoneAfterEach,
+  test,
+} from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
 import {
   answeredAt,
@@ -21,7 +27,7 @@ import {
 
 test.use({ storageState: signedInAs("engineeringOperationsManager") });
 
-const sendAfter = sentAfterEach();
+const { sendAfter } = undoneAfterEach();
 
 // Someone with no draft, renamed and submitted, so their draft waits.
 async function waitingRename(page: Page) {
@@ -142,4 +148,78 @@ test("asks before discarding a private change over a submitted draft, taking bot
   expect(sent).toEqual([`DELETE /api/people/${id}/draft`]);
   expect((await discarded).ok()).toBe(true);
   expect(await draftOfPerson(page, id)).toBeUndefined();
+});
+
+// The Engineering Director, in a browser of their own, while the test given runs.
+async function asDirector(
+  browser: Browser,
+  test: (director: Page) => Promise<void>,
+) {
+  const context = await browser.newContext({
+    storageState: signedInAs("engineeringDirector"),
+  });
+  await keepViewsInBrowser(context);
+  try {
+    const director = await context.newPage();
+    await test(director);
+  } finally {
+    await context.close();
+  }
+}
+
+test("discards a private change over a draft only someone else submitted alone, without asking", async ({
+  page,
+  browser,
+}) => {
+  await asDirector(browser, async (director) => {
+    // Given the Engineering Director's submitted rename, renamed again privately
+    const { id, renamed } = await waitingRename(director);
+    const changedAgain = `${renamed} Private`;
+    await page.goto("/people");
+    try {
+      await ok(
+        send(page, "PATCH", `/api/people/${id}`, {
+          preferredName: changedAgain,
+        }),
+      );
+      await page.goto(`/people?search=${encodeURIComponent(renamed)}`);
+      const grid = page.getByRole("grid", { name: "People" });
+      const sent = changesSent(page);
+
+      // When Discard private change is chosen in its row's menu
+      await grid
+        .getByRole("gridcell")
+        .filter({ hasText: changedAgain })
+        .first()
+        .hover();
+      await grid
+        .getByRole("button", {
+          name: `Actions for ${changedAgain}`,
+          exact: true,
+        })
+        .first()
+        .click();
+      await expect(
+        page.getByRole("menuitem", { name: "Discard draft…" }),
+      ).toHaveCount(0);
+      const discarded = answeredAt(page, `/api/people/${id}/draft`, "DELETE");
+      await page
+        .getByRole("menuitem", { name: "Discard private change" })
+        .click();
+
+      // Then nothing asks, and the row shows the submitted rename, still waiting
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+      await expect(
+        grid.getByRole("gridcell").filter({ hasText: renamed }).first(),
+      ).toBeVisible();
+      await expect(grid.getByText(changedAgain)).toHaveCount(0);
+      expect(sent).toEqual([`DELETE /api/people/${id}/draft`]);
+      expect((await discarded).ok()).toBe(true);
+      expect(await draftOfPerson(page, id)).toMatchObject({
+        state: "waiting",
+      });
+    } finally {
+      await send(director, "DELETE", `/api/people/${id}/draft`);
+    }
+  });
 });

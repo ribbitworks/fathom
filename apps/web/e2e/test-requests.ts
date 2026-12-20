@@ -52,7 +52,8 @@ export const ok = async (sent: Promise<{ ok: boolean; body: unknown }>) => {
   expect(answer.ok, JSON.stringify(answer.body)).toBe(true);
 };
 
-// A request sent from the page, signed in as it is, answering whether it was done and its body.
+// A request sent from the page, signed in as it is, answering whether it was done, its status and
+// its body.
 export const send = (page: Page, method: string, path: string, body?: object) =>
   page.evaluate(
     async ({ method, path, body }) => {
@@ -66,7 +67,11 @@ export const send = (page: Page, method: string, path: string, body?: object) =>
               body: JSON.stringify(body),
             }),
       });
-      return { ok: response.ok, body: await response.json() };
+      return {
+        ok: response.ok,
+        status: response.status,
+        body: await response.json(),
+      };
     },
     { method, path, body },
   );
@@ -122,10 +127,14 @@ export const readsSent = (page: Page): string[] =>
     request.method() === "GET" ? path : undefined,
   );
 
+const forbidden = 403;
+
 // The account's unpublished changes, read through the page's context rather than the page, so it
 // works before the page opens Fathom.
 export async function unpublishedChanges(page: Page) {
   const answer = await page.request.get("/api/unpublished");
+  // An account that drafts nothing, such as the Administrator, is refused them, having none.
+  if (answer.status() === forbidden) return [];
   return unpublishedSchema.parse(await answer.json()).changes;
 }
 

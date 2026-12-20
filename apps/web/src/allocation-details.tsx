@@ -26,6 +26,8 @@ import {
   EmptyLive,
   EmptySide,
   MarkedItem,
+  useBesideLive,
+  useDraftView,
 } from "./status-mark.tsx";
 import { recordTableClasses } from "./page-styles.ts";
 import type { DraftLike } from "./draft-marks.ts";
@@ -111,6 +113,7 @@ export function AllocationDetails({
   live,
   before,
   draft,
+  drafted,
   narrow,
   changes,
   saving,
@@ -131,6 +134,8 @@ export function AllocationDetails({
   // The months the draft changes, the live ones or those of the draft a private change takes back.
   before: AllocationMonths;
   draft: DraftLike | undefined;
+  // The months the draft gives, whichever months the Draft view shows.
+  drafted: AllocationMonths | undefined;
   narrow: boolean;
   // Whether it can be changed and ended, as work that can be allocated.
   changes: boolean;
@@ -142,9 +147,15 @@ export function AllocationDetails({
 }) {
   const runs = allocationRuns(months);
   const liveRuns = live === undefined ? [] : allocationRuns(live);
-  const changed = draft === undefined ? [] : changedSpans(before, months);
+  const changed =
+    draft === undefined || drafted === undefined
+      ? []
+      : changedSpans(before, drafted);
   const touched = (run: AllocationRun) =>
     changed.some((span) => touches(run, span));
+  const bold = useBesideLive();
+  // Under Live only, nothing beside an allocation a draft adds says what is live, so it says None.
+  const noneLive = useDraftView() === "live" && runs.length === 0;
   return (
     <RecordPanel
       id={id}
@@ -168,19 +179,21 @@ export function AllocationDetails({
         body={
           <Stack gap="xs" align="flex-start">
             <Stack gap={2}>
-              {runs.length === 0 && draft === undefined && (
+              {runs.length === 0 && changed.length === 0 && (
                 <Text component="span" c="dimmed">
                   None
                 </Text>
               )}
               {runs.map((run) => (
                 <div key={run.from}>
-                  {/* A run the draft changes is marked with its dot, in bold. */}
+                  {/* A run the draft changes is marked with its dot, in bold beside live. */}
                   {touched(run) ? (
                     <DraftedItem draft={draft}>
                       <Text
                         component="span"
-                        className={recordTableClasses.changedValue}
+                        className={
+                          bold ? recordTableClasses.changedValue : undefined
+                        }
                       >
                         {runWords(run)}
                       </Text>
@@ -190,11 +203,17 @@ export function AllocationDetails({
                   )}
                 </div>
               ))}
-              {/* Months a draft takes off, with no run left to mark, are its dot alone. */}
+              {/* Months a draft takes off or adds, with no run to mark, are its dot alone. */}
               {changed.length > 0 && !runs.some(touched) && (
                 <div>
                   <DraftedItem draft={draft}>
-                    <EmptySide />
+                    {noneLive ? (
+                      <Text component="span" c="dimmed">
+                        None
+                      </Text>
+                    ) : (
+                      <EmptySide />
+                    )}
                   </DraftedItem>
                 </div>
               )}

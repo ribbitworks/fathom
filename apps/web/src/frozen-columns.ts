@@ -18,7 +18,7 @@ import {
 export const frozenByDefault = 1;
 
 // The most of the table's visible width the frozen columns may take, so the rest can still scroll.
-const frozenShare = 0.5;
+export const frozenShare = 0.5;
 
 export function frozenAfterMove(
   frozen: number,
@@ -36,6 +36,8 @@ export interface Measured {
   widths: number[];
   room: number;
   height: number;
+  // The header's height, which grows where a column's name has a mark under it.
+  head: number;
 }
 
 function measure(scroll: HTMLElement): Measured {
@@ -48,6 +50,7 @@ function measure(scroll: HTMLElement): Measured {
       .map((cell) => cell.getBoundingClientRect().width),
     room: scroll.clientWidth,
     height: Math.min(table.offsetHeight, scroll.clientHeight),
+    head: header.getBoundingClientRect().height,
   };
 }
 
@@ -83,13 +86,15 @@ const againstShare = ({ widths, room }: Measured): number[] => {
   });
 };
 
-// Whether two measures draw the table alike: the same widths and height, and each column's edge on
-// the same side of the frozen columns' share, however much the width between them differs, so
-// resizing the page or a side panel draws the table again only when something it shows changes.
+// Whether two measures draw the table alike: the same widths, height and header height, and each
+// column's edge on the same side of the frozen columns' share, however much the width between them
+// differs, so resizing the page or a side panel draws the table again only when something it shows
+// changes.
 export function drawsAlike(first: Measured, second: Measured): boolean {
   const secondSides = againstShare(second);
   return (
     first.height === second.height &&
+    first.head === second.head &&
     first.widths.length === second.widths.length &&
     first.widths.every((width, index) => width === second.widths.at(index)) &&
     againstShare(first).every((side, index) => side === secondSides.at(index))
@@ -124,6 +129,7 @@ export function useMeasured(onEdges: (edges: ScrollEdges) => void): {
     widths: [],
     room: 0,
     height: 0,
+    head: 0,
   });
   const kept = useRef<Measured>(undefined);
   const update = useCallback(() => {

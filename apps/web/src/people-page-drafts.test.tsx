@@ -13,6 +13,7 @@ import {
   openDetailsOf,
   rowActions,
   timesAsked,
+  undone,
 } from "./test-support.tsx";
 import {
   s1,
@@ -26,7 +27,6 @@ import {
   openPeople,
   cell,
   focusCell,
-  undone,
   openDraftMenu,
   chooseInDraftMenu,
   draftOf,

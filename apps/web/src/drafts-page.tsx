@@ -300,8 +300,10 @@ export function DraftsPage({
             true,
           )
         : undefined;
-    const ownOnly = approving?.othersApprove !== undefined;
-    const othersApprove = ownOnly
+    const noneApproved =
+      approving?.othersApprove !== undefined ||
+      approving?.takesUnseen !== undefined;
+    const othersApprove = noneApproved
       ? chosen.length
       : (approving?.othersLeft?.length ?? 0);
     if (chosen.length > 0 && tab === "unpublished") {
@@ -359,13 +361,16 @@ export function DraftsPage({
             Reject…
           </Button>
           <Button
-            disabled={ownOnly}
+            disabled={noneApproved}
             onClick={() => {
               decide("approve", selectionOf(chosen), true);
             }}
           >
             Approve{" "}
-            {drafts(ownOnly ? chosen.length : chosen.length - othersApprove)}…
+            {drafts(
+              noneApproved ? chosen.length : chosen.length - othersApprove,
+            )}
+            …
           </Button>
         </>
       );

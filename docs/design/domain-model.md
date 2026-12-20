@@ -35,7 +35,7 @@ A feature needs none of these links: one with no project or proposal is an idea 
 
 ### Project
 
-- **Fields:** a name, required and unique ignoring letter case. Optionally a Project ID, unique ignoring letter case when entered, an owner, who is a person, customers, and the proposals it links to.
+- **Fields:** a name, plain text, required and unique ignoring letter case. Optionally a Project ID, plain text, unique ignoring letter case when entered, an owner, who is a person, customers, and the proposals it links to.
 - **Dates:** from its milestones, never entered: its first and last milestone and its next customer delivery.
 - **Scope:** the features it needs, held in the project's draft whichever side they are edited from. Linking a feature is enough to show the project funds it. Time spent on the project that isn't a feature goes to one of its [activities](#activity), since people are allocated to features and activities, never to projects.
 - **Removing:** removes its milestones in the same draft. A project with activities can't be removed yet ([issue #207](https://github.com/ribbitworks/fathom/issues/207)).
@@ -43,7 +43,7 @@ A feature needs none of these links: one with no project or proposal is an idea 
 ### Activity
 
 - **What it is:** work a project or a release needs that isn't a product feature, such as data migration or release testing. It belongs to exactly one project or one release and ends with it. Nothing makes one: an activity named General is an ordinary one a team adds.
-- **Fields:** a [feature](#feature)'s fields, but none that say where a feature is committed: a name, required and unique within its project or release, ignoring letter case, since release work repeats in every release; a status, required, from the same built-in list as a feature's; optionally a priority, size, risk, Needed by, estimate, feature team, description and note, as a feature's are, and a start month; and a colour from the palette.
+- **Fields:** a [feature](#feature)'s fields, but none that say where a feature is committed: a name, plain text, required and unique within its project or release, ignoring letter case, since release work repeats in every release; a status, required, from the same built-in list as a feature's; optionally a priority, size, risk, Needed by, estimate, feature team, description and note, as a feature's are, and a start month; and a colour from the palette.
 - **Its own columns:** columns added to activities hold values of their own, never Features' columns.
 - **Start:** the month work starts, with no default, since an activity follows no cycle.
 - **End:** the end of its Needed by month, else its project's last milestone, else the end of its release's last cycle, by the one rule `activityEnd` in `packages/shared/src/activities.ts`, which Allocations and Team size both read.
@@ -58,7 +58,7 @@ A feature needs none of these links: one with no project or proposal is an idea 
 ### Proposal
 
 - **What it is:** work offered or requested that may become a project, such as a bid or a customer request. Projects link to proposals; a proposal is never made into a project, and nothing marks it Won.
-- **Fields:** a name, required and unique ignoring letter case, and a status, required, starting as the first status offered, Open to start. Optionally a Proposal ID, unique ignoring letter case when entered, a web link, an owner, who is a person, customers, picked directly from Customers, and an Effort, in hours as a feature's estimate is.
+- **Fields:** a name, plain text, required and unique ignoring letter case, and a status, required, starting as the first status offered, Open to start. Optionally a Proposal ID, plain text, unique ignoring letter case when entered, a web link, an owner, who is a person, customers, picked directly from Customers, and an Effort, in hours as a feature's estimate is.
 - **Effort:** the one typed, or else the total of its features' estimates, those with none left out; none when no feature has one. The total is worked out where it is shown, never kept.
 - **Status:** a choice of the built-in Proposal statuses, with no rules tied to them, so any status may follow any other.
 - **Scope:** the features it proposes, which count toward the forecast by their own status. Each change, from either side, is a draft of the proposal. It keeps the reason given for each feature removed from it while that feature is not in it.
@@ -67,7 +67,7 @@ A feature needs none of these links: one with no project or proposal is an idea 
 
 ### Feature
 
-- **Fields:** a name, required and unique ignoring letter case, and a status, required.
+- **Fields:** a name, plain text, required and unique ignoring letter case, and a status, required.
   - **Optional:** a description, plain text up to 200 characters, its Needed by month, customers likely to want it, a note, a target cycle, a start cycle, an estimate, a size, a priority, a risk, a feature team, a colour, and the projects and proposals that name it.
   - **Added columns:** its values in the columns added to Features are part of its draft. Kind, product, initiative, theme and complexity are columns users add.
 - **Status:** a choice of the built-in Statuses list, a list with meanings that activities share. Fathom acts on the meaning, while each organization names and divides its statuses its own way.
@@ -87,7 +87,7 @@ A feature needs none of these links: one with no project or proposal is an idea 
 
 ### Milestone
 
-- A dated point in one project or one feature, with a name, which says whether it is a customer delivery date. Milestones are kept in a table of their own.
+- A dated point in one project or one feature, with a name, plain text, which says whether it is a customer delivery date. Milestones are kept in a table of their own.
 - Other kinds of milestone are a column users add. A feature's milestones are not linked to its projects' milestones.
 - Only project milestones are built.
 
@@ -142,19 +142,19 @@ Percentages are whole.
 
 ### Customers and Products
 
-- **Customer:** a row of the built-in Customers table, with a name, required and unique, picked directly by projects, proposals, and features. Optionally a description, plain text up to 200 characters, and a note, formatted as a feature's is ([Notes](visual-design.md#components)).
+- **Customer:** a row of the built-in Customers table, with a name, plain text, required and unique, picked directly by projects, proposals, and features. Optionally a description, plain text up to 200 characters, and a note, formatted as a feature's is ([Notes](visual-design.md#components)).
 - **Product:** a built-in table with a name, required and unique. Features are part of products through a column users add. Not built yet.
 
 ## Release Entities
 
 - **Schedule:** `ReleaseStream` in the code. It groups its cycles and releases, and Fathom starts with none.
-  - **Fields:** a name, its place in the order of schedules, whether it is retired, and, for a schedule that ends, its last day, which cuts its last cycle short.
+  - **Fields:** a name, plain text, its place in the order of schedules, whether it is retired, and, for a schedule that ends, its last day, which cuts its last cycle short.
   - **Its cycles:** worked out whenever they are read, never stored, two years ahead of today, or to its last day, or as far as a release or feature on them reaches.
   - **Not modelled:** what a release is for, such as a patch, is up to the organization. Gaps between cycles, such as freezes, are not modelled.
   - **Ending:** a schedule's last day may move later freely, and earlier only while no release includes, and no feature targets, a cycle that would start after it, and never before its first cycle starts. Once the day has passed, the schedule is Ended, but not retired, since its releases and features are still worth seeing.
   - **Retired:** a retired schedule's cycles take no new features: a feature's draft onto one is refused unless the feature's live record already targets a cycle of that schedule, so a feature already there keeps its place and moves with its cycle.
 - **Cycle pattern:** A schedule's cycle length, in weeks or months, and its naming pattern, from a given date until the schedule's next pattern starts. A schedule has one or more, so a change of length leaves the cycles made before it as they are.
-  - **Naming:** a naming pattern numbers cycles within the year they end in, or counts them from the schedule's first cycle without restarting, as in Sprint 1, 2, 3.
+  - **Naming:** a naming pattern, plain text, numbers cycles within the year they end in, or counts them from the schedule's first cycle without restarting, as in Sprint 1, 2, 3.
   - **One cycle's length:** changing it, the person chooses whether the cycles after it move by the same amount or the next cycle keeps its end date. Fathom writes the patterns that give that result.
   - **What moves:** releases on cycles that move, and features targeting them, move with them. A release's Ships on date stays as set, and a change that would put the release's first cycle after it is refused.
   - **Its drafts:** the new patterns and the moved releases and features are drafts approved, rejected and discarded only together. Only someone who may change cycles can discard them.
@@ -163,7 +163,7 @@ Percentages are whole.
   - **Releases:** it is in at most one release. One in no release is not released yet, with no separate candidate state.
   - **Not stored:** cycles are worked out from the patterns rather than stored, so a cycle is known by its schedule and start date, as [ADR 0010](../adr/0010-cycles-from-patterns.md) sets out.
   - **Months:** a month in more than one cycle counts toward each in proportion to its days in it, for allocations, capacity and demand alone.
-- **Release:** A named delivery in one schedule, its name unique within the schedule, which includes one or more of its cycles, consecutive in the schedule.
+- **Release:** A named delivery in one schedule, its name plain text and unique within the schedule, which includes one or more of its cycles, consecutive in the schedule.
   - **Date and contents:** its date is its Ships on date, the end of its last cycle unless set earlier or later. Its contents are the features that target those cycles.
   - **Colour:** it can have a colour from the palette, chosen by whoever makes or changes it, never given automatically, and drafted and approved with the release. One with none has the default colour.
   - **Note:** it can have a note, as a Note column holds.
@@ -173,9 +173,9 @@ Percentages are whole.
 
 ### People
 
-- **Person:** An employee, current or former, with their preferred name, ID, and position, all required, start and end dates, both optional, whether they are flagged as a manager, values for the columns added to People, and their work email address if the link to user accounts proposed below is adopted.
+- **Person:** An employee, current or former, with their preferred name, plain text, ID, and position, all required, start and end dates, both optional, whether they are flagged as a manager, values for the columns added to People, and their work email address if the link to user accounts proposed below is adopted.
 - **Active:** from their start date until their end date passes, with no separate flag; a person with no start date counts as current. People who leave are kept, with their end date.
-- **ID:** the Employee ID the organization uses, free text up to 40 characters. No two rows of the ID column, people or planned hires, have the same one, ignoring letter case.
+- **ID:** the Employee ID the organization uses, plain text up to 40 characters. No two rows of the ID column, people or planned hires, have the same one, ignoring letter case.
 - **Position:** a choice of the built-in Positions list, required for people and planned hires alike.
 - **Dated value:** a person's position and manager flag, and their values in the [columns that change over time](#tables-and-columns), are each kept from the day they take effect, in force until the next, as [Dated](../product/domain.md#people-terms) defines. The first holds from the start, so a person always has a position. Adding a person gives them their first values; approving a change gives them a new one from today, or from the day the change names. They are kept apart from the person, in one store, as [ADR 0005](../adr/0005-flexible-data-model.md) sets out for column values.
 - **Gender:** not built in. An organization that records it adds a column of its own on People, in the Personal class.
@@ -198,14 +198,14 @@ Percentages are whole.
   - **Dates:** a change takes effect from today unless an earlier date is given, such as for a change already made in the HR system, and approving it does not move that date. A line from a later day is a planned reorganization, Confidential in its draft and in the change history, drafted only by those who may change past managers and future reorganizations. A new employee's first line, from their start date, isn't one.
   - **People report to people:** a person's manager is never a planned hire.
 - **Team:** One manager's direct reports, shown on People as Reporting team. Its members follow from their reporting lines.
-  - **Name:** optional, up to 60 characters and unique ignoring letter case. It stays with the manager when reports move.
+  - **Name:** optional, plain text, up to 60 characters and unique ignoring letter case. It stays with the manager when reports move.
   - **Colour:** once its name is approved, an optional colour from the palette, held by name so the palette can change without a migration. The colour is set directly, never drafted.
   - **Known by its manager:** a team is known by its manager, and stored only once named, so a link to a team points to its manager.
 
 ### Feature Teams
 
 - **Feature team:** Links a set of features and activities to the people and planned hires who work on them. Membership is separate from reporting lines.
-  - **Name:** required, up to 60 characters and unique ignoring letter case, since one person may lead several teams and leads change.
+  - **Name:** plain text, required, up to 60 characters and unique ignoring letter case, since one person may lead several teams and leads change.
   - **Colour:** optional, from the palette, for the feature team chart. Its name and colour each keep one value, not dated.
   - **Disbanded:** from the first month with none of its members from then on, worked out from its membership and people's end dates, and not stored. A team that has never had a member has not disbanded, and one that disbanded comes back if someone is allocated to its work again.
 - **Feature team lead:** Records who leads a feature team, a person or a planned hire, or that no one does, from a given date, in force until the team's next record, so past and planned leads are kept.
@@ -228,8 +228,8 @@ Percentages are whole.
 ### Planned Hires
 
 - **Planned hire:** A role to be filled, kept as a record apart from people, so plans never mix with HR facts and are filled rather than converted. It is shown beside them as a row of the People table.
-  - **Fields:** an optional name, its requisition, or a temporary ID until it has one, a position, a state, and optionally a target date, its manager, whether it is flagged as a manager itself, and values for the columns it shares with people.
-  - **ID:** its requisition, free text up to 40 characters, shares the ID column with people's Employee IDs. Until it has one, it has a temporary ID, TBD- and the next number, never reused. An ID typed in cannot start with TBD-, and clearing a requisition gives the hire a new temporary ID.
+  - **Fields:** an optional name, plain text, its requisition, or a temporary ID until it has one, a position, a state, and optionally a target date, its manager, whether it is flagged as a manager itself, and values for the columns it shares with people.
+  - **ID:** its requisition, plain text up to 40 characters, shares the ID column with people's Employee IDs. Until it has one, it has a temporary ID, TBD- and the next number, never reused. An ID typed in cannot start with TBD-, and clearing a requisition gives the hire a new temporary ID.
   - **Target date:** the day the new hire starts work. Its first month that can be allocated, its Expected month, is the month of its target date, or of its person's start date once filled; a hire with no target date is expected from the current month. A reader who doesn't see start dates is shown the month of its target date, filled or not.
   - **Manager:** a person or a planned hire flagged as a manager, a planned manager, whose team it joins, never both and never itself, and its managers never loop.
   - **A planned manager:** its flag cannot be cleared, nor the hire removed, while a planned hire not yet filled, live or in a draft, reports to it. A planned team has no name until its planned manager is filled.
@@ -295,7 +295,7 @@ How custom fields and tables are stored is proposed in [ADR 0005](../adr/0005-fl
 
 ### Tables and Columns
 
-- **Field definition:** A custom field on a built-in or custom table, with a name, [field type](#field-types), class, and whether it must be filled in or be unique. A Person or Record field also names the table it links to. Its name is unique on its table ignoring letter case, and is never a built-in column's name.
+- **Field definition:** A custom field on a built-in or custom table, with a name, [field type](#field-types), class, and whether it must be filled in or be unique. A Person or Record field also names the table it links to. Its name is plain text, unique on its table ignoring letter case, and never a built-in column's name.
   - **Built:** columns are built on People, planned hires, Features, Activities, Proposals, Projects, Customers, Milestones, Releases and Schedules, with the field types below. Unique columns and Person fields are not built yet.
   - **At most 100 a table:** as `mostAddedColumns` in `packages/shared/src/column-policies.ts` sets, counting the live columns and the drafts adding one: those submitted, rejected ones included, and the editor's own unpublished ones. A column drafted to be removed counts until its removal is approved. Drafting, submitting or undoing the discard of a column past it is refused, and so is approving drafts that together would pass it.
   - **Choice from a list:** names its list, takes its class from the list's, and says whether it takes one choice or several.
@@ -331,7 +331,7 @@ How custom fields and tables are stored is proposed in [ADR 0005](../adr/0005-fl
   - **On People:** planned hires have every field too, as [Planned Hires](#planned-hires) sets out.
   - **Changing:** its type is fixed once it is added. It can be made required only once every record has a value, and single-choice only once none has several. Its list cannot change while it has values.
 - **Column order:** A table's own order of its columns, built-in and custom alike, which every view starts from. A view may hold an order of its own.
-- **Saved view:** A table's view saved under a name, with the table it belongs to, one of a fixed set or a [private page's](#private-pages), the user who saved it, and whether it is personal to them or shared.
+- **Saved view:** A table's view saved under a name, plain text, with the table it belongs to, one of a fixed set or a [private page's](#private-pages), the user who saved it, and whether it is personal to them or shared.
   - **What it holds:** the table's search, filters, sort, what its Draft menu shows, the columns its metrics break down by and the one they add up (or Nothing), kept with or without a breakdown, its grouping, the columns it hides, and its page's own choices, such as the schedule the Features Board shows. On People and the Org chart it may also keep the day it opens on, and on Capacity's People and Features the month, as its first day.
   - **Name:** unique, ignoring letter case, among each user's personal views on the table, and among the table's shared views the saver sees.
   - **Sensitivity:** that of the most sensitive column it filters, sorts, breaks down, adds up, or groups by, and of the data its grouping needs. A People view may also filter on drafts, which is General, since each user is sent only the drafts they may see.
@@ -373,10 +373,10 @@ How custom fields and tables are stored is proposed in [ADR 0005](../adr/0005-fl
 
 ### Lists
 
-- **List:** A list of choices, with a name, up to 40 characters and unique, an optional description, the class of the values chosen from it, General unless set otherwise, and whether it is retired.
+- **List:** A list of choices, with a name, plain text up to 40 characters and unique, an optional description, the class of the values chosen from it, General unless set otherwise, and whether it is retired.
   - **Who defines them:** most are defined by people. The [built-in lists](#built-in-lists) are drawn on by built-in columns and cannot be removed or retired. A fresh Fathom starts with only the built-in lists.
   - **Columns:** columns elsewhere draw on lists. The column, not the list, says whether one choice or several are picked, whether a value is required, and what it is called.
-- **Choice:** One entry in a list, with a name, up to 60 characters and unique within its list, an optional description, its place in the list's order, and whether it is retired.
+- **Choice:** One entry in a list, with a name, plain text up to 60 characters and unique within its list, an optional description, its place in the list's order, and whether it is retired.
   - **Meaning:** in a list with meanings, the meaning it is tied to.
   - **Weight:** in the list of feature sizes, how many of the size S it counts as.
 - **Retiring and removing:** choices and lists are retired and restored. Only choices and lists nothing uses are removed. A list cannot be retired or removed while a column uses it.
@@ -414,7 +414,7 @@ erDiagram
   RANDOM_KEY |o--|| PRIVATE_ROW : names
 ```
 
-- **Private page:** A page under its maker's Mine, with its maker, a name unique among their pages ignoring letter case, its place in their order, and its first column.
+- **Private page:** A page under its maker's Mine, with its maker, a name, plain text and unique among their pages ignoring letter case, its place in their order, and its first column.
   - **Its columns:** [field definitions](#tables-and-columns) on the private table, each naming its page, with every field type's settings and class. A column's name is unique within its page, ignoring letter case, and is never Key or Actions, the names of the column of row keys and of the hidden column of row menus. A column has no record key.
   - **First column:** always first and always required, since its value names each row.
   - **Removing:** removes its columns, rows and values with it.
@@ -474,7 +474,7 @@ erDiagram
   - **Staying where it stands:** a draft stays rejected where everyone who sees it sees it, until resubmitted or discarded, when no maker can have it back, as when each is deactivated, or when a maker doesn't see all of the part they would get, or, for a removal, the whole draft.
   - **The history:** the rejection, with its reason, is recorded as any rejection is, and shown to those who see the whole draft.
   - **What has drafts:** people, planned hires, feature teams, lists, choices, columns, schedules, cycle patterns, releases, features, activities, customers, proposals, projects, milestones, allocations and the planning settings, and the order of each list's choices, held whole, as [ADR 0007](../adr/0007-draft-rows.md) sets out.
-- **Discarding:** a maker's discard of a submitted draft others changed too gives each of them their part back as a private change, by the rejection's rule, with no reason. Nothing goes back from an addition, a fill, drafts bound together, a draft the discarder made no part of, or to a maker who doesn't see the whole draft. A discard that can't take effect for everyone at once, since another account's waiting draft holds another record it changes, is refused.
+- **Discarding:** a maker's discard of a submitted draft others changed too gives each of them their part back as a private change, by the rejection's rule, with no reason. Nothing goes back from an addition, what a fill sets, drafts bound together, a draft the discarder made no part of, or to a maker who doesn't see the whole draft. A discard that can't take effect for everyone at once, since another account's waiting draft holds another record it changes, is refused.
   - **A feature team's later part:** a discard by a role that isn't told of later days leaves a later change of lead waiting, and gives every other maker the rest of their part back, even where the discarder made no part of the draft.
 - **Record key:** A record's number within its kind, such as 123 for #FEATURE-123, shown after a # so it isn't taken for another tool's key.
   - **Held apart:** it is held apart from the record, so a record drafted to be added has one, and a removed record's key still names it.

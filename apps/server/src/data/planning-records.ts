@@ -19,7 +19,7 @@ import type { Reader } from "@fathom/db";
 import type { Actor } from "../access.ts";
 import type { Transaction } from "./changes.ts";
 import type { Recorded } from "./draft-records.ts";
-import { checkTeamsForFeatures } from "./feature-team-removals.ts";
+import { refuseTeamAmong, teamRefusals } from "./feature-team-removals.ts";
 import { type LinksBefore, peopleAsked } from "./linked-records.ts";
 import { hiddenReader } from "./listed-people.ts";
 import { keptColour } from "./planning-colours.ts";
@@ -142,8 +142,10 @@ export async function columnReadsFor(
     links,
     choices: choiceReads(transaction),
     // Refuses a feature team that can't be chosen, each read once however many records name it.
-    team: readOnce((teamId: string | null) =>
-      checkTeamsForFeatures(transaction, [teamId], editor.user.id),
+    team: readOnce(async (teamId: string | null) =>
+      refuseTeamAmong(
+        await teamRefusals(transaction, [teamId], editor.user.id),
+      )(teamId),
     ),
   };
 }
@@ -194,19 +196,23 @@ export const columnValuesAsked = (
   );
 
 // What the features or activities a request makes are checked against, read once for all of them:
-// their feature teams, and what their values are checked against.
+// their feature teams, each refused only for the records that name it, and what their values are
+// checked against.
 export async function planningReads(
   transaction: Transaction,
   editor: Actor,
   table: "features" | "activities",
   requests: readonly (ValuesRequest & Pick<PlanningRequest, "featureTeamId">)[],
 ): Promise<ColumnReads> {
-  await checkTeamsForFeatures(
+  const refusals = await teamRefusals(
     transaction,
     requests.map(({ featureTeamId }) => featureTeamId),
     editor.user.id,
   );
-  return columnReads(transaction, editor, table, requests);
+  return {
+    ...(await columnReads(transaction, editor, table, requests)),
+    team: refuseTeamAmong(refusals),
+  };
 }
 
 // A feature's or an activity's planning fields and column values, as a request makes them, from

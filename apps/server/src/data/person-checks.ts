@@ -9,7 +9,11 @@ import { ConflictError } from "../errors.ts";
 import { type Change, type Transaction } from "./changes.ts";
 import { checkBuiltInChoice } from "./built-in-lists.ts";
 import { type Recorded, same } from "./draft-records.ts";
-import { duplicateEmployeeId, takenEmployeeIds } from "./drafted-values.ts";
+import {
+  duplicateEmployeeId,
+  rowsTaken,
+  takenEmployeeIds,
+} from "./drafted-values.ts";
 import {
   onTeamsRefusals,
   refuseRemovingOnTeams,
@@ -41,6 +45,20 @@ export function requireEdits(actor: Actor, made: readonly Change[]): void {
   }
 }
 
+// The rows asked for whose Employee ID someone else has, live or in a draft, or that two of them
+// share.
+export async function takenIdRows(
+  transaction: Transaction,
+  employeeIds: readonly string[],
+  except: readonly string[],
+  editor: string,
+): Promise<number[]> {
+  return rowsTaken(
+    employeeIds,
+    await takenEmployeeIds(transaction, employeeIds, except, editor),
+  );
+}
+
 // Refuses Employee IDs that someone else has, live or in a draft, or that two of the people asked
 // for share.
 export async function refuseTakenIds(
@@ -49,11 +67,8 @@ export async function refuseTakenIds(
   except: readonly string[],
   editor: string,
 ): Promise<void> {
-  const lowered = employeeIds.map((id) => id.toLowerCase());
   if (
-    new Set(lowered).size !== lowered.length ||
-    (await takenEmployeeIds(transaction, employeeIds, except, editor)).length >
-      0
+    (await takenIdRows(transaction, employeeIds, except, editor)).length > 0
   ) {
     throw new ConflictError(duplicateEmployeeId, "employeeId");
   }

@@ -26,6 +26,7 @@ import {
   inForceOn,
   removedWhenApplied,
   seesEmployment,
+  seesField,
 } from "@fathom/shared";
 import { and, inArray, or, sql } from "drizzle-orm";
 import { type Actor, requirePermission, requireView } from "../access.ts";
@@ -40,13 +41,13 @@ import {
   type Member,
 } from "./feature-team-rules.ts";
 import {
+  discardsWholeTeam,
   draftAsSeen,
   draftedOn,
   type FillerSight,
   hireDayOn,
   hireLeadDaySeen,
   hireOnTeamSeen,
-  isToldOf,
   membersSeen,
   type LeadRecord,
   type LeadRun,
@@ -57,7 +58,7 @@ import {
   seesTeamField,
   type TeamSight,
   teamSight,
-  toldBeneathOwn,
+  toldOf,
   withoutLeavers,
 } from "./feature-team-sight.ts";
 import { expectedShown, recordType as hireRecordType } from "./hire-fields.ts";
@@ -348,11 +349,25 @@ async function teamDraftsTold(
     [
       ...(await readTeamDrafts(reader, ids, actor.user.id, {
         shown: true,
-        beneathOwn: (submitted) => toldBeneathOwn(actor, submitted),
+        beneathOwn: (submitted) => toldOf(actor, submitted),
       })),
-    ].filter(([, draft]) => isToldOf(actor, draft)),
+    ].flatMap(([id, draft]) => {
+      const told = toldOf(actor, draft);
+      return told === undefined ? [] : [[id, told] as const];
+    }),
   );
 }
+
+// Whether the actor's discard of a team's draft takes it whole, judged by the draft they are told of.
+export const discardTakesWholeTeam = async (
+  reader: Reader,
+  actor: Actor,
+  id: string,
+): Promise<boolean> =>
+  discardsWholeTeam(
+    seesField(actor, "featureTeamDates"),
+    (await teamDraftsTold(reader, actor, [id])).get(id),
+  );
 
 export const readTeamDrafts = (
   reader: Reader,

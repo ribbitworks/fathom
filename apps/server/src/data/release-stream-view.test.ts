@@ -262,6 +262,41 @@ describe("a stream's cycles as shown", () => {
     ]);
   });
 
+  it("come with the cycles everyone else sees under a private change to a submitted pattern", () => {
+    const out = shown(
+      plan({
+        patternDrafts: [
+          [
+            patternId,
+            {
+              ...draft("changed", { length: 1 }),
+              unpublished: true,
+              shared: draft("changed", { length: 2 }),
+            },
+          ],
+        ],
+      }),
+    );
+
+    expect(
+      [out.cycles, out.publishedCycles, out.liveCycles].map((cycles) =>
+        cycles?.slice(0, 3).map(({ startsOn }) => startsOn),
+      ),
+    ).toEqual([
+      ["2027-01-01", "2027-02-01", "2027-03-01"],
+      ["2027-01-01", "2027-03-01", "2027-05-01"],
+      ["2027-01-01", "2027-04-01", "2027-07-01"],
+    ]);
+  });
+
+  it("come with no published cycles where the reader's own changes make none of their own", () => {
+    const out = shown(
+      plan({ patternDrafts: [[patternId, draft("changed", { length: 2 })]] }),
+    );
+
+    expect(out).not.toHaveProperty("publishedCycles");
+  });
+
   it("come with no live cycles at all for a stream only drafted, with its cycles", () => {
     const state = recordsState({
       "release-stream": kindState([], [[stream, draft("created", schedule())]]),

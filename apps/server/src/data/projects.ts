@@ -29,9 +29,11 @@ import type { Actor } from "../access.ts";
 import {
   BadRequestError,
   ConflictError,
-  eachRowChecked,
   ForbiddenError,
   NotFoundError,
+  refuseRows,
+  refusedAmong,
+  rowsChecked,
 } from "../errors.ts";
 import type { Added, Saved, Transaction } from "./changes.ts";
 import { type Recorded, same, unseenDraft } from "./draft-records.ts";
@@ -62,6 +64,7 @@ import {
   changeableRecord,
   drafting,
   saveRecordDraft,
+  rowMisfits,
   saveRecordDrafts,
   type Wanted,
 } from "./record-drafting.ts";
@@ -136,7 +139,7 @@ export async function addingPlan<Request>(
     maker,
     async (transaction, state) => {
       const made = await newRecords(transaction, maker, requests);
-      const wanted = await eachRowChecked(
+      const built = await rowsChecked(
         adding,
         async ({ id, request }): Promise<Wanted> => ({
           type,
@@ -144,6 +147,17 @@ export async function addingPlan<Request>(
           record: await made(request),
         }),
       );
+      const wanted = built.passed.map((one) => one.made);
+      // The rows that passed are judged by the plan's rules too, so one add names every refusal.
+      if (built.refused.length > 0) {
+        refuseRows(
+          [
+            ...built.refused,
+            ...refusedAmong(built.passed, rowMisfits(maker, state, wanted)),
+          ],
+          requests.length,
+        );
+      }
       return saveRecordDrafts(transaction, maker, state, wanted, {
         asRows: true,
       });
@@ -478,6 +492,7 @@ async function featureRecord(
   request: FeatureRequest,
   current?: Recorded,
 ) {
+  await reads.team(request.featureTeamId);
   const { start, target } = request;
   if (start !== null && target !== null) {
     if (start.streamId !== target.streamId) {

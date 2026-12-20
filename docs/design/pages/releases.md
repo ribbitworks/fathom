@@ -26,7 +26,7 @@ The Releases page holds releases, their cycles and the schedules they belong to,
 
 - **Time as the axis:** Each day is the same width, so schedules with different cycle lengths line up.
 - **Lanes:** As [the release layer](../../standards/ui-conventions/dates-timelines-and-boards.md#timelines) sets out. On the Releases tab, beside live adds a Live lane.
-- **Drafted retirements:** A schedule drafted to be retired or restored is drawn as it is live.
+- **Drafted retirements:** A schedule drafted to be retired or restored is drawn as it is live. Its menu says so, such as Retired from No to Yes.
 - **Names that don't fit:** Left out rather than cut short; hovering names each mark.
 - **A schedule's end:** Its cycle lane stops there, with a short upright grey line.
 - **Marks on each tab:** Ended cycles are faded on all three, the one exception to how [the past looks](../../standards/ui-conventions/drafts-and-values.md#values).

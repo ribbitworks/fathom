@@ -3,7 +3,7 @@
 // Tests for Remove in a record's menu: turned off, before it is chosen, while another record names
 // the record or the work has allocations, with a line saying why, which describes the item.
 
-import { within } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { turnedOffItem } from "./test-menus.tsx";
 import { recordDraft } from "./test-support.tsx";
@@ -17,9 +17,11 @@ import {
   plan,
   planEditor,
   project,
+  projectId,
   proposal,
   proposalId,
   rowMenu,
+  sidePanel,
 } from "./test-projects-page.tsx";
 
 const openFeatures = (shown: Parameters<typeof featurePlan>[0]) =>
@@ -118,6 +120,30 @@ describe("removing a record another names", () => {
         "FP-1 Fictional Project names this feature.",
       ),
     ).toBeDefined();
+  });
+});
+
+describe("a record whose removal was rejected", () => {
+  it("says first in its details why it can't be changed", async () => {
+    await openPage(
+      `/projects?open=${projectId}`,
+      plan({
+        projects: [
+          project({
+            draft: recordDraft({ action: "deleted", state: "rejected" }),
+          }),
+        ],
+      }),
+    );
+    await screen.findByRole("heading", { name: /Fictional Project/ });
+
+    const [firstLabel] = sidePanel().querySelectorAll("dt");
+    expect(
+      within(sidePanel())
+        .getByText("Its removal was rejected. Discard the draft to change it.")
+        .compareDocumentPosition(firstLabel as Node) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
 });
 

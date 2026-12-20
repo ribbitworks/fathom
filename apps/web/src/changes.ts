@@ -40,7 +40,7 @@ import {
 } from "@fathom/shared";
 import { infiniteQueryOptions, keepPreviousData } from "@tanstack/react-query";
 import { getJson } from "./api.ts";
-import type { Phrase } from "./phrase.tsx";
+import { type Phrase, phraseText } from "./phrase.tsx";
 import { effortColumnUnits } from "./effort.ts";
 import { unitAmountWords } from "./table-view.ts";
 import { wordsOf } from "./day-formats.ts";
@@ -281,14 +281,29 @@ function filesChangedPhrase(
   ]);
 }
 
+// A planned hire's fill: the person filling it, named straight after Filled by, or the fill alone
+// where the reader isn't told who, and a fill taken back with who it named.
+function fillPhrase(before: string | null, after: string | null): Phrase {
+  if (after !== null) {
+    const was = before === null ? [] : [", was ", { value: before }];
+    return [{ strong: "Filled by" }, " ", { value: after }, ...was];
+  }
+  return before === null
+    ? [{ strong: "Filled" }]
+    : [{ strong: "Fill" }, " taken back, was ", { value: before }];
+}
+
+// Whether a field is a release's colour, which is named as it is drawn, the default included.
+const releaseColour = (field: string, kind: string | undefined) =>
+  kind === "release" && field === "colour";
+
 // What changed in one field of a record of the kind given, such as "Name from Sites to Locations"
 // or "Description filled in: Offices", with the field and its values marked. A value emptied says
 // what it was the same way, as in "Description emptied, was Offices".
 export function describeField(change: ChangedField, kind?: string): Phrase {
   const name = { strong: fieldName(change, kind) };
   if (
-    kind === "release" &&
-    change.field === "colour" &&
+    releaseColour(change.field, kind) &&
     (change.oldValue !== null || change.newValue !== null)
   ) {
     // A release always shows a colour, so going to or from the default is a change between two.
@@ -304,6 +319,7 @@ export function describeField(change: ChangedField, kind?: string): Phrase {
   if (filesPhrase !== undefined) return filesPhrase;
   const before = valueText(change.field, change.oldValue);
   const after = valueText(change.field, change.newValue);
+  if (change.field === "filledBy") return fillPhrase(before, after);
   // A view's filters and sort are not shown, and nor is a value whose names are gone.
   if (before === null && after === null) return [name, " changed"];
   if (before === null) return [name, " filled in: ", { value: String(after) }];
@@ -325,6 +341,10 @@ const isCredit = (part: Phrase[number]): boolean =>
 // Sites", without who made the change set back.
 export function setBackPhrase(phrase: Phrase): Phrase {
   const said = phrase.filter((part) => !isCredit(part));
+  const lead = phraseText(said.slice(0, 1));
+  if (lead === "Filled by")
+    return [{ strong: "Fill" }, " taken back, was ", ...said.slice(2, 3)];
+  if (lead === "Filled") return [{ strong: "Fill" }, " taken back"];
   if (said[1] === " from " && said[3] === " to ") {
     const [name, from, before, to, after, ...rest] = said;
     return [name, from, after, to, before, ...rest] as Phrase;
@@ -334,21 +354,28 @@ export function setBackPhrase(phrase: Phrase): Phrase {
   );
 }
 
-// A field's value in a record being added or removed, such as "Members Avery, Blake", or nothing
-// when it has none.
-export function describeValue(
-  field: string,
-  value: ChangeValue,
+// A field's value in a record of the kind given being added or removed, such as "Members Avery,
+// Blake", or nothing when it has none.
+export function describeAdded(
+  change: ChangedField,
+  kind?: string,
 ): Phrase | undefined {
-  const text = valueText(field, value);
+  const { field, newValue } = change;
+  const text =
+    releaseColour(field, kind) && newValue !== null
+      ? colourName(newValue)
+      : valueText(field, newValue);
   return text === null
     ? undefined
-    : [
-        { strong: fieldName({ field, oldValue: null, newValue: null }) },
-        " ",
-        { value: text },
-      ];
+    : [{ strong: fieldName(change, kind) }, " ", { value: text }];
 }
+
+export const describeValue = (
+  field: string,
+  value: ChangeValue,
+  kind?: string,
+): Phrase | undefined =>
+  describeAdded({ field, oldValue: null, newValue: value }, kind);
 
 // The class of a list or column being added, such as "Class Personal", or nothing for General,
 // which has no mark.

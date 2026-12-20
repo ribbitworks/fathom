@@ -25,6 +25,7 @@ import {
   waitingDrafts,
   waitingName,
   heldBack,
+  heldBackWhy,
 } from "./grid-drafts.ts";
 import type { AnyColumn, GridDraft, GridRecord } from "./record-table.ts";
 import type { CellValue } from "./table-view.ts";
@@ -413,6 +414,18 @@ describe("a private change over a published draft", () => {
     );
   });
 
+  it("names in the menu of a record the published draft adds only the private change's own values", () => {
+    const mine = record({ site: "Porto", level: "L5" });
+    const columns = [
+      { key: "site", ...site },
+      { key: "level", ...level },
+    ];
+    const changed = ["site", "level"].map((key) => ({ key }));
+    expect(ownChanges(changed, columns, mine, shared, undefined)).toEqual([
+      { key: "level" },
+    ]);
+  });
+
   it("marks as live the values a published draft changes under a private discard of it", () => {
     const published = {
       action: "changed" as const,
@@ -614,6 +627,16 @@ describe("a record whose waiting addition the user's private discard takes back"
     ).toBe(true);
     expect(discardRemoves({ action: "changed" })).toBe(false);
   });
+
+  it("stays once a private change over an addition only others made is discarded", () => {
+    expect(
+      discardRemoves({
+        action: "changed",
+        unpublished: true,
+        shared: { action: "created", othersOnly: true },
+      }),
+    ).toBe(false);
+  });
 });
 
 describe("a column as it marks a record's cell", () => {
@@ -645,5 +668,23 @@ describe("a column as it marks a record's cell", () => {
     const draft = { changed: ["f1", "start"] } as unknown as GridDraft;
     expect(changedIn(draft, first)).toBe(false);
     expect(again).toBe(first);
+  });
+});
+
+describe("why a record held back can't be changed", () => {
+  const removal = (state: "waiting" | "rejected"): GridRecord => ({
+    id: "g3",
+    draft: { action: "deleted", changed: [], state, madeBy: null },
+  });
+
+  it("says its removal was rejected, while the draft stays", () => {
+    expect(heldBackWhy(removal("rejected"))).toBe(
+      "Its removal was rejected. Discard the draft to change it.",
+    );
+  });
+
+  it("says nothing of a removal still waiting, or a record with no draft", () => {
+    expect(heldBackWhy(removal("waiting"))).toBeUndefined();
+    expect(heldBackWhy({ id: "g4" })).toBeUndefined();
   });
 });

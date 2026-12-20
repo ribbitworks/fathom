@@ -6,29 +6,17 @@
 
 import type { Locator, Page } from "@playwright/test";
 import { draftKey, draftsAskedOf } from "@fathom/shared";
-import { expect, sentAfterEach, test } from "./test-fixtures.ts";
+import { expect, undoneAfterEach, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
-import {
-  ok,
-  send,
-  settleChangesSince,
-  unpublishedKeys,
-} from "./test-requests.ts";
+import { ok, send } from "./test-requests.ts";
 import { openRowDetails } from "./test-details.ts";
 
 test.use({ storageState: signedInAs("engineeringDirector") });
 
-const sendAfter = sentAfterEach();
-
-let noted = new Set<string>();
+const { sendAfter } = undoneAfterEach();
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/lists");
-  noted = await unpublishedKeys(page);
-});
-
-test.afterEach(async ({ page }) => {
-  expect(await settleChangesSince(page, noted, "discard")).toBe(true);
 });
 
 interface ListRow {

@@ -11,7 +11,6 @@ import {
   type LinkedTable,
   linkedTableSchema,
   type ClassAccess,
-  personLengths,
   pageNameField,
   privatePageLengths,
   rowNamingTypes,
@@ -52,7 +51,7 @@ import {
 } from "./discard-question.tsx";
 import { focusRefusedSoon, focusSoon, holdKeys } from "./focus.ts";
 import { Icon } from "./icons.tsx";
-import { listsQuery, liveLists, nameProblem, nameTaken } from "./lists.ts";
+import { columnNameProblem, listsQuery, liveLists } from "./lists.ts";
 import {
   makePrivatePage,
   pageNameProblem,
@@ -102,12 +101,7 @@ export function columnProblems(
       columns
         .slice(0, index)
         .some((other) => isTyped(other) && sameName(other.name, column.name));
-    const name = nameProblem(
-      column.name,
-      personLengths.column,
-      taken,
-      nameTaken("column"),
-    );
+    const name = columnNameProblem(column.name, taken);
     const list =
       column.type === "choice" && column.listId === null
         ? "List needed"

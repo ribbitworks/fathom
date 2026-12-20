@@ -11,6 +11,9 @@ import {
   NotFoundError,
   RequestError,
   refuseRows,
+  refusedAmong,
+  refusedByValue,
+  rowsChecked,
   statusName,
   wordedRefusal,
 } from "./errors.ts";
@@ -135,6 +138,68 @@ describe("rows asked for together", () => {
         { row: 2, error: "Also taken" },
       ],
     });
+  });
+
+  it("gives what each row passed makes beside the refusals, for checks that follow", async () => {
+    const { passed, refused } = await rowsChecked(
+      ["a", "refused there", "b"],
+      check,
+    );
+    expect(passed).toEqual([
+      { row: 0, made: "A" },
+      { row: 2, made: "B" },
+    ]);
+    expect(refused.map(({ row, error }) => [row, error.message])).toEqual([
+      [1, "refused there is refused"],
+    ]);
+  });
+
+  it("names rows refused by later checks in the order of the rows, the first row's leading", () => {
+    let refused: unknown;
+    try {
+      refuseRows(
+        [
+          { row: 2, error: new BadRequestError("Missing") },
+          { row: 0, error: new ConflictError("Taken", "employeeId") },
+          { row: 2, error: new ConflictError("Also taken") },
+        ],
+        3,
+      );
+    } catch (error) {
+      refused = error;
+    }
+    expect((refused as RequestError).message).toBe("Taken");
+    expect((refused as RequestError).details).toEqual({
+      refusals: [
+        { row: 0, error: "Taken", field: "employeeId" },
+        { row: 2, error: "Missing" },
+        { row: 2, error: "Also taken" },
+      ],
+    });
+  });
+
+  it("names the rows refused among those checked by their places among all asked", () => {
+    const taken = new ConflictError("Taken");
+    expect(
+      refusedAmong([{ row: 1 }, { row: 3 }], [{ row: 1, error: taken }]),
+    ).toEqual([{ row: 3, error: taken }]);
+  });
+
+  it("fails on a refusal of a row not among those checked", () => {
+    const taken = new ConflictError("Someone already has that ID");
+    expect(() =>
+      refusedAmong([{ row: 1 }], [{ row: 1, error: taken }]),
+    ).toThrow("Row 1 was not among those checked");
+  });
+
+  it("refuses every row with a value refused, and only those", () => {
+    const missing = new BadRequestError("Choose a position");
+    expect(
+      refusedByValue(["p1", "p2", "p1"], new Map([["p1", missing]])),
+    ).toEqual([
+      { row: 0, error: missing },
+      { row: 2, error: missing },
+    ]);
   });
 
   it("refuses nothing when no row is refused", () => {

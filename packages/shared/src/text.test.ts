@@ -1,9 +1,39 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for plain text, as Fathom keeps names and a link's text.
+// Tests for plain text, as Fathom keeps names and a link's text, and the names that must be plain.
 
 import { describe, expect, it } from "vitest";
-import { byName, capitalized, isPlainText, plainTextOf } from "./text.ts";
+import type { z } from "zod";
+import {
+  hireChangeSchema,
+  hireFillSchema,
+  hireRequestSchema,
+} from "./hires.ts";
+import { choiceRequestSchema, listRequestSchema } from "./lists.ts";
+import { featureTeamRequestSchema } from "./feature-teams.ts";
+import {
+  fieldRequestSchema,
+  newListSchema,
+  personChangeSchema,
+  personRequestSchema,
+} from "./people.ts";
+import {
+  privatePageRenameSchema,
+  privatePageRequestSchema,
+} from "./private-pages.ts";
+import {
+  cyclePatternRequestSchema,
+  releaseRequestSchema,
+  releaseStreamRequestSchema,
+} from "./releases.ts";
+import {
+  byName,
+  capitalized,
+  isPlainText,
+  plainTextNeeded,
+  plainTextOf,
+} from "./text.ts";
+import { savedViewRequestSchema } from "./views.ts";
 
 describe("capitalized", () => {
   it("starts text with a capital letter, leaving the rest as it is", () => {
@@ -50,5 +80,51 @@ describe("plainTextOf", () => {
     expect(plainTextOf(`${mark(0x202e)}\u0007${mark(0x061c)} 👩‍💻`)).toBe(
       "abab 👩‍💻",
     );
+  });
+});
+
+describe("a name or ID", () => {
+  // Each schema's field holding a name or ID, given one with a character that turns the words after
+  // it round.
+  it.each<[string, z.ZodType, string]>([
+    ["a list's name", listRequestSchema, "name"],
+    ["a list made with its column's name", newListSchema, "name"],
+    ["a choice's name", choiceRequestSchema, "label"],
+    ["a column's name", fieldRequestSchema, "name"],
+    ["a schedule's name", releaseStreamRequestSchema, "name"],
+    ["a release's name", releaseRequestSchema, "name"],
+    ["a schedule's release naming", cyclePatternRequestSchema, "naming"],
+    ["a new page's name", privatePageRequestSchema, "name"],
+    ["a renamed page's name", privatePageRenameSchema, "name"],
+    ["a view's name", savedViewRequestSchema, "name"],
+    ["a feature team's name", featureTeamRequestSchema, "name"],
+    ["a person's name", personRequestSchema, "preferredName"],
+    ["a renamed person's name", personChangeSchema, "preferredName"],
+    ["a team's name", personChangeSchema, "teamName"],
+    ["a person's Employee ID", personRequestSchema, "employeeId"],
+    ["a changed Employee ID", personChangeSchema, "employeeId"],
+    ["a planned hire's requisition", hireRequestSchema, "requisition"],
+    ["a changed requisition", hireChangeSchema, "requisition"],
+  ])("refuses %s when it is not plain text", (_case, schema, field) => {
+    const result = schema.safeParse({ [field]: `Due${mark(0x202e)}etad` });
+    expect(
+      result.error?.issues.some(
+        ({ path, message }) =>
+          path.join(".") === field && message === plainTextNeeded,
+      ),
+    ).toBe(true);
+  });
+
+  it("refuses the Employee ID of a new person filling a planned hire when it is not plain text", () => {
+    const result = hireFillSchema.safeParse({
+      by: "new person",
+      employeeId: `E${mark(0x202e)}7`,
+    });
+    expect(
+      result.error?.issues.some(
+        ({ path, message }) =>
+          path.join(".") === "employeeId" && message === plainTextNeeded,
+      ),
+    ).toBe(true);
   });
 });

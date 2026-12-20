@@ -18,6 +18,7 @@ import {
   wholeInItsFrame,
 } from "./focus.ts";
 import { frameMark, panelTitleOr } from "./panel-frame.ts";
+import { focusRoomProperty } from "./theme.ts";
 
 afterEach(() => {
   document.body.replaceChildren();
@@ -332,6 +333,40 @@ describe("focusing a control in a list, with what holds it at the list's top", (
 
     expect(list.scrollTop).toBe(350);
     expect(page.scrollTop).toBe(0);
+  });
+
+  it("leaves the room for a focus ring past what passes the list's foot", () => {
+    const { list } = drawn();
+    list.style.setProperty(focusRoomProperty, "4px");
+    const message = document.getElementById("message");
+
+    wholeInItsFrame(message);
+
+    expect(list.scrollTop).toBe(354);
+  });
+
+  it("leaves the room for a focus ring above what starts above the list's top", () => {
+    const { list } = drawn();
+    list.style.setProperty(focusRoomProperty, "4px");
+    const message = document.getElementById("message");
+    if (message === null) throw new Error("No message drawn");
+    laidOut(message, { height: 100, holds: 100, top: 50 });
+
+    wholeInItsFrame(message);
+
+    expect(list.scrollTop).toBe(246);
+  });
+
+  it("leaves no more room past the list's foot than keeps the top in view", () => {
+    const { list } = drawn();
+    list.style.setProperty(focusRoomProperty, "4px");
+    const message = document.getElementById("message");
+    if (message === null) throw new Error("No message drawn");
+    laidOut(message, { height: 398, holds: 398, top: 101 });
+
+    wholeInItsFrame(message);
+
+    expect(list.scrollTop).toBe(301);
   });
 
   it("scrolls whole pixels, so no part of one stays hidden", () => {

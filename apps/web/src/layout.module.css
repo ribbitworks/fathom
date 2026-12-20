@@ -299,10 +299,13 @@
     min-width: 0;
   }
 
+  /* A line as tall as the text's, since what is cut short is clipped to its line, which in a
+     breadcrumb is no taller than its letters, losing the tails of a p or a y. */
   .place > :first-child,
   .place > :last-child {
     overflow: hidden;
     text-overflow: ellipsis;
+    line-height: var(--mantine-line-height);
   }
 
   /* Each keeps about two letters, room for its ellipsis, so a cut place still reads as cut. */

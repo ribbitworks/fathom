@@ -9,10 +9,12 @@ import {
   type Person,
   type PersonDraft,
   type Show,
+  takenBack,
 } from "@fathom/shared";
 import {
   liveRecordsOf,
   recordsAsShown,
+  withDraftsUndone,
   withLiveHeld,
   withLiveValues,
 } from "./live-records.ts";
@@ -39,7 +41,23 @@ export function managersNamed(people: readonly Person[]): Map<string, string> {
 const liveMade = madeOnce<Person[]>();
 
 export const livePeople = (people: readonly Person[]): Person[] =>
-  liveMade(people, [], () => makeLivePeople(people));
+  liveMade(people, [], () => {
+    const live = ownDraftsUndone(people).map(withLiveTeamNames);
+    return withManagerTeams(live, live);
+  });
+
+// Everyone with their own drafts undone, as a rejected draft is taken back, keeping what other
+// records' drafts change, such as a feature team's name or their manager's team name.
+const takenBackMade = madeOnce<Person[]>();
+
+const takenBackPeople = (people: readonly Person[]): Person[] =>
+  takenBackMade(people, [], () => {
+    const undone = ownDraftsUndone(people);
+    return withManagerTeams(
+      undone,
+      withDraftsUndone(people, takenBack, () => undone),
+    );
+  });
 
 const liveById = (people: readonly Person[] | undefined) =>
   new Map(livePeople(people ?? []).map((one) => [one.id, one]));
@@ -82,7 +100,7 @@ export function changesFromDay(
 export const peopleAsShown = (
   people: readonly Person[],
   show: Show,
-): Person[] => recordsAsShown(show, people, livePeople);
+): Person[] => recordsAsShown(show, people, livePeople, takenBackPeople);
 
 // A person's feature teams under their live names, without the drafts renaming them.
 const withLiveTeamNames = (person: Person): Person =>
@@ -99,7 +117,8 @@ const withLiveTeamNames = (person: Person): Person =>
       }
     : person;
 
-function makeLivePeople(people: readonly Person[]): Person[] {
+// Each person with their own draft undone, but their team, which is their manager's.
+function ownDraftsUndone(people: readonly Person[]): Person[] {
   const drafted = new Map(people.map((person) => [person.id, person.draft]));
   const named = managersNamed(people);
   const nameOf = new Map(
@@ -175,11 +194,10 @@ function makeLivePeople(people: readonly Person[]): Person[] {
           comingValuesFrom: from,
         };
   };
-  const live = liveRecordsOf(people, detailKeys).map((row): Person => {
-    const shown = withLiveTeamNames(row);
-    const draft = drafted.get(shown.id);
-    if (draft?.action !== "changed") return shown;
-    const person = withLiveComingValues(withLiveComing(shown, draft), draft);
+  return liveRecordsOf(people, detailKeys).map((row): Person => {
+    const draft = drafted.get(row.id);
+    if (draft?.action !== "changed") return row;
+    const person = withLiveComingValues(withLiveComing(row, draft), draft);
     if (!draft.changed.includes("managerId")) return person;
     const id = draft.live.managerId;
     // Whether the manager has left is sent of the drafted manager, so the live one's is worked out
@@ -197,8 +215,16 @@ function makeLivePeople(people: readonly Person[]): Person[] {
     else delete livePerson.managerLeft;
     return livePerson;
   });
-  const byId = new Map(live.map((person) => [person.id, person]));
-  return live.map((person) =>
+}
+
+// Each person with the team of their manager among those given.
+function withManagerTeams(
+  people: readonly Person[],
+  managers: readonly Person[],
+): Person[] {
+  const now = today();
+  const byId = new Map(managers.map((person) => [person.id, person]));
+  return people.map((person) =>
     person.manager === undefined || person.manager === null
       ? person
       : withManagerTeam(person, byId.get(person.manager.id), now),

@@ -16,6 +16,7 @@ import {
   type Field,
   type HeldColumnValues,
   type List,
+  namingFields,
   type Person,
   type PersonDraft,
 } from "@fathom/shared";
@@ -102,6 +103,8 @@ const movedDays = (
     ? [from, to]
     : undefined;
 
+const onDay = (day: string) => ` on ${formatDay(day)}`;
+
 // A replaced plan names its own day, since until then today's value holds.
 function comingPhrase(
   name: string,
@@ -126,9 +129,9 @@ function comingPhrase(
     { strong: name },
     " from ",
     { value: before },
-    `${moved === undefined ? "" : ` on ${formatDay(moved[0])}`} to `,
+    `${moved === undefined ? "" : onDay(moved[0])} to `,
     { value: after },
-    ` on ${formatDay(day)}`,
+    onDay(day),
   ];
 }
 
@@ -370,7 +373,7 @@ export function personDraftFields(
         ? effortInDetail(field, from)
         : kind.inDetail(column, kind.read(from, key));
   };
-  return draft.changed.flatMap((key): DraftField[] => {
+  const drafted = draft.changed.flatMap((key): DraftField[] => {
     // Only a planned hire's draft fills it, naming the person only to those who see them, then the
     // feature teams the person leads, to those who see feature teams.
     if (key === "filledBy") {
@@ -447,7 +450,7 @@ export function personDraftFields(
       ];
     }
     if (builtInFieldNames.has(key)) {
-      if (draft.action === "created" && key === "preferredName") return [];
+      if (draft.action === "created" && namingFields.has(key)) return [];
       const detail = key as DetailKey;
       return [
         {
@@ -497,6 +500,19 @@ export function personDraftFields(
       },
     ];
   });
+  const days = new Map(Object.entries(draft.takesEffect ?? {}));
+  return drafted.map((one) => withItsDay(one, days.get(one.key)));
+}
+
+// A change from another day, such as a Position from an earlier day, with its day after, as a
+// coming change reads.
+function withItsDay(changed: DraftField, day: string | undefined): DraftField {
+  return day === undefined
+    ? changed
+    : {
+        ...changed,
+        phrase: [...fieldPhrase(changed), onDay(day)],
+      };
 }
 
 // What a list's or choice's draft changing it changes, field by field, from its live value.
@@ -555,21 +571,10 @@ export function draftLines(
     return [[{ strong: setsBack(draft) ? "Set back" : "Changed" }, ...makers]];
   }
   return changed.map(({ key, field, phrase }) => [
-    ...(phrase ?? (describers.get(key) ?? describeField)(field)),
+    ...(phrase ?? describeField(field)),
     ...by(() => changerOf(draft, key), ","),
   ]);
 }
-
-function describeFill(field: ChangedField): Phrase {
-  return field.newValue === null
-    ? [{ strong: "Filled" }]
-    : [{ strong: "Filled" }, " with ", { value: String(field.newValue) }];
-}
-
-// Fields a draft words in a way of their own, rather than as a change from one value to another.
-const describers = new Map<string, (field: ChangedField) => Phrase>([
-  ["filledBy", describeFill],
-]);
 
 // Why a draft can't be decided by this account, or yet, as its menu and its details say it.
 export const otherApproverWords = "Needs another approver";

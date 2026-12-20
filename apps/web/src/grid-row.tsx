@@ -6,13 +6,13 @@
 import { draftRemoves } from "@fathom/shared";
 import { Table, Text, VisuallyHidden } from "@mantine/core";
 import type { CSSProperties, FocusEvent } from "react";
-import { ColouredName, colourPlaceWidth } from "./colour-swatch.tsx";
+import { colourPlaceWidth } from "./colour-swatch.tsx";
 import { focusFoundSoon } from "./focus.ts";
 import { pageHeadingId } from "./page-header.tsx";
 import { timelineNameSelector } from "./timeline-row-name.tsx";
 import { tipAttribute } from "./table-tips.tsx";
 import {
-  centred,
+  cellLayout,
   columnsOn,
   isEmpty,
   offered,
@@ -24,6 +24,7 @@ import {
   cellDraftOf,
   changesCell,
   heldBack,
+  heldBackWhy,
   liveRowDraft,
   markedFor,
   markingDraft,
@@ -31,7 +32,7 @@ import {
   renamedWas,
   fromShared,
 } from "./grid-drafts.ts";
-import { NamedWithOthers } from "./grid-groups.tsx";
+import { GroupLabel, NamedWithOthers } from "./grid-groups.tsx";
 import type { Row } from "./grid-places.ts";
 import type { PanelGrid } from "./grid-panels.tsx";
 import { listClasses, recordTableClasses } from "./page-styles.ts";
@@ -43,10 +44,14 @@ import { offsetsOf } from "./drawn-range.ts";
 import { blockAttribute } from "./rows-in-view.tsx";
 import { RowTick } from "./row-ticks.tsx";
 import { standInSource } from "./stand-in-source.tsx";
-import { DraftedName } from "./drafted-value.tsx";
-import { DraftedItem, FilledIn } from "./status-mark.tsx";
+import { DraftedItem } from "./status-mark.tsx";
 import { HeldKey } from "./held-context.tsx";
-import { draftTint, takesBackAdding, besideLive } from "./draft-marks.ts";
+import {
+  draftTint,
+  keepsSharedValues,
+  notYetLive,
+  besideLive,
+} from "./draft-marks.ts";
 import {
   detailsCell,
   EmptyCell,
@@ -272,17 +277,17 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
         ? liveById.get(record.id)
         : undefined;
     // Under a private change over a published draft, the record as that draft has it, which marks
-    // the values the private change leaves as it has them.
+    // the values the private change leaves as it has them, one waiting to be added included.
     const sharedRecord =
       record !== undefined &&
       draft?.unpublished === true &&
-      (liveRecord !== undefined || takesBackAdding(draft))
+      (liveRecord !== undefined || notYetLive(draft.shared))
         ? sharedById.get(record.id)
         : undefined;
     const sharedDraftIn = (column: Column<Rec, Change>) =>
       record !== undefined &&
       sharedRecord !== undefined &&
-      liveRecord !== undefined &&
+      keepsSharedValues(draft) &&
       fromShared(column, record, sharedRecord, liveRecord)
         ? (sharedRecord.draft as DraftOf<Rec>)
         : undefined;
@@ -366,15 +371,7 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
             <span className={recordTableClasses.recordGroupLabel}>
               <span className={recordTableClasses.recordGroupLine}>
                 <span>
-                  <DraftedName draft={heading.draft}>
-                    <ColouredName colour={heading.colour}>
-                      {heading.filledIn ? (
-                        <FilledIn>{heading.label}</FilledIn>
-                      ) : (
-                        heading.label
-                      )}
-                    </ColouredName>
-                  </DraftedName>
+                  <GroupLabel heading={heading} renamings={renamings} />
                   <Text component="span" fz="sm" c="dimmed" ml="xs">
                     {table.countInGroup === undefined ? (
                       <>
@@ -463,7 +460,8 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
             const readOnlyWhy =
               row.record === undefined
                 ? undefined
-                : column.readOnlyIn?.(row.record);
+                : (column.readOnlyIn?.(row.record) ??
+                  heldBackWhy(drafted ?? row.record));
             const facts =
               row.record && !editingHere && column.facts?.(row.record);
             const namedMark =
@@ -526,10 +524,7 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
                   frozenAt.className,
                 ].join(" ")}
                 style={frozenAt.style}
-                data-centred={centred(column) ? "" : undefined}
-                data-shaded={
-                  (row.record && column.shaded?.(row.record)) || undefined
-                }
+                {...cellLayout(column, row.record)}
                 {...{
                   [tipAttribute]:
                     readOnlyWhy ??
@@ -728,7 +723,13 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
         draft?.action === "changed" &&
         liveRecord !== undefined &&
         besideLive(view.show) &&
-        liveRow(key, record, liveRowDraft(draft), liveRecord, renamedIn),
+        liveRow(
+          key,
+          record,
+          liveRowDraft(draft, record),
+          liveRecord,
+          renamedIn,
+        ),
       table.totals !== undefined &&
         runEnded !== undefined &&
         totalRow(

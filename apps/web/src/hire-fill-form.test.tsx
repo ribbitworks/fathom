@@ -15,6 +15,8 @@ import {
   hire,
   answers,
   openForm,
+  fillButton,
+  fillForm,
   fillNow,
   type,
 } from "./test-hire-fill-form.tsx";
@@ -425,6 +427,30 @@ describe("filling a planned hire with a new person", () => {
     expect(row("Direct reports").textContent).toContain("Fictional Report");
   });
 
+  it("keeps a planned manager's planned hires, and the person chosen, while the fill saves", async () => {
+    const report = person("h3", "Fictional Report", {
+      kind: "planned-hire",
+      employeeId: "TBD-3",
+      stateId: "proposed",
+      manager: { id: "h1", preferredName: "Fictional Hire" },
+    });
+    answers([robin, sasha, hire({ isManager: true }), report], {
+      fill: () => new Promise<Response>(() => undefined),
+    });
+    renderApp("/people");
+    await openForm();
+    await useExisting();
+    await pick("Person", /Sasha/);
+
+    await fillNow();
+    await waitFor(() => {
+      expect(fillForm().hasAttribute("inert")).toBe(true);
+    });
+
+    expect(row("Direct reports").textContent).toContain("Fictional Report");
+    expect(row("Person").textContent).toContain("Sasha");
+  });
+
   it("keeps the form and what was entered when the server refuses", async () => {
     answers([robin, hire()], {
       fill: () => refusal(409, "Fictional refusal"),
@@ -441,6 +467,62 @@ describe("filling a planned hire with a new person", () => {
     expect(
       screen.getByRole<HTMLInputElement>("textbox", { name: "Name" }).value,
     ).toBe("Fictional Starter");
+  });
+
+  it("puts focus back where it was in the form when the server refuses", async () => {
+    let refuse: () => void = () => undefined;
+    answers([robin, hire()], {
+      fill: () =>
+        new Promise<Response>((resolve) => {
+          refuse = () => {
+            resolve(refusal(409, "Fictional refusal"));
+          };
+        }),
+    });
+    renderApp("/people");
+    await openForm();
+    await type("Name", "Fictional Starter");
+    await type("ID", "E9");
+    await fillNow();
+    await waitFor(() => {
+      expect(fillForm().hasAttribute("inert")).toBe(true);
+    });
+    // A browser takes focus from a form made inert, which the test's browser doesn't.
+    act(() => {
+      (document.activeElement as HTMLElement).blur();
+    });
+
+    act(refuse);
+
+    expect(await screen.findByText("Fictional refusal")).toBeDefined();
+    expect(document.activeElement).toBe(
+      screen.getByRole("textbox", { name: "ID" }),
+    );
+  });
+
+  it("fills on the first click once the refused fields are corrected", async () => {
+    const fetch = answers([robin, hire()]);
+    renderApp("/people");
+    await openForm();
+    await fillNow();
+    await screen.findByText("ID needed");
+    await type("Name", "Fictional Starter");
+    await type("ID", "E9");
+
+    // Pressing leaves focus in the field, so the reason under it stays, and Fill stays under the
+    // pointer, until the click ends.
+    // One session, so the button is still held when it is let go.
+    const pointer = userEvent.setup();
+    await pointer.pointer({ keys: "[MouseLeft>]", target: fillButton() });
+    expect(document.activeElement).toBe(
+      screen.getByRole("textbox", { name: "ID" }),
+    );
+    await pointer.pointer({ keys: "[/MouseLeft]", target: fillButton() });
+
+    expect(await sent(fetch)).toMatchObject({
+      preferredName: "Fictional Starter",
+      employeeId: "E9",
+    });
   });
 });
 

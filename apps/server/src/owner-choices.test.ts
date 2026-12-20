@@ -386,6 +386,19 @@ describe("an owner not yet started", () => {
     expect(response.statusCode, response.body).toBe(200);
   });
 
+  it("marks the new proposal, not the project's draft using it, for such a role", async () => {
+    const id = await linkingHiddenOwner();
+    const decider = await test.signedIn(["plan:view", "plan:approve"]);
+    const plan = await readPlan(decider.cookie);
+    const draft = plan.projects.find((one) => one.id === id)?.draft;
+    const proposal = draft?.uses.find((used) => used.type === "proposal");
+
+    expect(draft?.holdsUnseen).toBeUndefined();
+    expect(
+      plan.proposals.find((one) => one.id === proposal?.id)?.draft?.holdsUnseen,
+    ).toBe(true);
+  });
+
   it("leaves such a role free to clear an owner it sees", async () => {
     const visible = await addPerson();
     const project = await addProject({ ownerId: visible });

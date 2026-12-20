@@ -85,6 +85,7 @@ import {
   type Undone,
 } from "./undo-records.ts";
 import {
+  keepRejections,
   undoColumnDrafts,
   undoListDrafts,
   undoPersonDrafts,
@@ -573,6 +574,18 @@ async function undoIn(
   ) {
     throw new ConflictError(changedSince);
   }
+  // A private change a discard took back keeps the rejection it came back with.
+  await keepRejections(
+    transaction,
+    actor.user.id,
+    rows.flatMap((row) =>
+      row.field === rejectedField &&
+      row.takesBackOwn &&
+      typeof row.oldValue === "string"
+        ? [{ ...row, reason: row.oldValue }]
+        : [],
+    ),
+  );
   await recordSensitiveChanges(transaction, actor.user.id, undoing);
   await recordHiringChanges(transaction, actor.user.id, undoing);
   await recordTeamDayChanges(transaction, actor.user.id, undoing);

@@ -246,7 +246,7 @@ export {
   layOutDropsDigits,
   type Typing,
 } from "./days.ts";
-export { byName, capitalized } from "./text.ts";
+export { byName, capitalized, isPlainText, plainTextNeeded } from "./text.ts";
 export {
   changedMonthsInWords,
   type ValueKind,
@@ -587,8 +587,9 @@ export {
 } from "./refusal-words.ts";
 export { type Refusal, refusalSchema, type RowRefusal } from "./refusals.ts";
 export {
+  fitsTextColumn,
   textLimit,
-  textProblem,
+  textRefusal,
   textValueSchema,
   tidiedText,
 } from "./text-values.ts";

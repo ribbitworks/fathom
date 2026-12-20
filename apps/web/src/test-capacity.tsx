@@ -13,6 +13,7 @@ import { userEvent } from "@testing-library/user-event";
 import { expect, vi } from "vitest";
 import { streamsAnswer } from "./test-releases.ts";
 import {
+  bodyOf,
   fictionalTeamMonths,
   fictionalUser,
   mobile,
@@ -158,13 +159,7 @@ export const linesOf = (group: HTMLElement) =>
 
 // The bodies sent to save a month's changes.
 export const sentChanges = () =>
-  vi
-    .mocked(fetch)
-    .mock.calls.filter(
-      ([url, init]) =>
-        url === "/api/allocations/change-sets" && init?.method === "POST",
-    )
-    .map(([, init]) => JSON.parse(init?.body as string) as unknown);
+  bodyOf(vi.mocked(fetch), "POST", "/api/allocations/change-sets");
 
 export const focusCell = (row: string, month: string) => {
   const cell = recordCell(row, month) as HTMLElement;

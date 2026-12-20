@@ -4,6 +4,7 @@
 // gone, and scrolls just enough to show it.
 
 import { openPanelOf, panelFrame } from "./panel-frame.ts";
+import { focusRoomProperty } from "./theme.ts";
 
 // How many frames to wait for the control, which a change made through the address, such as
 // opening a panel, may draw a little after the change itself.
@@ -136,17 +137,35 @@ function showInItsFrame(element: HTMLElement): void {
     Math.max(0, bounds.height - frame.clientHeight);
 }
 
-// Scrolls the frame holding an element just far enough to show all of it. Unlike wholeInView, it
-// leaves every frame around that one, such as the panel's and the page's, where it is.
+// Scrolls the frame holding an element just far enough to show all of it, with the room for a focus
+// ring around it, since the controls it holds, such as a form's buttons, draw theirs past its edge.
+// Unlike wholeInView, it leaves every frame around that one, such as the panel's and the page's,
+// where it is.
 export function wholeInItsFrame(element: HTMLElement | null): void {
   const frame = element === null ? undefined : scrollingFrameOf(element);
   if (element === null || frame === undefined) return;
+  const room =
+    Number.parseFloat(
+      getComputedStyle(frame).getPropertyValue(focusRoomProperty),
+    ) || 0;
   const bounds = element.getBoundingClientRect();
   const top = frame.getBoundingClientRect().top;
+  const bottom = top + frame.clientHeight;
   // Whole pixels, rounded out, since the browser rounds a part of one down, leaving a sliver hidden.
-  const below = Math.ceil(bounds.bottom - (top + frame.clientHeight));
-  if (below > 0) frame.scrollTop += below;
-  else if (bounds.top < top) frame.scrollTop -= Math.ceil(top - bounds.top);
+  // The room never takes the element's other end out of view, though one taller than the frame
+  // still ends at its foot.
+  const passesFoot = Math.ceil(bounds.bottom - bottom);
+  const down = Math.max(
+    passesFoot,
+    Math.min(passesFoot + room, Math.floor(bounds.top - top)),
+  );
+  const passesTop = Math.ceil(top - bounds.top);
+  const up = Math.max(
+    passesTop,
+    Math.min(passesTop + room, Math.floor(bottom - bounds.bottom)),
+  );
+  if (down > 0) frame.scrollTop += down;
+  else if (up > 0) frame.scrollTop -= up;
 }
 
 // Focuses a control once drawn, then shows all of what goes with it, such as a form's buttons, in

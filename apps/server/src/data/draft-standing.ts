@@ -12,6 +12,11 @@ import {
   touchedIn,
 } from "./draft-records.ts";
 
+// Whether the user made no part of the published draft beneath their private change, so that
+// discarding their change leaves it for its makers. Their own changes count whatever their class.
+export const madeByOthersOnly = (maker: Maker | undefined): boolean =>
+  maker?.published?.changedByUser !== true;
+
 const discardRefusal = "Only someone who changed this draft can discard it.";
 
 // Why a user may not discard a draft, or undefined when they may: only one who changed it since it
@@ -68,7 +73,8 @@ export const sharedFieldsOf = (
 
 // The published draft a private one stands over, as a read sends it beside the private one: what it
 // does, its state, the record's values as it makes them, who last changed each field in it, who made
-// it, and, once rejected, why, where the reader may see it; and whether the private one takes it back.
+// it, whether only others made it, and, once rejected, why, where the reader may see it; and whether
+// the private one takes it back.
 export function sharedVersion<Values>(
   draft: Draft,
   {
@@ -79,6 +85,7 @@ export function sharedVersion<Values>(
     editorsIn = (fields) => (editors) => editorsOf(editors, fields, keyOf),
     maker,
     reasonShown = () => true,
+    discardsWhole = false,
   }: {
     before: Recorded | undefined;
     // The fields the drafts given change, by the kind's own rule, as stored.
@@ -93,6 +100,8 @@ export function sharedVersion<Values>(
     ) => Record<string, string | null>;
     maker: Maker | undefined;
     reasonShown?: (judged: Draft) => boolean;
+    // Whether a discard of the private change takes the whole draft, though only others made it.
+    discardsWhole?: boolean;
   },
 ): {
   shared?: {
@@ -102,6 +111,7 @@ export function sharedVersion<Values>(
     changed: string[];
     changedBy: Record<string, string | null>;
     reason?: string;
+    othersOnly?: true;
   } & ReturnType<typeof makersNamed>;
   takesBack?: true;
 } {
@@ -116,6 +126,9 @@ export function sharedVersion<Values>(
       changed: fields.map(keyOf),
       changedBy: editorsIn(fields)(maker?.sharedFieldEditors),
       ...makersNamed(maker?.published),
+      ...(!discardsWhole && madeByOthersOnly(maker)
+        ? { othersOnly: true as const }
+        : {}),
       ...(shared.state === "rejected" &&
       shared.reason !== null &&
       reasonShown(shared)

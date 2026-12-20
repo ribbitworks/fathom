@@ -6,6 +6,7 @@
 import {
   changeSetIdSchema,
   type Choice,
+  isPlainText,
   type ChoiceRequest,
   choiceSchema,
   type List,
@@ -14,6 +15,8 @@ import {
   listSchema,
   listsSchema,
   type Permission,
+  personLengths,
+  plainTextNeeded,
   planListGeneral,
   removedWhenApplied,
   savedSchema,
@@ -208,7 +211,6 @@ export async function resubmitListDraft(
 export const offered = (choice: Choice) =>
   !choice.retired && !removedWhenApplied(choice);
 
-// What is wrong with a name, if anything.
 // What a name says when another of its kind, such as a view, already has it.
 export const nameTaken = (kind: string) => `Another ${kind} has that name`;
 
@@ -220,6 +222,9 @@ export const takenNameProblem = (
   taken: boolean,
 ) => nameProblem(name, maximum, taken, nameTaken(kind));
 
+export const columnNameProblem = (name: string, taken: boolean) =>
+  takenNameProblem("column", name, personLengths.column, taken);
+
 export function nameProblem(
   name: string,
   maximum: number,
@@ -230,6 +235,7 @@ export function nameProblem(
 ): string | undefined {
   if (name.trim() === "") return needed;
   if (name.trim().length > maximum) return tooLong;
+  if (!isPlainText(name.trim())) return plainTextNeeded;
   return taken ? duplicate : undefined;
 }
 

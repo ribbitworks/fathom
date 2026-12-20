@@ -476,14 +476,15 @@ const viewPlaces: Record<
 
 // What else holds each built-in detail besides views and columns: the hiring plan's class keeps
 // planned hires' target dates, drafts and history from view, though everyone reaching People sees
-// the hires themselves; past and planned values keep a person's other days' values off their
-// timeline.
+// the hires themselves; past managers and future reorganizations keep past and planned reporting
+// lines off a person's timeline, and feature team dates the feature teams led, as past and planned
+// values keep its values.
 const heldElsewhere: Record<ClassifiedField, readonly string[]> = {
   startDate: [],
   endDate: [],
-  managerHistory: [],
-  featureTeamDates: [],
-  futureReorganizations: [],
+  managerHistory: ["Timelines' past reporting lines"],
+  featureTeamDates: ["Timelines' feature teams led"],
+  futureReorganizations: ["Timelines' planned reporting lines"],
   pastValues: ["Timelines' past Position, Has reports and column values"],
   plannedValues: ["Timelines' planned Position, Has reports and column values"],
   hiringPlan: ["Planned hires' target dates, drafts and history"],

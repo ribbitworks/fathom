@@ -11,6 +11,7 @@ import {
   type Show,
   scheduleColumnNames,
 } from "@fathom/shared";
+import { configDraftFields } from "./draft-details.tsx";
 import {
   creditedBy,
   decidable,
@@ -49,7 +50,7 @@ import {
 import { endedFacts, factBoxes } from "./status-mark.tsx";
 import { type DraftLike, keptIn, takenBackIn } from "./draft-marks.ts";
 import type { AnyRecordDraft } from "./record-drafts.ts";
-import { streamAsShared } from "./published-drafts.ts";
+import { streamsAsShared } from "./published-drafts.ts";
 import { type AddedColumns, heldValues } from "./added-columns.ts";
 import type { CellSource } from "./cell-kinds.tsx";
 import { addedGroupings, readOnlyAdded } from "./release-tabs.ts";
@@ -437,14 +438,22 @@ export function streamTable({
     // is made from the schedule with every draft, not the row's own, which the Draft view applies.
     sharedRecords: (rows) =>
       streamRows(
-        streams
-          .filter(({ id }) => rows.some((row) => row.id === id))
-          .map(streamAsShared),
+        streamsAsShared(
+          streams,
+          rows.map(({ id }) => id),
+        ),
         show,
         day,
       ),
-    draftFields: (row, draft) =>
-      draftFieldsOf(describedColumns(row), row, draft),
+    // A schedule's retirement, which no column shows, is worded as a list's is.
+    draftFields: (row, draft) => [
+      ...(row.stream.draft === undefined
+        ? []
+        : configDraftFields(row.stream.draft, row.stream).filter(
+            ({ key }) => key === "retired",
+          )),
+      ...draftFieldsOf(describedColumns(row), row, draft),
+    ],
     drafts,
     decidable: (row) => drafts([row.id]).records.length > 0,
   };

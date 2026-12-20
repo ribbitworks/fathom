@@ -196,6 +196,51 @@ describe("a change shown before it is saved", () => {
     });
   });
 
+  it("draws in what a person's change means one thing with, such as State with End date", () => {
+    expect(
+      shown(live({ stateId: "hired", endDate: null }), {
+        endDate: "2026-03-01",
+      })?.draft,
+    ).toMatchObject({
+      changed: ["endDate", "stateId"],
+      live: { stateId: "hired" },
+    });
+  });
+
+  it("draws in nothing with a planned hire's change, whose fields go alone", () => {
+    const hire = live({ kind: "planned-hire", stateId: "open" });
+    expect(shown(hire, { stateId: "approved" })?.draft).toMatchObject({
+      changed: ["stateId"],
+    });
+  });
+
+  it("drafts a planned hire's new manager alone, by identifier", () => {
+    const hire = live({ kind: "planned-hire" });
+    expect(shown(hire, { managerId: "2" })?.draft).toMatchObject({
+      changed: ["managerId"],
+      live: { managerId: null },
+    });
+  });
+
+  it("is drafted again over the user's own private draft, keeping its values before", () => {
+    const own = {
+      action: "changed" as const,
+      changed: ["employeeId"],
+      live: { employeeId: "E1", values: {}, ...noColumnValues() },
+      state: "waiting" as const,
+      unpublished: true,
+      madeBy: null,
+      madeAt: null,
+    };
+    expect(
+      shown(live({ draft: own }), { managerId: "2" })?.draft,
+    ).toMatchObject({
+      changed: ["employeeId", "managerId", "managerFrom"],
+      live: { employeeId: "E1", managerId: null },
+      unpublished: true,
+    });
+  });
+
   it("waits for the server's draft where a planned hire's ID is cleared, as it is given a temporary one", () => {
     const hire = live({ kind: "planned-hire", employeeId: "TBD-7" });
     expect(shown(hire, { employeeId: "" })?.draft).toBeUndefined();
@@ -237,6 +282,14 @@ describe("a change of manager, as shown before it is saved", () => {
       order: [],
     }).people[2];
 
+  it("is drafted at once, the manager and their day, with the values before them", () => {
+    expect(changedTo({ managerId: "2" })?.draft).toMatchObject({
+      changed: ["managerId", "managerFrom"],
+      live: { managerId: "4", managerFrom: "2024-05-01" },
+      unpublished: true,
+    });
+  });
+
   it("names a new manager at once, with the team they lead", () => {
     const row = changedTo({ managerId: "2", managerFrom: day });
     expect(row).toMatchObject({
@@ -246,6 +299,45 @@ describe("a change of manager, as shown before it is saved", () => {
     });
     expect(row).not.toHaveProperty("managerLeft");
     expect(row).not.toHaveProperty("managerId");
+  });
+
+  it("dates a new manager with no day given from today, or a later start", () => {
+    const starting = { ...uma, startDate: "2026-09-01" };
+    const later = personUpdate(starting, { managerId: "2" }, "Uma", now).next({
+      people: [sasha, starting],
+      fields: [],
+      order: [],
+    }).people[1];
+
+    expect([
+      changedTo({ managerId: "2" })?.managerFrom,
+      later?.managerFrom,
+    ]).toEqual([now, "2026-09-01"]);
+  });
+
+  it("dates a first manager from today", () => {
+    const first = live({ manager: null, managerFrom: null });
+    const row = personUpdate(first, { managerId: "2" }, "Uma", now).next({
+      people: [sasha, first],
+      fields: [],
+      order: [],
+    }).people[1];
+
+    expect(row?.managerFrom).toBe(now);
+  });
+
+  it("keeps the date of the manager named again, and gives none where the reader sees no days", () => {
+    const unseen = live({
+      manager: { id: "4", preferredName: "Lena Fictional" },
+    });
+    const hidden = personUpdate(unseen, { managerId: "2" }, "Uma", now).next({
+      people: [sasha, unseen],
+      fields: [],
+      order: [],
+    }).people[1];
+
+    expect(changedTo({ managerId: "4" })?.managerFrom).toBe("2024-05-01");
+    expect(hidden).not.toHaveProperty("managerFrom");
   });
 
   it("shows no manager once the manager is taken away", () => {
@@ -292,6 +384,29 @@ describe("a change of manager, as shown before it is saved", () => {
       manager: { id: "5", preferredName: "Ida Fictional" },
       managerLeft: true,
     });
+  });
+
+  it("names a manager's renamed team on their reports' rows at once", () => {
+    const people = personUpdate(
+      sasha,
+      { teamName: "Fictional Core" },
+      "Sasha",
+      now,
+    ).next({
+      people: [
+        sasha,
+        { ...uma, manager: { id: "2", preferredName: "Sasha Fictional" } },
+        lena,
+      ],
+      fields: [],
+      order: [],
+    }).people;
+
+    expect(people.map(({ team }) => team)).toEqual([
+      undefined,
+      "Fictional Core",
+      undefined,
+    ]);
   });
 
   it("keeps a value the change leaves out", () => {

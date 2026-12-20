@@ -17,6 +17,7 @@ import { isHire, stateMeaning } from "./people-rows.ts";
 import { heldBack } from "./grid-drafts.ts";
 import { notYetLive } from "./draft-marks.ts";
 import type { PeopleData } from "./people.ts";
+import { withChangeShown } from "./person-change.ts";
 import type { FormUnits } from "./record-editing.tsx";
 import type { CellValue } from "./table-view.ts";
 
@@ -41,20 +42,68 @@ export const newFilling = (
   units,
 });
 
-// The people as they show while a fill saves: the hire marked filled, by the person chosen, if any.
+// The people as they show while a fill saves, as the server drafts them. The hire is marked filled.
+// A person chosen takes its position and moves to the manager given, and a planned manager's
+// planned hires move to them.
 export const withFill =
-  (hire: Pick<Person, "id">, request: HireFill) =>
-  (data: PeopleData): PeopleData => ({
-    ...data,
-    people: data.people.map((other) =>
-      other.id === hire.id
-        ? {
-            ...other,
-            filler: request.by === "existing person" ? request.personId : null,
-          }
-        : other,
-    ),
-  });
+  (
+    hire: Pick<Person, "id" | "positionId" | "manager" | "isManager">,
+    request: HireFill,
+    now: string,
+  ) =>
+  (data: PeopleData): PeopleData => {
+    const filler = request.by === "existing person" ? request.personId : null;
+    const managerId =
+      request.managerId === undefined
+        ? (hire.manager?.id ?? null)
+        : request.managerId;
+    return {
+      ...data,
+      people: data.people.map((other) => {
+        if (other.id === hire.id) return { ...other, filler };
+        if (
+          filler !== null &&
+          hire.isManager === true &&
+          reportsTo(hire)(other)
+        ) {
+          return withChangeShown(
+            other,
+            { managerId: filler },
+            data.people,
+            now,
+          );
+        }
+        if (other.id !== filler) return other;
+        // Someone given no manager, or already reporting to the one given, keeps the line they have.
+        const moves =
+          managerId !== null && managerId !== (other.manager?.id ?? null);
+        return withChangeShown(
+          other,
+          {
+            ...(typeof hire.positionId === "string"
+              ? { positionId: hire.positionId }
+              : {}),
+            ...(moves ? { managerId } : {}),
+            ...(moves &&
+            request.by === "existing person" &&
+            request.managerFrom !== undefined
+              ? { managerFrom: request.managerFrom }
+              : {}),
+            ...(hire.isManager === true ? { isManager: true } : {}),
+          },
+          data.people,
+          now,
+        );
+      }),
+    };
+  };
+
+// Whether a row is a planned hire reporting to the hire given, which filling a planned manager moves
+// to whoever fills it.
+export const reportsTo =
+  (hire: Pick<Person, "id">) =>
+  (row: Person): boolean =>
+    isHire(row) && row.manager?.id === hire.id;
 
 // Whether a person is the one a fill made or chose.
 export const filledBy =

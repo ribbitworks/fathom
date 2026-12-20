@@ -23,6 +23,7 @@ import { ownChanges } from "./grid-drafts.ts";
 import {
   type AddingDraft,
   discardRemoves,
+  keepsSharedValues,
   notYetLive,
   overPublished,
   takesBackAdding,
@@ -30,7 +31,7 @@ import {
 } from "./draft-marks.ts";
 import { draftedLists, liveLists } from "./lists.ts";
 import type { CountedDrafts } from "./metrics-panel.tsx";
-import { asPublishedDraft } from "./published-drafts.ts";
+import { asPublishedDraft, liveUnderShared } from "./published-drafts.ts";
 import type { CellRecord, GridDraft, GridRecord } from "./record-table.ts";
 
 import type { TableColumn } from "./table-view.ts";
@@ -395,6 +396,7 @@ export function withPrivateUndone<Rec extends GridRecord>(
     const draft = {
       ...asPublishedDraft<GridDraft>(over.draft, shared),
       changed: shared.changed,
+      live: liveUnderShared(over.draft, record),
     };
     return [{ ...back, draft }];
   });
@@ -413,19 +415,20 @@ export const withRecordChanged = <Rec extends { id: string }>(
     return next === undefined ? [] : [next];
   });
 
-// A record once the user discards its draft, shown at once as the server will answer: gone where
-// the draft, or the submitted draft under the user's private change, adds it; with the submitted
-// draft back where the draft is the user's taking back of it; and otherwise as it is live, since a
-// discard takes a submitted draft away for everyone at once.
+// A record once the user discards its draft, shown at once as the server will answer: with the
+// submitted draft back where the draft is the user's taking back of it, or their private change over
+// one only others made, which stays for them; gone where the draft, or the submitted draft under the
+// user's private change, adds it; and otherwise as it is live, since a discard takes a submitted
+// draft away for everyone at once.
 export function discardedRecord<Rec extends GridRecord>(
   record: Rec,
   liveRecords: (records: readonly Rec[]) => Rec[],
 ): Rec | undefined {
   const { draft } = record;
-  if (discardRemoves(draft)) return undefined;
-  if (draft?.takesBack === true) {
+  if (draft?.takesBack === true || draft?.shared?.othersOnly === true) {
     return withPrivateUndone([record], liveRecords)[0];
   }
+  if (discardRemoves(draft)) return undefined;
   return liveRecords([record])[0];
 }
 
@@ -441,7 +444,7 @@ export function ownChangesOf<
   liveRecords: (records: readonly Rec[]) => Rec[],
 ): Change[] {
   const { draft } = record;
-  if (draft?.unpublished !== true || draft.shared === undefined) {
+  if (!keepsSharedValues(draft)) {
     return [...changes];
   }
   return ownChanges(

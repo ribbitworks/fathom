@@ -18,6 +18,7 @@ import { Link } from "@tanstack/react-router";
 import { Handle, type Node, type NodeProps, Position } from "@xyflow/react";
 import { type CSSProperties, type MouseEvent } from "react";
 import { ColouredName } from "./colour-swatch.tsx";
+import { useCutTip } from "./cut-tip.ts";
 import type { DraftTint } from "./draft-marks.ts";
 import { draftTintClass } from "./draft-tints.ts";
 import { FillerBox } from "./filler-box.tsx";
@@ -235,6 +236,8 @@ function PositionRow({ person }: { person: ChartPerson }) {
 }
 
 function PersonCard({ data }: NodeProps<CardNode>) {
+  // The whole name in a tip while it is cut short: the position, for a made name, never its ID.
+  const { words: cutWords, shown: tipShown, target: tipTarget } = useCutTip();
   if (data.person.liveCopyOf !== undefined) return <LiveCopyCard data={data} />;
   const {
     person,
@@ -263,7 +266,9 @@ function PersonCard({ data }: NodeProps<CardNode>) {
     : "";
   const shownName = madeName ? (
     <FilledIn className={classes.madeName}>
-      <span className={classes.label}>{position}</span>
+      <span ref={cutWords} className={classes.label}>
+        {position}
+      </span>
       {/* A space kept between them, which a flex item's edge would drop. */}
       <span className={classes.madeId}>
         {position === "" ? shownId : `\u00a0${shownId}`}
@@ -288,13 +293,20 @@ function PersonCard({ data }: NodeProps<CardNode>) {
       {({ onContextMenu, onMenuKey }) => (
         <div
           onContextMenu={onContextMenu}
-          onKeyDown={(event) => {
-            onMenuKey(event);
-          }}
-          // A card whose name isn't a link takes focus itself, so its menu opens from the keyboard.
+          // A card whose name isn't a link takes focus itself, so its menu opens from the keyboard,
+          // and its tip shows from it.
           {...(onOpen !== undefined
             ? {}
-            : { tabIndex: 0, role: "group", "aria-label": cardName })}
+            : {
+                ...tipTarget,
+                tabIndex: 0,
+                role: "group",
+                "aria-label": cardName,
+              })}
+          onKeyDown={(event) => {
+            if (onOpen === undefined) tipTarget.onKeyDown(event);
+            onMenuKey(event);
+          }}
           className={[classes.card, draftTintClass(tint)].join(" ")}
           data-found={found || undefined}
           data-planned={planned === undefined ? undefined : true}
@@ -308,32 +320,38 @@ function PersonCard({ data }: NodeProps<CardNode>) {
                 words={leftWarning.words}
                 spoken={leftWarning.spoken}
               >
-                {onOpen === undefined ? (
-                  madeName ? (
-                    shownName
+                <Tooltip label={cardName} opened={tipShown}>
+                  {onOpen === undefined ? (
+                    madeName ? (
+                      shownName
+                    ) : (
+                      <span ref={cutWords} className={classes.label}>
+                        {cardName}
+                      </span>
+                    )
                   ) : (
-                    <span className={classes.label}>{cardName}</span>
-                  )
-                ) : (
-                  <Link
-                    id={cardLinkId(person.id)}
-                    to="/org-chart"
-                    search={opened}
-                    className={[
-                      classes.label,
-                      classes.link,
-                      "nodrag",
-                      "nopan",
-                    ].join(" ")}
-                    onClick={(event) => {
-                      if (!plainClick(event)) return;
-                      event.preventDefault();
-                      onOpen();
-                    }}
-                  >
-                    {shownName}
-                  </Link>
-                )}
+                    <Link
+                      {...tipTarget}
+                      ref={madeName ? undefined : cutWords}
+                      id={cardLinkId(person.id)}
+                      to="/org-chart"
+                      search={opened}
+                      className={[
+                        classes.label,
+                        classes.link,
+                        "nodrag",
+                        "nopan",
+                      ].join(" ")}
+                      onClick={(event) => {
+                        if (!plainClick(event)) return;
+                        event.preventDefault();
+                        onOpen();
+                      }}
+                    >
+                      {shownName}
+                    </Link>
+                  )}
+                </Tooltip>
               </MarkedItem>
             </PersonMarks>
             {onTeam !== undefined && (

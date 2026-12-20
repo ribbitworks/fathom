@@ -442,7 +442,7 @@ describe("Submit while another's draft waits", () => {
     expect(project?.milestones).toEqual([]);
   });
 
-  it("takes the draft back at once over a change made since, which the discard rule decides", async () => {
+  it("discards only the private change under a draft made since, which stays waiting", async () => {
     // Given Bob's private rename, then Alice's waiting rename of the same person
     const person = await bothRename();
 
@@ -450,9 +450,12 @@ describe("Submit while another's draft waits", () => {
     const taken = await send(bob, "DELETE", `/api/people/${person}/draft`);
     expect(taken.statusCode, taken.body).toBeLessThan(300);
 
-    // Then it is gone for everyone, with nothing of Bob's left to submit
-    expect(await personOf(approver, person)).not.toHaveProperty("draft");
+    // Then Alice's draft waits for everyone, with nothing of Bob's left to submit
+    expect(await personOf(approver, person)).toMatchObject({
+      draft: { state: "waiting", editors: [alice.name] },
+    });
     expect(await changesOf(bob)).toEqual([]);
+    await decide("approval", { people: [person] });
   });
 
   it("lets an approver with a change held by the draft still decide it", async () => {

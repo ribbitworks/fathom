@@ -3,19 +3,15 @@
 // UI tests of a Duration column on People: added with its unit, part of a unit refused with the editor
 // kept open, a bare number kept in the column's unit, and every length shown in weeks.
 
-import { expect, test } from "./test-fixtures.ts";
+import { expect, test, undoneAfterEach } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
 import { openRowDetails } from "./test-details.ts";
-import {
-  addedColumn,
-  discardedAfterEach,
-  focusedCell,
-} from "./test-columns.ts";
+import { addedColumn, focusedCell } from "./test-columns.ts";
 import { send } from "./test-requests.ts";
 
 test.use({ storageState: signedInAs("engineeringOperationsManager") });
 
-const made = discardedAfterEach();
+undoneAfterEach();
 
 test("adds a Duration column in working days, refuses part of a unit, keeps a bare number, then shows weeks", async ({
   page,
@@ -33,11 +29,11 @@ test("adds a Duration column in working days, refuses part of a unit, keeps a ba
   await page.getByRole("option", { name: "Duration", exact: true }).click();
   await dialog.getByLabel("Unit").click();
   await page.getByRole("option", { name: "Working days", exact: true }).click();
-  const field = await addedColumn(page, dialog, made);
+  const field = await addedColumn(page, dialog);
   expect([field.type, field.unit]).toEqual(["duration", "wd"]);
 
   // And part of a unit is typed in a person's cell
-  const cell = await focusedCell(page, field.id, made);
+  const cell = await focusedCell(page, field.id);
   await page.keyboard.type("1.5 mo");
   await page.keyboard.press("Enter");
 
