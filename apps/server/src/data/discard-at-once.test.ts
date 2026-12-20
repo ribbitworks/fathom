@@ -96,7 +96,7 @@ describe("discarding a published draft at once", () => {
     await expect(
       discardAtOnce(database, actor, discarding("set-1")),
     ).rejects.toThrow(
-      "Part of this was made as another role, so it can't take effect at once",
+      "Part of this was made as another role, so it can't take effect at once.",
     );
   });
 

@@ -97,7 +97,7 @@ describe("changing a column that changes over time", () => {
 
     expect([refused.statusCode, errorOf(refused)]).toEqual([
       409,
-      `1 person has several choices for ${field.name}, so it cannot take only one yet`,
+      `1 person has several choices for ${field.name}, so it can't take only one yet.`,
     ]);
   });
 
@@ -113,7 +113,7 @@ describe("changing a column that changes over time", () => {
 
     expect([refused.statusCode, errorOf(refused)]).toEqual([
       409,
-      `${field.name} has values from its list, so its list cannot change`,
+      `${field.name} has values from its list, so its list can't change.`,
     ]);
   });
 });
@@ -171,7 +171,7 @@ describe("removing a person a column that changes over time links to", () => {
 
     expect([refused.statusCode, errorOf(refused)]).toEqual([
       409,
-      `This is linked from ${field.name}; remove that link first`,
+      `This is linked from ${field.name}; remove that link first.`,
     ]);
   });
 });

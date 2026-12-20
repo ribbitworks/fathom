@@ -20,9 +20,9 @@ import {
 
 describe("a refusal", () => {
   it("is worded for users when it is given words", () => {
-    const refused = new ForbiddenError("This role can't see positions");
+    const refused = new ForbiddenError("This role can't see positions.");
     expect([refused.message, refused.worded]).toEqual([
-      "This role can't see positions",
+      "This role can't see positions.",
       true,
     ]);
   });
@@ -186,7 +186,7 @@ describe("rows asked for together", () => {
   });
 
   it("fails on a refusal of a row not among those checked", () => {
-    const taken = new ConflictError("Someone already has that ID");
+    const taken = new ConflictError("Someone already has that ID.");
     expect(() =>
       refusedAmong([{ row: 1 }], [{ row: 1, error: taken }]),
     ).toThrow("Row 1 was not among those checked");

@@ -84,7 +84,7 @@ export function refuseBeyondRole(
   for (const one of decided) {
     if (!holdsAny(actor.permissions, decidersOf(one))) {
       throw new ForbiddenError(
-        `This role can't ${asking} drafts of ${areaWords(one)}`,
+        `This role can't ${asking} drafts of ${areaWords(one)}.`,
       );
     }
     if (!decides(actor.permissions, one)) throw new ForbiddenError();

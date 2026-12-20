@@ -106,7 +106,7 @@ describe("who reaches a page", () => {
 
         // Then it is not there, as a page nobody made is not
         expect(response.statusCode, `${method} ${url}`).toBe(404);
-        expect(errorOf(response)).toBe("There is no such page");
+        expect(errorOf(response)).toBe("There is no such page.");
       }
       const missing = await test.request(
         other.cookie,
@@ -114,7 +114,7 @@ describe("who reaches a page", () => {
         `/api/private-pages/${missingRecord}`,
       );
       expect(missing.statusCode).toBe(404);
-      expect(errorOf(missing)).toBe("There is no such page");
+      expect(errorOf(missing)).toBe("There is no such page.");
       // And the page is as it was
       expect(
         await ok<PrivatePage>(

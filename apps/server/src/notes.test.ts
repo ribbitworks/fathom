@@ -177,7 +177,7 @@ describe("adding note columns", () => {
   });
 
   it.each([
-    { settings: { visibility: undefined }, reason: "Choose a visibility" },
+    { settings: { visibility: undefined }, reason: "Choose a visibility." },
     { settings: { listId: missingRecord }, reason: "has no list" },
     { settings: { multiple: true }, reason: "holds one note" },
   ])(
@@ -208,7 +208,7 @@ describe("adding note columns", () => {
     );
     expect(response.json()).toEqual({
       worded: true,
-      error: "A column's type cannot change",
+      error: "A column's type can't change.",
     });
   });
 });

@@ -9,16 +9,16 @@ import { type Recorded, same } from "./draft-records.ts";
 import { editsDraft } from "./draft-editors.ts";
 
 export const customersNeedPlan =
-  "This role can't change which customers a feature is for";
+  "This role can't change which customers a feature is for.";
 
 export const featureTeamNeedsTeamEditors =
-  "This role can't change a feature's feature team";
+  "This role can't change a feature's feature team.";
 
 export const activityTeamNeedsTeamEditors =
-  "This role can't change an activity's feature team";
+  "This role can't change an activity's feature team.";
 
 export const colourNeedsTeamEditors =
-  "This role can't choose a feature's colour";
+  "This role can't choose a feature's colour.";
 
 type Guarded = "feature" | "activity";
 

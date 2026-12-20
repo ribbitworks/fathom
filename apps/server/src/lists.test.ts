@@ -214,7 +214,7 @@ describe("lists", () => {
       expect(response.statusCode).toBe(409);
       expect(response.json()).toEqual({
         worded: true,
-        error: "There is already a list with that name",
+        error: "Another list has that name.",
       });
     }
   });
@@ -288,7 +288,7 @@ describe("lists", () => {
       expect(response.json()).toEqual({
         worded: true,
         error:
-          "This list is only drafted to be added, so it can't be retired or restored until it's approved",
+          "This list is only drafted to be added, so it can't be retired or restored until it's approved.",
       });
     }
   });
@@ -366,7 +366,7 @@ describe("lists", () => {
       expect(response.statusCode).toBe(404);
       expect(response.json()).toEqual({
         worded: true,
-        error: "There is no such list",
+        error: "There is no such list.",
       });
     },
   );

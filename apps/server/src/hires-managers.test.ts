@@ -392,7 +392,7 @@ describe("a planned manager", () => {
 
     expect(response.statusCode).toBe(409);
     expect(errorOf(response)).toMatch(
-      /^Fictional Engineer, TBD-\d+ would end up reporting to itself$/,
+      /^Fictional Engineer, TBD-\d+ would end up reporting to itself\.$/,
     );
   });
 

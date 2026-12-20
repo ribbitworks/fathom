@@ -548,7 +548,7 @@ describe("another user's unpublished changes", () => {
       "DELETE",
       choiceUrl,
       undefined,
-      "This choice cannot be removed while it is in use; retire it instead",
+      "This choice can't be removed while it is in use; retire it instead.",
     );
     expect((await send(alice, "DELETE", columnUrl)).statusCode).toBe(409);
     await saved(bob, "DELETE", choiceUrl);
@@ -574,7 +574,7 @@ describe("adding several people at once", () => {
 
     expect(response.statusCode, response.body).toBe(409);
     expect(response.json<{ error: string }>().error).toBe(
-      "Another team has that name",
+      "Another team has that name.",
     );
     const subjects = (await unpublished(alice)).map(({ subject }) => subject);
     expect(subjects.filter((subject) => names.includes(subject))).toEqual([]);

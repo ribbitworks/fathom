@@ -303,7 +303,7 @@ it("answers discarding a draft of a column since moved past its maker's class as
   // Then there is no such draft, and it waits for an approver who sees the column
   expect(refused.statusCode, refused.body).toBe(404);
   expect(refused.json<{ error: string }>().error).toBe(
-    "There is no such draft",
+    "There is no such draft.",
   );
   const rejected = await decide("rejection", {
     columns: [id],
@@ -347,6 +347,6 @@ it("refuses a lookup showing a column the editor doesn't see without naming it",
 
   // Then they are asked to choose another column
   expect(refused.statusCode, refused.body).toBe(400);
-  expect(refused.body).toContain("Choose a column of the table it links to");
+  expect(refused.body).toContain("Choose a column of the table it links to.");
   expect(refused.body).not.toContain(secret);
 });

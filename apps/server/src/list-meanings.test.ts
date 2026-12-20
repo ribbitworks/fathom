@@ -65,7 +65,7 @@ describe("a list with meanings", () => {
     });
     expect(without.statusCode).toBe(400);
     expect(errorOf(without)).toBe(
-      "Choose what the choice means: Proposed, Open, Hired, or Left",
+      "Choose what the choice means: Proposed, Open, Hired, or Left.",
     );
     const unknown = await send("POST", `/api/lists/${states.id}/choices`, {
       choices: [{ label: unique("Fictional Closed"), meaning: "closed" }],
@@ -79,7 +79,9 @@ describe("a list with meanings", () => {
       choices: [{ label: "Senior", meaning: "open" }],
     });
     expect(meant.statusCode).toBe(400);
-    expect(errorOf(meant)).toBe("Only a built-in list's choices have meanings");
+    expect(errorOf(meant)).toBe(
+      "Only a built-in list's choices have meanings.",
+    );
     const { choices } = await addStates([
       { label: unique("Fictional Interviewing"), meaning: "open" },
       { label: unique("Fictional Budgeted"), meaning: "proposed" },

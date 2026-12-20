@@ -53,7 +53,7 @@ describe("publishing a private change to a feature team", () => {
 
     expect(response.statusCode, response.body).toBe(409);
     expect(errorOf(response)).toBe(
-      `The feature team ${name}: Another feature team has that name`,
+      `The feature team ${name}: Another feature team has that name.`,
     );
     await send(editor, "POST", "/api/unpublished/discard");
   });

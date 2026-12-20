@@ -26,8 +26,6 @@ import { typeHolding } from "./column-types.ts";
 import { soleOwners, valueOwnersOf } from "./values.ts";
 import { asSeenBy, ownFieldsSeen, publishedFieldsSeen } from "./drafts.ts";
 
-export const duplicateEmployeeId = "Someone already has that ID";
-
 // The rows whose value, ignoring letter case, is among those taken by other records, or that
 // another of the rows shares.
 export function rowsTaken(

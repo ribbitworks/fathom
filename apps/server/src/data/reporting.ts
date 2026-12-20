@@ -474,9 +474,7 @@ export async function checkLine(
     known ?? (await readManagers(reader, [managerId], editor, today))
   ).get(managerId);
   if (manager === undefined) {
-    throw new BadRequestError(
-      "Choose a manager from People who has been approved.",
-    );
+    throw new BadRequestError("Choose an approved manager from People.");
   }
   if (manager.removing) {
     throw new BadRequestError(

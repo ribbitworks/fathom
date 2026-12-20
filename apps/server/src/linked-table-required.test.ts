@@ -361,7 +361,7 @@ describe("removing a record a column linking to the other table links to", () =>
       { records: [{ type: "feature", id: setUp.feature }] },
     );
     expect(errorOf(refused)).toBe(
-      "A column this role can't see still links to this",
+      "A column this role can't see still links to this.",
     );
   });
 });

@@ -103,7 +103,7 @@ describe("adding link columns", () => {
       visibility: "general",
       linkedTable: "features",
     });
-    expect(errorOf(response)).toBe("This role can't see Features");
+    expect(errorOf(response)).toBe("This role can't see Features.");
   });
 
   it("keeps its table when its class moves while it is only drafted", async () => {
@@ -145,7 +145,7 @@ describe("adding link columns", () => {
         linkedTable: "features",
       },
     );
-    expect(errorOf(response)).toBe("A Record column's table cannot change");
+    expect(errorOf(response)).toBe("A Record column's table can't change.");
   });
 });
 
@@ -211,7 +211,7 @@ describe("a link column's records", () => {
       people: [target],
     });
     expect(errorOf(refused)).toBe(
-      `This is linked from ${field.name}; remove that link first`,
+      `This is linked from ${field.name}; remove that link first.`,
     );
   });
 
@@ -233,7 +233,7 @@ describe("a link column's records", () => {
       linked: { [field.id]: ["40000000-0000-4000-8000-000000000001"] },
     });
     expect(errorOf(response)).toBe(
-      `${field.name} links to a record that no longer exists`,
+      `${field.name} links to a record that no longer exists.`,
     );
   });
 

@@ -76,7 +76,7 @@ describe("a built-in detail's class", () => {
         other.cookie,
       );
       expect(response.statusCode).toBe(403);
-      expect(errorOf(response)).toBe("Changing a class needs Classify data");
+      expect(errorOf(response)).toBe("Changing a class needs Classify data.");
       expect(await sessionClasses(other.cookie)).toEqual(defaultClasses);
     },
   );
@@ -104,7 +104,7 @@ describe("a built-in detail's class", () => {
         mover.cookie,
       );
       expect(response.statusCode).toBe(403);
-      expect(errorOf(response)).toBe("This role can't see Confidential data");
+      expect(errorOf(response)).toBe("This role can't see Confidential data.");
     },
   );
 

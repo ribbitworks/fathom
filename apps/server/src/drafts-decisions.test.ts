@@ -590,7 +590,7 @@ describe("approving and rejecting", () => {
     expect(waiting.statusCode).toBe(409);
     expect(waiting.json()).toEqual({
       worded: true,
-      error: "Only a rejected draft can be resubmitted",
+      error: "Only a rejected draft can be resubmitted.",
     });
     await rejectedInPlace(
       test,

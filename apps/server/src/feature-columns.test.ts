@@ -5,7 +5,7 @@
 
 import { drafts, lists } from "@fathom/db";
 import type { Field } from "@fathom/shared";
-import { planListGeneral } from "@fathom/shared";
+import { asSentence, planListGeneral } from "@fathom/shared";
 import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { draftedValues } from "./data/drafted-values.ts";
@@ -190,7 +190,7 @@ describe("the columns on Features", () => {
     expect((await addColumn({ name, listId })).statusCode).toBe(201);
     const again = await addColumn({ name, listId });
     expect(again.statusCode).toBe(409);
-    expect(errorOf(again)).toBe("There is already a column with that name");
+    expect(errorOf(again)).toBe("Another column has that name.");
   });
 
   it("refuses a list that is not General", async () => {
@@ -206,7 +206,7 @@ describe("the columns on Features", () => {
       409,
       {
         worded: true,
-        error: "There is already a column with that name",
+        error: "Another column has that name.",
         field: "name",
       },
     ]);
@@ -218,7 +218,7 @@ describe("the columns on Features", () => {
       { name: "Staffed", listId: field.listId },
     );
     expect(renamed.statusCode).toBe(409);
-    expect(errorOf(renamed)).toBe("There is already a column with that name");
+    expect(errorOf(renamed)).toBe("Another column has that name.");
   });
 
   it("changes a column's settings", async () => {
@@ -336,7 +336,7 @@ describe("keeping columns on Features General", () => {
       { name: unique("Fictional Raised"), visibility: "personal" },
     );
     expect(response.statusCode).toBe(409);
-    expect(errorOf(response)).toBe(planListGeneral);
+    expect(errorOf(response)).toBe(asSentence(planListGeneral));
   });
 
   it("raises a list someone else's unpublished column on Features draws on, refusing to publish that column", async () => {
@@ -397,7 +397,7 @@ describe("keeping columns on Features General", () => {
     await test.request(classifier.cookie, "POST", "/api/unpublished/discard");
     // Then
     expect(response.statusCode, response.body).toBe(409);
-    expect(errorOf(response)).toBe(planListGeneral);
+    expect(errorOf(response)).toBe(asSentence(planListGeneral));
   });
 
   it("refuses raising a list a draft moves a live column on Features onto", async () => {
@@ -421,7 +421,7 @@ describe("keeping columns on Features General", () => {
     );
     // Then
     expect(response.statusCode, response.body).toBe(409);
-    expect(errorOf(response)).toBe(planListGeneral);
+    expect(errorOf(response)).toBe(asSentence(planListGeneral));
   });
 
   it("tells readers of the lists which ones a column on Features draws on, live or drafted", async () => {

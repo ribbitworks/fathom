@@ -10,6 +10,7 @@ import {
   type RecordRef,
   removalReasonsIn,
   unseenProject,
+  nameTaken,
 } from "@fathom/shared";
 import type { Recorded } from "./draft-records.ts";
 import {
@@ -72,7 +73,7 @@ export const customerKind: RecordKind = {
   fields: ["name", "description", "note"],
   links: {},
   addedColumns: { owner: "customer", table: "customers" },
-  unique: [{ field: "name", message: "Another customer has that name" }],
+  unique: [{ field: "name", message: nameTaken("customer") }],
   readWith: ["plan:view"],
   unseenSubject: "a customer",
   subject: (state, id) =>
@@ -100,10 +101,10 @@ export const proposalKind: RecordKind = {
   refers: { ownerId: "person", statusId: "choice" },
   addedColumns: { owner: "proposal", table: "proposals" },
   unique: [
-    { field: "name", message: "Another proposal has that name" },
+    { field: "name", message: nameTaken("proposal") },
     {
       field: "externalId",
-      message: "Another proposal has that Proposal ID",
+      message: "Another proposal has that Proposal ID.",
     },
   ],
   readWith: ["plan:view"],
@@ -148,10 +149,10 @@ export const projectKind: RecordKind = {
   refers: { ownerId: "person" },
   addedColumns: { owner: "project", table: "projects" },
   unique: [
-    { field: "name", message: "Another project has that name" },
+    { field: "name", message: nameTaken("project") },
     {
       field: "externalId",
-      message: "Another project has that Project ID",
+      message: "Another project has that Project ID.",
     },
   ],
   readWith: projectReaders,

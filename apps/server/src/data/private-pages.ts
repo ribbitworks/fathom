@@ -9,6 +9,7 @@ import {
   pageNameField,
   type PrivatePage,
   type PrivatePageRequest,
+  nameTaken,
 } from "@fathom/shared";
 import { asc, eq } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
@@ -36,7 +37,7 @@ import { rowsRemoved } from "./private-rows.ts";
 import { type FieldRow, readPageColumns } from "./values.ts";
 
 const duplicatePage = {
-  message: "Another page has that name",
+  message: nameTaken("page"),
   field: pageNameField,
 };
 

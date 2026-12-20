@@ -9,6 +9,7 @@ import {
   type PrivatePage,
   type PrivateRowRequest,
   seesClass,
+  noSuch,
 } from "@fathom/shared";
 import { and, eq, max } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
@@ -41,8 +42,8 @@ import {
   writeValues,
 } from "./values.ts";
 
-const noRow = "There is no such row.";
-const noColumn = "There is no such column.";
+const noRow = noSuch("row");
+const noColumn = noSuch("column");
 const hiddenFirst =
   "This role can't see the first column's class, so no row can be added.";
 

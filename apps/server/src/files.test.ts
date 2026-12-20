@@ -244,7 +244,7 @@ describe("the room every file shares", () => {
     expect(await started(100, "pdf", used + 100)).toBeTruthy();
     const before = await usedFileBytes(test.connection);
     await expect(started(100, "pdf", before + 99)).rejects.toThrow(
-      "Fathom has no room for more files",
+      "Fathom has no room for more files.",
     );
     expect(await usedFileBytes(test.connection)).toBe(before);
   });

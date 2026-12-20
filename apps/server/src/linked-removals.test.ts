@@ -188,7 +188,7 @@ describe.each(Object.keys(removables) as (keyof typeof removables)[])(
       const refused = await remove(id);
       expect([refused.statusCode, errorOf(refused)]).toEqual([
         409,
-        `This is linked from ${column.name}; remove that link first`,
+        `This is linked from ${column.name}; remove that link first.`,
       ]);
     });
 
@@ -288,7 +288,7 @@ describe("a removal refused for a link", () => {
 
     // Then the column isn't named
     expect(errorOf(refused)).toBe(
-      "A column this role can't see still links to this",
+      "A column this role can't see still links to this.",
     );
   });
 });

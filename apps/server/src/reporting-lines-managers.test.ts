@@ -245,7 +245,7 @@ describe("a team's name", () => {
     // Then only the editor whose draft names it is refused
     expect(own.statusCode, own.body).toBe(409);
     expect(own.json<{ error: string }>().error).toBe(
-      "Another team has that name",
+      "Another team has that name.",
     );
     expect(taken.statusCode, taken.body).toBe(200);
     await test.request(other.cookie, "POST", "/api/unpublished/discard");

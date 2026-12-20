@@ -151,7 +151,7 @@ describe("a Record column on a private page", () => {
     expect(new Set(held.map(({ id }) => id))).toEqual(new Set([left, staying]));
     expect([again.statusCode, errorOf(again)]).toEqual([
       400,
-      "Mentor links to a record that no longer exists",
+      "Mentor links to a record that no longer exists.",
     ]);
 
     // And the change history names only the one still here
@@ -203,7 +203,7 @@ describe("a Record column on a private page", () => {
     );
     expect([added.statusCode, errorOf(added)]).toEqual([
       403,
-      "Choose a table this role can see",
+      "Choose a table this role can see.",
     ]);
   });
 
@@ -232,7 +232,7 @@ describe("a Record column on a private page", () => {
     );
     expect([refused.statusCode, errorOf(refused)]).toEqual([
       400,
-      "A Record column's table cannot change",
+      "A Record column's table can't change.",
     ]);
   });
 
@@ -370,7 +370,7 @@ describe("a link saved while its record is being removed", () => {
     const refused = await (saving as ReturnType<typeof test.request>);
     expect([refused.statusCode, errorOf(refused)]).toEqual([
       400,
-      "Mentor links to a record that no longer exists",
+      "Mentor links to a record that no longer exists.",
     ]);
     expect(
       Object.keys((await read(maker, page)).rows[0]?.linked ?? {}),

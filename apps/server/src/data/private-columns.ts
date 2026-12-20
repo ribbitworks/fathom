@@ -11,6 +11,10 @@ import {
   type PrivatePage,
   seesClass,
   type Tier,
+  asSentence,
+  fixedType,
+  fixedTable,
+  unseenTier,
 } from "@fathom/shared";
 import { eq } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
@@ -54,12 +58,10 @@ import {
   readPageColumns,
 } from "./values.ts";
 
-const sameType = "A column's type cannot change";
-const sameTable = "A Record column's table cannot change";
-const unseenTable = "Choose a table this role can see";
-const firstStays = "The first column names each row, so it can't be removed";
-const unseenTier =
-  "Choose a list, or a visibility, whose details this role can see";
+const sameType = asSentence(fixedType);
+const sameTable = asSentence(fixedTable);
+const unseenTable = "Choose a table this role can see.";
+const firstStays = "The first column names each row, so it can't be removed.";
 
 const columnFields = [
   "pageId",

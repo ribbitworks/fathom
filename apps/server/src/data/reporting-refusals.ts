@@ -10,7 +10,7 @@ import {
   reportingLines,
   teams,
 } from "@fathom/db";
-import { inForceOrLater } from "@fathom/shared";
+import { inForceOrLater, nameTaken } from "@fathom/shared";
 import { and, inArray, notInArray, sql } from "drizzle-orm";
 import { ConflictError } from "../errors.ts";
 import { draftedPersonValues, rowsTaken } from "./drafted-values.ts";
@@ -74,7 +74,7 @@ export async function refuseUnmarkingManagers(
   }
 }
 
-export const teamNameTaken = "Another team has that name";
+export const teamNameTaken = nameTaken("team");
 
 // The rows given whose team name another manager's team has, ignoring letter case, live or in a
 // published draft, as Employee IDs are, or that two of them share.

@@ -90,7 +90,7 @@ describe("the weights of feature sizes", () => {
   it("needs a weight Fathom keeps for each size added, and refuses one in any other list", async () => {
     const without = await addTo(sizes, [{ label: unique("Fictional XXL") }]);
     expect(without.statusCode).toBe(400);
-    expect(errorOf(without)).toBe("Give the size a weight");
+    expect(errorOf(without)).toBe("Give the size a weight.");
     for (const weight of [0, 10000, 1.234]) {
       const refused = await addTo(sizes, [
         { label: unique("Fictional XXL"), weight },
@@ -103,7 +103,7 @@ describe("the weights of feature sizes", () => {
     const other = created.json<{ list: List }>().list;
     const weighed = await addTo(other.id, [{ label: "Senior", weight: 2 }]);
     expect(weighed.statusCode).toBe(400);
-    expect(errorOf(weighed)).toBe("Only feature sizes have weights");
+    expect(errorOf(weighed)).toBe("Only feature sizes have weights.");
     const added = await addTo(other.id, [{ label: "Junior" }]);
     const junior = String(added.json<{ choices: Choice[] }>().choices[0]?.id);
     const reweighed = await send(
@@ -112,7 +112,7 @@ describe("the weights of feature sizes", () => {
       { label: "Junior", weight: 2 },
     );
     expect(reweighed.statusCode).toBe(400);
-    expect(errorOf(reweighed)).toBe("Only feature sizes have weights");
+    expect(errorOf(reweighed)).toBe("Only feature sizes have weights.");
   });
 
   it("keeps a size's weight when an edit leaves it out, changes it when given, and approving saves it", async () => {

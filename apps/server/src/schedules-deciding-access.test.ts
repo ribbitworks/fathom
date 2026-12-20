@@ -110,7 +110,7 @@ describe("who may decide drafts of schedules and their cycles", () => {
 
     expect(response.statusCode).toBe(403);
     expect(response.json<{ error: string }>().error).toBe(
-      "This role can't approve drafts of the plan or configuration",
+      "This role can't approve drafts of the plan or configuration.",
     );
   });
 });

@@ -42,7 +42,7 @@ import {
   readPageColumns,
 } from "./values.ts";
 
-export const chooseRecordColumnOnPage = "Choose a Record column on this page";
+export const chooseRecordColumnOnPage = "Choose a Record column on this page.";
 
 // A page's column as asked for, a lookup taking the table of the Record column it follows, checked
 // as on any table, and against what its maker sees; a calculated column works out from the page's

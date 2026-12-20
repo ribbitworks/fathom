@@ -123,7 +123,7 @@ describe("a Calculated team size", () => {
         end: { today: true },
         effort: { column: hours.id },
       }),
-      "Effort needs to be an Effort column",
+      "Effort needs to be an Effort column.",
     );
     const projectKickOff = await add(cookie, "projects", "date");
     refused(
@@ -132,7 +132,7 @@ describe("a Calculated team size", () => {
         end: { today: true },
         effort: { column: "estimateHours" },
       }),
-      "Effort needs to be an Effort column",
+      "Effort needs to be an Effort column.",
     );
   });
 
@@ -189,7 +189,7 @@ describe("a Calculated end date", () => {
         effort: { column: effort.id },
         team: { column: kickOff.id },
       }),
-      "Team size needs to be a Number or Calculated team size column",
+      "Team size needs to be a Number or Calculated team size column.",
     );
   });
 

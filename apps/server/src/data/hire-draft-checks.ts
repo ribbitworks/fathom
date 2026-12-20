@@ -208,7 +208,7 @@ export async function refuseFiller(
     })
   ) {
     throw new ConflictError(
-      `${name} is already filling a planned hire in a draft`,
+      `${name} is already filling a planned hire in a draft.`,
     );
   }
   if (!notStarted(person, today)) return;

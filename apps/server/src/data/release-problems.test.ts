@@ -43,8 +43,8 @@ const seesConfigurationAlone: Permission[] = [
 
 const patternStart = "Cycles can change only from a day a cycle starts.";
 const releaseNotOfStream =
-  "Choose a first and last cycle of the release's schedule";
-const featureNotOfStream = "Choose a cycle of the feature's schedule";
+  "Choose a first and last cycle of the release's schedule.";
+const featureNotOfStream = "Choose a cycle of the feature's schedule.";
 const alphaAfterPlan =
   "The release Fictional Alpha includes cycles after that day. Change the release first.";
 const alphaOffCycles =
@@ -525,7 +525,7 @@ describe("a retired stream's cycles", () => {
     });
 
   const refusal =
-    "Fictional Retired is retired, so its cycles take no new features";
+    "Fictional Retired is retired, so its cycles take no new features.";
 
   const problemIn = (state: RecordsState, changes: readonly Change[]) => {
     const { after, touched } = changed(state, changes);

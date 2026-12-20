@@ -32,6 +32,7 @@ import {
   named,
   weighs,
   eitherOf,
+  asSentence,
 } from "@fathom/shared";
 import {
   and,
@@ -211,7 +212,7 @@ export async function refuseIfUsed(
 }
 
 export const choiceInUse =
-  "This choice cannot be removed while it is in use; retire it instead";
+  "This choice can't be removed while it is in use; retire it instead.";
 
 // Refuses removing a choice that people, planned hires, or the plan's records have, live or in a
 // draft, as the editor sees the drafts: as a value in a column, a position, a state, or a status.
@@ -308,11 +309,13 @@ export function refuseMeaningMisfit(
   const meanings = meaningsIn(state, listId);
   if (meanings.length === 0) {
     if (meaning !== null) {
-      throw new BadRequestError("Only a built-in list's choices have meanings");
+      throw new BadRequestError(
+        "Only a built-in list's choices have meanings.",
+      );
     }
   } else if (meaning === null || !meanings.includes(meaning)) {
     throw new BadRequestError(
-      `Choose what the choice means: ${eitherOf(meanings.map(meaningName))}`,
+      `Choose what the choice means: ${eitherOf(meanings.map(meaningName))}.`,
     );
   }
 }
@@ -326,10 +329,10 @@ export function refuseWeightMisfit(
 ): void {
   if (!weighs(builtInKey(state.builtIn.get(listId)))) {
     if (weight !== null) {
-      throw new BadRequestError("Only feature sizes have weights");
+      throw new BadRequestError("Only feature sizes have weights.");
     }
   } else if (weight === null) {
-    throw new BadRequestError("Give the size a weight");
+    throw new BadRequestError("Give the size a weight.");
   }
 }
 
@@ -570,6 +573,6 @@ export async function refuseSensitivePlanList(
     visibility !== "general" &&
     (await generalOnlyColumnDrawsOn(reader, listId, editor))
   ) {
-    throw new ConflictError(planListGeneral);
+    throw new ConflictError(asSentence(planListGeneral));
   }
 }

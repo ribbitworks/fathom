@@ -111,7 +111,7 @@ describe("People's own dates in a calculation", () => {
       visibility: "general",
     });
     expect(refused.statusCode).toBe(400);
-    expect(errorOf(refused)).toBe("Start needs to be a Date column");
+    expect(errorOf(refused)).toBe("Start needs to be a Date column.");
   });
 
   it("are refused as a length to add", async () => {
@@ -122,6 +122,6 @@ describe("People's own dates in a calculation", () => {
       { visibility: "general" },
     );
     expect(refused.statusCode).toBe(400);
-    expect(errorOf(refused)).toBe("Add needs to be a Duration column");
+    expect(errorOf(refused)).toBe("Add needs to be a Duration column.");
   });
 });

@@ -15,6 +15,7 @@ import {
   seesColumnOf,
   type Tier,
   isId,
+  noSuch,
 } from "@fathom/shared";
 import { eq } from "drizzle-orm";
 import { type Actor, storedTier } from "../access.ts";
@@ -26,8 +27,8 @@ import { recordSensitiveRead } from "./record-views.ts";
 import { type ShownKind, shownRecord } from "./shown-records.ts";
 import { readColumnsById } from "./values.ts";
 
-export const noFile = "There is no such file";
-export const fileDeleted = "This file has been deleted";
+export const noFile = noSuch("file");
+export const fileDeleted = "This file has been deleted.";
 
 // A file as an upload names it: its name, still percent-encoded, its declared size, and its bytes,
 // each missing where the request left it out.
@@ -37,7 +38,7 @@ export interface Upload {
   body: AsyncIterable<Uint8Array> | undefined;
 }
 
-export const rawBodyOnly = "Send the file as application/octet-stream";
+export const rawBodyOnly = "Send the file as application/octet-stream.";
 
 export interface OpenedFile {
   file: FileRef;
@@ -135,7 +136,7 @@ export function createFileAccess(
       }
       if (problem !== undefined) {
         throw new BadRequestError(
-          `${name} didn't arrive whole. Add it to ${called} again`,
+          `${name} didn't arrive whole. Add it to ${called} again.`,
         );
       }
       return { id, name, type, size };

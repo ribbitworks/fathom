@@ -102,7 +102,7 @@ export function refusalError(refusal: RecordRefusal): RequestError {
 // Why a record only drafted to be added can't be retired or restored: it isn't live yet.
 export const notAddedYet = (record: string) =>
   new ConflictError(
-    `This ${record} is only drafted to be added, so it can't be retired or restored until it's approved`,
+    `This ${record} is only drafted to be added, so it can't be retired or restored until it's approved.`,
   );
 
 // A record to change as its draft makes it, refusing one that can't be changed, as recordToChange

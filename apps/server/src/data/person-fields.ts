@@ -32,6 +32,8 @@ import {
   type Texts,
   textRefusal,
   type HeldColumnValues,
+  endBeforeStart,
+  noSuch,
 } from "@fathom/shared";
 import { personTier, requiredOf } from "./person-tiers.ts";
 import { inArray } from "drizzle-orm";
@@ -78,7 +80,7 @@ export type PersonRow = typeof people.$inferSelect & {
   isManager: boolean;
 };
 
-export const noPerson = "There is no such person.";
+export const noPerson = noSuch("person");
 
 // Today's coming value and day of each group of a person's fields that go together, by the group's
 // first field: one change with them, so a field the stored draft doesn't name, worked out for the day
@@ -93,7 +95,7 @@ export const shownTogether: readonly (readonly string[])[] =
     ...group,
     ...(comingWith.get(group[0]) ?? []),
   ]);
-const noColumn = "There is no such column.";
+const noColumn = noSuch("column");
 export const detailFields = [
   "preferredName",
   "employeeId",
@@ -782,6 +784,6 @@ export function checkComplete(
     typeof endDate === "string" &&
     endDate < startDate
   ) {
-    throw new BadRequestError("The end date cannot be before the start date.");
+    throw new BadRequestError(endBeforeStart);
   }
 }

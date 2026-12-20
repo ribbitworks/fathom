@@ -12,7 +12,7 @@ import {
   type Reader,
   managerMarkOn,
 } from "@fathom/db";
-import { changesHiringPlan } from "@fathom/shared";
+import { changesHiringPlan, duplicateEmployeeId } from "@fathom/shared";
 import { readToday } from "./today.ts";
 import { and, eq, inArray, isNull, notInArray, or, sql } from "drizzle-orm";
 import { type Actor } from "../access.ts";
@@ -21,7 +21,7 @@ import { peoplesMeaning } from "./list-rules.ts";
 import { choiceLabels } from "./values.ts";
 import { type Transaction } from "./changes.ts";
 import { drafted, type Recorded } from "./draft-records.ts";
-import { duplicateEmployeeId, takenEmployeeIds } from "./drafted-values.ts";
+import { takenEmployeeIds } from "./drafted-values.ts";
 import { asSeenBy, removedByDrafts, seenByEither } from "./drafts.ts";
 import { hiddenReader } from "./listed-people.ts";
 import { notMarked, readManagers, reassignReports } from "./reporting.ts";
@@ -239,7 +239,7 @@ export async function refuseHireLoopsLive(
   // The hire was just approved or put back, so it is live.
   const hire = recordedHire(row as HireRow);
   throw new ConflictError(
-    `${await nameWithPosition(transaction, hire, seesPositions)} would end up reporting to itself`,
+    `${await nameWithPosition(transaction, hire, seesPositions)} would end up reporting to itself.`,
   );
 }
 

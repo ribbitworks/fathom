@@ -170,7 +170,7 @@ describe.each(newTables)("a Record column linking to %s", (table) => {
       [column.id]: [recordOf(table)],
     });
     expect(errorOf(await linking(id, column, missingRecord))).toBe(
-      `${column.name} links to a record that no longer exists`,
+      `${column.name} links to a record that no longer exists.`,
     );
   });
 
@@ -356,10 +356,10 @@ describe("a Record column's values", () => {
     const hires = await peopleColumn("planned_hires");
     const id = await linkingPerson(people, []);
     expect(errorOf(await linking(id, people, recordOf("features")))).toBe(
-      `${people.name} links to a record that no longer exists`,
+      `${people.name} links to a record that no longer exists.`,
     );
     expect(errorOf(await linking(id, hires, recordOf("people")))).toBe(
-      `${hires.name} links to a record that no longer exists`,
+      `${hires.name} links to a record that no longer exists.`,
     );
   });
 });

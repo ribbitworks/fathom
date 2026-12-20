@@ -16,6 +16,12 @@ import {
   linkedTableSchema,
   type Tier,
   named,
+  asSentence,
+  fixedType,
+  fixedTable,
+  unseenTier,
+  fixedDating,
+  noSuch,
 } from "@fathom/shared";
 import { eq } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
@@ -83,7 +89,7 @@ import {
   fieldRecord,
   hiddenColumns,
   isOnTable,
-  nameTaken,
+  columnNameTaken,
   noField,
   columnEditor,
   policyOf,
@@ -125,15 +131,15 @@ const requested = (request: FieldRequest, tableName: unknown): Recorded => ({
   ...(request.dated === undefined ? {} : { dated: request.dated }),
 });
 
-const sameType = "A column's type cannot change";
+const sameType = asSentence(fixedType);
 
-const sameTable = "A Record column's table cannot change";
+const sameTable = asSentence(fixedTable);
 
-const sameDating = "A column cannot start or stop changing over time";
+const sameDating = asSentence(fixedDating);
 
-const datedOnPeople = "Only a People column changes over time";
+const datedOnPeople = "Only a People column changes over time.";
 
-const listsOnLists = "A list for this table's columns is made on Lists";
+const listsOnLists = "A list for this table's columns is made on Lists.";
 
 // The class of a column as live and as its draft makes it, which clearing the draft's rejection is
 // recorded at.
@@ -177,9 +183,6 @@ async function saveFieldDraft(
   ]);
 }
 
-const unseenTier =
-  "Choose a list, or a visibility, whose details this role can see";
-
 // Refuses a column whose tier the actor cannot see: a column may be given only a tier its creator
 // can see, and, as with removing one, only someone who sees a column's details may change it.
 function refuseUnseenTier(actor: Actor, state: ColumnsState, field: Recorded) {
@@ -222,7 +225,7 @@ export async function createField(
   tableName: ColumnTable = table,
 ): Promise<Saved<Field>> {
   return drafting(database, actor.user.id, async (transaction, state) => {
-    if (nameTaken(state, request.name, undefined, tableName)) {
+    if (columnNameTaken(state, request.name, undefined, tableName)) {
       throw new ConflictError(duplicateField, columnNameField);
     }
     refuseAddedColumnsPast(state, tableName, 1);
@@ -352,7 +355,7 @@ export async function checkColumnSettings(
   const previous = state.fields.get(id) ?? before;
   const listBefore =
     previous === undefined ? null : columnRow(id, previous).listId;
-  if (nameTaken(state, String(after.name), id, after.tableName)) {
+  if (columnNameTaken(state, String(after.name), id, after.tableName)) {
     throw new ConflictError(duplicateField, columnNameField);
   }
   refuseRequiredNote(after);
@@ -438,7 +441,7 @@ const ownClass = (id: string, field: Recorded): Tier =>
   storedTier(columnRow(id, field).visibility ?? "general");
 
 const takesListsClass =
-  "This column takes its list's class, so change the list's class instead";
+  "This column takes its list's class, so change the list's class instead.";
 
 // Gives a column only drafted to be added another class in its draft, as its own dialog does.
 async function classifyAddedField(
@@ -521,7 +524,7 @@ export async function moveColumnClass(
     if (from === to) return null;
     if (policyOf(row.tableName).generalOnly) {
       throw new ConflictError(
-        `${seenByAll(row.tableName)}, so they stay General`,
+        `${seenByAll(row.tableName)}, so they stay General.`,
       );
     }
     refuseClassGap(
@@ -664,10 +667,10 @@ function draftOf(
     !isOnTable(state, target.id, target.table ?? table) ||
     !seesColumnIn(state, actor, target.id)
   ) {
-    throw new NotFoundError("There is no such draft");
+    throw new NotFoundError(noSuch("draft"));
   }
   const draft = state.fieldDrafts.get(target.id);
-  if (draft === undefined) throw new NotFoundError("There is no such draft");
+  if (draft === undefined) throw new NotFoundError(noSuch("draft"));
   return draft;
 }
 

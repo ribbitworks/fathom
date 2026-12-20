@@ -48,7 +48,7 @@ function pageAt(query: {
   at?: string | undefined;
 }): PageAt {
   if (query.before !== undefined && query.at !== undefined) {
-    throw new BadRequestError("Ask for messages before one or around one");
+    throw new BadRequestError("Ask for messages before one or around one.");
   }
   if (query.before !== undefined) return { before: query.before };
   if (query.at !== undefined) return { at: query.at };

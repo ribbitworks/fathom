@@ -20,6 +20,8 @@ import {
   type PasswordRecipe,
   recipeCharacters,
   sameItems,
+  nameTaken,
+  noSuch,
 } from "@fathom/shared";
 import { and, asc, eq, ne, sql } from "drizzle-orm";
 import { randomInt } from "node:crypto";
@@ -128,12 +130,12 @@ async function checkPassword(auth: Auth, password: string): Promise<void> {
     .password.config;
   if (password.length < minPasswordLength) {
     throw new BadRequestError(
-      `The password must have at least ${String(minPasswordLength)} characters`,
+      `The password must have at least ${String(minPasswordLength)} characters.`,
     );
   }
   if (password.length > maxPasswordLength) {
     throw new BadRequestError(
-      `The password must have at most ${String(maxPasswordLength)} characters`,
+      `The password must have at most ${String(maxPasswordLength)} characters.`,
     );
   }
 }
@@ -147,14 +149,14 @@ async function checkEmail(
   const normalized = email.trim().toLowerCase();
   // An account with a mistyped email address could never sign in.
   if (!z.email().safeParse(normalized).success) {
-    throw new BadRequestError("The email address is not valid");
+    throw new BadRequestError("The email address is not valid.");
   }
   const existing = await (
     await auth.$context
   ).internalAdapter.findUserByEmail(normalized);
   if (existing && existing.user.id !== ownerId) {
     throw new ConflictError(
-      "An account with this email address already exists",
+      "An account with this email address already exists.",
     );
   }
   return normalized;
@@ -178,7 +180,7 @@ async function refuseTakenName(
     )
     .limit(1);
   if (taken !== undefined) {
-    throw new ConflictError("Another account has that name", "name");
+    throw new ConflictError(nameTaken("account"), "name");
   }
 }
 
@@ -423,8 +425,7 @@ export function createAccountAdministration(
         and(eq(recordKeys.kind, "account"), eq(recordKeys.recordId, users.id)),
       )
       .where(eq(users.id, userId));
-    if (user === undefined)
-      throw new NotFoundError("There is no such account.");
+    if (user === undefined) throw new NotFoundError(noSuch("account"));
     const { roles, defaultRoleId } = await readRoles(reader, userId);
     const { deactivatedAt, createdAt, ...details } = user;
     const shown = roles.map(({ id, name }) => ({ id, name }));

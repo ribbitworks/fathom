@@ -285,7 +285,7 @@ describe("changing a column features hold values in", () => {
       { name: field.name, listId: field.listId, multiple: false },
     );
     expect(response.statusCode).toBe(409);
-    expect(errorOf(response)).toContain("cannot take only one yet");
+    expect(errorOf(response)).toContain("can't take only one yet.");
   });
 
   it("refuses taking one choice approved with a feature's draft giving several", async () => {
@@ -310,7 +310,7 @@ describe("changing a column features hold values in", () => {
 
     // Then the column is refused, and the feature holds no values
     expect(response.statusCode, response.body).toBe(409);
-    expect(errorOf(response)).toContain("cannot take only one yet");
+    expect(errorOf(response)).toContain("can't take only one yet.");
     expect(
       await test.connection
         .select()
@@ -376,7 +376,7 @@ describe("a required column on Features", () => {
     const { listId } = await addList();
     const response = await addColumn({ listId, required: true });
     expect(response.statusCode).toBe(409);
-    expect(errorOf(response)).toContain("cannot be required yet");
+    expect(errorOf(response)).toContain("can't be required yet.");
   });
 
   it("refuses a feature with no value in a required column", async () => {

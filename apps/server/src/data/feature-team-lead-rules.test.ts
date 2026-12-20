@@ -50,7 +50,7 @@ describe("a team's new lead", () => {
     "asks %s for someone from People for a lead who is not a person",
     (_, access) => {
       expect(refusal(access, "person-unknown")).toBe(
-        "Choose the lead from People",
+        "Choose the lead from People.",
       );
     },
   );
@@ -64,7 +64,7 @@ describe("a team's new lead", () => {
 
   it("refuses someone who has left, as such, to a role that sees employment dates", () => {
     expect(refusal(seesPeople, outsider)).toBe(
-      "Someone who has left can't lead a team",
+      "Someone who has left can't lead a team.",
     );
   });
 
@@ -75,7 +75,7 @@ describe("a team's new lead", () => {
     "asks for someone from People for someone who %s, to a role that doesn't see employment dates",
     (_, leadId) => {
       expect(refusal(seesNoEmployment, leadId)).toBe(
-        "Choose the lead from People",
+        "Choose the lead from People.",
       );
     },
   );

@@ -77,6 +77,6 @@ export async function setPlanningColour(
     target,
     id,
     colour,
-    `Only an approved ${type} can have a colour`,
+    `Only an approved ${type} can have a colour.`,
   );
 }

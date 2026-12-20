@@ -16,6 +16,7 @@ import {
   type RecordRef,
   unseenRelease,
   withSchedule,
+  nameTaken,
 } from "@fathom/shared";
 import {
   type RecordKind,
@@ -56,7 +57,7 @@ export const streamKind: RecordKind = {
   unique: [
     {
       field: "name",
-      message: "Another schedule has that name",
+      message: nameTaken("schedule"),
     },
   ],
   readWith: featuresOrConfiguration,
@@ -84,7 +85,7 @@ export const patternKind: RecordKind = {
     {
       field: "startsOn",
       within: "streamId",
-      message: "This schedule already has cycles that change on that day",
+      message: "This schedule already has cycles that change on that day.",
     },
   ],
   readWith: featuresOrConfiguration,
@@ -148,7 +149,7 @@ export const releaseKind: RecordKind = {
     {
       field: "name",
       within: "streamId",
-      message: "This schedule already has a release with that name",
+      message: "This schedule already has a release with that name.",
     },
   ],
   // Releases themselves are seen with features, not with planning configuration, as Roles sets out.
@@ -254,7 +255,7 @@ export const featureKind: RecordKind = {
   added: planningAdded,
   addedColumns: { owner: "feature", table: "features" },
   changedTogether: changedTogether.feature,
-  unique: [{ field: "name", message: "Another feature has that name" }],
+  unique: [{ field: "name", message: nameTaken("feature") }],
   readWith: ["features:view"],
   unseenSubject: "a feature",
   // Asked only once a role reads features, so named in full.

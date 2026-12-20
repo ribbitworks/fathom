@@ -16,6 +16,7 @@ import {
   viewPageSchema,
   type ViewTable,
   viewTableSchema,
+  noSuch,
 } from "@fathom/shared";
 import type { FastifyPluginCallbackZod } from "fastify-type-provider-zod";
 import { z } from "zod";
@@ -36,13 +37,13 @@ const viewResponse = z.object({
 // An unknown table is no such address, rather than a bad request.
 function tableOf(params: { table: string }): ViewTable {
   const table = viewTableSchema.safeParse(params.table);
-  if (!table.success) throw new NotFoundError("There is no such page");
+  if (!table.success) throw new NotFoundError(noSuch("page"));
   return table.data;
 }
 
 function pageOf(params: { page: string }): ViewPage {
   const page = viewPageSchema.safeParse(params.page);
-  if (!page.success) throw new NotFoundError("There is no such page");
+  if (!page.success) throw new NotFoundError(noSuch("page"));
   return page.data;
 }
 

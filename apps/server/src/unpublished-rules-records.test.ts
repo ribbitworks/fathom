@@ -129,7 +129,7 @@ describe("publishing a private change to a feature", () => {
 
     expect(response.statusCode, response.body).toBe(409);
     expect(response.json<{ error: string }>().error).toBe(
-      `The feature ${feature.name}: This role can't change a feature's feature team`,
+      `The feature ${feature.name}: This role can't change a feature's feature team.`,
     );
   });
 });
@@ -190,7 +190,7 @@ describe("publishing a private change to an activity", () => {
 
     expect(response.statusCode, response.body).toBe(409);
     expect(response.json<{ error: string }>().error).toBe(
-      `The activity ${activityName} of a project: This role can't change an activity's feature team`,
+      `The activity ${activityName} of a project: This role can't change an activity's feature team.`,
     );
     await test.request(lead.cookie, "POST", "/api/unpublished/discard");
   });
@@ -395,7 +395,7 @@ describe("publishing a private change to a project", () => {
 
     expect(response.statusCode, response.body).toBe(409);
     expect(response.json<{ error: string }>().error).toBe(
-      `The project ${String(project?.name)}: Choose an owner from People`,
+      `The project ${String(project?.name)}: Choose an owner from People.`,
     );
   });
 });

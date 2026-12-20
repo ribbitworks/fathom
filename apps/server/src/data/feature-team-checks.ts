@@ -3,6 +3,7 @@
 // The rules a feature team as a change makes it goes through, shared by drafting a change and by
 // publishing a private one. Part of the data access layer.
 
+import { nameTaken } from "@fathom/shared";
 import { type Actor } from "../access.ts";
 import { ConflictError } from "../errors.ts";
 import { type Transaction } from "./changes.ts";
@@ -22,7 +23,7 @@ import {
   nameIsTaken,
 } from "./feature-team-rules.ts";
 
-const nameTaken = "Another feature team has that name";
+const teamNameTaken = nameTaken("feature team");
 
 export async function refuseTakenName(
   transaction: Transaction,
@@ -31,7 +32,7 @@ export async function refuseTakenName(
   editor: string,
 ): Promise<void> {
   if (nameIsTaken(await readTeamNames(transaction, editor), name, except)) {
-    throw new ConflictError(nameTaken);
+    throw new ConflictError(teamNameTaken);
   }
 }
 

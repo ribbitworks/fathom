@@ -169,6 +169,6 @@ describe("checking a change to a record nobody has any more", () => {
         id: "choice",
         row: removal,
       }),
-    ).rejects.toThrow("There is no such list");
+    ).rejects.toThrow("There is no such list.");
   });
 });
