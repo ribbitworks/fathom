@@ -32,6 +32,7 @@ import {
   ForbiddenError,
   NotFoundError,
   refuseRows,
+  refusedAmong,
   rowsChecked,
 } from "../errors.ts";
 import type { Added, Saved, Transaction } from "./changes.ts";
@@ -138,7 +139,7 @@ export async function addingPlan<Request>(
     maker,
     async (transaction, state) => {
       const made = await newRecords(transaction, maker, requests);
-      const asked = await rowsChecked(
+      const built = await rowsChecked(
         adding,
         async ({ id, request }): Promise<Wanted> => ({
           type,
@@ -146,35 +147,20 @@ export async function addingPlan<Request>(
           record: await made(request),
         }),
       );
-      const wanted = asked.made.flatMap((one, row) =>
-        one === undefined ? [] : [{ one, row }],
-      );
+      const wanted = built.passed.map((one) => one.made);
       // The rows that passed are judged by the plan's rules too, so one add names every refusal.
-      if (asked.refused.length > 0) {
+      if (built.refused.length > 0) {
         refuseRows(
           [
-            ...asked.refused,
-            ...rowMisfits(
-              maker,
-              state,
-              wanted.map(({ one }) => one),
-            ).map(({ row, error }) => ({
-              // Each judged row is one wanted.
-              // eslint-disable-next-line security/detect-object-injection
-              row: (wanted[row] as { row: number }).row,
-              error,
-            })),
+            ...built.refused,
+            ...refusedAmong(built.passed, rowMisfits(maker, state, wanted)),
           ],
           requests.length,
         );
       }
-      return saveRecordDrafts(
-        transaction,
-        maker,
-        state,
-        wanted.map(({ one }) => one),
-        { asRows: true },
-      );
+      return saveRecordDrafts(transaction, maker, state, wanted, {
+        asRows: true,
+      });
     },
   );
   return { ...saved, ids: adding.map(({ id }) => id) };
@@ -506,6 +492,7 @@ async function featureRecord(
   request: FeatureRequest,
   current?: Recorded,
 ) {
+  await reads.team(request.featureTeamId);
   const { start, target } = request;
   if (start !== null && target !== null) {
     if (start.streamId !== target.streamId) {

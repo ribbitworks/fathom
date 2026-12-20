@@ -19,7 +19,10 @@ import type { Reader } from "@fathom/db";
 import type { Actor } from "../access.ts";
 import type { Transaction } from "./changes.ts";
 import type { Recorded } from "./draft-records.ts";
-import { checkTeamsForFeatures } from "./feature-team-removals.ts";
+import {
+  checkTeamsForFeatures,
+  teamRefusals,
+} from "./feature-team-removals.ts";
 import { type LinksBefore, peopleAsked } from "./linked-records.ts";
 import { hiddenReader } from "./listed-people.ts";
 import { keptColour } from "./planning-colours.ts";
@@ -193,22 +196,38 @@ export const columnValuesAsked = (
     links,
   );
 
-// What the features or activities a request makes are checked against, read once for all of them.
-export const planningReads = (
+// What the features or activities a request makes are checked against, read once for all of them:
+// their feature teams, each refused only for the records that name it, and what their values are
+// checked against.
+export async function planningReads(
   transaction: Transaction,
   editor: Actor,
   table: "features" | "activities",
-  requests: readonly ValuesRequest[],
-): Promise<ColumnReads> => columnReads(transaction, editor, table, requests);
+  requests: readonly (ValuesRequest & Pick<PlanningRequest, "featureTeamId">)[],
+): Promise<ColumnReads> {
+  const refusals = await teamRefusals(
+    transaction,
+    requests.map(({ featureTeamId }) => featureTeamId),
+    editor.user.id,
+  );
+  return {
+    ...(await columnReads(transaction, editor, table, requests)),
+    team: (teamId: string | null) => {
+      const refused = teamId === null ? undefined : refusals.get(teamId);
+      return refused === undefined
+        ? Promise.resolve()
+        : Promise.reject(refused);
+    },
+  };
+}
 
 // A feature's or an activity's planning fields and column values, as a request makes them, from
-// the version shown, if any, refusing a feature team that can't be chosen.
+// the version shown, if any.
 export async function planningRecord(
   reads: ColumnReads,
   request: PlanningRequest,
   current?: Recorded,
 ): Promise<Recorded> {
-  await reads.team(request.featureTeamId);
   return {
     ...(await columnValuesAsked(reads, request, current, current)),
     name: request.name,

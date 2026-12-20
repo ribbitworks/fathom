@@ -18,6 +18,9 @@ import {
   NotFoundError,
   refusalOf,
   refuseRows,
+  refusedAmong,
+  refusedByValue,
+  type RequestError,
   type RowRefused,
   rowsChecked,
 } from "../errors.ts";
@@ -117,46 +120,40 @@ export async function createPeople(
 async function batchRefusals(
   transaction: Transaction,
   editor: string,
-  requests: readonly PersonRequest[],
-  ids: readonly string[],
+  asked: readonly { id: string; request: PersonRequest }[],
 ): Promise<RowRefused[]> {
-  const refused: RowRefused[] = [];
-  for (const positionId of new Set(requests.map((one) => one.positionId))) {
+  const positions = asked.map(({ request }) => request.positionId);
+  const positionRefusals = new Map<string, RequestError>();
+  for (const positionId of new Set(positions)) {
     const error = await refusalOf(() =>
       checkBuiltInChoice(transaction, "positions", positionId),
     );
-    if (error === undefined) continue;
-    for (const [row, request] of requests.entries()) {
-      if (request.positionId === positionId) refused.push({ row, error });
-    }
+    if (error !== undefined) positionRefusals.set(positionId, error);
   }
-  for (const row of await takenIdRows(
-    transaction,
-    requests.map(({ employeeId }) => employeeId),
-    [],
-    editor,
-  )) {
-    refused.push({
+  const named = asked.flatMap(({ id, request: { teamName } }, row) =>
+    typeof teamName === "string" ? [{ row, id, name: teamName }] : [],
+  );
+  return [
+    ...refusedByValue(positions, positionRefusals),
+    ...(
+      await takenIdRows(
+        transaction,
+        asked.map(({ request }) => request.employeeId),
+        [],
+        editor,
+      )
+    ).map((row) => ({
       row,
       error: new ConflictError(duplicateEmployeeId, "employeeId"),
-    });
-  }
-  const named = requests.flatMap(({ teamName }, row) =>
-    typeof teamName === "string"
-      ? // Fresh for each row.
-        // eslint-disable-next-line security/detect-object-injection
-        [{ row, id: ids[row] as string, name: teamName }]
-      : [],
-  );
-  for (const one of await takenTeamNameRows(transaction, named, editor)) {
-    refused.push({
-      // Each taken row is one named.
-      // eslint-disable-next-line security/detect-object-injection
-      row: (named[one] as { row: number }).row,
-      error: new ConflictError(teamNameTaken),
-    });
-  }
-  return refused;
+    })),
+    ...refusedAmong(
+      named,
+      (await takenTeamNameRows(transaction, named, editor)).map((row) => ({
+        row,
+        error: new ConflictError(teamNameTaken),
+      })),
+    ),
+  ];
 }
 
 // Drafts adding people, within a change already under way with drafts locked, and returns them with
@@ -178,11 +175,8 @@ export async function draftNewPeople(
   const known = await choicesAskedFor(transaction, actor.user.id, requests);
   const hidden = hiddenReader(transaction, actor, "people");
   await hidden.among(peopleAsked(columns, requests));
-  const ids = requests.map(() => randomUUID());
-  const asked = await rowsChecked(requests, async (request, index) => {
-    // Fresh for each row.
-    // eslint-disable-next-line security/detect-object-injection
-    const id = ids[index] as string;
+  const asked = requests.map((request) => ({ id: randomUUID(), request }));
+  const built = await rowsChecked(asked, async ({ id, request }) => {
     const values = checkedValues(columns, known, request.values, undefined);
     const columnValues = await checkedColumnValues(
       transaction,
@@ -220,10 +214,11 @@ export async function draftNewPeople(
       }),
     };
   });
-  // Every row goes through every check, those refused already too, so one add names every refusal.
+  // Every row goes through the checks made together, those refused already too, so one add names
+  // the refusals of every row.
   const refused = [
-    ...asked.refused,
-    ...(await batchRefusals(transaction, actor.user.id, requests, ids)),
+    ...built.refused,
+    ...(await batchRefusals(transaction, actor.user.id, asked)),
   ];
   const managers = await readManagers(
     transaction,
@@ -231,10 +226,7 @@ export async function draftNewPeople(
     actor.user.id,
     today,
   );
-  const added = asked.made.flatMap((one, row) =>
-    one === undefined ? [] : [{ ...one, row }],
-  );
-  const checked = await rowsChecked(added, async ({ id, fields }) =>
+  const checked = await rowsChecked(built.passed, ({ made: { id, fields } }) =>
     checkPersonChange({
       transaction,
       actor,
@@ -248,23 +240,12 @@ export async function draftNewPeople(
     }),
   );
   refuseRows(
-    [
-      ...refused,
-      ...checked.refused.map(({ row, error }) => ({
-        // Each checked row is one added.
-        // eslint-disable-next-line security/detect-object-injection
-        row: (added[row] as { row: number }).row,
-        error,
-      })),
-    ],
+    [...refused, ...refusedAmong(built.passed, checked.refused)],
     requests.length,
   );
-  const made = checked.made.flatMap((changes) => changes ?? []);
-  await addPersonDrafts(
-    transaction,
-    actor.user.id,
-    added.map(({ id, fields }) => ({ id, fields })),
-  );
+  const added = built.passed.map(({ made }) => made);
+  const made = checked.passed.flatMap((one) => one.made);
+  await addPersonDrafts(transaction, actor.user.id, added);
   return { ids: added.map(({ id }) => id), made: asDraft(made) };
 }
 

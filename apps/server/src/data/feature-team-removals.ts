@@ -13,7 +13,11 @@ import {
   seesField,
 } from "@fathom/shared";
 import { inArray } from "drizzle-orm";
-import { BadRequestError, ConflictError } from "../errors.ts";
+import {
+  BadRequestError,
+  ConflictError,
+  type RequestError,
+} from "../errors.ts";
 import {
   readLeadsOfTeamsLedBy,
   readTeamDrafts,
@@ -22,15 +26,16 @@ import {
 import { datesPerson } from "./feature-team-records.ts";
 import { readToday } from "./settings.ts";
 
-// Refuses the feature teams named for features unless each is live and no draft the editor, when
-// given, sees removes it.
-export async function checkTeamsForFeatures(
+// Why each feature team named can't be chosen, by its ID: one not live, or one a draft the editor,
+// when given, sees removes.
+export async function teamRefusals(
   reader: Reader,
   named: readonly (string | null)[],
   editor: string | undefined,
-): Promise<void> {
+): Promise<Map<string, RequestError>> {
   const ids = [...new Set(named.filter((id): id is string => id !== null))];
-  if (ids.length === 0) return;
+  const refusals = new Map<string, RequestError>();
+  if (ids.length === 0) return refusals;
   const live = new Set<string>();
   for (const chunk of inChunks(ids)) {
     for (const { id } of await reader
@@ -40,15 +45,38 @@ export async function checkTeamsForFeatures(
       live.add(id);
     }
   }
-  if (ids.some((id) => !live.has(id))) {
-    throw new BadRequestError("Choose a feature team that has been approved.");
+  for (const id of ids) {
+    if (!live.has(id)) {
+      refusals.set(
+        id,
+        new BadRequestError("Choose a feature team that has been approved."),
+      );
+    }
   }
-  const drafts = await readTeamDrafts(reader, ids, editor);
-  if (ids.some((id) => removedWhenApplied({ draft: drafts.get(id) }))) {
-    throw new ConflictError(
-      "This feature team is drafted to be removed. Choose another.",
-    );
+  const drafts = await readTeamDrafts(reader, [...live], editor);
+  for (const id of live) {
+    if (removedWhenApplied({ draft: drafts.get(id) })) {
+      refusals.set(
+        id,
+        new ConflictError(
+          "This feature team is drafted to be removed. Choose another.",
+        ),
+      );
+    }
   }
+  return refusals;
+}
+
+// Refuses feature teams that can't be chosen, one not approved before one drafted to be removed.
+export async function checkTeamsForFeatures(
+  reader: Reader,
+  named: readonly (string | null)[],
+  editor: string | undefined,
+): Promise<void> {
+  const refusals = [...(await teamRefusals(reader, named, editor)).values()];
+  const refused =
+    refusals.find((error) => error instanceof BadRequestError) ?? refusals[0];
+  if (refused !== undefined) throw refused;
 }
 
 // Whether any of the people or planned hires given leads a team today, and whether any does today or
