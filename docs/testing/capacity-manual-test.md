@@ -278,7 +278,8 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-09-a-draft-ap
 
 - [ ] `B4E7` Open the **Views** menu.
   - **Expected:**
-    - At its foot, after a line, **Over**, **Under** and **Warnings** are each followed by a number in brackets, such as "Over (9)".
+    - After a line, with no heading, **Over**, **Under** and **Warnings** are each followed by a number in brackets, such as "Over (9)".
+    - They come before **Hidden**, if the menu has it, not under it.
     - None is ticked.
   - **Notes:**
 

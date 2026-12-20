@@ -31,6 +31,7 @@ import {
 } from "./test-support.tsx";
 import { anyMonthKey } from "./team-months.tsx";
 import { unseenFeatureChoice } from "./allocation-rows.ts";
+import { viewsMenuLayout } from "./test-people-page.tsx";
 
 const rowOf = (name: string) =>
   screen.getByText(name).closest("tr") as HTMLElement;
@@ -240,6 +241,21 @@ describe("Capacity's Allocations", () => {
         expect(screen.queryByText("Payments tester")).toBeNull();
       });
       expect(within(caseyDrafted()).getAllByText("Over")).toHaveLength(2);
+    });
+
+    it("sets the choices keeping only some rows apart in the Views menu, not under Hidden", async () => {
+      openAllocations("", {
+        allocationsAnswer: () => Response.json(drafted),
+      });
+      await grid();
+
+      expect(await viewsMenuLayout()).toEqual([
+        "Manage views",
+        "Save view…",
+        "—",
+        "Over (1)",
+        "Under (3)",
+      ]);
     });
   });
 
