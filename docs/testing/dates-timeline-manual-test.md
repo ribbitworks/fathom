@@ -126,6 +126,14 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** A row for each person the search shows, 'Anahi Bins' first, each in a colour of its own.
   - **Notes:**
 
+- [ ] `9805` Narrow the window to about 820 pixels wide.
+  - **Expected:** The axis's top row still names years, every year or every few, such as "2016" and "2018".
+  - **Notes:**
+
+- [ ] `87E2` Widen the window again.
+  - **Expected:** The axis reads as it did before narrowing.
+  - **Notes:**
+
 - [ ] `8188` Press Tab until a diamond has focus, then press the Down arrow.
   - **Expected:** Focus moves to the nearest diamond on the next row, with its ring and tip.
   - **Notes:**
