@@ -10,7 +10,6 @@ import type { HireFill, List, Person } from "@fathom/shared";
 import {
   addedColumnsRefusal,
   defaultClasses,
-  leftBy,
   seesNextChange,
   sharesViews,
 } from "@fathom/shared";
@@ -97,6 +96,7 @@ import { TableReasonLine, useTurnedOff } from "./turned-off.tsx";
 import { useSavedViews } from "./saved-views.tsx";
 import { usePersonTimeline } from "./person-timeline.tsx";
 import { usePeopleColumnWords } from "./people-column-words.ts";
+import { orgChartSearchOf } from "./org-chart-link.ts";
 import { today } from "./today.ts";
 import { noteRecordIn } from "./live-records.ts";
 import { peopleOwnDays } from "./calculation-fields.tsx";
@@ -565,29 +565,31 @@ export function PeoplePage({
                           canEditHires={canEditHires}
                           seesFeatureTeams={seesFeatureTeams}
                           narrow={narrow}
-                          elsewhere={(person) =>
-                            !isHire(person) && (
-                              <Anchor
-                                size="sm"
-                                renderRoot={(props) => (
-                                  <Link
-                                    {...props}
-                                    to="/org-chart"
-                                    search={{
-                                      person: person.employeeId,
-                                      // The chart leaves out someone who has left unless people
-                                      // still report to them.
-                                      ...(leftBy(person, today())
-                                        ? { departed: "shown" as const }
-                                        : {}),
-                                    }}
-                                  />
-                                )}
-                              >
-                                Show on org chart
-                              </Anchor>
-                            )
-                          }
+                          elsewhere={(person) => {
+                            const chartSearch = isHire(person)
+                              ? undefined
+                              : orgChartSearchOf(
+                                  person,
+                                  today(),
+                                  dates?.laterDays === true,
+                                );
+                            return (
+                              chartSearch !== undefined && (
+                                <Anchor
+                                  size="sm"
+                                  renderRoot={(props) => (
+                                    <Link
+                                      {...props}
+                                      to="/org-chart"
+                                      search={chartSearch}
+                                    />
+                                  )}
+                                >
+                                  Show on org chart
+                                </Anchor>
+                              )
+                            );
+                          }}
                           onPerson={showRecord}
                           onFollow={(next) => {
                             onOpen(next, true);

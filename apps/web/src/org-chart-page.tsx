@@ -7,7 +7,6 @@ import {
   allChartLevels,
   type ClassAccess,
   type FeatureTeams,
-  leftBy,
   mayDateLineChange,
   mayDateChange,
   type Person,
@@ -44,6 +43,7 @@ import {
 import { Chart } from "./org-chart-canvas.tsx";
 import { cardLinkId } from "./org-chart-cards.tsx";
 import { DateControl } from "./date-control.tsx";
+import { departedShown } from "./org-chart-link.ts";
 import {
   chartPeople,
   chartAddressOf,
@@ -498,10 +498,7 @@ export function OrgChartPage({
                                     to="/people"
                                     search={{
                                       search: person.employeeId,
-                                      // Someone who has left shows on People only with Show departed.
-                                      ...(leftBy(person, today())
-                                        ? { departed: "shown" as const }
-                                        : {}),
+                                      ...departedShown(person, today()),
                                     }}
                                   />
                                 )}
