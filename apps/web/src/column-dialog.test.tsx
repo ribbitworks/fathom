@@ -51,7 +51,7 @@ describe("the column dialog's types", () => {
 });
 
 describe("a new column's name", () => {
-  it("is refused under Name when it holds a character that turns the words after it round", async () => {
+  const nameTyped = async (name: string) => {
     show(() => (
       <ColumnDialog
         place={tablePlace("people")}
@@ -65,11 +65,18 @@ describe("a new column's name", () => {
         onBusy={() => undefined}
       />
     ));
-    await userEvent.type(
-      screen.getByRole("textbox", { name: "Name" }),
-      "Due\u202Eetad",
-    );
+    await userEvent.click(screen.getByRole("textbox", { name: "Name" }));
+    await userEvent.paste(name);
+  };
+
+  it("is refused under Name when it holds a character that turns the words after it round", async () => {
+    await nameTyped("Due\u202Eetad");
     expect(screen.getByText(plainTextNeeded)).toBeTruthy();
+  });
+
+  it("is kept with a tab after it, which the server takes away", async () => {
+    await nameTyped("Due\t");
+    expect(screen.queryByText(plainTextNeeded)).toBeNull();
   });
 });
 

@@ -92,14 +92,16 @@ const NoteOrderedList = OrderedList.extend({
 // What stands between a pasted table's cells, which notes have no table to hold.
 export const pastedCellGap = " | ";
 
-// The blocks a pasted table's cell may hold, kept as their words in its row's line.
-const cellBlocks = "p, div, h1, h2, h3, h4, h5, h6";
+// The blocks a pasted table's cell may hold, a table within it among them once made lines, kept as
+// their words in its row's line.
+const cellBlocks = "p, div, h1, h2, h3, h4, h5, h6, ul, ol, li";
 
 // A table pasted keeps each row as a line, its cells apart, where the editor would run every cell's
 // words together.
 export function pastedTablesAsLines(html: string): string {
   const pasted = new DOMParser().parseFromString(html, "text/html");
-  const tables = [...pasted.body.querySelectorAll("table")];
+  // Innermost first, so a table within a cell is made lines before its cell's row is.
+  const tables = [...pasted.body.querySelectorAll("table")].reverse();
   if (tables.length === 0) return html;
   for (const table of tables) {
     const lines = [...table.rows].map((row) => {

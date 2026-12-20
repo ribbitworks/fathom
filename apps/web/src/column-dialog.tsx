@@ -14,7 +14,6 @@ import {
   type FieldType,
   fieldTypeSchema,
   columnNameField,
-  isPlainText,
   newListNameField,
   type LinkedTable,
   linkedTablePolicies,
@@ -22,7 +21,6 @@ import {
   type List,
   listLengths,
   personLengths,
-  plainTextNeeded,
   removedWhenApplied,
   type Tier,
   sameName,
@@ -39,7 +37,12 @@ import { CountedInput } from "./counted-input.tsx";
 import { ColumnWaitingFact, ColumnWaitingNames } from "./column-waiting.tsx";
 import { unitsOffered } from "./duration-cells.ts";
 import { type NewChoice, NewListChoices } from "./new-list-choices.tsx";
-import { listsQuery, nameProblem, nameTaken } from "./lists.ts";
+import {
+  columnNameProblem,
+  listsQuery,
+  nameProblem,
+  nameTaken,
+} from "./lists.ts";
 import { removingColour, wholeList } from "./theme.ts";
 import { ClassChoice } from "./move-class-dialog.tsx";
 import type { ColumnPlace } from "./column-places.ts";
@@ -309,14 +312,7 @@ export function ColumnDialog({
     saving.error.status === conflict &&
     saving.error.field === columnNameField;
   const nameRefused = refusedAsTaken && sameName(sentName, name);
-  const problem = isPlainText(name)
-    ? nameProblem(
-        name,
-        personLengths.column,
-        taken || nameRefused,
-        nameTaken("column"),
-      )
-    : plainTextNeeded;
+  const problem = columnNameProblem(name, taken || nameRefused);
   const shownProblem = tried || name !== "" ? problem : undefined;
   // Retired lists, and lists drafted to be removed unless the removal was rejected, are not offered,
   // except the one the column already draws on. A list only drafted to be added is offered, and is
