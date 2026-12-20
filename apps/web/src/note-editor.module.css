@@ -72,9 +72,13 @@
   margin-bottom: 0;
 }
 
+/* A link to a heading scrolls the window, under the top bar, so it stops short of the bar. */
 .view :where(h1, h2, h3) {
   margin: var(--mantine-spacing-sm) 0 var(--mantine-spacing-xs);
   line-height: 1.3;
+  scroll-margin-top: calc(
+    var(--app-shell-header-offset, 0px) + var(--mantine-spacing-md)
+  );
 }
 
 .view h1 {
