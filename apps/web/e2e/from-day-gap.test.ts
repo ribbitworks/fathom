@@ -3,26 +3,13 @@
 // UI tests that the day after an item keeps its space where the item sits in a flex row, as a feature
 // team's lead does in its panel.
 
-import { expect, test } from "./test-fixtures.ts";
+import { expect, test, undoneAfterEach } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
-import {
-  ok,
-  send,
-  settleChangesSince,
-  unpublishedKeys,
-} from "./test-requests.ts";
+import { ok, send } from "./test-requests.ts";
 
 test.use({ storageState: signedInAs("engineeringDirector") });
 
-let noted = new Set<string>();
-
-test.beforeEach(async ({ page }) => {
-  noted = await unpublishedKeys(page);
-});
-
-test.afterEach(async ({ page }) => {
-  expect(await settleChangesSince(page, noted, "discard")).toBe(true);
-});
+undoneAfterEach();
 
 interface Listed {
   id: string;
