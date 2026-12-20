@@ -351,21 +351,28 @@ export function setBackPhrase(phrase: Phrase): Phrase {
   );
 }
 
-// A field's value in a record being added or removed, such as "Members Avery, Blake", or nothing
-// when it has none.
-export function describeValue(
-  field: string,
-  value: ChangeValue,
+// A field's value in a record of the kind given being added or removed, such as "Members Avery,
+// Blake", or nothing when it has none. A release's colour is named, as it is drawn.
+export function describeAdded(
+  change: ChangedField,
+  kind?: string,
 ): Phrase | undefined {
-  const text = valueText(field, value);
+  const { field, newValue } = change;
+  const text =
+    kind === "release" && field === "colour" && newValue !== null
+      ? colourName(newValue)
+      : valueText(field, newValue);
   return text === null
     ? undefined
-    : [
-        { strong: fieldName({ field, oldValue: null, newValue: null }) },
-        " ",
-        { value: text },
-      ];
+    : [{ strong: fieldName(change, kind) }, " ", { value: text }];
 }
+
+export const describeValue = (
+  field: string,
+  value: ChangeValue,
+  kind?: string,
+): Phrase | undefined =>
+  describeAdded({ field, oldValue: null, newValue: value }, kind);
 
 // The class of a list or column being added, such as "Class Personal", or nothing for General,
 // which has no mark.

@@ -231,10 +231,7 @@ export const ownDraftActions = (
   // eslint-disable-next-line security/detect-object-injection
 ) => draftActions(ownRefOf[type], changes);
 
-// A record's rows for its details, by its ID, if its rows hold it: as the Draft view shows it beside
-// its row, as recordIn gives it, with its draft whatever the view, which its marks are worked out
-// from, and as it is live, or, while it is only drafted to be added, as drafted. Live only has none
-// of one only drafted to be added.
+// A record's rows for its details. Live only has none of one only drafted to be added.
 export interface DetailRows<Row> {
   shown: Row;
   drafted: Row;

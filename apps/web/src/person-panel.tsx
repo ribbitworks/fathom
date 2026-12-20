@@ -609,7 +609,7 @@ export function PersonPanel({
         </Group>
         {elsewhere(person)}
         {fill?.action}
-        <HeldBackLine record={drafted as Person} />
+        <HeldBackLine record={person} />
       </div>
       {fill?.form ?? (
         <>

@@ -16,6 +16,7 @@ import {
   type Field,
   type HeldColumnValues,
   type List,
+  namingFields,
   type Person,
   type PersonDraft,
 } from "@fathom/shared";
@@ -447,7 +448,7 @@ export function personDraftFields(
       ];
     }
     if (builtInFieldNames.has(key)) {
-      if (draft.action === "created" && key === "preferredName") return [];
+      if (draft.action === "created" && namingFields.has(key)) return [];
       const detail = key as DetailKey;
       return [
         {

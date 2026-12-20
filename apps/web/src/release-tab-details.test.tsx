@@ -120,11 +120,14 @@ describe("a release's details", () => {
         }),
       ),
     );
+    const panel = releasePanel();
+    const [firstLabel] = panel.querySelectorAll("dt");
     expect(
-      within(releasePanel()).getByText(
-        "Its removal was rejected. Discard the draft to change it.",
-      ).id,
-    ).toBe("record-held-back");
+      within(panel)
+        .getByText("Its removal was rejected. Discard the draft to change it.")
+        .compareDocumentPosition(firstLabel as Node) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
 
   it("mark the note when a draft changes it", async () => {

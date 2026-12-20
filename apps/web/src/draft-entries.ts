@@ -15,6 +15,7 @@ import {
   type FeatureTeam,
   type List,
   isNoteField,
+  namingFields,
   type LinkedRecord,
   notePlainText,
   type OrgChartPerson,
@@ -32,10 +33,10 @@ import {
 } from "@fathom/shared";
 import {
   addedClass,
+  describeAdded,
   describeField,
   describeValue,
   setBackPhrase,
-  valueText,
 } from "./changes.ts";
 import {
   fieldPhrase,
@@ -133,9 +134,6 @@ const namedValue = (
     ? (wordsOf("cycle", cycleName)(value) ?? value)
     : draftValue(kind, field, value);
 
-// The fields that name a record, which its entry is named by already.
-const namingFields = new Set(["name", "label"]);
-
 // What a list's, choice's, or plan record's draft changes, field by field, from its live value; for
 // one added, each value it is added with but its name, leaving out those empty or not ticked.
 function configFields(
@@ -149,17 +147,11 @@ function configFields(
       // The fields are the record's own, as its draft names them.
       // eslint-disable-next-line security/detect-object-injection
       const value = namedValue(kind, field, now[field], cycles?.drafted);
-      return namingFields.has(field) ||
-        value === false ||
-        valueText(field, value) === null
-        ? []
-        : [
-            credited(
-              describeField({ field, oldValue: null, newValue: value }, kind),
-              field,
-              draft,
-            ),
-          ];
+      const line =
+        namingFields.has(field) || value === false
+          ? undefined
+          : describeValue(field, value, kind);
+      return line === undefined ? [] : [credited(line, field, draft)];
     });
   }
   if (draft.action !== "changed") return [];
@@ -367,9 +359,15 @@ function personEntries(
       isHire(drafted.person)
         ? rowName(drafted.person, lists)
         : drafted.person.preferredName,
-      fields.map((field) =>
-        credited(fieldPhrase(field), field.key, drafted.draft),
-      ),
+      fields.flatMap((field) => {
+        const line =
+          drafted.draft.action === "created" && field.phrase === undefined
+            ? describeAdded(field.field)
+            : fieldPhrase(field);
+        return line === undefined
+          ? []
+          : [credited(line, field.key, drafted.draft)];
+      }),
       {
         kind: isHire(drafted.person) ? "planned-hire" : "person",
         id: drafted.person.id,
@@ -622,9 +620,13 @@ function planEntries(
         draft,
         kind,
         name,
-        planDraftFields(kind, record, offered).map(({ key, field }) =>
-          credited(describeField(field), key, draft),
-        ),
+        planDraftFields(kind, record, offered).flatMap(({ key, field }) => {
+          const line =
+            draft.action === "created"
+              ? describeAdded(field)
+              : describeField(field);
+          return line === undefined ? [] : [credited(line, key, draft)];
+        }),
         { kind: "record", ref },
         { kind, keyNumber: record.keyNumber },
       ),

@@ -12,6 +12,7 @@ import {
   draftRemoves,
   featureColumnKeys,
   type Meaning,
+  namingFields,
   planColumnNames,
   type PlanTable,
   type Project,
@@ -262,7 +263,8 @@ export function draftFieldsOf<Rec extends GridRecord, Change>(
     cellKinds[column.kind].inDetail(column, value);
   return columns
     .filter(
-      ({ key }) => draft.changed.includes(key) && !(adding && key === "name"),
+      ({ key }) =>
+        draft.changed.includes(key) && !(adding && namingFields.has(key)),
     )
     .flatMap((column) => {
       const before = column.live(draft);
