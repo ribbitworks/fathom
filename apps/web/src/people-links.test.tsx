@@ -17,6 +17,7 @@ import {
   bodyOf,
   chooseIn,
   fictionalUser,
+  openDetailsOf,
   undoWithKeys,
 } from "./test-support.tsx";
 import { tipOn } from "./test-tips.tsx";
@@ -588,6 +589,30 @@ describe("a web link column", () => {
     await waitFor(() => {
       expect(bodyOf(fetch, "POST", `/api/undo/${s1}`)).toHaveLength(1);
     });
+  });
+
+  it("marks its row in a person's details with its class, as its heading is", async () => {
+    await openPeople(
+      {
+        "GET /api/people": () =>
+          Response.json({
+            people: [avery, blake],
+            fields: [{ ...profile, visibility: "confidential" }],
+            order: ["preferredName", "employeeId", "f1"],
+          }),
+      },
+      classifier,
+    );
+    await openDetailsOf("Avery Fictional");
+    const details = await screen.findByRole("region", {
+      name: "Avery Fictional",
+    });
+    const label = within(details)
+      .getAllByRole("term")
+      .find((term) => term.textContent.includes("Profile")) as HTMLElement;
+    const symbol = label.querySelector("[class*='classSymbol']");
+    expect(symbol?.querySelector("svg")).not.toBeNull();
+    expect(await tipOn(symbol as HTMLElement)).toBe("Confidential");
   });
 
   it("keeps its type once added", async () => {

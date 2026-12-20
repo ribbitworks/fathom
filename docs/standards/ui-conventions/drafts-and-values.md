@@ -200,11 +200,11 @@ Part of [UI Conventions](../ui-conventions.md): how drafts, values and data clas
 - **Columns a role can't see:** A column a role can't see isn't shown, and nothing says it's missing.
   - **Drawn by:** A column's `dataClass` in `apps/web/src/table-view.ts`, read by `useGridModel` in `apps/web/src/grid-model.tsx`.
   - **Example:** The Feature Lead's People has no Start or End.
-- **A class's mark:** A column or list whose values belong to a class beyond General has its class's symbol in grey before its name, after a draft's dot if there is one. A General item has no symbol.
+- **A class's mark:** A column or list whose values belong to a class beyond General has its class's symbol in grey before its name, after a draft's dot if there is one, in its heading and in its row of a record's details alike. A General item has no symbol.
   - **The symbols:** Personal is an eye with a line through it. Confidential is a lock with a keyhole.
   - **Its tip:** Its tip is the class's name, read aloud after the item's name.
-  - **A class named in words:** Where a class is named in words, such as in the Data classes page's Class column or a line of a role's summary, the symbol comes before the name, and General's is an open eye. Only class names Fathom writes are marked, never words someone typed, such as a role's description.
-  - **Drawn by:** `ClassMark` and `ClassName` in `apps/web/src/status-mark.tsx`, placed by `DraftedItem`'s `dataClass`, with the symbols from `apps/web/src/icons.tsx`.
+  - **A class named in words:** Where a class is named in words, such as in the Data classes page's Class column, a line of a role's summary or the choices of Change class…, the symbol comes before the name, and General's is an open eye. Only class names Fathom writes are marked, never words someone typed, such as a role's description.
+  - **Drawn by:** `ClassMark` and `ClassName` in `apps/web/src/class-marks.tsx`, placed by `DraftedItem`'s `dataClass` in `apps/web/src/status-mark.tsx`, and in a record's details by `Row` in `apps/web/src/record-detail-row.tsx`, with the symbols from `apps/web/src/icons.tsx`.
   - **Example:** Start, End and Work pattern on People, with Compensation band and Performance rating marked Confidential; Work patterns and Compensation bands on the Lists page.
 - **The private ring:** A page only its maker reads has a violet ring before its name, in the sidebar and its heading only, never on each value, since everything on it is private.
   - **Its tip:** Private. Nobody else sees this page. In the heading, it is also read aloud before the name; in the sidebar, the Mine section says it.
