@@ -30,7 +30,7 @@ import {
   type Linked,
   type SomeRequestedColumnValues,
   type Texts,
-  textProblem,
+  textRefusal,
   type HeldColumnValues,
 } from "@fathom/shared";
 import { personTier, requiredOf } from "./person-tiers.ts";
@@ -599,10 +599,8 @@ const checkedTexts = (
 ): Recorded =>
   checkedOfType(columns, requested, "text", (text, column) => {
     if (text === null) return [];
-    const problem = textProblem(text);
-    if (problem !== undefined) {
-      throw new BadRequestError(`${column.name}: ${problem}`);
-    }
+    const refusal = textRefusal(column.name, text);
+    if (refusal !== undefined) throw new BadRequestError(refusal);
     return { text };
   });
 

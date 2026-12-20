@@ -3,7 +3,13 @@
 // Tests for the values text columns hold.
 
 import { describe, expect, it } from "vitest";
-import { textLimit, textProblem, textValueSchema } from "./text-values.ts";
+import { plainTextNeeded } from "./text.ts";
+import {
+  fitsTextColumn,
+  textLimit,
+  textRefusal,
+  textValueSchema,
+} from "./text-values.ts";
 
 // Built from its code point, so the test's own source holds no mark that changes direction.
 const rightToLeftOverride = String.fromCodePoint(0x202e);
@@ -11,18 +17,22 @@ const rightToLeftOverride = String.fromCodePoint(0x202e);
 describe("a text column's value", () => {
   it("holds up to 200 characters", () => {
     expect(textLimit).toBe(200);
-    expect(textProblem("x".repeat(200))).toBeUndefined();
-    expect(textProblem("x".repeat(201))).toBe("use 200 characters or fewer");
+    expect(textRefusal("Desk", "x".repeat(200))).toBeUndefined();
+    expect(fitsTextColumn("x".repeat(200))).toBe(true);
+    expect(textRefusal("Desk", "x".repeat(201))).toBe(
+      "Desk: use 200 characters or fewer",
+    );
+    expect(fitsTextColumn("x".repeat(201))).toBe(false);
   });
 
   it("is refused on several lines", () => {
-    expect(textProblem("North\nwing")).toBe("use one line");
+    expect(textRefusal("Desk", "North\nwing")).toBe("Desk: use one line");
   });
 
-  it("refuses characters that aren't plain text", () => {
-    expect(textProblem("North\twing")).toBe("use plain text");
-    expect(textProblem(`North${rightToLeftOverride}wing`)).toBe(
-      "use plain text",
+  it("refuses characters that aren't plain text, as every plain text field does", () => {
+    expect(textRefusal("Desk", "North\twing")).toBe(plainTextNeeded);
+    expect(textRefusal("Desk", `North${rightToLeftOverride}wing`)).toBe(
+      plainTextNeeded,
     );
   });
 
