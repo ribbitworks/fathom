@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// UI tests of a cell in the empty row passed through unchanged: a list opened and left puts nothing
-// in the row, though the column starts new rows on a value.
+// UI tests of a cell in the empty row passed through unchanged, in a column that starts new rows on a
+// value.
 
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";

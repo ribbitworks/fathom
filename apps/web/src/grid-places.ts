@@ -65,12 +65,16 @@ export interface Place {
 
 export const cellIdOf = (place: Place) => `cell-${place.row}-${place.column}`;
 
-// The cell at a row's end holding its ⋯.
-export const rowEndPlace = (row: string): Place => ({ row, column: "rowEnd" });
+// The cell at a row's end holding its ⋯, under a key no column's can be, since those are names.
+export const rowEndPlace = (row: string): Place => ({ row, column: "⋯" });
 
 // The cell an element is in, or is.
 export const cellAround = (element: Element) =>
   element.closest('td[id^="cell-"]');
+
+// Whether an element is in one of a row's cells.
+export const inRowCell = (element: Element, row: string) =>
+  cellAround(element)?.id.startsWith(cellIdOf({ row, column: "" })) === true;
 
 // The cell selected, kept apart from the table's state, so selecting another redraws only the cell
 // left and the cell reached, not every cell: each cell listens for whether it is the one.

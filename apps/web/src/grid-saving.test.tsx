@@ -6,7 +6,7 @@
 import { act, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { plainTextNeeded } from "@fathom/shared";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, type Mock, vi } from "vitest";
 import { newRecordProblems } from "./grid-saving.ts";
 import type { RecordActions } from "./record-table.ts";
 import { rowActions } from "./test-support.tsx";
@@ -23,11 +23,18 @@ import {
   renderGadgets,
 } from "./test-gadgets.tsx";
 
+type AddGadgets = RecordActions<Gadget, GadgetChange, GadgetChange>["add"];
+
+// Lets timers of no delay run, as leaving a new row waits for focus to land.
+const settled = () =>
+  act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  });
+
 describe("the empty row", () => {
   it("shows no starting value until something is typed in it, then shows and adds it", async () => {
     // Given a column that starts new rows on a value
-    const add =
-      vi.fn<RecordActions<Gadget, GadgetChange, GadgetChange>["add"]>();
+    const add = vi.fn<AddGadgets>();
     renderGadgets({
       gadgets: [],
       fields: [],
@@ -100,9 +107,7 @@ describe("the empty row", () => {
     await userEvent.keyboard("{Enter}");
     await screen.findByRole("listbox");
     await userEvent.keyboard("{Tab}");
-    await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 0));
-    });
+    await settled();
 
     // Then nothing is added and the row holds nothing
     expect(add).not.toHaveBeenCalled();
@@ -309,17 +314,10 @@ describe("clearing a new row", () => {
     expect(screen.getAllByRole("row", { name: "New gadget" })).toHaveLength(1);
     expect(document.activeElement?.id).toMatch(/^cell-new-\d+-name$/);
   });
-  const settled = () =>
-    act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 0));
-    });
-  const addedNames = (add: ReturnType<typeof vi.fn>) =>
-    add.mock.calls.map(([rows]) =>
-      (rows as { request: GadgetChange }[]).map(({ request }) => request.name),
-    );
+  const addedNames = (add: Mock<AddGadgets>) =>
+    add.mock.calls.map(([rows]) => rows.map(({ request }) => request.name));
   const filledWithoutDrafts = async () => {
-    const add =
-      vi.fn<RecordActions<Gadget, GadgetChange, GadgetChange>["add"]>();
+    const add = vi.fn<AddGadgets>();
     renderGadgets({
       gadgets: [gadget("g1")],
       given: actions({ add }),
@@ -524,22 +522,20 @@ describe("adding rows refused, by the page or the server", () => {
 
   it("names each row the server refuses under it, with focus in the first, and goes on to the next once one is put right", async () => {
     // Given a server refusing the first and third rows added
-    const add = vi.fn<RecordActions<Gadget, GadgetChange, GadgetChange>["add"]>(
-      (_added, _onAdded, onFailed, onRefused) => {
-        // As the server answers, once the rows are sent.
-        queueMicrotask(() => {
-          onFailed();
-          onRefused?.({
-            reason: "Widget is refused",
-            field: "code",
-            rows: [
-              { row: 0, reason: "Widget is refused", field: "code" },
-              { row: 2, reason: "Gear is refused" },
-            ],
-          });
+    const add = vi.fn<AddGadgets>((_added, _onAdded, onFailed, onRefused) => {
+      // As the server answers, once the rows are sent.
+      queueMicrotask(() => {
+        onFailed();
+        onRefused?.({
+          reason: "Widget is refused",
+          field: "code",
+          rows: [
+            { row: 0, reason: "Widget is refused", field: "code" },
+            { row: 2, reason: "Gear is refused" },
+          ],
         });
-      },
-    );
+      });
+    });
     renderGadgets({
       gadgets: [],
       fields: [],
@@ -578,14 +574,12 @@ describe("adding rows refused, by the page or the server", () => {
 
   it("names under the only row sent the server's refusal naming no row or field", async () => {
     // Given a server refusing the one row added, for a reason with no column
-    const add = vi.fn<RecordActions<Gadget, GadgetChange, GadgetChange>["add"]>(
-      (_added, _onAdded, onFailed, onRefused) => {
-        queueMicrotask(() => {
-          onFailed();
-          onRefused?.({ reason: "Widgets are closed" });
-        });
-      },
-    );
+    const add = vi.fn<AddGadgets>((_added, _onAdded, onFailed, onRefused) => {
+      queueMicrotask(() => {
+        onFailed();
+        onRefused?.({ reason: "Widgets are closed" });
+      });
+    });
     renderGadgets({ gadgets: [], fields: [], given: actions({ add }) });
 
     // When one row is pasted
@@ -601,14 +595,12 @@ describe("adding rows refused, by the page or the server", () => {
   it("leaves to a notification the server's refusal of several rows that names none", async () => {
     // Given a server refusing the rows added without naming any
     let shownInPlace: boolean | undefined;
-    const add = vi.fn<RecordActions<Gadget, GadgetChange, GadgetChange>["add"]>(
-      (_added, _onAdded, onFailed, onRefused) => {
-        queueMicrotask(() => {
-          onFailed();
-          shownInPlace = onRefused?.({ reason: "Gadgets are closed" });
-        });
-      },
-    );
+    const add = vi.fn<AddGadgets>((_added, _onAdded, onFailed, onRefused) => {
+      queueMicrotask(() => {
+        onFailed();
+        shownInPlace = onRefused?.({ reason: "Gadgets are closed" });
+      });
+    });
     renderGadgets({ gadgets: [], fields: [], given: actions({ add }) });
 
     // When two rows are pasted

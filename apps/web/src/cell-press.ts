@@ -108,8 +108,7 @@ export function followPresses(): () => void {
   };
 }
 
-// A press on a cell, as React gives it. What a cell draws elsewhere, such as its menu, is pressed
-// through it, and is not the cell's.
+// What a cell draws elsewhere, such as its menu, is pressed through it, and is not the cell's.
 export function cellPressedAt(event: ReactMouseEvent, place: Place): void {
   const { currentTarget, nativeEvent } = event;
   if (currentTarget.contains(event.target as Node)) {

@@ -23,8 +23,7 @@ import { pendingId } from "./grid-drafts.ts";
 import type { LayoutGrid } from "./grid-layout.ts";
 import {
   type Cell,
-  cellAround,
-  cellIdOf,
+  inRowCell,
   type NewRow,
   type Row,
   type UnreadValue,
@@ -648,16 +647,13 @@ export function gridSaving<Rec extends GridRecord, Change, Request>(
   };
   // Where records have no drafts, a new row filled in is added once focus leaves it, by Tab past its
   // end, another row or anything else on the page, as every value there saves at once. It waits for
-  // the cell being left to put its value in the row, and for focus to land: in the row's menu,
-  // drawn outside the row, the row is still in use.
+  // the cell being left to put its value in the row, and for focus to land: in a menu, such as the
+  // row's, drawn outside the row, the row is still in use.
   const leaveNewRow = (key: string) => {
     setTimeout(() => {
       const now = document.activeElement;
       if (now?.closest('[role="menu"]')) return;
-      const cell = now === null ? null : cellAround(now);
-      if (cell?.id.startsWith(cellIdOf({ row: key, column: "" })) === true) {
-        return;
-      }
+      if (now !== null && inRowCell(now, key)) return;
       submitNewRows(grid.latestNewRows.current);
     }, 0);
   };
