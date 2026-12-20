@@ -261,9 +261,11 @@ export function choicesAsShared(
   };
 }
 
-// A schedule as everyone else sees it, with its cycle patterns and releases.
+// A schedule as everyone else sees it, with its cycle patterns and releases, and the cycles those
+// patterns make.
 export const streamAsShared = (stream: ReleaseStream): ReleaseStream => ({
   ...asShared(stream),
+  cycles: stream.publishedCycles ?? stream.cycles,
   patterns: stream.patterns.map(asShared),
   releases: stream.releases.map(asShared),
 });

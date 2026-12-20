@@ -14,6 +14,7 @@ import {
 } from "@fathom/shared";
 import type { Recorded } from "./draft-records.ts";
 import {
+  asPublished,
   readsKind,
   type RecordsState,
   shownIds,
@@ -49,13 +50,29 @@ function inStream(
     );
 }
 
+// A schedule's cycles as its patterns and end make them in the records given, laid out until the
+// day given.
+const cyclesIn = (
+  state: RecordsState,
+  id: string,
+  until: string,
+  stream: Recorded,
+) =>
+  cyclesOf(
+    streamPatterns(state, id).map(({ pattern }) => pattern),
+    until,
+    endsOnIn(shownVersion(state, "release-stream", id) ?? stream),
+  );
+
 // A schedule as the viewer sees it, its cycles laid out until two years from today, or as far as
-// anything on them reaches.
+// anything on them reaches, with the cycles everyone else sees where the viewer's private changes
+// make others, read from the records as published.
 export function streamOut(
   state: RecordsState,
   makers: Makers,
   id: string,
   today: string,
+  published: RecordsState = asPublished(state),
 ): ReleaseStream {
   const stream = shownVersion(state, "release-stream", id) as Recorded;
   const patterns = inStream(state, "cycle-pattern", id, "startsOn").map(
@@ -83,11 +100,8 @@ export function streamOut(
   );
   const cyclesUntil = laidOutUntil(state, id, today);
   const endsOn = endsOnIn(stream);
-  const cycles = cyclesOf(
-    streamPatterns(state, id).map(({ pattern }) => pattern),
-    cyclesUntil,
-    endsOn,
-  );
+  const cycles = cyclesIn(state, id, cyclesUntil, stream);
+  const publishedCycles = cyclesIn(published, id, cyclesUntil, stream);
   const liveCycles = cyclesOf(
     livePatterns(state, id),
     cyclesUntil,
@@ -105,6 +119,9 @@ export function streamOut(
     ...(JSON.stringify(liveCycles) === JSON.stringify(cycles)
       ? {}
       : { liveCycles }),
+    ...(JSON.stringify(publishedCycles) === JSON.stringify(cycles)
+      ? {}
+      : { publishedCycles }),
     releases,
     ...valuedOut(state, makers, "release-stream", id),
   };
@@ -117,12 +134,13 @@ export function streamsOut(
   today: string,
 ): ReleaseStream[] {
   const { rows } = stateOf(state, "release-stream");
+  const published = asPublished(state);
   const placeOf = (id: string) =>
     Number(rows.get(id)?.position ?? Number.MAX_SAFE_INTEGER);
   return shownIds(state, "release-stream")
     .map((id, drafted) => ({ id, place: placeOf(id), drafted }))
     .sort((a, b) => a.place - b.place || a.drafted - b.drafted)
-    .map(({ id }) => streamOut(state, makers, id, today));
+    .map(({ id }) => streamOut(state, makers, id, today, published));
 }
 
 export const seesReleases = (access: ClassAccess): boolean =>

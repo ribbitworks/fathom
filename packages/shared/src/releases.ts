@@ -120,6 +120,8 @@ export const releaseStreamSchema = z.object({
   cycles: z.array(cycleSchema),
   // Its cycles as they are live, where drafts of its patterns or plan change them.
   liveCycles: z.array(cycleSchema).optional(),
+  // Its cycles as everyone else sees them, where the reader's private changes make others.
+  publishedCycles: z.array(cycleSchema).optional(),
   releases: z.array(releaseSchema),
 });
 
