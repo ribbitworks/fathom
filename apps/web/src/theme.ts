@@ -172,6 +172,10 @@ export const theme = createTheme({
     Input: Input.extend({
       classNames: { input: inputClasses.input },
     }),
+    // A field is needed unless its label says "(optional)", so no needed field is starred.
+    InputWrapper: Input.Wrapper.extend({
+      defaultProps: { withAsterisk: false },
+    }),
     Checkbox: Checkbox.extend({
       classNames: {
         root: checkboxClasses.root,

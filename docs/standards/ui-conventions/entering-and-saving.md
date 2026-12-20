@@ -17,6 +17,9 @@ Part of [UI Conventions](../ui-conventions.md): fields, choices, entering data f
   - **No ×:** A table's cells aren't fields and show no ×: Delete or Backspace empties one. Nor do a list panel's choices, where Delete removes a choice.
   - **Drawn by:** `ClearableInput` in `apps/web/src/clearable-input.tsx`.
   - **Example:** Name in Offline Sync's details, once its pencil opens it.
+- **Required fields:** Required fields carry no mark; leaving one empty shows its refusal, such as Name needed. An optional field says so in its label, as [No instructional text](../ui-conventions.md#principles) sets out, and a required one is still read aloud as required.
+  - **Drawn by:** The theme's `InputWrapper` default in `apps/web/src/theme.ts`.
+  - **Example:** As Product Manager, on Projects, open a project's details and choose Add milestone, then Add milestone with Name empty: Name needed shows under Name, which has no star.
 
 ## Choices
 
