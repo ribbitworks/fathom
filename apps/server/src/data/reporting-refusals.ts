@@ -13,7 +13,7 @@ import {
 import { inForceOrLater } from "@fathom/shared";
 import { and, inArray, notInArray, sql } from "drizzle-orm";
 import { ConflictError } from "../errors.ts";
-import { draftedPersonValues } from "./drafted-values.ts";
+import { draftedPersonValues, rowsTaken } from "./drafted-values.ts";
 import { seenByEither } from "./drafts.ts";
 import { readLines, reassignReports } from "./reporting.ts";
 
@@ -74,18 +74,21 @@ export async function refuseUnmarkingManagers(
   }
 }
 
-// Refuses team names that another manager's team has, ignoring letter case, live or in a published
-// draft, as Employee IDs are, or that two of the people given share.
-export async function refuseTakenTeamNames(
+export const teamNameTaken = "Another team has that name";
+
+// The rows given whose team name another manager's team has, ignoring letter case, live or in a
+// published draft, as Employee IDs are, or that two of them share.
+export async function takenTeamNameRows(
   reader: Reader,
   named: readonly { id: string; name: string }[],
   editor: string | undefined,
-): Promise<void> {
-  const lowered = named.map(({ name }) => name.toLowerCase());
+): Promise<number[]> {
+  const names = named.map(({ name }) => name);
   const ids = named.map(({ id }) => id);
-  let taken = new Set(lowered).size !== lowered.length;
-  for (const chunk of inChunks(lowered)) {
-    if (taken) break;
+  const taken: string[] = [];
+  for (const chunk of inChunks([
+    ...new Set(names.map((name) => name.toLowerCase())),
+  ])) {
     const live = await reader
       .select({ value: teams.name })
       .from(teams)
@@ -102,9 +105,19 @@ export async function refuseTakenTeamNames(
       ids,
       editor,
     );
-    taken = live.length > 0 || drafted.length > 0;
+    taken.push(...[...live, ...drafted].map(({ value }) => value));
   }
-  if (taken) throw new ConflictError("Another team has that name");
+  return rowsTaken(names, taken);
+}
+
+// Refuses team names that another manager's team has, or that two of the people given share.
+export async function refuseTakenTeamNames(
+  reader: Reader,
+  named: readonly { id: string; name: string }[],
+  editor: string | undefined,
+): Promise<void> {
+  if ((await takenTeamNameRows(reader, named, editor)).length > 0)
+    throw new ConflictError(teamNameTaken);
 }
 
 // Refuses removing people who are, or were, anyone's manager, live or in a published draft, since

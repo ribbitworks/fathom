@@ -12,6 +12,7 @@ import {
   NotFoundError,
   refuseRows,
   type RequestError,
+  type RowRefused,
 } from "../errors.ts";
 import {
   allGeneral,
@@ -180,6 +181,30 @@ export async function saveRecordDraft(
   ]);
 }
 
+// The records wanted that break a rule, each judged against the others as they will all be, by its
+// place among them.
+export function rowMisfits(
+  maker: Actor,
+  state: RecordsState,
+  wanted: readonly Wanted[],
+): RowRefused[] {
+  let after = state;
+  for (const { type, id, record } of wanted) {
+    after = withVersion(after, type, id, record);
+  }
+  return wanted.flatMap(({ type, id, record }, row) => {
+    const misfit = misfitOf(
+      kindOf(type),
+      after,
+      id,
+      record,
+      (versionOf(state, type, id) ?? record) as Recorded,
+      maker,
+    );
+    return misfit === undefined ? [] : [{ row, error: misfit }];
+  });
+}
+
 // Keeps the editor's drafts of several records as wanted, in one change set, judging each against
 // the others as they will all be, so a change that needs them all is not refused part way. Records
 // asked for as rows, as when adding several, are each named where refused.
@@ -190,24 +215,7 @@ export async function saveRecordDrafts(
   wanted: readonly Wanted[],
   { asRows = false }: { asRows?: boolean } = {},
 ): Promise<string | null> {
-  let after = state;
-  for (const { type, id, record } of wanted) {
-    after = withVersion(after, type, id, record);
-  }
-  refuseRows(
-    wanted.flatMap(({ type, id, record }, row) => {
-      const misfit = misfitOf(
-        kindOf(type),
-        after,
-        id,
-        record,
-        (versionOf(state, type, id) ?? record) as Recorded,
-        maker,
-      );
-      return misfit === undefined ? [] : [{ row, error: misfit }];
-    }),
-    asRows ? wanted.length : 1,
-  );
+  refuseRows(rowMisfits(maker, state, wanted), asRows ? wanted.length : 1);
   const made: Change[] = [];
   for (const { type, id, record } of wanted) {
     const kind = kindOf(type);

@@ -11,6 +11,7 @@ import {
   NotFoundError,
   RequestError,
   refuseRows,
+  rowsChecked,
   statusName,
   wordedRefusal,
 } from "./errors.ts";
@@ -132,6 +133,41 @@ describe("rows asked for together", () => {
       kept: ["a"],
       refusals: [
         { row: 1, error: "Taken", field: "name" },
+        { row: 2, error: "Also taken" },
+      ],
+    });
+  });
+
+  it("gives what each row passed makes beside the refusals, for checks that follow", async () => {
+    const { made, refused } = await rowsChecked(
+      ["a", "refused there", "b"],
+      check,
+    );
+    expect(made).toEqual(["A", undefined, "B"]);
+    expect(refused.map(({ row, error }) => [row, error.message])).toEqual([
+      [1, "refused there is refused"],
+    ]);
+  });
+
+  it("names rows refused by later checks in the order of the rows, the first row's leading", () => {
+    let refused: unknown;
+    try {
+      refuseRows(
+        [
+          { row: 2, error: new BadRequestError("Missing") },
+          { row: 0, error: new ConflictError("Taken", "employeeId") },
+          { row: 2, error: new ConflictError("Also taken") },
+        ],
+        3,
+      );
+    } catch (error) {
+      refused = error;
+    }
+    expect((refused as RequestError).message).toBe("Taken");
+    expect((refused as RequestError).details).toEqual({
+      refusals: [
+        { row: 0, error: "Taken", field: "employeeId" },
+        { row: 2, error: "Missing" },
         { row: 2, error: "Also taken" },
       ],
     });

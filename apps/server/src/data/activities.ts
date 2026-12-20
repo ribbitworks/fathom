@@ -35,17 +35,10 @@ async function activityRecord(
   };
 }
 
-// What activities are checked against, once each belongs to exactly one release or one project.
-async function activityReads(
-  transaction: Transaction,
-  maker: Actor,
-  requests: readonly ActivityRequest[],
-): Promise<ColumnReads> {
-  for (const request of requests) {
-    const problem = activityOwnerProblem(request);
-    if (problem !== undefined) throw new BadRequestError(problem);
-  }
-  return planningReads(transaction, maker, "activities", requests);
+// Refuses an activity that doesn't belong to exactly one release or one project.
+function refuseOwner(request: ActivityRequest): void {
+  const problem = activityOwnerProblem(request);
+  if (problem !== undefined) throw new BadRequestError(problem);
 }
 
 // Adds activities, all in one change set or none.
@@ -60,8 +53,14 @@ export const addActivities = (
     "activity",
     requests,
     async (transaction, adder, asked) => {
-      const reads = await activityReads(transaction, adder, asked);
+      const reads = await planningReads(
+        transaction,
+        adder,
+        "activities",
+        asked,
+      );
       return async (request) => {
+        refuseOwner(request);
         const record = await activityRecord(reads, request);
         refuseFeatureFieldChanges(adder, undefined, record, "activity");
         return record;
@@ -77,9 +76,10 @@ export async function changeActivity(
 ): Promise<Saved<PlanRecords>> {
   return changingPlan(database, maker, async (transaction, state) => {
     const activity = changeableRecord(state, "activity", id);
+    refuseOwner(request);
     const record = await activityRecord(
       readsChanging(
-        await activityReads(transaction, maker, [request]),
+        await planningReads(transaction, maker, "activities", [request]),
         state,
         "activity",
         id,

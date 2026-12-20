@@ -83,12 +83,37 @@ describe("adding people", () => {
       worded: true,
       error: "Someone already has that ID",
       field: "employeeId",
+      refusals: [
+        { row: 1, field: "employeeId", error: "Someone already has that ID" },
+      ],
     });
     expect(
       (await readPeople(cookie)).people.some(
         ({ preferredName }) => preferredName === name,
       ),
     ).toBe(false);
+  });
+
+  it("names every row refused at once: an Employee ID taken, and a team name two rows share", async () => {
+    const { cookie } = await editor();
+    const employeeId = unique("Taken");
+    await addPerson(cookie, { employeeId });
+    const teamName = unique("Fictional Team");
+    const response = await send(cookie, "POST", "/api/people", {
+      people: [
+        personRequest({ employeeId: employeeId.toUpperCase() }),
+        personRequest({ isManager: true, teamName }),
+        personRequest({ isManager: true, teamName: teamName.toLowerCase() }),
+      ],
+    });
+    expect(response.statusCode).toBe(409);
+    expect(response.json()).toMatchObject({
+      refusals: [
+        { row: 0, field: "employeeId", error: "Someone already has that ID" },
+        { row: 1, error: "Another team has that name" },
+        { row: 2, error: "Another team has that name" },
+      ],
+    });
   });
 
   it.each([
