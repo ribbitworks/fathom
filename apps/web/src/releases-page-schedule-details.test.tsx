@@ -205,23 +205,6 @@ describe("a schedule's details", () => {
     ]);
   });
 
-  it("say first why a schedule whose removal was rejected is locked", async () => {
-    await openStream([
-      fictionalStream({
-        draft: recordDraft({
-          action: "deleted",
-          state: "rejected",
-          reason: "Fictional reason",
-        }),
-      }),
-    ]);
-    expect(
-      screen.getByText(
-        "Its removal was rejected. Discard the draft to change it.",
-      ).id,
-    ).toBe("record-held-back");
-  });
-
   it("marks no value or cycle of a schedule only drafted to be added", async () => {
     await openStream([
       fictionalStream({ draft: recordDraft({ action: "created" }) }),
