@@ -47,7 +47,7 @@ The Org chart draws the organization as cards, by reporting teams or by feature 
 
 ## Teams
 
-- **Colour and name:** For those who change people, a team's dot opens its colours and its name opens a field. A name is a draft.
+- **Colour and name:** For those who change people, a team's dot opens its colours and its name opens a field. A name is a draft. One holding a hidden character is refused under the field as Plain text needed, without hidden characters, before anything is sent.
 - **Colour:** From the palette releases use, once the team's name is approved. It is how the chart is drawn, not a detail of anyone, so it is no draft: it saves at once for everyone, is undone from its notification, and isn't in the change history.
   - A renamed team keeps its colour; one whose name is removed loses it.
 - **Teams panel:** Lists every manager's team, named ones first.

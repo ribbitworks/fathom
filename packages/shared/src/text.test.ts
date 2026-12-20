@@ -5,7 +5,13 @@
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
 import { choiceRequestSchema, listRequestSchema } from "./lists.ts";
-import { fieldRequestSchema, newListSchema } from "./people.ts";
+import { featureTeamRequestSchema } from "./feature-teams.ts";
+import {
+  fieldRequestSchema,
+  newListSchema,
+  personChangeSchema,
+  personRequestSchema,
+} from "./people.ts";
 import {
   privatePageRenameSchema,
   privatePageRequestSchema,
@@ -86,6 +92,10 @@ describe("a name", () => {
     ["a new page's name", privatePageRequestSchema, "name"],
     ["a renamed page's name", privatePageRenameSchema, "name"],
     ["a view's name", savedViewRequestSchema, "name"],
+    ["a feature team's name", featureTeamRequestSchema, "name"],
+    ["a person's name", personRequestSchema, "preferredName"],
+    ["a renamed person's name", personChangeSchema, "preferredName"],
+    ["a team's name", personChangeSchema, "teamName"],
   ])("refuses %s when it is not plain text", (_case, schema, field) => {
     const result = schema.safeParse({ [field]: `Due${mark(0x202e)}etad` });
     expect(
