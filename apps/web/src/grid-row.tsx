@@ -719,7 +719,13 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
         draft?.action === "changed" &&
         liveRecord !== undefined &&
         besideLive(view.show) &&
-        liveRow(key, record, liveRowDraft(draft), liveRecord, renamedIn),
+        liveRow(
+          key,
+          record,
+          liveRowDraft(draft, record),
+          liveRecord,
+          renamedIn,
+        ),
       table.totals !== undefined &&
         runEnded !== undefined &&
         totalRow(
