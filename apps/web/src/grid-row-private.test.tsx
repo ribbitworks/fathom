@@ -98,6 +98,44 @@ describe("a read-only table's rows under a private change over a published draft
     };
   };
 
+  it("shades the published draft's row as that draft has the record, not as the private change has it", () => {
+    const shown = gadgetTable();
+    renderReadOnly({
+      gadgets: [
+        gadget("g1", {
+          code: "MINE",
+          draft: {
+            ...waiting,
+            action: "changed",
+            changed: ["code"],
+            live: { code: "LIVE", values: {}, links: {} },
+            unpublished: true,
+            shared: {
+              action: "changed",
+              state: "waiting",
+              fields: { code: "SHARED", values: {}, links: {} },
+              changed: ["code"],
+            },
+          },
+        }),
+      ],
+      table: {
+        ...shown,
+        columnsFor: (...given) =>
+          shown
+            .columnsFor(...given)
+            .map((column) =>
+              column.key === "code"
+                ? { ...column, shaded: (one: Gadget) => one.code === "SHARED" }
+                : column,
+            ),
+      },
+    });
+
+    expect(cellOf("g1", "code").hasAttribute("data-shaded")).toBe(false);
+    expect(sharedCellOf("g1", "code").hasAttribute("data-shaded")).toBe(true);
+  });
+
   it("leaves a value a private change makes untinted, only semibold", () => {
     const changed = (id: string, unpublished: boolean) =>
       gadget(id, {
