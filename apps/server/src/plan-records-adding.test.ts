@@ -312,7 +312,7 @@ describe("adding several at once with refusals at more than one stage", () => {
 
     expect(response.statusCode).toBe(400);
     expect(response.json()).toMatchObject({
-      refusals: [{ row: 1, error: expect.any(String) as string }],
+      refusals: [{ row: 1, error: "Choose a release or a project" }],
     });
   });
 });

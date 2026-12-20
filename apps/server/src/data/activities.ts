@@ -27,6 +27,7 @@ async function activityRecord(
   request: ActivityRequest,
   current?: Recorded,
 ): Promise<Recorded> {
+  await reads.team(request.featureTeamId);
   return {
     ...(await planningRecord(reads, request, current)),
     startMonth: request.startMonth,

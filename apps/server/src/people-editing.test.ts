@@ -116,6 +116,27 @@ describe("adding people", () => {
     });
   });
 
+  it("names a row refused for its values beside one refused for its ID and one for its position", async () => {
+    const { cookie } = await editor();
+    const { field } = await columnWith(cookie, ["Only"]);
+    const employeeId = unique("Taken");
+    await addPerson(cookie, { employeeId });
+    const response = await send(cookie, "POST", "/api/people", {
+      people: [
+        personRequest({ values: { [field.id]: [randomUUID()] } }),
+        personRequest({ employeeId }),
+        personRequest({ positionId: randomUUID() }),
+      ],
+    });
+    const { refusals } = response.json<{ refusals: { row: number }[] }>();
+    expect(refusals.map(({ row }) => row)).toEqual([0, 1, 2]);
+    expect(refusals[1]).toEqual({
+      row: 1,
+      field: "employeeId",
+      error: "Someone already has that ID",
+    });
+  });
+
   it.each([
     [{ preferredName: " " }],
     [{ employeeId: "" }],
