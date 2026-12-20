@@ -607,6 +607,29 @@ describe("the release layer's forms", () => {
     expect(end?.className).not.toMatch(/timelineStreamEndBefore/);
   });
 
+  it.each(["releases", "schedules", "cycles"] as const)(
+    "draws no end line past the timeline's last day, so the view scrolls no further than its days, for %s",
+    (layerForm) => {
+      // Given a schedule ending two years after its last cycle
+      const timeline = showTimeline({
+        streams: [
+          fictionalStream({
+            endsOn: "2029-09-30",
+            releases: [fictionalRelease({ lastCycle: "2027-04-01" })],
+          }),
+        ],
+        layerForm,
+      });
+
+      // Then its row draws no end line
+      expect(
+        within(timeline)
+          .getByRole("list", { name: "Schedules" })
+          .querySelector("[class*='timelineStreamEnd']"),
+      ).toBeNull();
+    },
+  );
+
   it("names each cycle where its name fits, marks the one holding today, and draws each release's diamond alone, for cycles", () => {
     // Given weeks too short for their names, beside quarters, today in the second quarter
     const weekly = fictionalStream({
