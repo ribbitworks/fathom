@@ -111,10 +111,9 @@ test.describe("as the Engineering Operations Manager", () => {
     await page.mouse.wheel(0, 100_000);
 
     // When both are pasted into the empty row, with the Grade the seed's draft requires
+    const hasReportsToSite = Array<string>(10).fill("");
     const across = (name: string, id: string) =>
-      [name, id, "Software Engineer", ...Array<string>(10).fill(""), "M2"].join(
-        "\t",
-      );
+      [name, id, "Software Engineer", ...hasReportsToSite, "M2"].join("\t");
     const answered = answeredAt(page, "/api/people");
     await pasteInto(page.locator("#cell-new-0-preferredName"), [
       across("Fictional Alder", first),
