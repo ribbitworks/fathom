@@ -338,9 +338,10 @@ describe("the change history", () => {
     expect(
       records.find(({ action }) => action === "changed")?.fields,
     ).toContainEqual({
-      field: "months",
-      oldValue: [`0% from ${monthInWords(month(2))}`],
-      newValue: [`25% from ${monthInWords(month(2))}`],
+      field: "month",
+      column: monthInWords(month(2)),
+      oldValue: "0%",
+      newValue: "25%",
     });
   });
 

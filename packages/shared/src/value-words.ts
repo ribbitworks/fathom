@@ -32,22 +32,33 @@ export function valueInWords(
   return named ?? (isDay(value) ? wording.day(value) : undefined);
 }
 
-// The months an allocation's change gives another percentage, each as the percentage in force from
-// it on one side, such as "75% from Dec 2026", or "0%" where it stops; every month it names where
-// none changes what is in force, or no other side is given.
+// A month an allocation's change gives another percentage: the month in words, and the percentage
+// in force from it before and after, such as Jan 2027 from 100% to 75%.
+export interface MonthChange {
+  month: string;
+  before: string;
+  after: string;
+}
+
+// The months an allocation's change gives another percentage, each with the percentage in force
+// from it on either side, "0%" where it stops; every month after it names where none changes what
+// is in force.
 export function changedMonthsInWords(
-  months: AllocationMonths,
-  other: AllocationMonths | undefined,
+  before: AllocationMonths | undefined,
+  after: AllocationMonths,
   wording: Pick<ValueWording, "month">,
-): string[] {
-  const theirs = { ...other };
-  const named = [...new Set([...Object.keys(months), ...Object.keys(theirs)])]
+): MonthChange[] {
+  const was = { ...before };
+  const named = [...new Set([...Object.keys(after), ...Object.keys(was)])]
     .sort()
-    .filter(
-      (month) => percentageIn(months, month) !== percentageIn(theirs, month),
-    );
-  return (named.length === 0 ? Object.keys(months).sort() : named).map(
-    (month) =>
-      `${String(percentageIn(months, month) ?? 0)}% from ${wording.month(month)}`,
+    .filter((month) => percentageIn(after, month) !== percentageIn(was, month));
+  const inForce = (months: AllocationMonths, month: string) =>
+    `${String(percentageIn(months, month) ?? 0)}%`;
+  return (named.length === 0 ? Object.keys(after).sort() : named).map(
+    (month) => ({
+      month: wording.month(month),
+      before: inForce(was, month),
+      after: inForce(after, month),
+    }),
   );
 }

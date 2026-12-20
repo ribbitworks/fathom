@@ -41,15 +41,12 @@ describe("a value in words", () => {
 });
 
 describe("an allocation's months in words", () => {
-  it("names only the months whose percentage in force changes, each side's own", () => {
+  it("names each month whose percentage in force changes, once, with both sides", () => {
     const was = { "2026-03": 100, "2026-12": 75 };
     const now = { "2026-03": 100, "2026-12": 50, "2027-06": null };
-    expect([
-      changedMonthsInWords(was, now, wording),
-      changedMonthsInWords(now, was, wording),
-    ]).toEqual([
-      ["75% from month 2026-12", "75% from month 2027-06"],
-      ["50% from month 2026-12", "0% from month 2027-06"],
+    expect(changedMonthsInWords(was, now, wording)).toEqual([
+      { month: "month 2026-12", before: "75%", after: "50%" },
+      { month: "month 2027-06", before: "75%", after: "0%" },
     ]);
   });
 
@@ -60,22 +57,25 @@ describe("an allocation's months in words", () => {
         { "2026-03": 100, "2026-12": 75 },
         wording,
       ),
-    ).toEqual(["100% from month 2026-12"]);
+    ).toEqual([{ month: "month 2026-12", before: "100%", after: "75%" }]);
   });
 
-  it("names every month of a side where none changes what is in force", () => {
+  it("names every month after where none changes what is in force", () => {
     expect(
       changedMonthsInWords(
-        { "2026-03": 100, "2026-06": 100 },
         { "2026-03": 100 },
+        { "2026-03": 100, "2026-06": 100 },
         wording,
       ),
-    ).toEqual(["100% from month 2026-03", "100% from month 2026-06"]);
+    ).toEqual([
+      { month: "month 2026-03", before: "100%", after: "100%" },
+      { month: "month 2026-06", before: "100%", after: "100%" },
+    ]);
   });
 
-  it("names every month of a side where no other side is given", () => {
-    expect(changedMonthsInWords({ "2026-03": 50 }, undefined, wording)).toEqual(
-      ["50% from month 2026-03"],
+  it("names every month as new where there is no side before", () => {
+    expect(changedMonthsInWords(undefined, { "2026-03": 50 }, wording)).toEqual(
+      [{ month: "month 2026-03", before: "0%", after: "50%" }],
     );
   });
 });
