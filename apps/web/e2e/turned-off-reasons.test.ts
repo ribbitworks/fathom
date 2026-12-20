@@ -4,14 +4,16 @@
 // control.
 
 import type { Page } from "@playwright/test";
-import { expect, test } from "./test-fixtures.ts";
+import { expect, sentAfterEach, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
 import { openDetailsOf } from "./test-details.ts";
-import { changesSent } from "./test-requests.ts";
+import { changesSent, send } from "./test-requests.ts";
 
 test.use({ storageState: signedInAs("fathomAdministrator") });
 
 const why = "No other account can manage accounts.";
+
+const sendAfter = sentAfterEach();
 
 async function openAccount(page: Page, name: string) {
   await openDetailsOf(page, name);
@@ -32,42 +34,41 @@ test("says why the last account that manages accounts can't give up its role or 
   // Given the Fathom Administrator on Accounts, with Superuser, the other account that manages
   // accounts, deactivated
   await page.goto("/accounts");
+  const { accounts } = (await send(page, "GET", "/api/accounts")).body as {
+    accounts: { id: string; name: string }[];
+  };
+  const superuser = accounts.find(({ name }) => name === "Superuser");
+  if (superuser === undefined) throw new Error("No account is Superuser");
+  sendAfter("PUT", `/api/accounts/${superuser.id}/active`, { active: true });
   await changeActive(page, "Superuser", "Deactivate");
-  try {
-    const changes = changesSent(page);
+  const changes = changesSent(page);
 
-    // When they open their own account
-    const panel = await openAccount(page, "Fathom Administrator");
+  // When they open their own account
+  const panel = await openAccount(page, "Fathom Administrator");
 
-    // Then Deactivate… is turned off, with the reason under it, read with it
-    const deactivate = panel.getByRole("button", { name: "Deactivate…" });
-    await expect(deactivate).toBeDisabled();
-    await expect(deactivate).toHaveAccessibleDescription(why);
-    await expect(panel.getByText(why)).toBeVisible();
+  // Then Deactivate… is turned off, with the reason under it, read with it
+  const deactivate = panel.getByRole("button", { name: "Deactivate…" });
+  await expect(deactivate).toBeDisabled();
+  await expect(deactivate).toHaveAccessibleDescription(why);
+  await expect(panel.getByText(why)).toBeVisible();
 
-    // And in Edit, the Administrator role is ticked and turned off, with the reason in place of its
-    // description
-    await panel.getByRole("button", { name: "Edit…" }).click();
-    const dialog = page.getByRole("dialog", {
-      name: "Edit Fathom Administrator",
-    });
-    const administrator = dialog.getByRole("checkbox", {
-      name: "Administrator",
-      exact: true,
-    });
-    await expect(administrator).toBeChecked();
-    await expect(administrator).toBeDisabled();
-    await expect(administrator).toHaveAccessibleDescription(why);
-    await expect(dialog.getByText(why)).toBeVisible();
+  // And in Edit, the Administrator role is ticked and turned off, with the reason in place of its
+  // description
+  await panel.getByRole("button", { name: "Edit…" }).click();
+  const dialog = page.getByRole("dialog", {
+    name: "Edit Fathom Administrator",
+  });
+  const administrator = dialog.getByRole("checkbox", {
+    name: "Administrator",
+    exact: true,
+  });
+  await expect(administrator).toBeChecked();
+  await expect(administrator).toBeDisabled();
+  await expect(administrator).toHaveAccessibleDescription(why);
+  await expect(dialog.getByText(why)).toBeVisible();
 
-    // And nothing was sent to be saved
-    await dialog.getByRole("button", { name: "Cancel" }).click();
-    await expect(dialog).toBeHidden();
-    expect(changes).toEqual([]);
-  } finally {
-    // Superuser is reactivated even after a failure, with any dialog left open closed first.
-    await page.keyboard.press("Escape");
-    await expect(page.getByRole("dialog")).toHaveCount(0);
-    await changeActive(page, "Superuser", "Reactivate");
-  }
+  // And nothing was sent to be saved
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(dialog).toBeHidden();
+  expect(changes).toEqual([]);
 });
