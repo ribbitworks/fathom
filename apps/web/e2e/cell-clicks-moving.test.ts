@@ -85,6 +85,28 @@ for (const [when, wait] of [
   });
 }
 
+test("opens the menu of the row whose ⋯ is pressed, though the press saves an edit that moves its row", async ({
+  page,
+}) => {
+  await typeAbove(page);
+  const more = page.getByRole("button", { name: `Actions for ${lower}` });
+  // The ⋯ is past the window's edge on a table this wide.
+  await more.scrollIntoViewIfNeeded();
+  const box = await more.boundingBox();
+  if (box === null) throw new Error("The ⋯ isn't drawn");
+
+  // A press held long enough for the saved edit's Live row to come in before the release.
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(100);
+  await page.mouse.up();
+
+  await expect(page.getByRole("menu")).toBeVisible();
+  await expect(page.getByRole("menu")).toContainText("Show details");
+  await page.getByRole("menuitem", { name: "Show details" }).click();
+  await expect(details(page, lower)).toBeVisible();
+});
+
 test("edits the cell first clicked, in a column one click opens nothing from", async ({
   page,
 }) => {
