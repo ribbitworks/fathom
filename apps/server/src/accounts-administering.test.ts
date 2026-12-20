@@ -164,6 +164,7 @@ describe("administering accounts", () => {
     expect(response.json()).toEqual({
       worded: true,
       error: "An account with this email address already exists.",
+      field: "email",
     });
   });
 
@@ -363,6 +364,7 @@ describe("administering accounts", () => {
     expect(taken.json()).toEqual({
       worded: true,
       error: "An account with this email address already exists.",
+      field: "email",
     });
     const kept = await request(cookie, "PATCH", `/api/accounts/${other.id}`, {
       name: "Fictional Kept",

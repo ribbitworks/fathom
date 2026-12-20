@@ -16,7 +16,7 @@ import {
   changeOwnName,
   footFailure,
   nameProblem,
-  refuseNameIn,
+  refuseFieldsIn,
 } from "./accounts.ts";
 import { DialogActions, AppDialog } from "./dialog-actions.tsx";
 import { notifySuccess } from "./notices.tsx";
@@ -43,7 +43,7 @@ function NameForm({
   // The rest of Fathom, such as the top bar, then shows the new name.
   const changing = useMutation({
     mutationFn: changeOwnName,
-    onError: refuseNameIn(form.setError),
+    onError: refuseFieldsIn(["name"], form.setError),
     onMutate: () => {
       onBusy(true);
     },
@@ -78,7 +78,7 @@ function NameForm({
           error={nameProblem(errors.name, "Name needed")}
         />
         <DialogActions
-          error={footFailure(changing.error)}
+          error={footFailure(changing.error, ["name"])}
           pending={changing.isPending}
           label="Save"
           onCancel={onDone}
