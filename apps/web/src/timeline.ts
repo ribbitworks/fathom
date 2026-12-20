@@ -330,10 +330,12 @@ export const timelineQuarters = (
 
 // The timeline's axis at a scale: the periods the view is cut into, under the larger periods they
 // fall in, such as the quarters Q1 27 and Q2 27 under "Jan to Jun 2027". A period cut short by
-// the timeline's start is still named, except a week, named by the day it starts on.
+// the timeline's start is still named, except a week, named by the day it starts on. A month's
+// first week names its month too, when every first week's name fits the pixels a day takes.
 export function timelineAxis(
   frame: TimelineFrame,
   scale: AxisScale,
+  dayWidth: number,
 ): { above: Tick[]; ticks: Tick[] } {
   const cut = (next: (day: string) => string, label: (day: string) => string) =>
     ticks(frame, next, label);
@@ -373,15 +375,29 @@ export function timelineAxis(
   if (scale === "months")
     return { above: quarters(false), ticks: months(false) };
   if (scale === "weeks") {
+    const weeks = weeksWithin(
+      frame.from,
+      addDays(frame.from, frame.days),
+      weekdays.monday,
+    );
+    const monthWeek = (day: string) => `${monthWords(day)} ${dayNumber(day)}`;
+    const firsts = weeks
+      .filter(({ from, weekStart }) => from === weekStart)
+      .map(({ from }) => from)
+      .filter((day) => Number(day.slice(8)) <= 7);
+    const monthsNamed = firsts.every((day) =>
+      fits(monthWeek(day), 7 * dayWidth, labelPadding.axis),
+    );
     return {
       above: months(true),
-      ticks: weeksWithin(
-        frame.from,
-        addDays(frame.from, frame.days),
-        weekdays.monday,
-      ).map(({ from: day, weekStart, days }) => ({
+      ticks: weeks.map(({ from: day, weekStart, days }) => ({
         day,
-        label: day === weekStart ? `${monthWords(day)} ${dayNumber(day)}` : "",
+        label:
+          day !== weekStart
+            ? ""
+            : monthsNamed && firsts.includes(day)
+              ? monthWeek(day)
+              : dayNumber(day),
         short: dayNumber(day),
         at: daysBetween(frame.from, day),
         days,
