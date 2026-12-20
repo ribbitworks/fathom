@@ -25,6 +25,7 @@ import {
   waitingDrafts,
   waitingName,
   heldBack,
+  heldBackWhy,
 } from "./grid-drafts.ts";
 import type { AnyColumn, GridDraft, GridRecord } from "./record-table.ts";
 import type { CellValue } from "./table-view.ts";
@@ -657,5 +658,23 @@ describe("a column as it marks a record's cell", () => {
     const draft = { changed: ["f1", "start"] } as unknown as GridDraft;
     expect(changedIn(draft, first)).toBe(false);
     expect(again).toBe(first);
+  });
+});
+
+describe("why a record held back can't be changed", () => {
+  const removal = (state: string): GridRecord => ({
+    id: "g3",
+    draft: { action: "deleted", changed: [], state, madeBy: null },
+  });
+
+  it("says its removal was rejected, while the draft stays", () => {
+    expect(heldBackWhy(removal("rejected"))).toBe(
+      "Its removal was rejected. Discard the draft to change it.",
+    );
+  });
+
+  it("says nothing of a removal still waiting, or a record with no draft", () => {
+    expect(heldBackWhy(removal("waiting"))).toBeUndefined();
+    expect(heldBackWhy({ id: "g4" })).toBeUndefined();
   });
 });

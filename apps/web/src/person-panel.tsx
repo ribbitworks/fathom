@@ -74,9 +74,11 @@ import {
   choiceRenamings,
   teamRenamings,
   heldBack,
+  heldBackWhy,
   isPendingId,
   markingDraft,
 } from "./grid-drafts.ts";
+import { ReasonLine } from "./turned-off.tsx";
 import { shownSchema } from "./live-records.ts";
 import { colourOf } from "./record-table.ts";
 import {
@@ -586,6 +588,7 @@ export function PersonPanel({
   const fill = isHire(person)
     ? hireFill?.(person, asShown, allColumns)
     : undefined;
+  const heldWhy = heldBackWhy(drafted as Person);
   return frame(
     nameOf(person),
     // Read here too, since the Org chart shows these details beside no table.
@@ -621,6 +624,9 @@ export function PersonPanel({
         </Group>
         {elsewhere(person)}
         {fill?.action}
+        {heldWhy !== undefined && (
+          <ReasonLine id="record-held-back">{heldWhy}</ReasonLine>
+        )}
       </div>
       {fill?.form ?? (
         <>

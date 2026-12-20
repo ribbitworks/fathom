@@ -9,7 +9,12 @@ import { addedColumnsTitle } from "./added-columns.ts";
 import { DiscussionRow } from "./discussion-row.tsx";
 import type { FilesPlace } from "./files-field.tsx";
 import { focusSoon } from "./focus.ts";
-import { heldBack, markedFor, marksColumn } from "./grid-drafts.ts";
+import {
+  heldBack,
+  heldBackWhy,
+  markedFor,
+  marksColumn,
+} from "./grid-drafts.ts";
 import type { NoteContext, NoteOpening } from "./note-editing.tsx";
 import { NamerName, partsShown } from "./plan-table.tsx";
 import {
@@ -21,6 +26,7 @@ import {
 } from "./record-details.tsx";
 import { inUnitsWords, Row, standInRead } from "./record-detail-row.tsx";
 import { standInInView, StandInWords } from "./stand-in-source.tsx";
+import { ReasonLine } from "./turned-off.tsx";
 import {
   changeId,
   type Editing,
@@ -180,8 +186,12 @@ export function ColumnDetails<Change>({
     title: addedColumnsTitle,
     keys: rows.map(({ column }) => column.key).filter((key) => !named.has(key)),
   };
+  const heldWhy = heldBackWhy(record);
   return (
     <DetailSections>
+      {heldWhy !== undefined && (
+        <ReasonLine id="record-held-back">{heldWhy}</ReasonLine>
+      )}
       {[...sections, others].map((section, index) => {
         const shown = section.keys.flatMap((key) =>
           rows.filter(({ column }) => column.key === key),
