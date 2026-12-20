@@ -21,7 +21,7 @@ import {
   createAccount,
   footFailure,
   inListedOrder,
-  refuseNameIn,
+  refuseFieldsIn,
   resetPassword,
   setActive,
   updateAccount,
@@ -90,6 +90,9 @@ type Dialog =
       copied: boolean;
     }
   | { kind: "active"; account: Account; own: boolean };
+
+// The fields of an account's dialog the server may refuse, each refusal shown under its own.
+const accountFields = ["name", "email"] as const;
 
 // What a dialog reports: when it is done, with a notice for the page, when it is busy saving, and
 // when it opens another dialog in its place.
@@ -170,7 +173,7 @@ function CreateAccount({
       onSubmit={(event) =>
         void form.handleSubmit((values) => {
           creating.mutate(values, {
-            onError: refuseNameIn(form.setError),
+            onError: refuseFieldsIn(accountFields, form.setError),
             onSuccess: ({ account, password }) => {
               onOpen({
                 kind: "generated",
@@ -188,7 +191,7 @@ function CreateAccount({
         <NameAndEmail form={form} />
         <RolesChoice form={form} roles={roles} />
         <DialogActions
-          error={footFailure(creating.error)}
+          error={footFailure(creating.error, accountFields)}
           pending={creating.isPending}
           label="Create account"
           onCancel={onCancel}
@@ -258,7 +261,7 @@ function EditAccount({
       onSubmit={(event) =>
         void form.handleSubmit((values) => {
           saving.mutate(values, {
-            onError: refuseNameIn(form.setError),
+            onError: refuseFieldsIn(accountFields, form.setError),
             onSuccess: (saved) => {
               onDone(`Saved the account for ${saved.name}.`);
             },
@@ -270,7 +273,7 @@ function EditAccount({
         <NameAndEmail form={form} />
         <RolesChoice form={form} roles={roles} refused={refused.roleIds} />
         <DialogActions
-          error={footFailure(saving.error)}
+          error={footFailure(saving.error, accountFields)}
           pending={saving.isPending}
           label="Save"
           onCancel={onCancel}

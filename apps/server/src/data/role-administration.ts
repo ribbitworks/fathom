@@ -130,7 +130,7 @@ export function createRoleAdministration(
         ),
       )
       .limit(1);
-    if (taken !== undefined) throw new ConflictError(roleNameTaken);
+    if (taken !== undefined) throw new ConflictError(roleNameTaken, "name");
   }
 
   async function grant(
@@ -150,7 +150,7 @@ export function createRoleAdministration(
       return await change();
     } catch (error) {
       if (hasDatabaseCode(error, databaseCodes.uniqueViolation)) {
-        throw new ConflictError(roleNameTaken);
+        throw new ConflictError(roleNameTaken, "name");
       }
       throw error;
     }

@@ -160,7 +160,8 @@ describe("creating a role", () => {
     serverAnswers({
       "GET /api/session": roleEditor,
       "GET /api/roles": roleList,
-      "POST /api/roles": () => refusal(409, "Another role has that name."),
+      "POST /api/roles": () =>
+        refusal(409, "Another role has that name.", { field: "name" }),
     });
     renderApp("/roles");
     const dialog = await openDialog("New role", "New role");
@@ -168,9 +169,13 @@ describe("creating a role", () => {
     await userEvent.click(
       within(dialog).getByRole("button", { name: "Create role" }),
     );
-    expect((await within(dialog).findByRole("alert")).textContent).toBe(
-      "Another role has that name.",
-    );
+    expect(
+      await within(dialog).findByText("Another role has that name."),
+    ).toBeDefined();
+    expect(
+      within(dialog).getByLabelText("Name").getAttribute("aria-invalid"),
+    ).toBe("true");
+    expect(document.activeElement).toBe(within(dialog).getByLabelText("Name"));
     await userEvent.click(
       within(dialog).getByRole("button", { name: "Cancel" }),
     );

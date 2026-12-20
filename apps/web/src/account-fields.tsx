@@ -67,6 +67,9 @@ export function NameAndEmail({
       />
       <EmailField
         refused={errors.email !== undefined}
+        reason={
+          errors.email?.type === "server" ? errors.email.message : undefined
+        }
         {...form.register("email")}
       />
     </>

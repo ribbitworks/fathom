@@ -137,26 +137,34 @@ export function refusedChanges(
   };
 }
 
-// Puts the server's refusal of a name under a dialog's Name field, with focus in it, rather than at
-// the dialog's foot, where it would read as about the whole account.
-export const refuseNameIn =
-  (
+// Puts the server's refusal of one of a dialog's fields, such as a name or an email address another
+// account has, under that field, with focus in it, rather than at the dialog's foot, where it would
+// read as about the whole record.
+export const refuseFieldsIn =
+  <Field extends string>(
+    fields: readonly Field[],
     setError: (
-      name: "name",
+      name: Field,
       error: ErrorOption,
       options: { shouldFocus: boolean },
     ) => void,
   ) =>
   (error: Error) => {
     const refusal = refusalOf(error);
-    if (refusal?.field !== "name") return;
+    const field = fields.find((one) => one === refusal?.field);
+    if (refusal === undefined || field === undefined) return;
     setError(
-      "name",
+      field,
       { type: "server", message: refusal.reason },
       { shouldFocus: true },
     );
   };
 
-// A failure for a dialog's foot: any but a name's refusal, which shows under the field.
-export const footFailure = (error: Error | null): Error | null =>
-  error !== null && refusalOf(error)?.field === "name" ? null : error;
+// A failure for a dialog's foot: any but a refusal of one of its fields, which shows under it.
+export const footFailure = (
+  error: Error | null,
+  fields: readonly string[],
+): Error | null =>
+  error !== null && fields.includes(refusalOf(error)?.field ?? "")
+    ? null
+    : error;
