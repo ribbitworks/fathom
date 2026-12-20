@@ -141,21 +141,21 @@ export function liveUnderShared(
   record: object,
 ): Valued {
   const live = (draft.live ?? {}) as Valued;
-  const values = record as Valued;
+  const fields = record as Valued;
   const kept = (draft.shared?.changed ?? []).filter(
     (key) => !draft.changed.includes(key),
   );
   if (kept.length === 0) return live;
   const own = kept.flatMap((key) =>
-    Object.hasOwn(values, key) && !valueMaps.some((map) => map === key)
+    Object.hasOwn(fields, key) && !valueMaps.some((map) => map === key)
       ? // The key is checked to be the record's own.
         // eslint-disable-next-line security/detect-object-injection
-        [[key, values[key]] as const]
+        [[key, fields[key]] as const]
       : [],
   );
   const maps = valueMaps.flatMap((map) => {
     /* eslint-disable security/detect-object-injection -- the map is one of a record's own */
-    const held = values[map];
+    const held = fields[map];
     const given = live[map];
     /* eslint-enable security/detect-object-injection */
     if (!isValued(held)) return [];
@@ -269,3 +269,10 @@ export const streamAsShared = (stream: ReleaseStream): ReleaseStream => ({
   patterns: stream.patterns.map(asShared),
   releases: stream.releases.map(asShared),
 });
+
+// The schedules of the IDs given, as everyone else sees them.
+export const streamsAsShared = (
+  streams: readonly ReleaseStream[],
+  ids: readonly string[],
+): ReleaseStream[] =>
+  streams.filter(({ id }) => ids.includes(id)).map(streamAsShared);

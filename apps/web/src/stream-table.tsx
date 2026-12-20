@@ -50,7 +50,7 @@ import {
 import { endedFacts, factBoxes } from "./status-mark.tsx";
 import { type DraftLike, keptIn, takenBackIn } from "./draft-marks.ts";
 import type { AnyRecordDraft } from "./record-drafts.ts";
-import { streamAsShared } from "./published-drafts.ts";
+import { streamsAsShared } from "./published-drafts.ts";
 import { type AddedColumns, heldValues } from "./added-columns.ts";
 import type { CellSource } from "./cell-kinds.tsx";
 import { addedGroupings, readOnlyAdded } from "./release-tabs.ts";
@@ -438,9 +438,7 @@ export function streamTable({
     // is made from the schedule with every draft, not the row's own, which the Draft view applies.
     sharedRecords: (rows) =>
       streamRows(
-        streams
-          .filter(({ id }) => rows.some((row) => row.id === id))
-          .map(streamAsShared),
+        streamsAsShared(streams, rows.map(({ id }) => id)),
         show,
         day,
       ),
