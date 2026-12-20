@@ -6,7 +6,7 @@
 import { draftRemoves } from "@fathom/shared";
 import { Table, Text, VisuallyHidden } from "@mantine/core";
 import type { CSSProperties, FocusEvent } from "react";
-import { ColouredName, colourPlaceWidth } from "./colour-swatch.tsx";
+import { colourPlaceWidth } from "./colour-swatch.tsx";
 import { focusFoundSoon } from "./focus.ts";
 import { pageHeadingId } from "./page-header.tsx";
 import { timelineNameSelector } from "./timeline-row-name.tsx";
@@ -31,7 +31,7 @@ import {
   renamedWas,
   fromShared,
 } from "./grid-drafts.ts";
-import { NamedWithOthers } from "./grid-groups.tsx";
+import { GroupLabel, NamedWithOthers } from "./grid-groups.tsx";
 import type { Row } from "./grid-places.ts";
 import type { PanelGrid } from "./grid-panels.tsx";
 import { listClasses, recordTableClasses } from "./page-styles.ts";
@@ -43,8 +43,7 @@ import { offsetsOf } from "./drawn-range.ts";
 import { blockAttribute } from "./rows-in-view.tsx";
 import { RowTick } from "./row-ticks.tsx";
 import { standInSource } from "./stand-in-source.tsx";
-import { DraftedName } from "./drafted-value.tsx";
-import { DraftedItem, FilledIn } from "./status-mark.tsx";
+import { DraftedItem } from "./status-mark.tsx";
 import { HeldKey } from "./held-context.tsx";
 import { draftTint, takesBackAdding, besideLive } from "./draft-marks.ts";
 import {
@@ -366,15 +365,7 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
             <span className={recordTableClasses.recordGroupLabel}>
               <span className={recordTableClasses.recordGroupLine}>
                 <span>
-                  <DraftedName draft={heading.draft}>
-                    <ColouredName colour={heading.colour}>
-                      {heading.filledIn ? (
-                        <FilledIn>{heading.label}</FilledIn>
-                      ) : (
-                        heading.label
-                      )}
-                    </ColouredName>
-                  </DraftedName>
+                  <GroupLabel heading={heading} renamings={renamings} />
                   <Text component="span" fz="sm" c="dimmed" ml="xs">
                     {table.countInGroup === undefined ? (
                       <>

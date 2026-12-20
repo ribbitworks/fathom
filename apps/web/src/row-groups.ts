@@ -14,6 +14,8 @@ export interface RowGroup {
   colour?: string | null | undefined;
   // The draft of the record the group is for, such as a team's, which marks the label it renames.
   draft?: ValueDraft;
+  // The choice the group is for, whose renaming marks the label as it marks the values holding it.
+  choice?: string;
   // Whether the label is a name Fathom made, such as a planned hire's, so it reads as made names do.
   filledIn?: boolean;
   // What the heading reads after the group's count, such as a feature's hours.

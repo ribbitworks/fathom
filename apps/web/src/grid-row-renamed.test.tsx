@@ -5,11 +5,13 @@
 
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import { byChoices } from "./choice-grouping.ts";
 import { emptyView } from "./table-view.ts";
 import {
   colours,
   type Gadget,
   gadget,
+  gadgetTable,
   renderGadgets,
 } from "./test-gadgets.tsx";
 import { waiting } from "./test-support.tsx";
@@ -197,6 +199,55 @@ describe("a value holding a choice a draft renames", () => {
     });
 
     expect(colourCell().textContent).toContain(
+      "Teal, Live. A change is waiting for approval.",
+    );
+  });
+});
+
+describe("a group heading naming a choice a draft renames", () => {
+  // Gadgets grouped by colour, each colour's heading named as the view shows it.
+  const byColour = (named: string) => ({
+    ...gadgetTable(),
+    groupings: [
+      byChoices<Gadget>({
+        key: "colour",
+        label: "Colour",
+        holds: "list",
+        choices: [
+          { id: "c1", label: named },
+          { id: "c2", label: "Coral" },
+        ],
+        chosenIn: ({ values }) => values["f1"] ?? [],
+      }),
+    ],
+  });
+  const heading = () => screen.getByRole("rowheader").textContent;
+
+  it("has the rename's dot where the view shows drafts", () => {
+    for (const shown of ["both", "drafts"] as const) {
+      const { unmount } = renderGadgets({
+        gadgets: [teal],
+        lists: [renamedColours],
+        table: byColour("Sea teal"),
+        view: { ...show(shown), grouping: "colour" },
+      });
+
+      expect(heading()).toContain(
+        "Sea teal, Draft: changed from “Teal”, by Fictional Editor",
+      );
+      unmount();
+    }
+  });
+
+  it("has Live's green dot under Live only", () => {
+    renderGadgets({
+      gadgets: [teal],
+      lists: [renamedColours],
+      table: byColour("Teal"),
+      view: { ...show("live"), grouping: "colour" },
+    });
+
+    expect(heading()).toContain(
       "Teal, Live. A change is waiting for approval.",
     );
   });

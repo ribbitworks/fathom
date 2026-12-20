@@ -5,8 +5,11 @@
 
 import { VisuallyHidden } from "@mantine/core";
 import { type ReactNode, useEffect, useState } from "react";
-import type { ValueDraft } from "./drafted-value.tsx";
-import { draftColumn } from "./grid-drafts.ts";
+import { ColouredName } from "./colour-swatch.tsx";
+import { DraftedName, type ValueDraft } from "./drafted-value.tsx";
+import { draftColumn, type Renaming } from "./grid-drafts.ts";
+import { wasWords } from "./draft-marks.ts";
+import { DraftedItem, FilledIn } from "./status-mark.tsx";
 import type { ModelGrid } from "./grid-model.tsx";
 import { recordTableClasses } from "./page-styles.ts";
 import type { GridRecord, RowGrouping } from "./record-table.ts";
@@ -77,6 +80,7 @@ interface GroupRun<Rec> {
   label: string;
   colour: string | null;
   draft: ValueDraft;
+  choice: string | undefined;
   filledIn: boolean;
   facts: ReactNode;
   nested: boolean;
@@ -107,6 +111,7 @@ function runsOf<Rec>(
         label: group.label,
         colour: group.colour ?? null,
         draft: group.draft,
+        choice: group.choice,
         filledIn: group.filledIn === true,
         facts: group.facts,
         nested,
@@ -115,6 +120,39 @@ function runsOf<Rec>(
     }
   }
   return runs;
+}
+
+// A group's label, marked by the draft of the record it's for, or by its choice's renaming as the
+// values holding the choice are.
+export function GroupLabel({
+  heading,
+  renamings,
+}: {
+  heading: Pick<
+    GroupRun<unknown>,
+    "label" | "colour" | "draft" | "choice" | "filledIn"
+  >;
+  renamings: ReadonlyMap<string, Renaming>;
+}) {
+  const renamed =
+    heading.choice === undefined ? undefined : renamings.get(heading.choice);
+  return (
+    <DraftedName draft={heading.draft}>
+      <DraftedItem
+        draft={renamed?.draft}
+        by={renamed?.by}
+        was={renamed?.live === undefined ? undefined : wasWords(renamed.live)}
+      >
+        <ColouredName colour={heading.colour}>
+          {heading.filledIn ? (
+            <FilledIn>{heading.label}</FilledIn>
+          ) : (
+            heading.label
+          )}
+        </ColouredName>
+      </DraftedItem>
+    </DraftedName>
+  );
 }
 
 // After the name of a record shown under several headings: how many others, and in its tip, which,
