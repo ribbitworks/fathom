@@ -128,7 +128,7 @@ export function workMonthRecords({
       const lineOf: LineNaming = (allocation) => {
         const key = holderOf(allocation);
         const name = String(names.get(key));
-        const rename = renames.get(key)?.rename;
+        const rename = renames.get(key)?.draft;
         return {
           key,
           name,

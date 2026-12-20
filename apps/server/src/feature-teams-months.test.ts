@@ -132,7 +132,12 @@ describe("feature teams month by month", () => {
       (await rowOf(renamed, "2025-01", "2025-01", planner))?.rename,
     ).toEqual({
       name,
-      state: "waiting",
+      draft: {
+        action: "changed",
+        changed: ["name"],
+        live: { name: expect.any(String) as string },
+        state: "waiting",
+      },
     });
     expect(
       (await rowOf(renamed, "2025-01", "2025-01", chartOnly))?.rename,
@@ -154,8 +159,13 @@ describe("feature teams month by month", () => {
 
     expect((await rowOf(renamed, "2025-01", "2025-01"))?.rename).toEqual({
       name,
-      state: "waiting",
-      unpublished: true,
+      draft: {
+        action: "changed",
+        changed: ["name"],
+        live: { name: expect.any(String) as string },
+        state: "waiting",
+        unpublished: true,
+      },
     });
     expect(
       (await rowOf(renamed, "2025-01", "2025-01", planner))?.rename,

@@ -168,6 +168,7 @@ export function CapacityAllocations({
   // Grouped by what each is allocated to, which only a reader offered it can be.
   const byWork = groupsByWork && view.grouping === allocatedToGrouping;
   const show = view.show;
+  const clockDay = today();
   // The work, people and teams named as the Draft view shows them, for the rows and the filter
   // alike.
   const sources = useMemo(() => {
@@ -186,14 +187,14 @@ export function CapacityAllocations({
         teams: headedTeams(teamMonths.teams, teams, {
           show,
           day: now,
-          now: today(),
+          now: clockDay,
         }),
       },
       allocations: namedIn(allocations, show),
       chart: named.chart,
       renames,
     };
-  }, [teamMonths, allocations, chart, teams, show, now]);
+  }, [teamMonths, allocations, chart, teams, show, now, clockDay]);
   const allocate = useAllocating(false);
   // The row being allocated from its menu, the month the form starts from, and where focus goes
   // once it closes.

@@ -64,33 +64,37 @@ export interface TeamMonthsRead {
   }[];
   readonly memberships: readonly WorkedOutMembership[];
   // The drafts renaming people, by person, as People tells the reader of them.
-  readonly renames?: ReadonlyMap<string, PersonRename>;
+  readonly renames: ReadonlyMap<string, PersonRename>;
 }
 
 type PersonRename = NonNullable<TeamMonths["people"][number]["rename"]>;
 
-// The names people's drafts give them, by person, leaving out drafts that keep the name.
-function renamesIn(
+// The names people's drafts give them, by person, leaving out drafts that keep the name. A rejection's
+// reason is left out, since it takes the class of the most sensitive field its draft changes.
+export function renamesIn(
   drafts: ReadonlyMap<string, Draft>,
   rows: readonly { id: string; preferredName: string }[],
 ): Map<string, PersonRename> {
-  const live = new Map(
-    rows.map(({ id, preferredName }) => [id, preferredName]),
-  );
   return new Map(
-    [...drafts].flatMap(([id, draft]): [string, PersonRename][] => {
-      const name = draft.fields.preferredName;
-      return draft.action !== "changed" ||
+    rows.flatMap(({ id, preferredName }): [string, PersonRename][] => {
+      const draft = drafts.get(id);
+      const name = draft?.fields.preferredName;
+      return draft?.action !== "changed" ||
         typeof name !== "string" ||
-        name === live.get(id)
+        name === preferredName
         ? []
         : [
             [
               id,
               {
                 name,
-                state: draft.state,
-                ...(draft.unpublished === true ? { unpublished: true } : {}),
+                draft: {
+                  action: "changed",
+                  changed: ["name"],
+                  live: { name: preferredName },
+                  state: draft.state,
+                  ...(draft.unpublished === true ? { unpublished: true } : {}),
+                },
               },
             ],
           ];
@@ -248,7 +252,7 @@ export function teamMonthsFrom(
         : {}),
       teams: monthsOf(person.id, employmentShown(person)),
       ...(outside.length > 0 ? { outside } : {}),
-      ...renamedOf(renames?.get(person.id)),
+      ...renamedOf(renames.get(person.id)),
     };
   });
   // Planned hires are shown as placeholders only to those who see people; others see those on a

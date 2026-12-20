@@ -2,10 +2,15 @@
 
 // Unit tests for making the monthly grid of feature teams from what was read: which months each
 // person's teams are read on, who is listed, the months outside their employment, their managers,
-// and the teams' colours.
+// the teams' colours, and the drafts renaming people.
 
 import { describe, expect, it } from "vitest";
-import { teamMonthsFrom, type TeamMonthsRead } from "./team-months.ts";
+import type { Draft } from "./draft-records.ts";
+import {
+  renamesIn,
+  teamMonthsFrom,
+  type TeamMonthsRead,
+} from "./team-months.ts";
 
 const today = "2025-06-15";
 const team = "00000000-0000-4000-8000-0000000000a1";
@@ -51,6 +56,7 @@ function grid(
       lines: new Map(),
       teams: [{ id: team, name: "Fictional Team", colour: null }],
       memberships: [],
+      renames: new Map(),
       ...read,
     },
     { months, today, byManager, seesPeople, seesPersonal },
@@ -299,5 +305,73 @@ describe("planned hires' teams", () => {
     // Then the first lists only the hire on a team
     expect(unseen.hires?.map(({ id }) => id)).toEqual([hire]);
     expect(seen.hires?.map(({ id }) => id)).toEqual([hire, alone]);
+  });
+});
+
+describe("the drafts renaming people", () => {
+  const rows = [personRow(member)];
+  const drafted = (draft: Partial<Draft>): Draft => ({
+    action: "changed",
+    fields: { preferredName: "Fictional Drafted" },
+    state: "waiting",
+    reason: null,
+    sequence: 1,
+    ...draft,
+  });
+  const renamed = (draft: Partial<Draft>) =>
+    renamesIn(new Map([[member, drafted(draft)]]), rows).get(member);
+
+  it("gives a draft's name, with the live name, and how it stands", () => {
+    expect(renamed({})).toEqual({
+      name: "Fictional Drafted",
+      draft: {
+        action: "changed",
+        changed: ["name"],
+        live: { name: "Fictional b1" },
+        state: "waiting",
+      },
+    });
+  });
+
+  it("marks a private rename as unpublished", () => {
+    expect(renamed({ unpublished: true })?.draft.unpublished).toBe(true);
+  });
+
+  it("gives a rejected rename's state, without its reason", () => {
+    const { draft } = renamed({
+      state: "rejected",
+      reason: "Fictional reason",
+    }) ?? { draft: undefined };
+    expect(draft?.state).toBe("rejected");
+    expect(draft).not.toHaveProperty("reason");
+  });
+
+  it("gives none for a draft adding or removing someone", () => {
+    expect(renamed({ action: "created" })).toBeUndefined();
+    expect(renamed({ action: "deleted" })).toBeUndefined();
+  });
+
+  it("gives none for a draft keeping the name, or changing only other fields", () => {
+    expect(
+      renamed({ fields: { preferredName: "Fictional b1" } }),
+    ).toBeUndefined();
+    expect(renamed({ fields: { siteId: "site" } })).toBeUndefined();
+  });
+
+  it("gives none for someone with no draft", () => {
+    expect(renamesIn(new Map(), rows).size).toBe(0);
+  });
+
+  it("names someone starting later as renamed only to a reader who sees them", () => {
+    // Given someone starting next month, renamed by a draft
+    const starting = [personRow(member, { startDate: "2025-07-01" })];
+    const renames = renamesIn(new Map([[member, drafted({})]]), starting);
+    const read = { rows: starting, renames };
+    // When read by a reader who sees Personal details, and one who doesn't
+    const seen = grid(read, ["2025-07"]);
+    const unseen = grid(read, ["2025-07"], false, true, false);
+    // Then only the first is told of the rename
+    expect(rowOf(seen)?.rename?.name).toBe("Fictional Drafted");
+    expect(rowOf(unseen)).toBeUndefined();
   });
 });
