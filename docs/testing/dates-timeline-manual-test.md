@@ -126,14 +126,6 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** A row for each person the search shows, 'Anahi Bins' first, each in a colour of its own.
   - **Notes:**
 
-- [ ] `9805` Narrow the window to about 820 pixels wide.
-  - **Expected:** The axis's top row still names years, every year or every few, such as "2016" and "2018".
-  - **Notes:**
-
-- [ ] `87E2` Widen the window again.
-  - **Expected:** The axis reads as it did before narrowing.
-  - **Notes:**
-
 - [ ] `8188` Press Tab until a diamond has focus, then press the Down arrow.
   - **Expected:** Focus moves to the nearest diamond on the next row, with its ring and tip.
   - **Notes:**
@@ -195,4 +187,22 @@ Proved by automated tests in `apps/web/src/timeline-pages.test.tsx` and `apps/we
 
 - [ ] `BDBA` Select **Remove from timeline** in the bar's menu of 'Offline Sync'.
   - **Expected:** The timeline reads "No features on the timeline yet", with a link under it starting **Add all**.
+  - **Notes:**
+
+### TL-08: A Narrow Timeline Still Names Its Years
+
+**Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, changed from TL-07.
+
+**Preconditions:** Signed in with this account, in a window at least 1,440 pixels wide. **People** open from the left-hand menu, on **Timeline**, with the search box cleared.
+
+- [ ] `70E3` Select **Views**, then **Add all**.
+  - **Expected:** A row for each person.
+  - **Notes:**
+
+- [ ] `2854` Select **All** at the top right of the timeline.
+  - **Expected:** The axis's top row names each year, such as "2027", and its second row half years, such as "Jan" and "Jul".
+  - **Notes:**
+
+- [ ] `C13C` Narrow the window to about 820 pixels wide.
+  - **Expected:** The axis's top row names every second year, such as "2016" and "2018", over unnamed lines.
   - **Notes:**
