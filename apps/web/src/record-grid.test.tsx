@@ -422,6 +422,26 @@ describe("what a table can ask of its columns and rows", () => {
     expect(shaded("B")).toBe(false);
   });
 
+  it("shades a Live row's cells as the record is live", () => {
+    renderTable(noted({ shaded: (one) => one.name === "Gadget a" }), [
+      gadget("a", {
+        name: "Renamed",
+        draft: {
+          ...waiting,
+          action: "changed",
+          changed: ["name"],
+          live: { name: "Gadget a", values: {}, links: {} },
+        },
+      }),
+    ]);
+
+    expect(
+      screen
+        .getAllByText("A")
+        .map((code) => code.closest("td")?.hasAttribute("data-shaded")),
+    ).toEqual([false, true]);
+  });
+
   it("sets a column to the characters asked for", () => {
     renderTable(noted({ cellChars: 7 }), [gadget("a")]);
 

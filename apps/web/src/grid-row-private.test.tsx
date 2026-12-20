@@ -418,6 +418,34 @@ describe("a read-only table's rows under a private change over a published draft
     expect(sharedRow.nextElementSibling).toBeNull();
   });
 
+  it("shades a published draft's cells as that draft has the record", () => {
+    // Given a column shaded where the code is PUB, and a private change of it over a published PUB
+    const shown = gadgetTable();
+    renderReadOnly({
+      table: {
+        ...shown,
+        columnsFor: (...given) =>
+          shown
+            .columnsFor(...given)
+            .map((column) =>
+              column.key === "code"
+                ? { ...column, shaded: (one: Gadget) => one.code === "PUB" }
+                : column,
+            ),
+      },
+      gadgets: [
+        gadget("g1", {
+          ...overPublished({ code: "PUB" }),
+          code: "MINE",
+        }),
+      ],
+    });
+
+    // Then only the published draft's cell is shaded
+    expect(cellOf("g1", "code").hasAttribute("data-shaded")).toBe(false);
+    expect(sharedCellOf("g1", "code").hasAttribute("data-shaded")).toBe(true);
+  });
+
   it("works out a published draft's live value under a private change with that draft's record", () => {
     const shown = gadgetTable();
     const live = (_: unknown, one?: Gadget) => `from ${one?.code ?? "nothing"}`;

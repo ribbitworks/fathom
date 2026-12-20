@@ -183,6 +183,7 @@ export function gridLiveRows<Rec extends GridRecord, Change, Request>(
               ].join(" ")}
               style={frozenAt.style}
               data-centred={centred(column) ? "" : undefined}
+              data-shaded={liveColumn(column).shaded?.(liveRecord) || undefined}
             >
               <MarkedItem
                 slot={columnIndex === 0}
@@ -306,6 +307,7 @@ export function gridLiveRows<Rec extends GridRecord, Change, Request>(
               ].join(" ")}
               style={frozenAt.style}
               data-centred={centred(column) ? "" : undefined}
+              data-shaded={column.shaded?.(shared) || undefined}
             >
               <DraftedItem
                 slot={columnIndex === 0}
