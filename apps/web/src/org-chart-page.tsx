@@ -15,7 +15,6 @@ import {
 import {
   Alert,
   Anchor,
-  Box,
   Button,
   Group,
   Loader,
@@ -43,6 +42,7 @@ import {
 import { Chart } from "./org-chart-canvas.tsx";
 import { cardLinkId } from "./org-chart-cards.tsx";
 import { DateControl } from "./date-control.tsx";
+import { tablePageClasses } from "./page-styles.ts";
 import { departedShown } from "./org-chart-link.ts";
 import {
   chartPeople,
@@ -375,7 +375,7 @@ export function OrgChartPage({
     <DiscussionProvider value={discussion.opening}>
       <PageChanges value={changesOf(peopleQuery.queryKey)}>
         <DraftView show={show}>
-          <Box mb="md">
+          <Stack gap="md" className={tablePageClasses.tablePage}>
             <PageHeader
               title="Org chart"
               beside={
@@ -435,214 +435,218 @@ export function OrgChartPage({
                 )
               }
             />
-          </Box>
-          {query.isPending || (featureView && teamsQuery.isPending) ? (
-            <Loader role="status" aria-label="Loading" />
-          ) : query.isError || tree === undefined || everyone === undefined ? (
-            <div>
-              {dateRow}
-              <Alert color="red" role="alert">
-                <Group justify="space-between">
-                  Fathom could not load the org chart.
-                  <Button
-                    variant="light"
-                    color="red"
-                    size="xs"
-                    onClick={() => {
-                      void query.refetch();
-                      if (featureView) void teamsQuery.refetch();
-                    }}
-                  >
-                    Try again
-                  </Button>
-                </Group>
-              </Alert>
-            </div>
-          ) : tree.people.size === 0 && !featureView ? (
-            <div>
-              {dateRow}
-              <Text c="dimmed">Nobody is on the org chart yet.</Text>
-            </div>
-          ) : (
-            <WithSidePanel
-              bar={
-                <Stack gap="sm" mb="sm">
-                  <div ref={setControlsPlace} />
-                  {dateRow}
-                </Stack>
-              }
-              storageKey="fathom-table-panel-width"
-              panels={personTimeline.stacked([
-                ...(search.open !== undefined
-                  ? [
-                      {
-                        key: "person",
-                        id: personPanelId,
-                        name: "details",
-                        node: (
-                          <PersonPanel
-                            shownOn={peopleDay}
-                            employeeId={search.open}
-                            teams={featureView ? "feature-teams" : "reporting"}
-                            show={show}
-                            showDates={showDates}
-                            showReportingSince={seesPeopleOverTime(access)}
-                            narrow={narrow}
-                            elsewhere={(person) => (
-                              <Anchor
-                                size="sm"
-                                renderRoot={(props) => (
-                                  <Link
-                                    {...props}
-                                    to="/people"
-                                    search={{
-                                      search: person.employeeId,
-                                      ...departedShown(person, today()),
-                                    }}
-                                  />
-                                )}
-                              >
-                                Show in People
-                              </Anchor>
-                            )}
-                            onPerson={showPerson}
-                            timeline={personTimeline.details}
-                            onFollow={(employeeId) => {
-                              onSearch({ ...search, open: employeeId }, true);
-                            }}
-                            notes={notes}
-                            changesFrom={linesChangeOnDay ? day : undefined}
-                            onChange={
-                              canEdit &&
-                              !readOnly &&
-                              (!dated || linesChangeOnDay)
-                                ? (person, change, saving) => {
-                                    save({
-                                      ...personUpdate(
-                                        person,
-                                        change,
-                                        person.preferredName,
-                                        today(),
-                                      ),
-                                      onSaved: undoOffered(undoable, saving),
-                                    });
-                                  }
-                                : undefined
-                            }
-                            onClose={() => {
-                              const open = (
-                                search.open as string
-                              ).toLowerCase();
-                              const card = [...details].find(
-                                ([, shown]) => shown.toLowerCase() === open,
-                              )?.[0];
-                              go({ ...search, open: undefined }, false);
-                              // A person whose card is not drawn leaves focus on the heading.
-                              focusSoon(
-                                ...(card === undefined
-                                  ? []
-                                  : [cardLinkId(card)]),
-                                pageHeadingId,
-                              );
-                            }}
-                          />
-                        ),
-                      },
-                    ]
-                  : []),
-                ...(note === undefined ? [] : [note]),
-                ...(discussed === undefined ? [] : [discussed]),
-                ...(featureView && (creating || openedTeam !== undefined)
-                  ? [
-                      {
-                        key: "feature-team",
-                        id: featureTeamPanelId,
-                        name: "feature team",
-                        node: (
-                          <FeatureTeamPanel
-                            key={openedTeam?.id ?? "new"}
-                            team={creating ? undefined : openedTeam}
-                            day={day}
-                            people={query.data.people}
-                            removing={hiresRemoved(query.data)}
-                            edits={
-                              readOnly
-                                ? noFeatureTeamEdits
-                                : dated
-                                  ? undatedChangesLeftOut(featureTeamEdits)
-                                  : featureTeamEdits
-                            }
-                            show={show}
-                            narrow={narrow}
-                            actions={teamActions}
-                            onClose={(from = nowhere) => {
-                              openTeam(undefined, () => {
-                                focusFoundSoon(from, () =>
-                                  document.getElementById(featureTeamsMenuId),
-                                );
-                              });
-                            }}
-                          />
-                        ),
-                      },
-                    ]
-                  : []),
-              ])}
-            >
-              <ReactFlowProvider
-                key={`${featureView ? "feature-teams" : "reporting"} ${lead?.id ?? ""}`}
-              >
-                <Chart
-                  tree={tree}
-                  everyone={everyone}
-                  details={details}
-                  colours={colours}
-                  alone={lead !== undefined}
-                  editsTeams={editsTeams}
-                  show={show}
-                  fixedDay={fixedDay}
-                  search={search}
-                  onSearch={go}
-                  controlsPlace={controlsPlace}
-                  views={
-                    <ViewsMenu
-                      saved={views.saved}
-                      columns={[]}
-                      view={view}
-                      onView={onView}
-                      onClear={() => {
-                        onView(emptyView, false, true);
+            {query.isPending || (featureView && teamsQuery.isPending) ? (
+              <Loader role="status" aria-label="Loading" />
+            ) : query.isError ||
+              tree === undefined ||
+              everyone === undefined ? (
+              <div>
+                {dateRow}
+                <Alert color="red" role="alert">
+                  <Group justify="space-between">
+                    Fathom could not load the org chart.
+                    <Button
+                      variant="light"
+                      color="red"
+                      size="xs"
+                      onClick={() => {
+                        void query.refetch();
+                        if (featureView) void teamsQuery.refetch();
                       }}
-                      pageParts={chartParts(everyone)}
-                      choices={departedChoices}
-                    />
-                  }
-                  {...(featureView
-                    ? {
-                        teamsList: (
-                          <FeatureTeamsList
-                            teams={(teamsQuery.data as FeatureTeams).teams}
-                            show={show}
-                            day={drawnOn}
-                            canAdd={featureTeamEdits.leads && show !== "live"}
-                            onOpen={openTeam}
-                            onNew={() => {
-                              go(
-                                { ...search, featureTeam: undefined },
-                                false,
-                                () => {
-                                  setCreating(true);
-                                },
-                              );
-                            }}
-                          />
-                        ),
-                      }
-                    : {})}
-                />
-              </ReactFlowProvider>
-            </WithSidePanel>
-          )}
+                    >
+                      Try again
+                    </Button>
+                  </Group>
+                </Alert>
+              </div>
+            ) : tree.people.size === 0 && !featureView ? (
+              <div>
+                {dateRow}
+                <Text c="dimmed">Nobody is on the org chart yet.</Text>
+              </div>
+            ) : (
+              <WithSidePanel
+                bar={
+                  <Stack gap="sm" mb="sm">
+                    <div ref={setControlsPlace} />
+                    {dateRow}
+                  </Stack>
+                }
+                storageKey="fathom-table-panel-width"
+                panels={personTimeline.stacked([
+                  ...(search.open !== undefined
+                    ? [
+                        {
+                          key: "person",
+                          id: personPanelId,
+                          name: "details",
+                          node: (
+                            <PersonPanel
+                              shownOn={peopleDay}
+                              employeeId={search.open}
+                              teams={
+                                featureView ? "feature-teams" : "reporting"
+                              }
+                              show={show}
+                              showDates={showDates}
+                              showReportingSince={seesPeopleOverTime(access)}
+                              narrow={narrow}
+                              elsewhere={(person) => (
+                                <Anchor
+                                  size="sm"
+                                  renderRoot={(props) => (
+                                    <Link
+                                      {...props}
+                                      to="/people"
+                                      search={{
+                                        search: person.employeeId,
+                                        ...departedShown(person, today()),
+                                      }}
+                                    />
+                                  )}
+                                >
+                                  Show in People
+                                </Anchor>
+                              )}
+                              onPerson={showPerson}
+                              timeline={personTimeline.details}
+                              onFollow={(employeeId) => {
+                                onSearch({ ...search, open: employeeId }, true);
+                              }}
+                              notes={notes}
+                              changesFrom={linesChangeOnDay ? day : undefined}
+                              onChange={
+                                canEdit &&
+                                !readOnly &&
+                                (!dated || linesChangeOnDay)
+                                  ? (person, change, saving) => {
+                                      save({
+                                        ...personUpdate(
+                                          person,
+                                          change,
+                                          person.preferredName,
+                                          today(),
+                                        ),
+                                        onSaved: undoOffered(undoable, saving),
+                                      });
+                                    }
+                                  : undefined
+                              }
+                              onClose={() => {
+                                const open = (
+                                  search.open as string
+                                ).toLowerCase();
+                                const card = [...details].find(
+                                  ([, shown]) => shown.toLowerCase() === open,
+                                )?.[0];
+                                go({ ...search, open: undefined }, false);
+                                // A person whose card is not drawn leaves focus on the heading.
+                                focusSoon(
+                                  ...(card === undefined
+                                    ? []
+                                    : [cardLinkId(card)]),
+                                  pageHeadingId,
+                                );
+                              }}
+                            />
+                          ),
+                        },
+                      ]
+                    : []),
+                  ...(note === undefined ? [] : [note]),
+                  ...(discussed === undefined ? [] : [discussed]),
+                  ...(featureView && (creating || openedTeam !== undefined)
+                    ? [
+                        {
+                          key: "feature-team",
+                          id: featureTeamPanelId,
+                          name: "feature team",
+                          node: (
+                            <FeatureTeamPanel
+                              key={openedTeam?.id ?? "new"}
+                              team={creating ? undefined : openedTeam}
+                              day={day}
+                              people={query.data.people}
+                              removing={hiresRemoved(query.data)}
+                              edits={
+                                readOnly
+                                  ? noFeatureTeamEdits
+                                  : dated
+                                    ? undatedChangesLeftOut(featureTeamEdits)
+                                    : featureTeamEdits
+                              }
+                              show={show}
+                              narrow={narrow}
+                              actions={teamActions}
+                              onClose={(from = nowhere) => {
+                                openTeam(undefined, () => {
+                                  focusFoundSoon(from, () =>
+                                    document.getElementById(featureTeamsMenuId),
+                                  );
+                                });
+                              }}
+                            />
+                          ),
+                        },
+                      ]
+                    : []),
+                ])}
+              >
+                <ReactFlowProvider
+                  key={`${featureView ? "feature-teams" : "reporting"} ${lead?.id ?? ""}`}
+                >
+                  <Chart
+                    tree={tree}
+                    everyone={everyone}
+                    details={details}
+                    colours={colours}
+                    alone={lead !== undefined}
+                    editsTeams={editsTeams}
+                    show={show}
+                    fixedDay={fixedDay}
+                    search={search}
+                    onSearch={go}
+                    controlsPlace={controlsPlace}
+                    views={
+                      <ViewsMenu
+                        saved={views.saved}
+                        columns={[]}
+                        view={view}
+                        onView={onView}
+                        onClear={() => {
+                          onView(emptyView, false, true);
+                        }}
+                        pageParts={chartParts(everyone)}
+                        choices={departedChoices}
+                      />
+                    }
+                    {...(featureView
+                      ? {
+                          teamsList: (
+                            <FeatureTeamsList
+                              teams={(teamsQuery.data as FeatureTeams).teams}
+                              show={show}
+                              day={drawnOn}
+                              canAdd={featureTeamEdits.leads && show !== "live"}
+                              onOpen={openTeam}
+                              onNew={() => {
+                                go(
+                                  { ...search, featureTeam: undefined },
+                                  false,
+                                  () => {
+                                    setCreating(true);
+                                  },
+                                );
+                              }}
+                            />
+                          ),
+                        }
+                      : {})}
+                  />
+                </ReactFlowProvider>
+              </WithSidePanel>
+            )}
+          </Stack>
           {question.dialog}
           {views.dialogs}
         </DraftView>
