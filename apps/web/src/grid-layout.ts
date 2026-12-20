@@ -28,6 +28,7 @@ import { recordTableClasses } from "./page-styles.ts";
 import type { GridRecord } from "./record-table.ts";
 import {
   longestTexts,
+  measuredByText,
   placedColumns,
   tableWidths,
   widthsKey,
@@ -86,14 +87,14 @@ export function useGridLayout<Rec extends GridRecord, Change, Request>(
   } = grid;
   const { nameColumn } = table;
   // No width follows what is typed, so editing never moves the table: each column is measured once,
-  // as the table opens or as the column is added, such as once a plan has loaded. Hidden columns are
-  // measured too, so one shown again fits what it holds.
+  // as the table opens, or as the column is added or its words are read, such as once a plan has
+  // loaded. Hidden columns are measured too, so one shown again fits what it holds.
   const [opened] = useState(() => ({ columns: allColumns, records }));
   const [longestText, setLongestText] = useState(() =>
     longestTexts(opened.columns, opened.records, nameColumn),
   );
   const added = allColumns.filter(
-    ({ key, cellChars }) => cellChars === undefined && !longestText.has(key),
+    (column) => measuredByText(column) && !longestText.has(column.key),
   );
   if (added.length > 0) {
     setLongestText(

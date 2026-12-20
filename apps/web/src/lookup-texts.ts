@@ -563,6 +563,13 @@ function viewTexts(reads: LookupReads, show: Show, day: string) {
   };
   const made = new Map<LinkedTable, ColumnWords | undefined>();
   return (table: LinkedTable, shows: string) => {
+    // A column worded from the plan has no words until the plan is read, rather than empty ones.
+    if (
+      reads.plan === undefined &&
+      (lookedUpOf(table).planShows ?? []).includes(shows)
+    ) {
+      return undefined;
+    }
     if (!made.has(table)) made.set(table, lookedUpOf(table).words(context));
     return made.get(table)?.(shows);
   };

@@ -173,7 +173,7 @@ describe("the words a lookup shows", () => {
     );
   });
 
-  it("words releases and schedules, their plan's columns only with the plan", () => {
+  it("words releases and schedules, their plan's columns not at all until the plan is read", () => {
     const withoutPlan = { ...read, plan: undefined };
     expect(words("releases", "name", "r1")).toBe("Fictional Harbour");
     expect(words("releases", "activityIds", "r1")).toBe("Fictional Migration");
@@ -181,7 +181,7 @@ describe("the words a lookup shows", () => {
     expect(words("releases", "name", "r1", withoutPlan)).toBe(
       "Fictional Harbour",
     );
-    expect(words("releases", "activityIds", "r1", withoutPlan)).toBe("");
+    expect(words("releases", "activityIds", "r1", withoutPlan)).toBeUndefined();
     expect(words("schedules", "name", "s1", withoutPlan)).toBe(
       "Fictional Majors",
     );
