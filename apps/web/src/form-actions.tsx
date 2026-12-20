@@ -3,7 +3,12 @@
 // The foot of a form that adds or fills a record, and how the form keeps focus while it saves.
 
 import { Button, Group } from "@mantine/core";
-import { type FocusEvent, type MouseEvent, useLayoutEffect, useRef } from "react";
+import {
+  type FocusEvent,
+  type MouseEvent,
+  useLayoutEffect,
+  useRef,
+} from "react";
 import { focusLeft } from "./focus.ts";
 import { checkTyped, useAfterUpdate } from "./new-form-enter.ts";
 
