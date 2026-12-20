@@ -290,7 +290,7 @@ describe("a list a column only drafted draws on", () => {
       "PUT",
       `/api/lists/${list.id}/retired`,
       { retired: true },
-      `This list can't be retired while columns use it: ${named(others[0])}, ${named(renamed)}, ${named(others[1])}.`,
+      `This list can't be retired while columns use it: ${named(others[0])}, ${named(live.name)}, ${named(others[1])}.`,
     );
     await discard(alice);
     await discard(bob);
