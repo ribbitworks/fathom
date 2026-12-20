@@ -123,7 +123,7 @@ Covered by [PROJECT-09](project-manager-workflows-manual-test.md#project-09-the-
 - [ ] `A988` Open the ⋯ menu of `Fictional Atlas`, and select **Approve draft…**.
   - **Expected:**
     - A dialog titled "Approve 2 drafts?" opens.
-    - Under "Also approves the drafts these depend on:", it lists "the customer Fictional Ferry Co-op".
+    - Under "Also approves the drafts these depend on:", it lists "adding the customer Fictional Ferry Co-op".
   - **Notes:**
 
 - [ ] `49CE` Select **Approve** in the dialog.

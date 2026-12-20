@@ -129,7 +129,7 @@ describe("the Drafts page", () => {
     const dialog = await screen.findByRole("dialog", {
       name: "Approve 2 drafts?",
     });
-    expect(within(dialog).getByText("the list Teams")).toBeDefined();
+    expect(within(dialog).getByText("adding the list Teams")).toBeDefined();
   });
 
   it("puts each draft in words, newest first, with what it changes", async () => {
@@ -243,7 +243,7 @@ describe("the Drafts page", () => {
     expect(
       within(dialog).getByText("Also approves the drafts these depend on:"),
     ).toBeDefined();
-    expect(within(dialog).getByText("the list Teams")).toBeDefined();
+    expect(within(dialog).getByText("adding the list Teams")).toBeDefined();
     await userEvent.click(
       within(dialog).getByRole("button", { name: "Approve" }),
     );
@@ -320,9 +320,9 @@ describe("the Drafts page", () => {
       name: "Approve 4 drafts?",
     });
     for (const name of [
-      "the column Guild",
-      "the list Guilds",
-      "the choice Tooling in Guilds",
+      "adding the column Guild",
+      "adding the list Guilds",
+      "adding the choice Tooling in Guilds",
     ]) {
       expect(within(dialog).getByText(name)).toBeDefined();
     }
@@ -398,8 +398,8 @@ describe("the Drafts page", () => {
     expect(
       within(dialog).getByText("This role can't approve these drafts:"),
     ).toBeDefined();
-    expect(within(dialog).getByText("the list Guilds")).toBeDefined();
-    expect(within(dialog).queryByText("the column Guild")).toBeNull();
+    expect(within(dialog).getByText("adding the list Guilds")).toBeDefined();
+    expect(within(dialog).queryByText("adding the column Guild")).toBeNull();
     expect(bodyOf(fetch, "POST", "/api/drafts/approval")).toEqual([]);
   });
 

@@ -514,7 +514,7 @@ Run the test cases in order, in about 60 minutes, straight after [Feature Colour
   - **Notes:**
 
 - [ ] `0AD6` Select **Approve 1 draft…** at the right of the page's heading.
-  - **Expected:** The dialog reads "Also approves the drafts these depend on:" and names `Gil Ashby`.
+  - **Expected:** The dialog reads "Also approves the drafts these depend on:" and names "adding Gil Ashby".
   - **Notes:**
 
 - [ ] `EDB2` Select **Approve** in the dialog.

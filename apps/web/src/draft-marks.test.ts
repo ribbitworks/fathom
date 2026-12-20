@@ -5,6 +5,7 @@
 import { describe, expect, it } from "vitest";
 import {
   askedSubject,
+  decidedName,
   changedValue,
   discardWords,
   draftHeading,
@@ -192,6 +193,24 @@ describe("a discard's question", () => {
     expect(askedSubject("Fictional Harbor", false)).toBe(
       "the draft of Fictional Harbor",
     );
+  });
+});
+
+describe("a draft named in a question deciding it", () => {
+  it("says whether it adds or removes its record, and is the name alone otherwise", () => {
+    expect(
+      [
+        { action: "created" as const },
+        { action: "deleted" as const },
+        { action: "changed" as const },
+        undefined,
+      ].map((draft) => decidedName("the list Sites", draft)),
+    ).toEqual([
+      "adding the list Sites",
+      "removing the list Sites",
+      "the list Sites",
+      "the list Sites",
+    ]);
   });
 });
 

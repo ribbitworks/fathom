@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Tests for working out, from the drafts each draft of the plan's records uses, which others
-// approving some includes, or rejecting them must include, and how they are named.
+// approving some includes, or rejecting them must include, and how they are named, with what each
+// does to its record.
 
 import type { RecordRef } from "@fathom/shared";
 import { describe, expect, it } from "vitest";
@@ -113,6 +114,26 @@ describe("the plan's records named and combined", () => {
     expect(recordNames([release, stream], nodes)).toEqual([
       "the schedule Fictional Majors",
       "the release Fictional One in Fictional Majors",
+    ]);
+  });
+
+  it("says which draft adds its record and which removes it, as approving can't be undone", () => {
+    const milestones = [
+      node(
+        release,
+        "the milestone Pilot release",
+        recordDraft({ action: "deleted" }),
+      ),
+      node(
+        other,
+        "the milestone Second crane live",
+        recordDraft({ action: "created" }),
+      ),
+    ];
+
+    expect(recordNames([release, other], milestones)).toEqual([
+      "removing the milestone Pilot release",
+      "adding the milestone Second crane live",
     ]);
   });
 

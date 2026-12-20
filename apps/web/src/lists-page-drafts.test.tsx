@@ -621,8 +621,8 @@ describe("drafts on the Lists page", () => {
     });
     for (const name of [
       "Casey Fictional",
-      "the column Team",
-      "the choice Platform in Teams",
+      "adding the column Team",
+      "adding the choice Platform in Teams",
     ]) {
       expect(within(rejecting).getByText(name)).toBeDefined();
     }

@@ -52,7 +52,7 @@ describe("rejecting a list drafted with a column on Features", () => {
       "GET /api/release-streams": noStreams,
     });
     const rejecting = await rejectTeams();
-    expect(within(rejecting).getByText("the column Tier")).toBeDefined();
+    expect(within(rejecting).getByText("adding the column Tier")).toBeDefined();
   });
 });
 
@@ -78,7 +78,7 @@ describe("rejecting a list drafted with a column on Releases", () => {
       }),
     });
     const rejecting = await rejectTeams();
-    expect(within(rejecting).getByText("the column Tier")).toBeDefined();
+    expect(within(rejecting).getByText("adding the column Tier")).toBeDefined();
     expect(readsOf(fetch, "/api/projects")).toBe(0);
   });
 });

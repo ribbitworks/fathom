@@ -223,7 +223,7 @@ Covered by [PROJECT-05](project-manager-workflows-manual-test.md#project-05-a-pr
 - [ ] `3D0B` Open the ⋯ menu of `Testing Project` and select **Approve draft…**.
   - **Expected:**
     - The dialog names "the project Testing Project".
-    - Under "Also approves the drafts these depend on:", it names "the milestone Sign-off of Testing Project".
+    - Under "Also approves the drafts these depend on:", it names "adding the milestone Sign-off of Testing Project".
   - **Notes:**
 
 - [ ] `240C` Select **Approve** in the dialog.
