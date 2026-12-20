@@ -189,8 +189,8 @@ describe("the Schedules table", () => {
   );
 
   it.each([
-    ["Show its releases", null],
-    ["Show its cycles", "cycles"],
+    ["Show releases", null],
+    ["Show cycles", "cycles"],
   ])("shows a schedule's own records with %s", async (button, tab) => {
     serverAnswers({
       "GET /api/session": signedIn,
