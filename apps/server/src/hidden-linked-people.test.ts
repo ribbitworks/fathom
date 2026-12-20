@@ -209,6 +209,11 @@ async function featureLinking(
   return { id, name };
 }
 
+const projectSeen = async (who: User, id: string) =>
+  (await send(who, "GET", "/api/projects"))
+    .json<ProjectPlan>()
+    .projects.find((project) => project.id === id);
+
 const hireSeen = async (who: User, id: string) =>
   (await send(who, "GET", "/api/planned-hires"))
     .json<Hires>()
@@ -358,6 +363,55 @@ describe("someone a role doesn't see on People, linked by a Record column", () =
       (await send(planner, "POST", "/api/drafts/approval", body)).statusCode,
     ).toBe(403);
     await send(planner, "POST", "/api/unpublished/discard");
+  });
+
+  it("marks a new feature that links them, which a project's draft naming it takes along", async () => {
+    // Given a feature drafted to be added, linking someone joining beside someone current
+    const planner = await user(generalApprover);
+    const feature = unique("Fictional Feature");
+    const { ids: features } = await saved<{ ids: string[] }>(
+      approver,
+      "POST",
+      "/api/features",
+      { records: [{ name: feature }] },
+    );
+    const featureId = String(features[0]);
+    await saveFeature(
+      approver,
+      featureId,
+      feature,
+      linkedIn("features", "several", [current, joining]),
+    );
+
+    // And a live project whose draft names it, both published
+    const name = unique("Fictional Project");
+    const { ids: projects } = await saved<{ ids: string[] }>(
+      approver,
+      "POST",
+      "/api/projects",
+      { records: [{ name }] },
+    );
+    const id = String(projects[0]);
+    await publish(approver);
+    await approved({ records: [{ type: "project", id }] });
+    await saved(approver, "PUT", `/api/projects/${id}`, {
+      name,
+      featureIds: [featureId],
+    });
+    await publish(approver);
+
+    // Then a role that doesn't see them is told the feature's draft holds more than it sees, which
+    // marks the project's draft that takes it along, and approving the project is refused
+    expect((await featureSeen(planner, featureId))?.draft?.holdsUnseen).toBe(
+      true,
+    );
+    expect(
+      (await projectSeen(planner, id))?.draft?.holdsUnseen,
+    ).toBeUndefined();
+    const body = { records: [{ type: "project", id }] };
+    expect(
+      (await send(planner, "POST", "/api/drafts/approval", body)).statusCode,
+    ).toBe(403);
   });
 
   it("hides who linked them in a draft that changes more", async () => {
