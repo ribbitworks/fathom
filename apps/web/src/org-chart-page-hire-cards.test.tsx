@@ -104,6 +104,35 @@ describe("a planned hire's card on Reporting teams", () => {
     });
   });
 
+  it("opens a hire with no name of its own from its position and ID", async () => {
+    // Given the chart with a planned hire named by its position and ID, as People names it
+    const madeName = "Fictional Engineer, REQ-7";
+    serverAnswers({
+      "GET /api/session": viewer,
+      "GET /api/org-chart": () =>
+        chartJson({
+          people: [
+            ...people,
+            person(hireId, madeName, "p1", {
+              keyNumber: 7,
+              employeeId: null,
+              planned: { expected: "2027-03", shownId: "REQ-7" },
+            }),
+          ],
+        }),
+      ...peopleListing([{ ...hireRow, preferredName: madeName }]),
+    });
+    const history = renderApp("/org-chart");
+
+    // When its name is selected
+    await userEvent.click(await screen.findByRole("link", { name: /REQ-7$/ }));
+
+    // Then its details open
+    await waitFor(() => {
+      expect(history.location.search).toContain("open=REQ-7");
+    });
+  });
+
   it("opens them on Enter, as a person's card does", async () => {
     const history = await openReportingChart();
     const name = await screen.findByRole("link", { name: "Fictional Opening" });
