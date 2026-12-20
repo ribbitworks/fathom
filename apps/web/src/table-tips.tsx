@@ -23,6 +23,8 @@ const InTableTips = createContext(false);
 
 const withTip = `[${tipAttribute}]`;
 
+const headings = "h1, h2, h3, h4, h5, h6";
+
 // Inside another, such as a timeline in its table, it leaves the tips to that one, so each shows once.
 export function TableTips({ children }: { children: ReactNode }) {
   return useContext(InTableTips) ? children : <OneTip>{children}</OneTip>;
@@ -71,6 +73,9 @@ function OneTip({ children }: { children: ReactNode }) {
       }}
       onMouseLeave={hideTip}
       onFocus={(event: FocusEvent<HTMLElement>) => {
+        // A heading takes focus only as the page puts it there, such as a panel's title as a link
+        // opens it, never from Tab, so its mark's tip waits for the pointer.
+        if (event.target.matches(headings)) return;
         showTipOf(
           event.target.closest<HTMLElement>(withTip) ??
             event.target.querySelector<HTMLElement>(withTip),
