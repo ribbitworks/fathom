@@ -4,8 +4,8 @@
 // discard puts back for everyone and what it puts back as private.
 
 import type { PeopleDays } from "@fathom/db";
-import type { Tier } from "@fathom/shared";
-import { holdsWholeDraft, same } from "./draft-records.ts";
+import { mostSensitive, type Tier } from "@fathom/shared";
+import { holdsWholeDraft, rejectedField, same } from "./draft-records.ts";
 import { daysIn, recordType as teamType } from "./feature-team-records.ts";
 
 // A maker's private change to a record as the discard found it: what it does, and the fields it
@@ -172,6 +172,47 @@ export function daysHidden<Change extends DiscardChange & { tier: string }>(
           },
         ];
       });
+  });
+}
+
+// The changes to record beside those a discard made, marked as withOwnMarked marks them, of the
+// rejection each of its maker's private changes it takes back was given back with: the reason, as
+// sensitive as the most sensitive change taking it back, so undoing the discard gives the change back
+// rejected. A record whose private change the discard keeps, or that already holds a rejection's
+// change, has none.
+export function rejectionsTaken<
+  Change extends DiscardChange & { tier: string },
+>(
+  marked: readonly Change[],
+  own: readonly (OwnChange & { reason: string | null })[],
+): (Change & { takesBackOwn: boolean })[] {
+  return own.flatMap(({ reason, ...change }) => {
+    const key = discardRecordKey(change);
+    const ofRecord = marked.filter(
+      (one) => one.takesBackOwn === true && discardRecordKey(one) === key,
+    );
+    const [first] = ofRecord;
+    if (
+      reason === null ||
+      first === undefined ||
+      marked.some(
+        (one) => one.field === rejectedField && discardRecordKey(one) === key,
+      )
+    ) {
+      return [];
+    }
+    return [
+      {
+        ...first,
+        action: "changed" as const,
+        field: rejectedField,
+        tier: mostSensitive(ofRecord.map(({ tier }) => tier as Tier)),
+        oldValue: reason,
+        newValue: null,
+        peopleDays: null,
+        takesBackOwn: true,
+      },
+    ];
   });
 }
 

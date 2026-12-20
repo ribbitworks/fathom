@@ -11,6 +11,7 @@ import type { Transaction } from "./changes.ts";
 import {
   daysHidden,
   discardRecordKey,
+  rejectionsTaken,
   withOwnMarked,
 } from "./discard-parts.ts";
 import { noDraft } from "./draft-records.ts";
@@ -24,7 +25,8 @@ const marking = new AsyncLocalStorage<Marking>();
 
 // Makes a discard, with the user's private changes and the submitted drafts under them read first,
 // so the changes it records are marked as withOwnMarked sets out, with the days of a feature team's
-// lead as daysHidden does, in the classes given.
+// lead as daysHidden does, in the classes given, and the rejections it takes back as rejectionsTaken
+// does.
 export async function takingBackOwn<Result>(
   transaction: Transaction,
   userId: string,
@@ -37,6 +39,7 @@ export async function takingBackOwn<Result>(
       recordId: privateChanges.recordId,
       action: privateChanges.action,
       startedFrom: privateChanges.startedFrom,
+      reason: privateChanges.reason,
       submittedAction: drafts.action,
       submittedFields: drafts.fields,
     })
@@ -65,13 +68,14 @@ export async function takingBackOwn<Result>(
           ],
     ),
   );
-  return marking.run(
-    (made) => [
-      ...withOwnMarked(made, own, submitted),
+  return marking.run((made) => {
+    const marked = withOwnMarked(made, own, submitted);
+    return [
+      ...marked,
       ...daysHidden(made, own, submitted, teamTierOf),
-    ],
-    discard,
-  );
+      ...rejectionsTaken(marked, own),
+    ];
+  }, discard);
 }
 
 // Whether a discard takes anything from a submitted draft, rather than only its maker's own private
