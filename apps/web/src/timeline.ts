@@ -197,12 +197,25 @@ export type AxisScale =
 
 type YearsScale = "years" | "two years" | "five years" | "decades";
 
-const yearsNamed = new Map<AxisScale, number>([
-  ["years", 1],
-  ["two years", 2],
-  ["five years", 5],
-  ["decades", 10],
-] satisfies [YearsScale, number][]);
+// How many years apart a scale names the years, or undefined for a scale naming finer periods.
+function yearsNamed(scale: AxisScale): number | undefined {
+  switch (scale) {
+    case "years":
+      return 1;
+    case "two years":
+      return 2;
+    case "five years":
+      return 5;
+    case "decades":
+      return 10;
+    case "halves":
+    case "quarters":
+    case "months":
+    case "weeks":
+    case "days":
+      return undefined;
+  }
+}
 
 // The room a label's frame takes beside its words: an axis tick's 4px of padding each side and 1px
 // border, and a cycle block's 6px each side and 3px border, the widest of the blocks named inside.
@@ -225,7 +238,7 @@ const scaleNeeds: readonly [AxisScale, string, number][] = [
   ["weeks", "30", 7],
   ["months", "Sep", 28],
   ["quarters", "Q1 27", 90],
-  ["halves", "Jul", 181],
+  ["halves", "Jan", 181],
   ["years", "2000", 365],
   ["two years", "2000", 2 * 365],
   ["five years", "2000", 5 * 365],
@@ -346,7 +359,7 @@ export function timelineAxis(
         withYear ? `${monthWords(day)} ${day.slice(0, 4)}` : monthWords(day),
     );
   const quarters = (shortYear: boolean) => quarterTicks(frame, shortYear);
-  const years = yearsNamed.get(scale);
+  const years = yearsNamed(scale);
   if (years !== undefined) {
     return {
       above: cut(nextYears(years), (day) => day.slice(0, 4)),
@@ -381,11 +394,13 @@ export function timelineAxis(
       weekdays.monday,
     );
     const monthWeek = (day: string) => `${monthWords(day)} ${dayNumber(day)}`;
-    const firsts = weeks
-      .filter(({ from, weekStart }) => from === weekStart)
-      .map(({ from }) => from)
-      .filter((day) => Number(day.slice(8)) <= 7);
-    const monthsNamed = firsts.every((day) =>
+    const firsts = new Set(
+      weeks
+        .filter(({ from, weekStart }) => from === weekStart)
+        .map(({ from }) => from)
+        .filter((day) => Number(dayNumber(day)) <= 7),
+    );
+    const monthsNamed = [...firsts].every((day) =>
       fits(monthWeek(day), 7 * dayWidth, labelPadding.axis),
     );
     return {
@@ -395,7 +410,7 @@ export function timelineAxis(
         label:
           day !== weekStart
             ? ""
-            : monthsNamed && firsts.includes(day)
+            : monthsNamed && firsts.has(day)
               ? monthWeek(day)
               : dayNumber(day),
         short: dayNumber(day),
