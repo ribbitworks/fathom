@@ -135,6 +135,9 @@ export const draftTint = (
 
 const rejectedWord = "Rejected";
 
+// What a change to a record does, where nothing more names it.
+export const changedWord = "changed";
+
 // A menu's items for the user's own draft: submitting their private changes, and discarding them,
 // or a rejected draft.
 export const submitWords = "Submit for approval…";
@@ -232,7 +235,7 @@ export function draftHeading(draft: DraftLike): string {
   // A private change says what it does, as the mark's tip does, a changed value included.
   if (takesBack(draft)) return takingBackWords(draft);
   if (draft.unpublished === true) {
-    return `Draft: ${changeWord(draft) ?? "changed"}`;
+    return `Draft: ${changeWord(draft) ?? changedWord}`;
   }
   return "Waiting for approval";
 }

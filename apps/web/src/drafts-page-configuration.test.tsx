@@ -9,6 +9,7 @@ import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   bodyOf,
+  openDetailsOf,
   recordDraft,
   renderApp,
   serverAnswers,
@@ -75,6 +76,33 @@ describe("the Drafts page", () => {
     // And Private lists the reader's own change
     await userEvent.click(screen.getByRole("tab", { name: /^Private/u }));
     expect((await entries()).join()).toContain("Fictional B");
+  });
+
+  it("says in a change's details that its draft changes the record, as an addition's says it adds one", async () => {
+    await openDrafts(
+      {
+        "GET /api/people": peopleWith([]),
+        "GET /api/lists": () =>
+          Response.json({
+            lists: [
+              {
+                ...sites,
+                description: "Fictional A",
+                draft: draft({
+                  action: "changed",
+                  changed: ["description"],
+                  live: { description: "" },
+                }),
+              },
+            ],
+          }),
+      },
+      "/drafts?tab=all",
+    );
+    await openDetailsOf("Sites");
+    const heading = await screen.findByRole("heading", { name: /^Sites/u });
+    const dot = heading.querySelector("[data-tip]") as HTMLElement;
+    expect(dot.getAttribute("data-tip")).toBe("Draft: changed");
   });
 
   it("names a record a decision takes along as everyone else sees it, not by the reader's private change", async () => {

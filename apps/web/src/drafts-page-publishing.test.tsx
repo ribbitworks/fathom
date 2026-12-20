@@ -229,6 +229,20 @@ describe("publishing and discarding one's own changes on the Drafts page", () =>
     );
   });
 
+  it("marks a held change's Reason in its details with the waiting dot, as its row does", async () => {
+    await openOwn(["Laptop"], heldAnswers());
+    await openDetailsOf("Blake Fictional");
+    const details = await screen.findByRole("region", { name: "Details" });
+    const reason = within(details).getByText(
+      "Engineering Operations Manager's draft is waiting.",
+    );
+    const marked = reason.closest("[data-tip]") as HTMLElement;
+    expect(marked.querySelector("[class*='draft']")).not.toBeNull();
+    expect(marked.getAttribute("data-tip")).toBe(
+      "Engineering Operations Manager's draft is waiting. Submitted Dec 11, 2026.",
+    );
+  });
+
   it("counts only the ticked changes Submit sends, turning it off where all of them wait", async () => {
     await openOwn(["Laptop"], heldAnswers());
     await screen.findByRole("checkbox", {
