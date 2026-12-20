@@ -107,7 +107,9 @@ for (const { name, open } of timelines) {
     for (const level of zooms) {
       // When the timeline is zoomed
       await zoom.getByText(level, { exact: true }).click();
-      await expect(zoom.getByRole("radio", { name: level })).toBeChecked();
+      await expect(
+        zoom.getByRole("radio", { name: level, exact: true }),
+      ).toBeChecked();
 
       // Then the view scrolls no further than its grid is drawn, give or take the pixel a width
       // drawn at a fraction of one rounds to
