@@ -2,7 +2,8 @@
 
 // Discarding everyone's private changes to records that go away, or that only set back a published
 // draft that does, by an approval, a rejection, a publish or an undo, each as its maker's own
-// withdrawal. Part of the data access layer.
+// withdrawal, and having those begun over a draft that went without going live begin over the
+// record as it is. Part of the data access layer.
 
 import {
   type DataClasses,
@@ -317,16 +318,24 @@ export async function readPrivateBefore(
   return makers;
 }
 
+// A step for a private change kept, given its maker's versions of the records now and before.
+export type KeptStep = (
+  transaction: Transaction,
+  row: Row,
+  versions: { now: Versions; before: Versions },
+) => Promise<void>;
+
 // Discards each maker's private changes, read before, to records there before and gone now, but to
 // those they now hold as their own, and those with nothing left to do since the published draft they
 // set back went. Each is their own withdrawal, seen only by them, as the role they last changed one
 // of those records as. A maker is read only for a change to a record going, and withdrawing nothing
-// writes nothing.
+// writes nothing. Each change kept then takes the step given, if any.
 export async function discardPrivateOfGone(
   transaction: Transaction,
   classes: DataClasses,
   before: PrivateBefore,
   own: ReadonlySet<string> = new Set(),
+  kept?: KeptStep,
 ): Promise<void> {
   const withdrawing = [];
   for (const [userId, { all, versions }] of before) {
@@ -340,6 +349,7 @@ export async function discardPrivateOfGone(
         spent.add(changeKey(row));
         continue;
       }
+      await kept?.(transaction, row, { now, before: versions });
       if (fields.length > 0 && isDraftKind(recordType)) {
         await takeOutOwnFields(
           transaction,
@@ -424,18 +434,10 @@ export function overGone(
       };
 }
 
-// Has each private change begun over values of a published draft that has gone without going live
+// Has a private change begun over values of a published draft that has gone without going live
 // begin over the record as it now is, as overGone sets out.
-export async function beginOverGone(
-  transaction: Transaction,
-  before: PrivateBefore,
-): Promise<void> {
-  for (const [userId, { all, versions }] of before) {
-    const now = await readVersions(transaction, userId, all);
-    for (const row of await ownRows(transaction, userId)) {
-      const { published, live } = seenByOthers(now, row);
-      const gone = seenByOthers(versions, row).published;
-      await rewritten(transaction, row, overGone(row, gone, published, live));
-    }
-  }
-}
+export const beginOverGone: KeptStep = async (transaction, row, versions) => {
+  const { published, live } = seenByOthers(versions.now, row);
+  const gone = seenByOthers(versions.before, row).published;
+  await rewritten(transaction, row, overGone(row, gone, published, live));
+};

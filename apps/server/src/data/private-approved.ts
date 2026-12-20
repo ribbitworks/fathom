@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Keeps everyone's private changes meaning what their makers meant once an approval makes the
-// published draft under them live, or once it goes. Part of the data access layer.
+// published draft under them live. Part of the data access layer.
 
 import { privateChanges } from "@fathom/db";
 import { and, eq, inArray } from "drizzle-orm";

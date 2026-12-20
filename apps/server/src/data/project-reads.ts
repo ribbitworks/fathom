@@ -565,14 +565,20 @@ export async function planOut(
   const owners = ownersOf(state);
   const approvesPlan = viewer.permissions.includes("plan:approve");
   const decided = approvesPlan ? asPublished(read) : read;
-  const decidedOwners = (type: "project" | "proposal", id: string) =>
-    ownersDecided(decided, withUsedRecords(decided, [{ type, id }]));
+  const decidedOwners = new Map(
+    approvesPlan
+      ? owners.map(({ type, id }) => [
+          id,
+          ownersDecided(decided, withUsedRecords(decided, [{ type, id }])),
+        ])
+      : [],
+  );
   const hidden = await hiddenPeople(
     transaction,
     viewer,
-    owners.flatMap(({ type, id, live, shown, published }) => [
+    owners.flatMap(({ id, live, shown, published }) => [
       ...[live, shown, published].filter((owner) => owner !== null),
-      ...(approvesPlan ? decidedOwners(type, id) : []),
+      ...(decidedOwners.get(id) ?? []),
     ]),
     "projects",
     today,
@@ -602,19 +608,19 @@ export async function planOut(
       seenField(unseen, field) &&
       (byViewer || field !== "ownerId" || !ownerUnchanged.has(id)),
   );
-  const ownedMarkOf = (type: "project" | "proposal", id: string) =>
+  const ownedMarkOf = (id: string) =>
     unseenMark(
-      decidedOwners(type, id).some((owner) => hidden.has(owner))
+      (decidedOwners.get(id) ?? []).some((owner) => hidden.has(owner))
         ? "part"
         : "all",
       approvesPlan,
     );
   const staffed = staffedWork(shown);
   const projects = inOrder(shown, "project").map((id) =>
-    projectOut(shown, makers, id, today, ownedMarkOf("project", id)),
+    projectOut(shown, makers, id, today, ownedMarkOf(id)),
   );
   const proposals = inOrder(shown, "proposal").map((id) =>
-    proposalOut(shown, makers, id, ownedMarkOf("proposal", id)),
+    proposalOut(shown, makers, id, ownedMarkOf(id)),
   );
   const columnsOf = columnsOutOf(transaction, viewer, columns);
   return seenRecords(viewer, {

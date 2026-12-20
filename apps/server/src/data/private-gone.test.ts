@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Unit tests of which records a user's private changes are to that are there for everyone else, what
-// taking back a change to one gone records, and the role it is recorded as.
+// taking back a change to one gone records, the role it is recorded as, and a change begun over a
+// draft that went without going live.
 
 import { defaultClasses } from "@fathom/shared";
 import { describe, expect, it } from "vitest";
