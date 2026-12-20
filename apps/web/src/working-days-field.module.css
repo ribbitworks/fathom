@@ -9,8 +9,10 @@
   gap: 4px;
   max-width: 100%;
   overflow-x: auto;
-  padding: 3px;
-  margin-left: -4px;
+  /* Room for a day's focus ring, which the scrolling box would clip, its border lining the first day
+     up with the field's other values. */
+  padding: var(--fathom-focus-room);
+  margin-left: calc(-1 * var(--fathom-focus-room) - 1px);
   border: 1px solid transparent;
   border-radius: var(--mantine-radius-sm);
 }
