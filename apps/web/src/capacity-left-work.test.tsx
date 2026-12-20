@@ -276,7 +276,7 @@ describe("A month outside someone's employment that holds work", () => {
     });
     const cell = focusCell("h-tester", "2027-02");
     expect(cell.getAttribute(tipAttribute)).toBe(
-      "Past months can't be changed",
+      "Past months can't be changed.",
     );
     await userEvent.keyboard("{Enter}");
     await noEditorIn("h-tester", "2027-02");

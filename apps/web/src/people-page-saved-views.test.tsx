@@ -172,7 +172,7 @@ describe("saved views", () => {
     await userEvent.clear(name);
     await userEvent.type(name, "theirs");
     expect(
-      within(dialog).getByText("Another view has that name"),
+      within(dialog).getByText("Another view has that name."),
     ).toBeDefined();
     await userEvent.clear(name);
     await userEvent.type(name, "Home{Enter}");
@@ -422,10 +422,10 @@ describe("saved views", () => {
     await openAt(`/people?view=${v1}`, {
       "GET /api/views/people": withViews([mine]),
       [`PUT /api/views/people/${v1}`]: () =>
-        refusal(409, "Another shared view is named Harbour"),
+        refusal(409, "Another shared view is named Harbour."),
     });
     await chooseView("Share");
-    await screen.findByText("Another shared view is named Harbour");
+    await screen.findByText("Another shared view is named Harbour.");
     expect(await viewsMenuLayout()).toContain("My views");
   });
 
@@ -504,41 +504,47 @@ describe("saved views", () => {
     await chooseView("Save view…");
     const dialog = await screen.findByRole("dialog", { name: "Save view" });
     await userEvent.keyboard("theirs");
-    expect(within(dialog).queryByText("Another view has that name")).toBeNull();
+    expect(
+      within(dialog).queryByText("Another view has that name."),
+    ).toBeNull();
     await userEvent.click(
       within(dialog).getByRole("checkbox", {
         name: "Share",
       }),
     );
     expect(
-      within(dialog).getByText("Another view has that name"),
+      within(dialog).getByText("Another view has that name."),
     ).toBeDefined();
     await userEvent.click(
       within(dialog).getByRole("checkbox", {
         name: "Share",
       }),
     );
-    expect(within(dialog).queryByText("Another view has that name")).toBeNull();
+    expect(
+      within(dialog).queryByText("Another view has that name."),
+    ).toBeNull();
   });
 
   it("stops showing a name as taken once the view would be kept the other way", async () => {
     await openAt("/people?search=avery", {
       "GET /api/views/people": withViews([]),
       "POST /api/views/people": () =>
-        refusal(409, "Another view has that name"),
+        refusal(409, "Another view has that name."),
     });
     await chooseView("Save view…");
     const dialog = await screen.findByRole("dialog", { name: "Save view" });
     await userEvent.keyboard("Taken{Enter}");
     expect(
-      await within(dialog).findByText("Another view has that name"),
+      await within(dialog).findByText("Another view has that name."),
     ).toBeDefined();
     await userEvent.click(
       within(dialog).getByRole("checkbox", {
         name: "Share",
       }),
     );
-    expect(within(dialog).queryByText("Another view has that name")).toBeNull();
+    expect(
+      within(dialog).queryByText("Another view has that name."),
+    ).toBeNull();
   });
 
   it("saves a moved column in the view", async () => {
@@ -605,7 +611,9 @@ describe("saved views", () => {
     await chooseView("Save view…");
     const dialog = await screen.findByRole("dialog", { name: "Save view" });
     await userEvent.keyboard("harbour");
-    expect(within(dialog).queryByText("Another view has that name")).toBeNull();
+    expect(
+      within(dialog).queryByText("Another view has that name."),
+    ).toBeNull();
   });
 
   it("starts the menu with no divider when there are no saved views", async () => {
@@ -664,13 +672,13 @@ describe("saved views", () => {
     await openAt("/people?search=avery", {
       "GET /api/views/people": withViews([]),
       "POST /api/views/people": () =>
-        refusal(status, "Another view has that name"),
+        refusal(status, "Another view has that name."),
     });
     await chooseView("Save view…");
     const dialog = await screen.findByRole("dialog", { name: "Save view" });
     await userEvent.keyboard("Taken{Enter}");
     expect(
-      await within(dialog).findByText("Another view has that name"),
+      await within(dialog).findByText("Another view has that name."),
     ).toBeDefined();
     status = 500;
     await userEvent.keyboard("!{Enter}");

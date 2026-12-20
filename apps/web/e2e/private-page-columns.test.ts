@@ -43,7 +43,7 @@ test("refuses a missing name and a taken one, then adds a column, which Cmd+Z ta
   await add.click();
 
   // Then each is refused under Name, with focus there and nothing sent
-  await expect(dialog.getByText("Another column has that name")).toBeVisible();
+  await expect(dialog.getByText("Another column has that name.")).toBeVisible();
   await expect(name).toBeFocused();
   expect(sent).toBe(0);
 

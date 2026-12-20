@@ -10,6 +10,7 @@ import {
   type Show,
   type Tier,
   sameName,
+  nameTaken,
 } from "@fathom/shared";
 import { Menu } from "@mantine/core";
 import { type DraftLike, keptIn, overPublished } from "./draft-marks.ts";
@@ -40,7 +41,6 @@ import {
   listUseWords,
   liveLists,
   nameProblem,
-  nameTaken,
   withRetiring,
 } from "./lists.ts";
 import { draftFieldsOf } from "./plan-table.tsx";

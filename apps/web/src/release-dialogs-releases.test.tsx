@@ -172,7 +172,7 @@ describe("the dialog making or changing a release", () => {
     await choose("Last cycle", "27.4 (Oct 1 to Dec 31, 2027)");
     await userEvent.click(screen.getByRole("button", { name: "Make release" }));
     expect([
-      screen.getByText("Choose cycles no other release includes"),
+      screen.getByText("Choose cycles no other release includes."),
       box("Ships on").placeholder,
       fetch.mock.calls,
     ]).toEqual([expect.anything(), "", []]);
@@ -208,7 +208,7 @@ describe("the dialog making or changing a release", () => {
     show((handlers) => <ReleaseDialog stream={releasing} {...handlers} />);
     await userEvent.type(box("Name"), "Fictional Two");
     await userEvent.click(screen.getByRole("button", { name: "Make release" }));
-    expect([screen.getByText("Choose a cycle"), fetch.mock.calls]).toEqual([
+    expect([screen.getByText("Choose a cycle."), fetch.mock.calls]).toEqual([
       expect.anything(),
       [],
     ]);
@@ -363,7 +363,7 @@ describe("the dialog making a release in a schedule chosen", () => {
     show((handlers) => <ReleaseDialog streams={schedules} {...handlers} />);
     await userEvent.type(box("Name"), "Fictional Two");
     await userEvent.click(screen.getByRole("button", { name: "Make release" }));
-    expect([screen.getByText("Choose a schedule"), fetch.mock.calls]).toEqual([
+    expect([screen.getByText("Choose a schedule."), fetch.mock.calls]).toEqual([
       expect.anything(),
       [],
     ]);

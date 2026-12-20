@@ -4,7 +4,13 @@
 
 import { dayNeeded } from "./day-input.tsx";
 import type { List } from "@fathom/shared";
-import { sameName, temporaryIdPrefix } from "@fathom/shared";
+import {
+  duplicateEmployeeId,
+  endBeforeStart,
+  sameName,
+  temporaryIdPrefix,
+  temporaryIdRefusal,
+} from "@fathom/shared";
 import { cellRequest } from "./added-columns.ts";
 import { columnsOn } from "./grid-columns.tsx";
 import type { RowProblem } from "./record-table.ts";
@@ -37,7 +43,7 @@ export function recordProblem(
     employeeId.trim().toLowerCase().startsWith(temporaryIdPrefix.toLowerCase())
   ) {
     return {
-      message: `An ID cannot start with ${temporaryIdPrefix}, which temporary IDs use`,
+      message: temporaryIdRefusal,
       column: "employeeId",
     };
   }
@@ -52,7 +58,7 @@ export function recordProblem(
     )
   ) {
     return {
-      message: "Someone already has that ID",
+      message: duplicateEmployeeId,
       column: "employeeId",
     };
   }
@@ -65,7 +71,7 @@ export function recordProblem(
     endDate < startDate
   ) {
     return {
-      message: "The end date cannot be before the start date.",
+      message: endBeforeStart,
       column: changed === "startDate" ? "startDate" : "endDate",
     };
   }
@@ -79,7 +85,7 @@ export function recordProblem(
   const noLine = changed === undefined || before?.managerFrom === "";
   if (noLine && !managed && typeof from === "string" && from !== "") {
     return {
-      message: "Choose a manager, or leave Reporting since empty",
+      message: "Choose a manager, or leave Reporting since empty.",
       column: "managerFrom",
     };
   }

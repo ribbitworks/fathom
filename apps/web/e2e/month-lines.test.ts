@@ -262,7 +262,7 @@ test("keeps a past month read only, saying why", async ({ page }) => {
   await expect(past).toHaveAttribute("aria-readonly", "true");
   await expect(past).toHaveAttribute(
     "data-tip",
-    "Past months can't be changed",
+    "Past months can't be changed.",
   );
   await past.click();
   await page.keyboard.press("Enter");

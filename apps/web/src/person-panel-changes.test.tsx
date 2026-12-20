@@ -168,7 +168,7 @@ describe("changing a person's details", () => {
     // When Sasha's ID is given to Robin
     const field = await typeInto("ID", "e2{Enter}");
     // Then the field stays open, naming why, and nothing is saved
-    const problem = screen.getByText("Someone already has that ID");
+    const problem = screen.getByText("Someone already has that ID.");
     expect(field.getAttribute("aria-describedby")).toContain(problem.id);
     expect(field.getAttribute("aria-invalid")).toBe("true");
     expect(bodyOf(fetch, "PATCH", "/api/people/1")).toEqual([]);
@@ -179,7 +179,7 @@ describe("changing a person's details", () => {
     expect(bodyOf(fetch, "PATCH", "/api/people/1")).toEqual([
       { employeeId: "E7" },
     ]);
-    expect(screen.queryByText("Someone already has that ID")).toBeNull();
+    expect(screen.queryByText("Someone already has that ID.")).toBeNull();
   });
 
   it("puts a refused value back when its field is left", async () => {
@@ -189,14 +189,14 @@ describe("changing a person's details", () => {
     await panel("Robin Fictional");
     await typeInto("End", "2019-01-01{Enter}");
     expect(
-      screen.getByText("The end date cannot be before the start date."),
+      screen.getByText("The end date can't be before the start date."),
     ).toBeDefined();
     // When the field is left
     await userEvent.click(screen.getByRole("heading", { name: "Details" }));
     // Then it closes, its problem goes, and nothing is saved
     expect(screen.queryByRole("textbox", { name: "End" })).toBeNull();
     expect(
-      screen.queryByText("The end date cannot be before the start date."),
+      screen.queryByText("The end date can't be before the start date."),
     ).toBeNull();
     expect(bodyOf(fetch, "PATCH", "/api/people/1")).toEqual([]);
   });

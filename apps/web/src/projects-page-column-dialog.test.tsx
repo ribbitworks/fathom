@@ -155,7 +155,7 @@ describe("the column dialog on Features", () => {
     );
 
     expect(
-      within(dialog).getByText("Another list has that name"),
+      within(dialog).getByText("Another list has that name."),
     ).toBeDefined();
   });
 
@@ -333,7 +333,7 @@ describe("the column dialog on Features", () => {
     const path = "POST /api/features/columns";
     await openWith(withColumns(), {
       [path]: () =>
-        refusal(409, "There is already a list with that name", {
+        refusal(409, "Another list has that name.", {
           field: "newList.name",
         }),
     });
@@ -354,13 +354,15 @@ describe("the column dialog on Features", () => {
     );
 
     expect(
-      await within(dialog).findByText("Another list has that name"),
+      await within(dialog).findByText("Another list has that name."),
     ).toBeDefined();
     expect(within(dialog).queryByRole("alert")).toBeNull();
 
     // And the refusal goes once the name changes
     await userEvent.type(within(dialog).getByLabelText("List name"), " Two");
-    expect(within(dialog).queryByText("Another list has that name")).toBeNull();
+    expect(
+      within(dialog).queryByText("Another list has that name."),
+    ).toBeNull();
   });
 
   it("asks before Esc discards a new column with anything typed, and stays on Keep adding", async () => {

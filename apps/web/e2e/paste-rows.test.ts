@@ -65,7 +65,7 @@ test.describe("as the Product Manager", () => {
     // Then the server's refusal is shown, and once the page is loaded again only the customer added
     // elsewhere is saved
     await expect(
-      page.getByText("Another customer has that name"),
+      page.getByText("Another customer has that name."),
     ).toBeVisible();
     await page.reload();
     await expect(count).toHaveText(
@@ -125,10 +125,10 @@ test.describe("as the Engineering Operations Manager", () => {
     const row = (name: string) =>
       page.getByRole("row").filter({ hasText: name });
     await expect(row("Fictional Alder")).toContainText(
-      "Someone already has that ID",
+      "Someone already has that ID.",
     );
     await expect(row("Fictional Birch")).toContainText(
-      "The end date cannot be before the start date.",
+      "The end date can't be before the start date.",
     );
   });
 });

@@ -47,7 +47,7 @@ test("refuses a fixed date plus a fixed duration, then adds Today plus it", asyn
 
   // Then the dialog stays open, saying so at its foot
   await expect(dialog.getByRole("alert")).toHaveText(
-    "Start or Add needs to be a column",
+    "Start or Add needs to be a column.",
   );
 
   // And once its Start is Today, it's added

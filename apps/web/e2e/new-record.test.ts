@@ -171,7 +171,7 @@ test("refuses a new activity of neither a release nor a project, naming why unde
 
   // Then the reason shows under Release, which has the focus
   const release = panel.getByRole("button", { name: "Change Release" });
-  await expect(panel.getByText("Choose a release or a project")).toBeVisible();
+  await expect(panel.getByText("Choose a release or a project.")).toBeVisible();
   await expect(release).toBeFocused();
   await expect(panel).toBeVisible();
 

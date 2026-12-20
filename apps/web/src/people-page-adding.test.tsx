@@ -194,7 +194,7 @@ describe("adding people", () => {
     await userEvent.keyboard("{Escape}{Enter}{Enter}");
     expect(await screen.findByRole("alert")).toHaveProperty(
       "textContent",
-      "Someone already has that ID",
+      "Someone already has that ID.",
     );
     // Nothing changes them, from typing, Delete, or a menu.
     act(() => {
@@ -280,7 +280,7 @@ describe("adding people", () => {
     // An Employee ID someone already has is named before what is still needed.
     expect(await screen.findByRole("alert")).toHaveProperty(
       "textContent",
-      "Someone already has that ID",
+      "Someone already has that ID.",
     );
     act(() => {
       newCell("ID").focus();
@@ -370,10 +370,10 @@ describe("adding people", () => {
     const rows = screen.getAllByRole("row", { name: "New person" });
     expect(rows).toHaveLength(3);
     expect(within(rows[0] as HTMLElement).getByRole("alert").textContent).toBe(
-      "No Site called Old Mill",
+      "No Site called Old Mill.",
     );
     expect(within(rows[1] as HTMLElement).getByRole("alert").textContent).toBe(
-      "No Site called Atlantis",
+      "No Site called Atlantis.",
     );
     expect(bodyOf(fetch, "POST", "/api/people")).toEqual([]);
     await waitFor(() => {
@@ -478,7 +478,7 @@ describe("new rows that will not do", () => {
     );
     expect(await within(first()).findByRole("alert")).toHaveProperty(
       "textContent",
-      "Type a date for Start, such as 2026-10-31",
+      "Type a date for Start, such as 2026-10-31.",
     );
     act(() => {
       inRow(first(), "Site").focus();

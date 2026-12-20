@@ -332,9 +332,9 @@ describe("adding someone with an Employee ID already taken", () => {
     // Named in the row's mark's words as it is filled in, before what is still needed, and in red
     // after the value.
     expect(
-      screen.getByText(", New, not saved yet: Someone already has that ID"),
+      screen.getByText(", New, not saved yet: Someone already has that ID."),
     ).toBeDefined();
-    const wrong = screen.getByText("Someone already has that ID");
+    const wrong = screen.getByText("Someone already has that ID.");
     expect(wrong.className).toContain("newMarkWrong");
     expect(wrong.parentElement?.getAttribute("aria-live")).toBe("polite");
     // The Employee ID itself is marked, not the name still needed.
@@ -349,7 +349,7 @@ describe("adding someone with an Employee ID already taken", () => {
     });
     await userEvent.keyboard("{Enter}{Enter}");
     expect(screen.getByRole("alert").textContent).toBe(
-      "Someone already has that ID",
+      "Someone already has that ID.",
     );
     expect(add).not.toHaveBeenCalled();
   });
@@ -396,7 +396,7 @@ describe("a start date after the end date", () => {
     });
     await userEvent.keyboard(`{Enter}{Control>}a{/Control}${day}{Tab}`);
     expect(screen.getByRole("alert").textContent).toBe(
-      "The end date cannot be before the start date.",
+      "The end date can't be before the start date.",
     );
     expect(screen.getByRole("textbox", { name: label }).className).toContain(
       "recordEditorInvalid",
@@ -523,6 +523,6 @@ describe("Reports to on an earlier day", () => {
     // Then their Reports to cell says the first day it can change
     expect(
       document.getElementById("cell-p1-managerId")?.getAttribute("data-tip"),
-    ).toBe("Changes to manager cannot be made before Jan 1, 2025.");
+    ).toBe("Changes to manager can't be made before Jan 1, 2025.");
   });
 });

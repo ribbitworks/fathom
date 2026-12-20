@@ -234,7 +234,7 @@ describe("a page's ⋯", () => {
     await userEvent.clear(name);
     await userEvent.type(name, "customer asks{Enter}");
     expect(
-      within(dialog).getByText("Another page has that name"),
+      within(dialog).getByText("Another page has that name."),
     ).toBeDefined();
     expect(changesSent(fetch)).toEqual([]);
 
@@ -348,12 +348,12 @@ describe("Rename page…", () => {
 
   it("names a name the server finds taken under it, with focus there", async () => {
     const { dialog, name } = await openRename({
-      [`PATCH ${pagePath}`]: () => refusal(409, "Another page has that name"),
+      [`PATCH ${pagePath}`]: () => refusal(409, "Another page has that name."),
     });
     await userEvent.clear(name);
     await userEvent.type(name, "Ideas{Enter}");
     expect(
-      await within(dialog).findByText("Another page has that name"),
+      await within(dialog).findByText("Another page has that name."),
     ).toBeDefined();
     await waitFor(() => {
       expect(document.activeElement).toBe(name);

@@ -134,7 +134,7 @@ describe("columns", () => {
 
   it("says what is wrong with a new column, and shows the server's refusals", async () => {
     let answer = () =>
-      refusal(409, "There is already a column with that name", {
+      refusal(409, "Another column has that name.", {
         field: "name",
       });
     const fetch = await openPeople({
@@ -149,7 +149,7 @@ describe("columns", () => {
     expect(within(dialog).getByText("List needed")).toBeDefined();
     await userEvent.type(within(dialog).getByLabelText("Name"), "site");
     expect(
-      within(dialog).getByText("Another column has that name"),
+      within(dialog).getByText("Another column has that name."),
     ).toBeDefined();
     await userEvent.clear(within(dialog).getByLabelText("Name"));
     await userEvent.type(within(dialog).getByLabelText("Name"), "Desk");
@@ -158,18 +158,18 @@ describe("columns", () => {
       within(dialog).getByRole("button", { name: "Add column" }),
     );
     expect(
-      await within(dialog).findByText("Another column has that name"),
+      await within(dialog).findByText("Another column has that name."),
     ).toBeDefined();
     // A name the server says is taken must change before trying again.
     await userEvent.type(within(dialog).getByLabelText("Name"), "s");
     answer = () =>
-      refusal(409, "1 person has no Desks, so it cannot be required yet");
+      refusal(409, "1 person has no Desks, so it can't be required yet.");
     await userEvent.click(
       within(dialog).getByRole("button", { name: "Add column" }),
     );
     expect(
       await within(dialog).findByText(
-        "1 person has no Desks, so it cannot be required yet",
+        "1 person has no Desks, so it can't be required yet.",
       ),
     ).toBeDefined();
     expect(bodyOf(fetch, "POST", "/api/people/columns")).toHaveLength(2);

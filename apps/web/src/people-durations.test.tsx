@@ -99,7 +99,7 @@ describe("a Duration column", () => {
     await userEvent.keyboard("1.5 mo{Enter}");
     expect(
       await screen.findByText(
-        "Type a whole number for Notice given, such as 2 wk",
+        "Type a whole number for Notice given, such as 2 wk.",
       ),
     ).toBeDefined();
     expect(bodyOf(fetch, "PATCH", "/api/people/p2")).toEqual([]);
@@ -233,7 +233,7 @@ describe("a Duration column", () => {
     await userEvent.type(least, "1.5 mo");
     expect(
       within(filter).getByText(
-        "Type a whole number for At least, such as 2 wk",
+        "Type a whole number for At least, such as 2 wk.",
       ),
     ).toBeDefined();
     await userEvent.clear(least);
@@ -246,7 +246,7 @@ describe("a Duration column", () => {
       name: "At most in calendar days",
     });
     await userEvent.type(most, "1 wk");
-    expect(within(filter).getByText("Type 4 wk or more")).toBeDefined();
+    expect(within(filter).getByText("Type 4 wk or more.")).toBeDefined();
   });
 
   it("keeps a bound exactly, naming it as typed", async () => {
@@ -282,7 +282,7 @@ describe("a Duration column", () => {
       }),
       "2 wk",
     );
-    expect(within(filter).getByText("Type 2 wk or more")).toBeDefined();
+    expect(within(filter).getByText("Type 2 wk or more.")).toBeDefined();
     await waitFor(() => {
       expect(screen.queryByText(/^Notice given: /u)).toBeNull();
     });

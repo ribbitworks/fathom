@@ -89,14 +89,14 @@ describe("changing one's own name", () => {
     await userEvent.clear(name);
     await userEvent.type(name, "n".repeat(101));
     await userEvent.click(within(dialog).getByRole("button", { name: "Save" }));
-    expect(await within(dialog).findByText("Name is too long")).toBeDefined();
+    expect(await within(dialog).findByText("Name is too long.")).toBeDefined();
   });
 
   it("shows a name another account has under Name, with focus in it", async () => {
     serverAnswers({
       "GET /api/session": signedIn,
       "PUT /api/account/name": () =>
-        refusal(409, "Another account has that name", { field: "name" }),
+        refusal(409, "Another account has that name.", { field: "name" }),
     });
     renderApp("/");
     const dialog = await openDialog();
@@ -106,7 +106,7 @@ describe("changing one's own name", () => {
       expect(name.getAttribute("aria-invalid")).toBe("true");
     });
     expect(
-      within(dialog).getByText("Another account has that name"),
+      within(dialog).getByText("Another account has that name."),
     ).toBeDefined();
     expect(within(dialog).queryByRole("alert")).toBeNull();
     expect(document.activeElement).toBe(name);
@@ -116,13 +116,13 @@ describe("changing one's own name", () => {
     serverAnswers({
       "GET /api/session": signedIn,
       "PUT /api/account/name": () =>
-        refusal(409, "Another account has that name"),
+        refusal(409, "Another account has that name."),
     });
     renderApp("/");
     const dialog = await openDialog();
     await userEvent.click(within(dialog).getByRole("button", { name: "Save" }));
     expect((await within(dialog).findByRole("alert")).textContent).toBe(
-      "Another account has that name",
+      "Another account has that name.",
     );
   });
 
