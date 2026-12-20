@@ -293,14 +293,17 @@ function fillPhrase(before: string | null, after: string | null): Phrase {
     : [{ strong: "Fill" }, " taken back, was ", { value: before }];
 }
 
+// Whether a field is a release's colour, which is named as it is drawn, the default included.
+const releaseColour = (field: string, kind: string | undefined) =>
+  kind === "release" && field === "colour";
+
 // What changed in one field of a record of the kind given, such as "Name from Sites to Locations"
 // or "Description filled in: Offices", with the field and its values marked. A value emptied says
 // what it was the same way, as in "Description emptied, was Offices".
 export function describeField(change: ChangedField, kind?: string): Phrase {
   const name = { strong: fieldName(change, kind) };
   if (
-    kind === "release" &&
-    change.field === "colour" &&
+    releaseColour(change.field, kind) &&
     (change.oldValue !== null || change.newValue !== null)
   ) {
     // A release always shows a colour, so going to or from the default is a change between two.
@@ -352,14 +355,14 @@ export function setBackPhrase(phrase: Phrase): Phrase {
 }
 
 // A field's value in a record of the kind given being added or removed, such as "Members Avery,
-// Blake", or nothing when it has none. A release's colour is named, as it is drawn.
+// Blake", or nothing when it has none.
 export function describeAdded(
   change: ChangedField,
   kind?: string,
 ): Phrase | undefined {
   const { field, newValue } = change;
   const text =
-    kind === "release" && field === "colour" && newValue !== null
+    releaseColour(field, kind) && newValue !== null
       ? colourName(newValue)
       : valueText(field, newValue);
   return text === null

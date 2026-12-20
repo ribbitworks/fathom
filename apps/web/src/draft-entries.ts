@@ -39,6 +39,7 @@ import {
   setBackPhrase,
 } from "./changes.ts";
 import {
+  type DraftField,
   fieldPhrase,
   fieldSetBack,
   personDraftFields,
@@ -122,6 +123,22 @@ interface CycleNames {
   live: (startsOn: string) => string | undefined;
   drafted: (startsOn: string) => string | undefined;
 }
+
+// A draft's field in words, a record being added naming the value alone, as Change history does.
+const fieldWords = (field: DraftField, action: string): Phrase | undefined =>
+  action === "created" && field.phrase === undefined
+    ? describeAdded(field.field)
+    : fieldPhrase(field);
+
+// The lines of a draft's fields, each credited to its maker.
+const fieldLines = (
+  fields: readonly DraftField[],
+  draft: { action: string } & Credited,
+): Phrase[] =>
+  fields.flatMap((field) => {
+    const line = fieldWords(field, draft.action);
+    return line === undefined ? [] : [credited(line, field.key, draft)];
+  });
 
 // A value a draft gives a field, a release's cycle by its name where its schedule names it.
 const namedValue = (
@@ -359,15 +376,7 @@ function personEntries(
       isHire(drafted.person)
         ? rowName(drafted.person, lists)
         : drafted.person.preferredName,
-      fields.flatMap((field) => {
-        const line =
-          drafted.draft.action === "created" && field.phrase === undefined
-            ? describeAdded(field.field)
-            : fieldPhrase(field);
-        return line === undefined
-          ? []
-          : [credited(line, field.key, drafted.draft)];
-      }),
+      fieldLines(fields, drafted.draft),
       {
         kind: isHire(drafted.person) ? "planned-hire" : "person",
         id: drafted.person.id,
@@ -420,8 +429,9 @@ function recordEntries(releases: ReleaseStreams): Entry[] {
             type,
             cycles,
           ),
-          ...draftFieldsOf(added, now as never, draft as never).map(
-            ({ key, field }) => credited(describeField(field), key, draft),
+          ...fieldLines(
+            draftFieldsOf(added, now as never, draft as never),
+            draft,
           ),
         ],
         { kind: "record", ref: { type, id: record.id } },
@@ -567,6 +577,11 @@ function teamEntries(
         key,
         draft,
       );
+    // A team added or removed names each value it has.
+    const valueLine = (key: string): Phrase[] => {
+      const line = describeValue(key, valueOf(key, "now"));
+      return line === undefined ? [] : [credited(line, key, draft)];
+    };
     const details =
       draft.action === "changed"
         ? [
@@ -574,16 +589,11 @@ function teamEntries(
             ...(draft.changed.length === 0 ? [nothingLeftInTeamDraft] : []),
           ]
         : [
-            ...(() => {
-              const line = describeValue("leadId", valueOf("leadId", "now"));
-              return line === undefined
-                ? []
-                : [credited(line, "leadId", draft)];
-            })(),
-            ...(draft.leadDay === undefined ? [] : [changeLine("leadFrom")]),
+            ...valueLine("leadId"),
+            ...(draft.leadDay === undefined ? [] : valueLine("leadFrom")),
             ...(draft.hireLeadDay === undefined
               ? []
-              : [changeLine("hireLeadFrom")]),
+              : valueLine("hireLeadFrom")),
           ];
     return [
       {
@@ -620,13 +630,7 @@ function planEntries(
         draft,
         kind,
         name,
-        planDraftFields(kind, record, offered).flatMap(({ key, field }) => {
-          const line =
-            draft.action === "created"
-              ? describeAdded(field)
-              : describeField(field);
-          return line === undefined ? [] : [credited(line, key, draft)];
-        }),
+        fieldLines(planDraftFields(kind, record, offered), draft),
         { kind: "record", ref },
         { kind, keyNumber: record.keyNumber },
       ),
