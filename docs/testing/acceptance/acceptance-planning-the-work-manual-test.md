@@ -247,7 +247,7 @@ Run the test cases in the order they are in below, in about 60 minutes, straight
     - Three rows are shown, one for each line. All but `Fictional Pier Lights` have a hollow violet dot in their slot.
     - `Fictional Lamp Room` reads `FLR-1` in **Project ID** and `Ada Quill` in **Owner**.
     - `Fictional Tide Gauge` reads `FTG-1` in **Project ID** and `Dara Finch` in **Owner**.
-    - Under the row of `Fictional Pier Lights`, red text reads "No Owner called Odile Brant", and its **Owner** cell is empty.
+    - Under the row of `Fictional Pier Lights`, red text reads "No Owner called Odile Brant.", and its **Owner** cell is empty.
   - **Notes:**
 
 - [ ] `0A67` Select the **Owner** cell of `Fictional Pier Lights`, type `Odile`, and choose `Odile Brandt`.

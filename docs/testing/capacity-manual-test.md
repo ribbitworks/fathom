@@ -450,7 +450,7 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-09-a-draft-ap
 - [ ] `73ED` Point at the lower right of the 'Alene Legros' cell in the month before the current one.
   - **Expected:**
     - The cell isn't grey.
-    - Its tip reads "Past months can't be changed".
+    - Its tip reads "Past months can't be changed."
   - **Notes:**
 
 - [ ] `6FAE` Double-click the 'Alene Legros' cell two months after the current one.

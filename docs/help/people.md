@@ -102,7 +102,7 @@ On today, they see the coming manager in grey after the current one in the perso
 
 A column added with **Changes over time** changes the same way, such as a **Site** planned to move. The details show *Ashgrove from Mar 11, 2027*, and the Drafts page shows *Site from Kestrel Bay to Ashgrove on Mar 11, 2027*. A value emptied from a later day shows as *None*.
 
-A manager can't change before the person started, or before their current **Reporting since** day. Pointing at **Reports to** names the first day it can, such as *Changes to manager cannot be made before May 6, 2025.*
+A manager can't change before the person started, or before their current **Reporting since** day. Pointing at **Reports to** names the first day it can, such as *Changes to manager can't be made before May 6, 2025.*
 
 Everything else is changed on today. Otherwise, nothing can be changed on another day, and the table shows people as they're approved.
 

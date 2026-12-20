@@ -287,7 +287,7 @@ You're done when the row is struck through. It's removed once the removal is app
 - **Risk** says how much could go wrong in building it, from **Low** to **High**.
 - **Priority**, **Size** and **Risk** are optional. Their choices are kept on the **Lists** page.
 - **Release** follows from **Target cycle**, so you can't change it.
-- **Start cycle** offers only the cycles of the **Target cycle**'s schedule up to the **Target cycle**, or every schedule's while **Target cycle** is empty. A **Target cycle** before the **Start cycle** is refused with "Target cycle is before the Start cycle", and a pasted **Start cycle** after the target with "Start cycle is after the Target cycle".
+- **Start cycle** offers only the cycles of the **Target cycle**'s schedule up to the **Target cycle**, or every schedule's while **Target cycle** is empty. A **Target cycle** before the **Start cycle** is refused with "Target cycle is before the Start cycle", and a pasted **Start cycle** after the target with "Start cycle is after the Target cycle."
 - **Team size** is how many people the feature's **Effort** needs, with the buffer, from the start of its **Start cycle** to the end of its **Target cycle**, such as 2.9. Point at it to see what it's worked out from, such as "Apr 2027 to Sep 2027: 6 months at 128 h a month each. Includes a 10% buffer". It's empty without **Effort** or a **Target cycle**.
 - Fathom works out **Team size** from the planning settings, so you can't change it. It shows only if your role sees the planning settings.
 - **Staffed** says **Yes** when someone is allocated to a planned or in-progress feature, and **No** when nobody is. It's empty for other features.
