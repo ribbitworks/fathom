@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Integration tests that undoing the discard of a private change setting one of another's submitted
-// values back to live puts every submitted value back, and the private change over them, for each
-// kind of record whose discard can be undone.
+// Integration tests of discarding a private change over another's submitted draft, for each kind of
+// record whose discard can be undone: alone, it leaves that draft waiting; and undoing a discard of
+// one setting a submitted value back to live puts every submitted value back, and it over them.
 
 import type { Choice, FeatureTeam, Field, Hire, List } from "@fathom/shared";
 import { planningSettingsId } from "@fathom/shared";
@@ -33,13 +33,13 @@ afterAll(closeUnpublishedTests);
 type Fields = Record<string, unknown>;
 
 // A live record of a kind: where its draft is discarded, and how each user reads it, and Alice's
-// change to two of its fields, and Bob's setting the first back to live.
+// change to two of its fields, and a private change setting the first back to live.
 interface Kind {
   live: () => Promise<{
     draftUrl: string;
     read: (who: User) => Promise<object | undefined>;
     byAlice: () => Promise<Fields>;
-    byBob: () => Promise<Fields>;
+    setBack: (who: User) => Promise<Fields>;
   }>;
 }
 
@@ -69,8 +69,8 @@ const kinds: Record<string, Kind> = {
           });
           return { preferredName: renamed, employeeId };
         },
-        byBob: async () => {
-          await saved(bob, "PATCH", path, { preferredName: live });
+        setBack: async (who) => {
+          await saved(who, "PATCH", path, { preferredName: live });
           return { preferredName: live, employeeId };
         },
       };
@@ -104,8 +104,8 @@ const kinds: Record<string, Kind> = {
           });
           return { targetDate: "2027-04-15", requisition };
         },
-        byBob: async () => {
-          await saved(bob, "PATCH", path, { targetDate: "2027-03-15" });
+        setBack: async (who) => {
+          await saved(who, "PATCH", path, { targetDate: "2027-03-15" });
           return { targetDate: "2027-03-15", requisition };
         },
       };
@@ -128,8 +128,8 @@ const kinds: Record<string, Kind> = {
           });
           return { name: renamed, description: described };
         },
-        byBob: async () => {
-          await saved(bob, "PUT", path, {
+        setBack: async (who) => {
+          await saved(who, "PUT", path, {
             name: list.name,
             description: described,
           });
@@ -158,8 +158,8 @@ const kinds: Record<string, Kind> = {
           });
           return { label: renamed, description: described };
         },
-        byBob: async () => {
-          await saved(bob, "PUT", path, {
+        setBack: async (who) => {
+          await saved(who, "PUT", path, {
             label: harbour.label,
             description: described,
           });
@@ -245,8 +245,8 @@ const kinds: Record<string, Kind> = {
           await saved(alice, "PUT", path, body(renamed));
           return { name: renamed, multiple: true };
         },
-        byBob: async () => {
-          await saved(bob, "PUT", path, body(column.name));
+        setBack: async (who) => {
+          await saved(who, "PUT", path, body(column.name));
           return { name: column.name, multiple: true };
         },
       };
@@ -258,28 +258,55 @@ describe("undoing the discard of a private change setting a submitted value back
   it.each(Object.entries(kinds))(
     "puts every submitted value of a %s back, and the private change over them",
     async (_kind, { live }) => {
-      // Given Alice's submitted change to two values, and Bob's private change setting the first
-      // back to live, discarded by Bob
+      // Given Alice's submitted change to two values, and her private change setting the first back
+      // to live, discarded by her
       const record = await live();
       const submitted = await record.byAlice();
       await publish(alice);
-      const own = await record.byBob();
-      const { changeSetId } = await saved(bob, "DELETE", record.draftUrl);
-      expect(await record.read(alice)).not.toHaveProperty("draft");
+      const own = await record.setBack(alice);
+      const { changeSetId } = await saved(alice, "DELETE", record.draftUrl);
+      expect(await record.read(bob)).not.toHaveProperty("draft");
 
-      // When Bob undoes the discard
-      const response = await undo(bob, String(changeSetId));
+      // When she undoes the discard
+      const response = await undo(alice, String(changeSetId));
 
-      // Then Alice's draft holds both her values again, and Bob's private change sets the first back
+      // Then her draft holds both her values again for everyone, and her private change sets the
+      // first back
       expect(response.statusCode, response.body).toBe(200);
-      expect(await record.read(alice)).toMatchObject({
-        ...submitted,
-        draft: {},
-      });
       expect(await record.read(bob)).toMatchObject({
+        ...submitted,
+        draft: { state: "waiting" },
+      });
+      expect(await record.read(alice)).toMatchObject({
         ...own,
         draft: { unpublished: true },
       });
+    },
+  );
+});
+
+describe("discarding a private change over a draft only others made", () => {
+  it.each(Object.entries(kinds))(
+    "takes only the private change from a %s, leaving the draft waiting",
+    async (_kind, { live }) => {
+      // Given Alice's submitted change, and Bob's private change over it
+      const record = await live();
+      const submitted = await record.byAlice();
+      await publish(alice);
+      await record.setBack(bob);
+
+      // When Bob discards his change
+      const { changeSetId } = await saved(bob, "DELETE", record.draftUrl);
+
+      // Then Alice's draft waits as she submitted it, for her and for Bob
+      expect(changeSetId).toBeNull();
+      for (const who of [alice, bob]) {
+        expect(await record.read(who)).toMatchObject({
+          ...submitted,
+          draft: { state: "waiting" },
+        });
+        expect(await record.read(who)).not.toHaveProperty("draft.unpublished");
+      }
     },
   );
 });

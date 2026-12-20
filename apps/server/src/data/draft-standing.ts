@@ -68,7 +68,8 @@ export const sharedFieldsOf = (
 
 // The published draft a private one stands over, as a read sends it beside the private one: what it
 // does, its state, the record's values as it makes them, who last changed each field in it, who made
-// it, and, once rejected, why, where the reader may see it; and whether the private one takes it back.
+// it, whether only others made it, and, once rejected, why, where the reader may see it; and whether
+// the private one takes it back.
 export function sharedVersion<Values>(
   draft: Draft,
   {
@@ -102,6 +103,7 @@ export function sharedVersion<Values>(
     changed: string[];
     changedBy: Record<string, string | null>;
     reason?: string;
+    othersOnly?: true;
   } & ReturnType<typeof makersNamed>;
   takesBack?: true;
 } {
@@ -116,6 +118,9 @@ export function sharedVersion<Values>(
       changed: fields.map(keyOf),
       changedBy: editorsIn(fields)(maker?.sharedFieldEditors),
       ...makersNamed(maker?.published),
+      ...(maker?.published?.changedByUser === false
+        ? { othersOnly: true as const }
+        : {}),
       ...(shared.state === "rejected" &&
       shared.reason !== null &&
       reasonShown(shared)

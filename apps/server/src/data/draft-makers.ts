@@ -75,9 +75,12 @@ export interface Maker {
   // For a record the viewer changed privately, who last changed each field of the published draft
   // their change stands over, as everyone else sees it.
   sharedFieldEditors?: Map<string, string | null>;
-  // Who last changed that published draft, with the role they acted as and when, and everyone who
-  // changed it.
-  published?: Pick<Maker, "madeBy" | "madeAs" | "madeAt" | "editors">;
+  // Who last changed that published draft, with the role they acted as and when, everyone who
+  // changed it, and whether the viewer submitted any of it.
+  published?: Pick<
+    Maker,
+    "madeBy" | "madeAs" | "madeAt" | "editors" | "changedByUser"
+  >;
 }
 
 // For readers who see every field of a draft, such as those of lists and columns, which are

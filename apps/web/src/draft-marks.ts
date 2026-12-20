@@ -144,10 +144,18 @@ export const submitWords = "Submit for approval…";
 export type DiscardedDraft =
   { unpublished?: boolean | undefined; shared?: unknown } | undefined;
 
-// Whether discarding a draft takes away only the user's private change, with no submitted draft
-// under it, which a discard would take away for everyone at once too.
+const madeByOthers = (shared: unknown): boolean =>
+  typeof shared === "object" &&
+  shared !== null &&
+  "othersOnly" in shared &&
+  shared.othersOnly === true;
+
+// Whether discarding a draft takes away only the user's private change: with no submitted draft
+// under it, which a discard would take away for everyone at once too, or over one only others made,
+// which stays waiting.
 export const discardsPrivately = (draft: DiscardedDraft): boolean =>
-  draft?.unpublished === true && draft.shared === undefined;
+  draft?.unpublished === true &&
+  (draft.shared === undefined || madeByOthers(draft.shared));
 
 export const discardWords = (draft: DiscardedDraft): string =>
   discardsPrivately(draft) ? "Discard private change" : "Discard draft…";
