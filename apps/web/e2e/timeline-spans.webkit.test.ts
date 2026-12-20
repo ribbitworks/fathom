@@ -1,21 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// UI tests of every timeline at every zoom: its grid fills the lane it scrolls in, no wider than its
-// days, and its strip of quarters covers the same days, so scrolled to either end the strip's end
-// quarter is in view. A schedule ending long after the cycles shown is drawn, as its end line once
-// widened the view past them.
+// UI tests of every timeline at every zoom: it scrolls no further than its grid is drawn, and its
+// strip of quarters covers the same days, with a schedule ending after the cycles laid out.
 
 import type { Page } from "@playwright/test";
 import { signedInAs } from "./test-accounts.ts";
-import { expect, test } from "./test-fixtures.ts";
-import {
-  ok,
-  send,
-  settleChangesSince,
-  unpublishedKeys,
-} from "./test-requests.ts";
+import { expect, test, undoneAfterEach } from "./test-fixtures.ts";
+import { ok, send } from "./test-requests.ts";
 
 test.use({ storageState: signedInAs("engineeringDirector") });
+
+undoneAfterEach();
 
 const zooms = [
   "All",
@@ -27,12 +22,15 @@ const zooms = [
   "Days",
 ] as const;
 
+// Switches a table's page to its timeline, adding every row where it has none yet.
 const showTimeline = async (page: Page) => {
   await page
     .getByRole("radiogroup", { name: "What the page shows" })
     .getByText("Timeline", { exact: true })
     .click();
   const addAll = page.getByRole("button", { name: /^Add all/u });
+  const head = page.locator("[class*=timelineHead]");
+  await expect(addAll.or(head)).toBeVisible();
   if (await addAll.isVisible()) await addAll.click();
 };
 
@@ -62,11 +60,10 @@ const timelines: readonly {
   })),
 ];
 
-// The view's width as it scrolls, the width its head draws, and the strip's quarters in view.
+// How far past its drawn grid the view scrolls, and the strip's quarters, all and those in view.
 const measured = (page: Page) =>
   page.evaluate<{
-    scrolls: number;
-    drawn: number;
+    past: number;
     inView: string[];
     quarters: string[];
   }>(`(() => {
@@ -74,8 +71,7 @@ const measured = (page: Page) =>
     const head = view.querySelector("[class*=timelineHead]");
     const quarters = [...document.querySelectorAll("[role=toolbar][aria-label=Quarters] button")];
     return {
-      scrolls: view.scrollWidth,
-      drawn: Math.ceil(head.scrollWidth),
+      past: view.scrollWidth - head.scrollWidth,
       quarters: quarters.map((quarter) => quarter.textContent),
       inView: quarters.filter((quarter) => quarter.hasAttribute("data-in-view")).map((quarter) => quarter.textContent),
     };
@@ -87,25 +83,19 @@ const scrollTo = (page: Page, end: "start" | "end") =>
     view.scrollLeft = ${end === "start" ? "0" : "view.scrollWidth"};
   })()`);
 
-let noted = new Set<string>();
-
 test.beforeEach(async ({ page }) => {
-  // Given a schedule ending years after the cycles the timelines show
+  // Given a schedule ending two years after its cycles are laid out to
   await page.goto("/releases");
-  noted = await unpublishedKeys(page);
   const { streams } = (await send(page, "GET", "/api/release-streams"))
-    .body as { streams: { id: string; name: string }[] };
+    .body as { streams: { id: string; name: string; cyclesUntil: string }[] };
   const stream = streams.find(({ name }) => name === "Field Apps");
   if (stream === undefined) throw new Error("No schedule is named Field Apps");
+  const endsOn = `${String(Number(stream.cyclesUntil.slice(0, 4)) + 2)}-09-30`;
   await ok(
     send(page, "PUT", `/api/release-streams/${stream.id}/ends-on`, {
-      endsOn: "2035-09-30",
+      endsOn,
     }),
   );
-});
-
-test.afterEach(async ({ page }) => {
-  expect(await settleChangesSince(page, noted, "discard")).toBe(true);
 });
 
 for (const { name, open } of timelines) {
@@ -117,13 +107,16 @@ for (const { name, open } of timelines) {
     for (const level of zooms) {
       // When the timeline is zoomed
       await zoom.getByText(level, { exact: true }).click();
-      await expect(page.locator("[class*=timelineHead]")).toBeVisible();
+      await expect(zoom.getByRole("radio", { name: level })).toBeChecked();
 
-      // Then the view scrolls no further than its grid is drawn
-      const { scrolls, drawn, quarters } = await measured(page);
-      expect(scrolls, level).toBeLessThanOrEqual(drawn + 1);
+      // Then the view scrolls no further than its grid is drawn, give or take the pixel a width
+      // drawn at a fraction of one rounds to
+      await expect
+        .poll(async () => (await measured(page)).past, level)
+        .toBeLessThanOrEqual(1);
 
       // And scrolled to either end, the strip's quarter at that end is in view
+      const { quarters } = await measured(page);
       for (const [end, quarter] of [
         ["start", quarters.at(0)],
         ["end", quarters.at(-1)],
