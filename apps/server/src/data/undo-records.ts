@@ -18,7 +18,7 @@ import type {
   RecordType as PlanRecordType,
 } from "@fathom/shared";
 import { eq } from "drizzle-orm";
-import { storedTier } from "../access.ts";
+import { type Actor, seesSensitivity, storedTier } from "../access.ts";
 import { ConflictError } from "../errors.ts";
 import type {
   Change,
@@ -30,6 +30,14 @@ import { draftsUse, takenEmployeeIds } from "./drafted-values.ts";
 import { checkLiveList, checkValuesFit, lockFields } from "./fields.ts";
 import { lockChoices, placeChoice, refuseIfUsed } from "./list-rules.ts";
 import { keepDatedValues, readDatedColumnIds } from "./dated-column-values.ts";
+import {
+  managerAllowed,
+  type ManagerColumns,
+  managerColumnsAmong,
+  refuseHireLoopsLive,
+  refuseUnmarkingPlanned,
+} from "./hire-checks.ts";
+import { readHireTier } from "./hire-fields.ts";
 import { readToday } from "./today.ts";
 import { text as textOrNull } from "./reporting.ts";
 import {
@@ -132,13 +140,17 @@ const columnsOf: Record<
   },
   // Feature teams change only through drafts, so their live rows are never put back here.
   "feature-team": {},
+  // A hire's manager is recorded as one field, a person or a planned hire, and put back into the
+  // column for its kind.
   "planned-hire": {
+    name: textOrNull,
     requisition: textOrNull,
     temporaryNumber: asStored,
     positionId: text,
     targetDate: textOrNull,
     stateId: text,
     managerId: textOrNull,
+    isManager: flag,
     filledBy: textOrNull,
   },
   "saved-view": {
@@ -178,8 +190,68 @@ export function recordsOf(rows: readonly StoredChange[]): Undone[] {
   return [...records.values()];
 }
 
-// The record's database columns as they were before the change.
-function columnValues(record: Undone): Record<string, unknown> {
+// Where a planned hire's manager goes: a person's column, or a planned hire's.
+export type ManagerColumnsOf = (managerId: string | null) => ManagerColumns;
+
+const recordedManager = (record: Undone): string | null => {
+  const { managerId } = recordedColumns(record);
+  return typeof managerId === "string" ? managerId : null;
+};
+
+// The planned hires among records an undo puts back that name a planned manager.
+const hiresPutBackUnderHires = (
+  records: readonly Undone[],
+  managerColumns: ManagerColumnsOf,
+): string[] =>
+  records
+    .filter(
+      (record) =>
+        record.recordType === "planned-hire" &&
+        managerColumns(recordedManager(record)).managerHireId !== null,
+    )
+    .map(({ id }) => id);
+
+// Where each planned hire an undo puts back takes its manager. A manager the hire may no longer
+// have, such as one removed or being filled since, is a change since. A planned manager is never
+// removed with a hire reporting to it, so none is made again by the same undo.
+async function hireManagersPutBack(
+  transaction: Transaction,
+  records: readonly Undone[],
+  editor: string,
+): Promise<ManagerColumnsOf> {
+  const managerIds = [
+    ...new Set(
+      records
+        .filter(
+          ({ recordType, action }) =>
+            recordType === "planned-hire" && action !== "created",
+        )
+        .map(recordedManager)
+        .filter((managerId) => managerId !== null),
+    ),
+  ];
+  for (const managerId of managerIds) {
+    if (!(await managerAllowed(transaction, managerId, editor))) {
+      throw new ConflictError(changedSince);
+    }
+  }
+  return managerColumnsAmong(transaction, managerIds);
+}
+
+// The record's database columns as they were before the change, a planned hire's manager in the
+// column for its kind.
+function columnValues(
+  record: Undone,
+  managerColumns: ManagerColumnsOf,
+): Record<string, unknown> {
+  const values = recordedColumns(record);
+  return record.recordType === "planned-hire" && "managerId" in values
+    ? { ...values, ...managerColumns(recordedManager(record)) }
+    : values;
+}
+
+// The record's database columns as the change history recorded them.
+function recordedColumns(record: Undone): Record<string, unknown> {
   // Changes to the plan's records, and the planning settings' live ones, are refused before any is
   // put back.
   const columns = columnsOf[record.recordType as keyof typeof columnsOf];
@@ -289,12 +361,13 @@ async function putBackPlaceAndValues(
 }
 
 // Makes a deleted record again, with the same identifier.
-export async function recreate(
+async function recreate(
   transaction: Transaction,
   record: Undone,
+  managerColumns: ManagerColumnsOf,
 ): Promise<void> {
   const row: Record<string, unknown> = {
-    ...columnValues(record),
+    ...columnValues(record, managerColumns),
     id: record.id,
   };
   // A person or hire whose history was recorded before Position was built in has none to put back.
@@ -313,17 +386,63 @@ export async function recreate(
 }
 
 // Puts back the old values of a record that was changed.
-export async function restore(
+async function restore(
   transaction: Transaction,
   record: Undone,
+  managerColumns: ManagerColumnsOf,
 ): Promise<void> {
-  const set = columnValues(record);
+  const set = columnValues(record, managerColumns);
   await checkFits(transaction, record, set);
   if (Object.keys(set).length > 0) {
     const table = tableOf(record);
     await transaction.update(table).set(set).where(eq(table.id, record.id));
   }
   await putBackPlaceAndValues(transaction, record);
+}
+
+// Puts back the live records a change set removed or changed, kinds in order. A planned hire put back
+// under a planned manager may not end up reporting to itself, nor a planned manager lose Has reports
+// while hires report to it.
+export async function putBackLive(
+  transaction: Transaction,
+  actor: Actor,
+  records: readonly Undone[],
+): Promise<void> {
+  const managerColumns = await hireManagersPutBack(
+    transaction,
+    records,
+    actor.user.id,
+  );
+  for (const record of records.filter(({ action }) => action === "deleted")) {
+    await recreate(transaction, record, managerColumns);
+  }
+  for (const record of records.filter(({ action }) => action === "changed")) {
+    await restore(transaction, record, managerColumns);
+    // A planned manager's Has reports stays ticked while hires report to it.
+    if (
+      record.recordType === "planned-hire" &&
+      recordedColumns(record).isManager === false
+    ) {
+      await refuseUnmarkingPlanned(
+        transaction,
+        record.id,
+        actor.user.id,
+        changedSince,
+      );
+    }
+  }
+  const underHires = hiresPutBackUnderHires(
+    records.filter(({ action }) => action !== "created"),
+    managerColumns,
+  );
+  if (underHires.length > 0) {
+    const tierOf = await readHireTier(transaction);
+    await refuseHireLoopsLive(
+      transaction,
+      underHires,
+      seesSensitivity(actor, tierOf("positionId")),
+    );
+  }
 }
 
 // Refuses to delete a list or column that something added since belongs to: a choice in the list, a

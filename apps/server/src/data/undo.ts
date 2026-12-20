@@ -79,9 +79,8 @@ import {
   givenBackSince,
   onlyMakerUndoes,
   recordsOf,
-  recreate,
   remove,
-  restore,
+  putBackLive,
   reversed,
   type Undone,
 } from "./undo-records.ts";
@@ -478,12 +477,7 @@ async function undoIn(
   }
 
   const ascending = [...liveRecords].sort((a, b) => byKind(a) - byKind(b));
-  for (const record of ascending.filter(({ action }) => action === "deleted")) {
-    await recreate(transaction, record);
-  }
-  for (const record of ascending.filter(({ action }) => action === "changed")) {
-    await restore(transaction, record);
-  }
+  await putBackLive(transaction, actor, ascending);
   const created = ascending.filter(({ action }) => action === "created");
   // People added together, such as pasted rows, are removed in one statement.
   const addedPeople = idsOf(created, "person");
