@@ -8,7 +8,11 @@ import type { PeopleData } from "./people.ts";
 import { phraseText } from "./phrase.tsx";
 import { noPlanRecords } from "./test-drafts-page.tsx";
 import { fictionalRelease, fictionalStream } from "./test-releases.ts";
-import { fictionalFeature, noPlanColumns } from "./test-support.tsx";
+import {
+  fictionalFeature,
+  noPlanColumns,
+  numberColumnDraft,
+} from "./test-support.tsx";
 
 const now = "2026-06-15";
 
@@ -658,8 +662,9 @@ describe("an entry adding a record", () => {
   it("names a schedule's and a release's values, but not their names", () => {
     const streams = [
       fictionalStream({
-        draft: adding(["name", "endsOn", "retired"]),
+        draft: adding(["name", "endsOn", "retired", "f8"]),
         endsOn: "2027-12-31",
+        numbers: { f8: 12 },
         releases: [
           fictionalRelease({
             shipsOn: "2027-03-15",
@@ -681,19 +686,23 @@ describe("an entry adding a record", () => {
         releases: {
           streams,
           releaseColumns: noPlanColumns,
-          scheduleColumns: noPlanColumns,
+          scheduleColumns: {
+            ...noPlanColumns,
+            fields: [numberColumnDraft("schedules", "f8", "Fictional Budget")],
+          },
           canEditStreams: false,
           canEditReleases: false,
         },
       }),
     ).toEqual([
-      ["Schedule ends Dec 31, 2027"],
+      ["Schedule ends Dec 31, 2027", "Fictional Budget 12"],
       [
         "First cycle 27.1",
         "Last cycle 27.1",
         "Ships on Mar 15, 2027",
         "Colour Grape",
       ],
+      [],
     ]);
   });
 });

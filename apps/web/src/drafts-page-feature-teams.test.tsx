@@ -156,7 +156,7 @@ describe("drafts of feature teams on the Drafts page", () => {
       }),
     ]);
     expect((await entries())[0]).toContain(
-      "Date the feature lead changes filled in: Jan 5, 2026",
+      "Date the feature lead changes Jan 5, 2026",
     );
   });
 
@@ -197,9 +197,7 @@ describe("drafts of feature teams on the Drafts page", () => {
     ]);
     const [entry] = await entries();
     expect(entry).toContain("Feature lead REQ-FICTIONAL-1");
-    expect(entry).toContain(
-      "Date the feature lead changes filled in: Jan 5, 2026",
-    );
+    expect(entry).toContain("Date the feature lead changes Jan 5, 2026");
   });
 
   it("says when nothing is left to change in a draft", async () => {
