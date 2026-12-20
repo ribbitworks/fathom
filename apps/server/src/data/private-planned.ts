@@ -4,8 +4,8 @@
 // as submitting compares the change with them, so a plan for that same day is never replaced unasked.
 // Part of the data access layer.
 
-import { changes, changeSets, fieldOfValue } from "@fathom/db";
-import { and, eq, inArray } from "drizzle-orm";
+import { changes, changeSets, fieldOfValue, inChunks } from "@fathom/db";
+import { and, eq, gt, inArray } from "drizzle-orm";
 import type { Transaction } from "./changes.ts";
 import { readPlannedValues } from "./coming-values.ts";
 import { datedDayFieldsIn } from "./dated-changes.ts";
@@ -26,14 +26,13 @@ export interface Planned {
 
 const managerDay = "managerFrom";
 
-// The days a private change plans its own values from, past today.
-const laterDaysIn = (row: Row, today: string): string[] =>
+const laterDaysIn = (row: Row, today: string): [string, string][] =>
   [
     ...datedDayFieldsIn(row.fields).map(([, dayField]) => dayField),
     managerDay,
-  ].flatMap((dayField) => {
+  ].flatMap((dayField): [string, string][] => {
     const day = new Map(Object.entries(row.fields)).get(dayField);
-    return typeof day === "string" && day > today ? [day] : [];
+    return typeof day === "string" && day > today ? [[dayField, day]] : [];
   });
 
 // The field a planned value's day is kept in: a built-in detail's own, or else its column's, since
@@ -77,29 +76,17 @@ export async function readPlansFor(
   rows: readonly Row[],
   today: string,
 ): Promise<Map<string, Planned[]>> {
-  const ids = [
-    ...new Set(
-      rows
-        .filter(
-          (row) =>
-            row.recordType === "person" && laterDaysIn(row, today).length > 0,
-        )
-        .map(({ recordId }) => recordId),
-    ),
-  ];
+  const planning = rows.filter(
+    (row) => row.recordType === "person" && laterDaysIn(row, today).length > 0,
+  );
   const found = new Map<string, Planned[]>();
-  if (ids.length === 0) return found;
+  if (planning.length === 0) return found;
+  const ids = [...new Set(planning.map(({ recordId }) => recordId))];
   const lines = await readLines(transaction, ids);
-  const approved = await readDaysApproved(transaction, ids);
+  const values = await readPlannedValues(transaction, today, ids);
+  const approved = await readDaysApproved(transaction, planning, today);
   const approvedAt = (id: string, dayField: string, fromDate: string) =>
-    approved
-      .filter(
-        (one) =>
-          one.recordId === id &&
-          one.field === dayField &&
-          one.newValue === fromDate,
-      )
-      .map(({ madeAt }) => madeAt);
+    approved.get(`${id} ${dayField} ${fromDate}`) ?? [];
   for (const id of ids) {
     const managers = (lines.get(id) ?? []).flatMap(
       ({ managerId, fromDate }): Planned[] =>
@@ -115,10 +102,8 @@ export async function readPlansFor(
             ]
           : [],
     );
-    const values = [
-      ...((await readPlannedValues(transaction, today, id)).get(id) ?? []),
-    ].flatMap(([field, planned]) =>
-      planned.map(({ fromDate, value }) => ({
+    const planned = [...(values.get(id) ?? [])].flatMap(([field, days]) =>
+      days.map(({ fromDate, value }) => ({
         field,
         dayField: dayFieldOf(field),
         fromDate,
@@ -126,26 +111,51 @@ export async function readPlansFor(
         approvedAt: approvedAt(id, dayFieldOf(field), fromDate),
       })),
     );
-    found.set(id, [...managers, ...values]);
+    found.set(id, [...managers, ...planned]);
   }
   return found;
 }
 
-// The days approvals gave the people's values, as the change history records them.
-const readDaysApproved = (transaction: Transaction, ids: readonly string[]) =>
-  transaction
-    .select({
-      recordId: changes.recordId,
-      field: changes.field,
-      newValue: changes.newValue,
-      madeAt: changeSets.madeAt,
-    })
-    .from(changes)
-    .innerJoin(changeSets, eq(changeSets.id, changes.changeSetId))
-    .where(
-      and(
-        eq(changeSets.kind, "approval"),
-        eq(changes.recordType, "person"),
-        inArray(changes.recordId, [...ids]),
-      ),
-    );
+// When approvals since the earliest of the changes given began gave each later day they plan from,
+// by person, day field and day. An approval records a value's day beside it, so the day field names
+// the approval that planned a value for that day, even one leaving the value as it was.
+async function readDaysApproved(
+  transaction: Transaction,
+  rows: readonly Row[],
+  today: string,
+): Promise<Map<string, Date[]>> {
+  const since = new Date(Math.min(...rows.map((row) => +row.since)));
+  const dayFields = [
+    ...new Set(
+      rows.flatMap((row) => laterDaysIn(row, today).map(([field]) => field)),
+    ),
+  ];
+  const approved = new Map<string, Date[]>();
+  for (const chunk of inChunks([
+    ...new Set(rows.map(({ recordId }) => recordId)),
+  ])) {
+    const found = await transaction
+      .select({
+        recordId: changes.recordId,
+        field: changes.field,
+        newValue: changes.newValue,
+        madeAt: changeSets.madeAt,
+      })
+      .from(changes)
+      .innerJoin(changeSets, eq(changeSets.id, changes.changeSetId))
+      .where(
+        and(
+          eq(changeSets.kind, "approval"),
+          gt(changeSets.madeAt, since),
+          eq(changes.recordType, "person"),
+          inArray(changes.recordId, chunk),
+          inArray(changes.field, dayFields),
+        ),
+      );
+    for (const { recordId, field, newValue, madeAt } of found) {
+      const key = `${recordId} ${field} ${String(newValue)}`;
+      approved.set(key, [...(approved.get(key) ?? []), madeAt]);
+    }
+  }
+  return approved;
+}

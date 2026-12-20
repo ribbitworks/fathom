@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for People columns that change over time on a person's timeline, in Next change and as a
-// drafted plan, against a migrated PostgreSQL server, with which readers see them.
+// Tests for People columns that change over time on a person's timeline, in Next change, as a
+// drafted plan and on Submit, against a migrated PostgreSQL server, with which readers see them.
 
-import type { Field, Person, Timeline } from "@fathom/shared";
+import type { Field, Person, PrivateConflicts, Timeline } from "@fathom/shared";
+import { valueField } from "@fathom/db";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { approvedPerson, ok, personalReader, unique } from "./test-app.ts";
 import {
@@ -159,5 +160,45 @@ describe("a planned column value in People today", () => {
     expect(shown?.draft?.changed).toContain(`comingValue:${desk.id}`);
     expect(shown?.draft?.live.comingValues?.texts?.[desk.id]).toBe("North 2");
     expect(shown?.draft?.changedBy).toBeDefined();
+  });
+});
+
+describe("a planned column value on Submit", () => {
+  it("is asked about where another was approved for the same later day since", async () => {
+    // Given a private change of the planned value, then another account's for that day, approved
+    const { desk, id } = await withHistory();
+    const plan = (text: string) => ({
+      texts: { [desk.id]: text },
+      valuesFrom: { [desk.id]: later },
+    });
+    await ok(
+      await test.request(
+        cookie,
+        "PATCH",
+        `/api/people/${id}`,
+        plan("South 3"),
+        {
+          publish: false,
+        },
+      ),
+    );
+    const { cookie: other } = await test.signedIn("workforce-administrator");
+    await ok(
+      await test.request(other, "PATCH", `/api/people/${id}`, plan("East 5")),
+    );
+    await approved(id);
+
+    // When the first account submits
+    const response = await test.request(
+      cookie,
+      "POST",
+      "/api/unpublished/publish",
+    );
+
+    // Then it is asked which to keep
+    expect(response.statusCode, response.body).toBe(409);
+    expect(response.json<PrivateConflicts>().conflicts).toMatchObject([
+      { field: valueField(desk.id), state: "live" },
+    ]);
   });
 });

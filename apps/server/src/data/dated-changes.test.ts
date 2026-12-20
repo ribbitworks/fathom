@@ -98,7 +98,7 @@ describe("a draft's dated details as it is submitted", () => {
     before: Record<string, unknown>,
     after: Record<string, unknown>,
     employment: { start?: string; end?: string } = {},
-  ) =>
+  ) => {
     refuseDraftedDays(
       changer,
       before,
@@ -111,6 +111,7 @@ describe("a draft's dated details as it is submitted", () => {
       },
       today,
     );
+  };
 
   it.each([
     ["Position", { positionId: "lead", positionFrom: "2026-02-01" }],
@@ -119,7 +120,9 @@ describe("a draft's dated details as it is submitted", () => {
   ])(
     "refuses %s from before the day the value in force began",
     (name, after) => {
-      expect(() => submitted({}, after)).toThrow(
+      expect(() => {
+        submitted({}, after);
+      }).toThrow(
         `Changes to ${named(name)} cannot be made before Mar 1, 2026.`,
       );
     },
@@ -127,33 +130,33 @@ describe("a draft's dated details as it is submitted", () => {
 
   it("refuses a day the role can't change values on, or outside the employment", () => {
     const planned = { positionId: "lead", positionFrom: "2026-09-01" };
-    expect(() =>
+    expect(() => {
       refuseDraftedDays(
         { permissions: ["people:edit"], dataClasses: defaultClasses },
         {},
         planned,
         { start: null, end: null, columns, current },
         today,
-      ),
-    ).toThrow(`This role can't change ${named("Position")} on a later day.`);
-    expect(() =>
+      );
+    }).toThrow(`This role can't change ${named("Position")} on a later day.`);
+    expect(() => {
       submitted(
         {},
         { positionId: "lead", positionFrom: "2026-04-01" },
         { end: "2026-03-31" },
-      ),
-    ).toThrow(
+      );
+    }).toThrow(
       "Changes to this person cannot be made after Mar 31, 2026, their end date.",
     );
-    expect(() =>
+    expect(() => {
       submitted(
         {},
         { isManager: true, isManagerFrom: "2026-03-02" },
         {
           start: "2026-04-01",
         },
-      ),
-    ).toThrow(
+      );
+    }).toThrow(
       "Changes to this person cannot be made before Apr 1, 2026, their start date.",
     );
   });
@@ -161,19 +164,23 @@ describe("a draft's dated details as it is submitted", () => {
   it("allows a day from the value in force, and one a draft leaves as it was", () => {
     const kept = { positionId: "lead", positionFrom: "2026-02-01" };
 
-    expect(() =>
-      submitted({}, { positionId: "lead", positionFrom: "2026-03-01" }),
-    ).not.toThrow();
-    expect(() => submitted(kept, kept)).not.toThrow();
-    expect(() => submitted({}, { positionId: "lead" })).not.toThrow();
-    expect(() =>
+    expect(() => {
+      submitted({}, { positionId: "lead", positionFrom: "2026-03-01" });
+    }).not.toThrow();
+    expect(() => {
+      submitted(kept, kept);
+    }).not.toThrow();
+    expect(() => {
+      submitted({}, { positionId: "lead" });
+    }).not.toThrow();
+    expect(() => {
       refuseDraftedDays(
         changer,
         {},
         { positionId: "lead", positionFrom: "2026-02-01" },
         { start: null, end: null, columns, current: undefined },
         today,
-      ),
-    ).not.toThrow();
+      );
+    }).not.toThrow();
   });
 });

@@ -20,6 +20,7 @@ import {
   type Milestone,
   type Permission,
   type PlanChoices,
+  type RecordRef,
   type Project,
   type ProjectPlan,
   type Proposal,
@@ -61,13 +62,16 @@ import { milestoneDays, milestonesOf } from "./project-kinds.ts";
 import { text } from "./reporting.ts";
 import { fieldOfValue, readerKeyOf } from "./values.ts";
 import {
+  asPublished,
   type KindState,
   linkedIds,
   type RecordsState,
   shownIds,
   shownVersion,
   stateOf,
+  versionOf,
 } from "./record-state.ts";
+import { withUsedRecords } from "./bound-drafts.ts";
 import { readRecordMakers } from "./record-makers.ts";
 import {
   type Makers,
@@ -516,6 +520,7 @@ const ownersOf = (state: RecordsState) =>
       const draft = stateOf(state, type).drafts.get(id);
       const published = draft?.unpublished === true ? draft.shared : draft;
       return {
+        type,
         id,
         live: text(live?.ownerId),
         shown: text(shownVersion(state, type, id)?.ownerId),
@@ -523,6 +528,21 @@ const ownersOf = (state: RecordsState) =>
       };
     }),
   );
+
+// The people a decision on the records given makes or stops being an owner, as drafted against
+// live. A role that doesn't see one can't tell what the decision does, so may not make it.
+export const ownersDecided = (
+  state: RecordsState,
+  records: readonly RecordRef[],
+): string[] =>
+  records.flatMap(({ type, id }) => {
+    if (type !== "project" && type !== "proposal") return [];
+    const live = text(stateOf(state, type).live.get(id)?.ownerId);
+    const drafted = text(versionOf(state, type, id)?.ownerId);
+    return live === drafted
+      ? []
+      : [live, drafted].filter((owner) => owner !== null);
+  });
 
 export async function planOut(
   transaction: Transaction,
@@ -543,12 +563,17 @@ export async function planOut(
   const markOf = (id: string) =>
     unseenMark(partlySeen.has(id) ? "part" : "all", approvesWork);
   const owners = ownersOf(state);
+  const approvesPlan = viewer.permissions.includes("plan:approve");
+  const decided = approvesPlan ? asPublished(read) : read;
+  const decidedOwners = (type: "project" | "proposal", id: string) =>
+    ownersDecided(decided, withUsedRecords(decided, [{ type, id }]));
   const hidden = await hiddenPeople(
     transaction,
     viewer,
-    owners.flatMap(({ live, shown, published }) =>
-      [live, shown, published].filter((id) => id !== null),
-    ),
+    owners.flatMap(({ type, id, live, shown, published }) => [
+      ...[live, shown, published].filter((owner) => owner !== null),
+      ...(approvesPlan ? decidedOwners(type, id) : []),
+    ]),
     "projects",
     today,
   );
@@ -577,28 +602,19 @@ export async function planOut(
       seenField(unseen, field) &&
       (byViewer || field !== "ownerId" || !ownerUnchanged.has(id)),
   );
-  // A draft giving or taking an owner the reader doesn't see is refused when decided, as
-  // checkRecordsAsked sets out, so an Approver is told another must decide it.
-  const ownerUnseen = new Set(
-    owners
-      .filter(
-        ({ live, published }) =>
-          live !== published &&
-          [live, published].some(
-            (owner) => owner !== null && hidden.has(owner),
-          ),
-      )
-      .map(({ id }) => id),
-  );
-  const approvesPlan = viewer.permissions.includes("plan:approve");
-  const ownedMarkOf = (id: string) =>
-    unseenMark(ownerUnseen.has(id) ? "part" : "all", approvesPlan);
+  const ownedMarkOf = (type: "project" | "proposal", id: string) =>
+    unseenMark(
+      decidedOwners(type, id).some((owner) => hidden.has(owner))
+        ? "part"
+        : "all",
+      approvesPlan,
+    );
   const staffed = staffedWork(shown);
   const projects = inOrder(shown, "project").map((id) =>
-    projectOut(shown, makers, id, today, ownedMarkOf(id)),
+    projectOut(shown, makers, id, today, ownedMarkOf("project", id)),
   );
   const proposals = inOrder(shown, "proposal").map((id) =>
-    proposalOut(shown, makers, id, ownedMarkOf(id)),
+    proposalOut(shown, makers, id, ownedMarkOf("proposal", id)),
   );
   const columnsOf = columnsOutOf(transaction, viewer, columns);
   return seenRecords(viewer, {

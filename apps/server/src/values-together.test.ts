@@ -60,6 +60,22 @@ const submitted = async (who: User) =>
 const holders = async (who: User) =>
   (await changesOf(who)).map(({ heldBy }) => heldBy?.names);
 
+// A position besides the two every test person may hold.
+async function thirdPosition(): Promise<string> {
+  const [positions] = await test.connection
+    .select({ listId: listItems.listId })
+    .from(listItems)
+    .where(eq(listItems.id, otherTestPosition));
+  const third = randomUUID();
+  await test.connection.insert(listItems).values({
+    id: third,
+    listId: String(positions?.listId),
+    label: unique("Fictional Position"),
+    position: 99,
+  });
+  return third;
+}
+
 describe("a manager and the day they start", () => {
   const since = "2025-01-01";
   const later = "2025-06-01";
@@ -123,21 +139,6 @@ describe("a manager and the day they start", () => {
       manager: { id: theirs },
       managerFrom: later,
     });
-  });
-
-  it("is refused on Submit where the manager kept starts before the one approved since", async () => {
-    await gives(bob, mine, since);
-    await gives(alice, theirs, later);
-    await publish(alice);
-    await approvedNow();
-
-    const kept = await keepingSide(bob, "mine");
-
-    expect(kept.statusCode, kept.body).toBe(409);
-    expect(kept.json<{ error: string }>().error).toContain(
-      changesNotBefore("manager", dayInWords(later)),
-    );
-    await discard(bob);
   });
 
   it("asks before replacing a manager approved since for the same later day", async () => {
@@ -295,6 +296,41 @@ describe("a part of a choice the role can't see", () => {
       givenUp: [{ field: "managerId" }],
     });
   });
+
+  it("is never shown in Submit's question, for a Position approved for the same later day", async () => {
+    // Given a Position planned for a later day, then another approved for that day, and planned
+    // values since made a class the planner doesn't see
+    const [person = ""] = await livePeople(1);
+    const other = await user([
+      ...edits.filter((permission) => !permission.startsWith("confidential")),
+      "personal:view",
+      "personal:edit",
+    ]);
+    await test.connection
+      .insert(dataClasses)
+      .values({ field: "plannedValues", dataClass: "personal" });
+    const planned = "2099-01-01";
+    await change(other, person, {
+      positionId: otherTestPosition,
+      positionFrom: planned,
+    });
+    const third = await thirdPosition();
+    await change(alice, person, { positionId: third, positionFrom: planned });
+    await publish(alice);
+    await decide("approval", { people: [person] });
+    await test.connection.delete(dataClasses);
+
+    // When they submit
+    const response = await send(other, "POST", "/api/unpublished/publish");
+
+    // Then nothing names the Position approved, or its day
+    const [position] = await test.connection
+      .select({ label: listItems.label })
+      .from(listItems)
+      .where(eq(listItems.id, third));
+    expect(response.body).not.toContain(String(position?.label));
+    expect(response.body).not.toContain(planned);
+  });
 });
 
 describe("Has reports and the day it changes", () => {
@@ -371,25 +407,10 @@ describe("Has reports and the day it changes", () => {
     },
   );
 
-  // A position besides the two every test person may hold.
-  async function thirdPosition(): Promise<string> {
-    const [positions] = await test.connection
-      .select({ listId: listItems.listId })
-      .from(listItems)
-      .where(eq(listItems.id, otherTestPosition));
-    const third = randomUUID();
-    await test.connection.insert(listItems).values({
-      id: third,
-      listId: String(positions?.listId),
-      label: unique("Fictional Position"),
-      position: 99,
-    });
-    return third;
-  }
-
   it("is asked about beside other values, with no day for a live one held from the start", async () => {
     // Given Bob's changes to a position and a name, then both changed live underneath, the position
-    // as one held from the start
+    // as one held from the start. Only data from before Fathom kept days holds a changed value with
+    // none, so it is written directly.
     const [person = "", other = ""] = await livePeople(2);
     await saved(bob, "PATCH", `/api/people/${person}`, {
       positionId: otherTestPosition,

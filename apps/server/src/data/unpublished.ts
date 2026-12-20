@@ -51,7 +51,11 @@ import { withValuesKept } from "./private-conflict-answers.ts";
 import { type SidesKept } from "./private-resolutions.ts";
 import { refuseMisfits } from "./publish-checks.ts";
 import { readToday } from "./settings.ts";
-import { discardPrivateOfGone, readPrivateBefore } from "./private-gone.ts";
+import {
+  beginOverGone,
+  discardPrivateOfGone,
+  readPrivateBefore,
+} from "./private-gone.ts";
 import { withoutRemovedColumns } from "./private-removed-columns.ts";
 import { heldKeys, readHolds } from "./draft-holds.ts";
 import { refuseColumnsPastCap } from "./column-checks.ts";
@@ -339,6 +343,7 @@ export async function publishUnpublished(
     await removeEmptyOrders(transaction, undefined);
     // A draft taken away leaves a record it added gone, and others' set-backs of it nothing to do.
     await discardPrivateOfGone(transaction, actor.dataClasses, privateBefore);
+    await beginOverGone(transaction, privateBefore);
     return {
       total: kept.rows.length,
       ...counts,

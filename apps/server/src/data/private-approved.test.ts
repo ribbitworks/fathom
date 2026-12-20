@@ -1,24 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Unit tests for private changes once an approval makes the published draft under them live, or
-// once it goes without going live.
+// Unit tests for private changes once an approval makes the published draft under them live.
 
 import { describe, expect, it } from "vitest";
-import {
-  onceAdded,
-  oncePutBack,
-  overGone,
-  overPlanned,
-} from "./private-approved.ts";
-import {
-  leeds,
-  lisbon,
-  live,
-  porto,
-  privateChange,
-  published,
-  removal,
-} from "./test-private-changes.ts";
+import { onceAdded, oncePutBack, overPlanned } from "./private-approved.ts";
+import { leeds, lisbon, porto, privateChange } from "./test-private-changes.ts";
 
 describe("a private change to a record whose addition is approved", () => {
   it("becomes a change of its own fields to the live record", () => {
@@ -245,61 +231,5 @@ describe("a private change begun over a draft approved from a day of its own", (
     const row = privateChange(chosen, now);
 
     expect(overPlanned(row, approved, now)).toBe(row);
-  });
-});
-
-describe("a private change begun over a published draft that went without going live", () => {
-  const theirs = published({ site: porto });
-
-  it("is as if begun over the record as it is live", () => {
-    const row = privateChange({ site: lisbon }, { site: porto });
-
-    expect(overGone(row, theirs, undefined, live).startedFrom).toEqual({
-      site: leeds,
-    });
-  });
-
-  it("starts from nothing for a value the live record doesn't hold", () => {
-    const row = privateChange({ team: "team-b" }, { team: "team-a" });
-
-    expect(
-      overGone(row, published({ team: "team-a" }), undefined, undefined)
-        .startedFrom,
-    ).toEqual({ team: null });
-  });
-
-  it.each([
-    [
-      "one begun before that draft",
-      privateChange({ site: lisbon }, { site: leeds }),
-      theirs,
-    ],
-    [
-      "a draft rejected where it stands",
-      privateChange({ site: lisbon }, { site: porto }),
-      published({ site: porto }, "rejected"),
-    ],
-    [
-      "a draft its maker changed since",
-      privateChange({ site: lisbon }, { site: porto }),
-      published({ name: "Fictional Renamed" }),
-    ],
-    ["a removal", privateChange({}, { site: porto }, "deleted"), undefined],
-  ])("is as it was for %s", (_, row, now) => {
-    expect(overGone(row, theirs, now, live)).toBe(row);
-  });
-
-  it("is as it was where what it began over is live already", () => {
-    const row = privateChange({ site: lisbon }, { site: leeds });
-
-    expect(overGone(row, published({ site: leeds }), undefined, live)).toBe(
-      row,
-    );
-  });
-
-  it("is as it was where the draft that went removed the record", () => {
-    const row = privateChange({ site: lisbon }, { site: porto });
-
-    expect(overGone(row, removal, undefined, live)).toBe(row);
   });
 });

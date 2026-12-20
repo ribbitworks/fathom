@@ -10,7 +10,7 @@ import {
   comingDayField,
   comingValueField,
 } from "@fathom/shared";
-import { and, eq, gt, isNotNull } from "drizzle-orm";
+import { and, gt, inArray, isNotNull } from "drizzle-orm";
 import type { Transaction } from "./changes.ts";
 import { datedDayFieldsIn } from "./dated-changes.ts";
 import { valueDayField } from "./dated-fields.ts";
@@ -72,12 +72,12 @@ export const comingValueFields = dated.flatMap(({ coming, comingFrom }) => [
   comingFrom,
 ]);
 
-// Every person's dated details and values kept from a later day, earliest first, by person and
-// detail or value field.
+// Every person's dated details and values kept from a later day, or those of the people given,
+// earliest first, by person and detail or value field.
 export async function readPlannedValues(
   reader: Pick<Transaction, "select">,
   today: string,
-  personId?: string,
+  personIds?: readonly string[],
 ): Promise<Map<string, Map<string, PlannedRow[]>>> {
   const rows = await reader
     .select({
@@ -92,7 +92,9 @@ export async function readPlannedValues(
       and(
         isNotNull(datedValues.builtIn),
         gt(datedValues.fromDate, today),
-        personId === undefined ? undefined : eq(datedValues.personId, personId),
+        personIds === undefined
+          ? undefined
+          : inArray(datedValues.personId, [...personIds]),
       ),
     )
     .orderBy(datedValues.fromDate);
@@ -100,7 +102,7 @@ export async function readPlannedValues(
   for (const [id, byColumn] of await readPlannedColumnValues(
     reader,
     today,
-    personId,
+    personIds,
   )) {
     planned.set(
       id,
