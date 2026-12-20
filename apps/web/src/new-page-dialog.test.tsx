@@ -5,11 +5,7 @@
 
 import { screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
-import {
-  plainTextNeeded,
-  privatePageCaps,
-  tooManyPages,
-} from "@fathom/shared";
+import { plainTextNeeded, privatePageCaps, tooManyPages } from "@fathom/shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { columnProblems, columnRequests } from "./new-page-dialog.tsx";
 import {
@@ -55,9 +51,10 @@ describe("the columns typed in", () => {
   });
 
   it("need plain names, with nothing that turns the words after them round", () => {
-    expect(columnProblems([typed("Due\u202Eetad"), typed("Stage\t")])).toEqual(
-      [{ name: plainTextNeeded }, {}],
-    );
+    expect(columnProblems([typed("Due\u202Eetad"), typed("Stage\t")])).toEqual([
+      { name: plainTextNeeded },
+      {},
+    ]);
   });
 
   it("can't be called Key, after the column of row keys", () => {
