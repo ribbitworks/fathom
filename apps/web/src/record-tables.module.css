@@ -728,6 +728,21 @@ th.liveColumn {
   );
 }
 
+/* The edge again over the sticky header, which Mantine lifts to 3 and so covers the edge: on the
+   header's level, last, so it is drawn over it, while the rows' group headings, lifted to 1, still
+   cover the edge below. The edge itself sets no level, so this one counts beside the header's. */
+.frozenEdge::before {
+  position: absolute;
+  top: 0;
+  left: -1px;
+  z-index: 3;
+  width: calc(100% + 1px);
+  height: var(--edge-head-height);
+  border-left: inherit;
+  background: inherit;
+  content: "";
+}
+
 /* A value that is wrong, in red in its cell. */
 .recordProblemCell {
   color: var(--mantine-color-error);

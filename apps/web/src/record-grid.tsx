@@ -4,7 +4,7 @@
 
 import { actionsColumnName } from "@fathom/shared";
 import { Paper, Table, VisuallyHidden } from "@mantine/core";
-import { memo, useSyncExternalStore } from "react";
+import { type CSSProperties, memo, useSyncExternalStore } from "react";
 import { useCellClicks } from "./grid-clicks.ts";
 import { columnHeaders } from "./column-header.tsx";
 import {
@@ -390,6 +390,7 @@ function DrawnGrid<Rec extends GridRecord, Change, Request>(
               edges={edges}
               frozen={frozen.frozen > 0}
               height={measured.height}
+              head={measured.head}
             />
             {pointerMenu()}
           </Paper>
@@ -407,10 +408,12 @@ function EdgeMarks({
   edges,
   frozen,
   height,
+  head,
 }: {
   edges: ValueStore<ScrollEdges, ScrollEdges>;
   frozen: boolean;
   height: number;
+  head: number;
 }) {
   const { before, after } = useSyncExternalStore(edges.subscribe, edges.get);
   return (
@@ -420,7 +423,12 @@ function EdgeMarks({
           aria-hidden="true"
           className={recordTableClasses.frozenEdge}
           data-scrolled={before || undefined}
-          style={{ height }}
+          style={
+            {
+              height,
+              "--edge-head-height": `${String(head)}px`,
+            } as CSSProperties
+          }
         />
       )}
       {!frozen && before && (
