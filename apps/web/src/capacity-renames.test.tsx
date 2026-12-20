@@ -40,7 +40,18 @@ const renamedMonths = (state: DraftState): TeamMonths => {
       const name = renames.get(person.id);
       return name === undefined
         ? person
-        : { ...person, rename: { name, state } };
+        : {
+            ...person,
+            rename: {
+              name,
+              draft: {
+                action: "changed",
+                changed: ["name"],
+                live: { name: person.preferredName },
+                state,
+              },
+            },
+          };
     }),
   };
 };
@@ -98,6 +109,29 @@ async function headingWith(words: string) {
 
 const waiting = "Live. A change is waiting for approval.";
 
+// Casey's allocation drafted to change, and Casey renamed, so their rows have a Live row under them.
+const [casey, ...others] = allocations.allocations;
+const caseyDrafted = {
+  allocationsAnswer: () =>
+    Response.json({
+      ...allocations,
+      allocations: [
+        {
+          ...(casey as (typeof allocations.allocations)[number]),
+          draft: {
+            action: "changed",
+            months: { "2027-03": 100, "2027-05": null },
+            state: "waiting",
+            madeBy: "Fictional Editor",
+            madeAt: null,
+          },
+        },
+        ...others,
+      ],
+    }),
+  more: answers("waiting"),
+};
+
 describe("a person's rename on Capacity's People", () => {
   it("names someone as their draft renames them, marked, beside live", async () => {
     openRenamed("?show=both");
@@ -126,27 +160,7 @@ describe("a person's rename on Capacity's People", () => {
 
   it("names someone as they are live in their Live row, under the row their drafts make", async () => {
     // Given Casey's allocation drafted to change, and Casey renamed
-    const [casey, ...others] = allocations.allocations;
-    openAllocations("?show=both", {
-      allocationsAnswer: () =>
-        Response.json({
-          ...allocations,
-          allocations: [
-            {
-              ...(casey as (typeof allocations.allocations)[number]),
-              draft: {
-                action: "changed",
-                months: { "2027-03": 100, "2027-05": null },
-                state: "waiting",
-                madeBy: "Fictional Editor",
-                madeAt: null,
-              },
-            },
-            ...others,
-          ],
-        }),
-      more: answers("waiting"),
-    });
+    openAllocations("?show=both", caseyDrafted);
     await grid();
     await screen.findByText("Casey Drafted");
 
@@ -211,6 +225,19 @@ describe("a person's rename on Capacity's Features", () => {
     expect(tipsOf("Casey Drafted")).toContain(
       "Draft: changed from “Casey Fictional”",
     );
+  });
+
+  it("names someone in a feature's Live row as they are live", async () => {
+    // Given Casey's allocation drafted to change, and Casey renamed
+    openAllocations("?mode=features&show=both", caseyDrafted);
+    await screen.findByRole("grid", { name: "Features by month" });
+    await screen.findAllByText("Casey Drafted");
+
+    // Then only the Live rows under the feature's drafted lines name Casey as they are live
+    const liveRows = screen
+      .getAllByText("Casey Fictional")
+      .map((name) => name.closest("tr")?.getAttribute("aria-hidden"));
+    expect(new Set(liveRows)).toEqual(new Set(["true"]));
   });
 
   it("names someone in a feature's lines as they are live under Live only", async () => {

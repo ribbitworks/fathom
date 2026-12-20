@@ -159,6 +159,18 @@ export const recordDraftSchema = z.object({
 
 export type RecordDraft = z.infer<typeof recordDraftSchema>;
 
+// A record's draft where it renames the record, with the live name.
+export const renameDraftSchema = recordDraftSchema.pick({
+  action: true,
+  changed: true,
+  live: true,
+  state: true,
+  reason: true,
+  unpublished: true,
+});
+
+export type RenameDraft = z.infer<typeof renameDraftSchema>;
+
 // Groups of a record's fields that each mean one thing together, so a draft changing any field of a
 // group shows the whole group, and whoever changes one of them has chosen them all.
 export const changedTogether = {

@@ -8,7 +8,9 @@ import {
   headedTeams,
   managersRenamed,
   namedAsShown,
+  nameRenaming,
   personRenames,
+  type Renamed,
 } from "./capacity-names.ts";
 
 const chart: OrgChart = { people: [], drafted: [] };
@@ -22,7 +24,16 @@ const teamMonths: TeamMonths = {
       preferredName: "Casey Fictional",
       manager: null,
       teams: {},
-      rename: { name: "Casey Drafted", state: "waiting", unpublished: true },
+      rename: {
+        name: "Casey Drafted",
+        draft: {
+          action: "changed",
+          changed: ["name"],
+          live: { name: "Casey Fictional" },
+          state: "waiting",
+          unpublished: true,
+        },
+      },
     },
     {
       id: "p-avery",
@@ -44,8 +55,31 @@ describe("people named as the Draft view shows them", () => {
     });
   });
 
-  it("keeps a private rename private to its mark", () => {
-    expect(renames.get("p-casey")?.rename.unpublished).toBe(true);
+  it("names each month's manager as drafted for a reader who groups by manager", () => {
+    const byMonth: TeamMonths = {
+      ...teamMonths,
+      people: teamMonths.people.map((person) =>
+        person.id === "p-avery"
+          ? { ...person, managers: { "2027-03": person.manager } }
+          : person,
+      ),
+    };
+    const named = namedAsShown(
+      { teamMonths: byMonth, chart },
+      renames,
+      "drafts",
+    );
+    expect(named.teamMonths.people[1]?.managers).toEqual({
+      "2027-03": { id: "p-casey", name: "Casey Drafted" },
+    });
+  });
+
+  it("marks a name only where the draft changes it", () => {
+    const casey = renames.get("p-casey") as Renamed;
+    expect(nameRenaming(casey)?.was).toBe("Casey Fictional");
+    expect(
+      nameRenaming({ ...casey, draft: { ...casey.draft, changed: [] } }),
+    ).toBeUndefined();
   });
 
   it("gives a renamed manager the draft renaming them, and others none", () => {

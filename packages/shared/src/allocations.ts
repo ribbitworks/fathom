@@ -9,7 +9,7 @@ import { monthSchema } from "./days.ts";
 import {
   draftActionSchema,
   draftShape,
-  recordDraftSchema,
+  renameDraftSchema,
   sharedDraftOf,
 } from "./drafts.ts";
 import { type Meaning, meaningSchema } from "./lists.ts";
@@ -301,16 +301,7 @@ export const allocatedFeatureSchema = z.object({
     .object({ live: workPlaceSchema, applied: workPlaceSchema })
     .optional(),
   // The feature's draft, where it renames the feature, with its live name.
-  rename: recordDraftSchema
-    .pick({
-      action: true,
-      changed: true,
-      live: true,
-      state: true,
-      reason: true,
-      unpublished: true,
-    })
-    .optional(),
+  rename: renameDraftSchema.optional(),
   // Its estimate, and the hours it needs, the estimate with the planning settings' buffer, as
   // approved and as its draft makes them, but for a rejected draft. Sent only for a feature or
   // activity the reader reads, to a reader who sees the planning settings, since the hours tell

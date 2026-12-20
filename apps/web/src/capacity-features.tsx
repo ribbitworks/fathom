@@ -56,7 +56,6 @@ import {
   FilledIn,
   marksIn,
   useDraftView,
-  viewedDraft,
 } from "./status-mark.tsx";
 import { DraftedValue } from "./drafted-value.tsx";
 import { tipAttribute } from "./table-tips.tsx";
@@ -139,6 +138,23 @@ function GapLine({
   );
 }
 
+// A lead's name, as the chart names them for the Draft view, marked where a draft renames them.
+function LeadName({
+  name,
+  renamed,
+}: {
+  name: string;
+  renamed: Renamed | undefined;
+}) {
+  return renamed === undefined ? (
+    name
+  ) : (
+    <DraftedValue draft={renamed.draft} fields={["name"]} named="Name">
+      {name}
+    </DraftedValue>
+  );
+}
+
 // A team's lead as the Draft view shows it on the page's day, marked where a draft changes it or
 // renames them.
 function TeamLead({
@@ -161,16 +177,6 @@ function TeamLead({
   if (lead === undefined && !emptied) return null;
   const was = leadChange?.liveLeadId ?? null;
   const renamed = leadId === undefined ? undefined : renames.get(leadId);
-  const leadName =
-    renamed === undefined ? (
-      lead?.name
-    ) : (
-      <DraftedValue draft={renamed.rename} fields={["name"]} named="Name">
-        {viewedDraft(renamed.rename, show).draft === undefined
-          ? lead?.name
-          : renamed.name}
-      </DraftedValue>
-    );
   return (
     <>
       <span className={recordTableClasses.recordGroupFact}>
@@ -190,7 +196,7 @@ function TeamLead({
               {...(marked && besideLive(show) ? { fw: 600 } : {})}
             >
               {lead.hire?.shownId === undefined ? (
-                leadName
+                <LeadName name={lead.name} renamed={renamed} />
               ) : (
                 <FilledIn>{lead.name}</FilledIn>
               )}

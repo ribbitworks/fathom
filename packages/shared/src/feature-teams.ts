@@ -9,7 +9,7 @@ import { daySchema, isFirstOfMonth, monthOf, monthSchema } from "./days.ts";
 import {
   draftActionSchema,
   draftShape,
-  draftStateSchema,
+  renameDraftSchema,
   sharedDraftOf,
 } from "./drafts.ts";
 import { paletteColourSchema } from "./palette.ts";
@@ -122,14 +122,10 @@ export const teamMonthsSchema = z.object({
       managers: z.record(monthSchema, managerSchema.nullable()).optional(),
       teams: monthTeams,
       outside: z.array(monthSchema).optional(),
-      // The name a draft gives the person, and how the draft stands, as People tells the reader of
-      // it: only to readers who see people.
+      // The name a draft gives the person, with the draft, as People tells the reader of it: only
+      // to readers who see people.
       rename: z
-        .object({
-          name: z.string(),
-          state: draftStateSchema,
-          unpublished: z.literal(true).optional(),
-        })
+        .object({ name: z.string(), draft: renameDraftSchema })
         .optional(),
     }),
   ),

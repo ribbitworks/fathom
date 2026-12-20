@@ -29,6 +29,7 @@ import { lastMaker } from "./drafts.ts";
 import { hireRows } from "./planned-hire-months.ts";
 import { type DraftedPart, viewedDraft } from "./status-mark.tsx";
 import {
+  liveNameOf,
   personLiveName,
   nameRenaming,
   noRenames,
@@ -283,11 +284,6 @@ const workOf =
       monthHours: hoursOf(allocation),
     };
   };
-
-const liveNameOf = (work: Pick<AllocatedFeature, "name" | "rename">) =>
-  typeof work.rename?.live.name === "string"
-    ? work.rename.live.name
-    : work.name;
 
 const unplaced = <Work extends WorkPlace>(work: Work): Work => {
   const kept = { ...work };
@@ -654,8 +650,10 @@ function byAssignee(allocations: readonly Allocation[]) {
   return { ofPeople, ofHires };
 }
 
-const renamedOf = (renamed: Renamed | undefined): Pick<GridRow, "renamed"> =>
-  renamed === undefined ? {} : { renamed: nameRenaming(renamed) };
+function renamedOf(renamed: Renamed | undefined): Pick<GridRow, "renamed"> {
+  const renaming = renamed === undefined ? undefined : nameRenaming(renamed);
+  return renaming === undefined ? {} : { renamed: renaming };
+}
 
 // A row whose Live row, under it, names its person as they are live.
 function withLiveName<Row extends LinedRow>(
