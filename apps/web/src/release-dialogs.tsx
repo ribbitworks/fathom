@@ -286,7 +286,7 @@ export function PatternDialog({
     false,
     "",
     "Names needed",
-    "Names are too long.",
+    namesTooLong,
   );
   const namingOk = namingProblem === undefined;
   // The first three cycles from the day chosen, named as the stream will name them, counting the
