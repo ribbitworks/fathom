@@ -153,7 +153,8 @@ export function ProjectMilestones({
   nodes: readonly RecordNode[];
   menu: MilestoneMenu;
   showMilestones: ((project: Project) => void) | undefined;
-  showMilestone: (milestone: Milestone) => void;
+  // Absent for a role that can't open the page showing milestones, which sees their names alone.
+  showMilestone: ((milestone: Milestone) => void) | undefined;
 }) {
   const pending = isPending(project);
   const editable = canEdit && !removedWhenApplied(project) && !pending;
@@ -195,12 +196,16 @@ export function ProjectMilestones({
                               : undefined
                           }
                         >
-                          <RecordLink
-                            name={milestone.name}
-                            onShow={() => {
-                              showMilestone(milestone);
-                            }}
-                          />
+                          {showMilestone === undefined ? (
+                            milestone.name
+                          ) : (
+                            <RecordLink
+                              name={milestone.name}
+                              onShow={() => {
+                                showMilestone(milestone);
+                              }}
+                            />
+                          )}
                         </Text>
                       </DraftedItem>
                     </MarkRow>

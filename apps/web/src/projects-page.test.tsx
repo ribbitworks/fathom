@@ -368,6 +368,22 @@ describe("the side panel", () => {
     ).toBeNull();
   });
 
+  it("names a project's milestones without links beside Features to a role that can't open Projects", async () => {
+    await openPage(
+      `/features?open=${projectId}`,
+      plan({ projects: [project({ milestones: [milestone()] })] }),
+      answers,
+      ["features:view"],
+    );
+    const milestones = await screen.findByRole("region", {
+      name: "Milestones",
+    });
+    expect(within(milestones).getByText("Fictional Kickoff")).toBeTruthy();
+    expect(
+      within(milestones).queryByRole("button", { name: "Fictional Kickoff" }),
+    ).toBeNull();
+  });
+
   it("closes from its button", async () => {
     const { history } = await openPage(`/projects?open=${projectId}`, plan());
     await userEvent.click(

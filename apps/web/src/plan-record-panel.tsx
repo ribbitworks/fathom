@@ -337,9 +337,12 @@ export function recordPanel({
         nodes={nodes}
         menu={menu}
         showMilestones={showMilestones}
-        showMilestone={({ id }) => {
-          follow.showRecord("milestones", id);
-        }}
+        showMilestone={
+          showMilestones &&
+          (({ id }) => {
+            follow.showRecord("milestones", id);
+          })
+        }
       />
     ) : null;
   return {
