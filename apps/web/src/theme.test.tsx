@@ -16,7 +16,7 @@ import {
   useCombobox,
   VisuallyHidden,
 } from "@mantine/core";
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import comboboxClasses from "./combobox.module.css";
@@ -222,6 +222,30 @@ describe("menus, popovers and drop-down lists", () => {
       marked(screen.getByText("Inside")),
       marked(screen.getByRole("option", { name: "Alpha" })),
     ]).toEqual([true, true, true]);
+  });
+
+  it("put focus on a menu's first item as it opens from the keyboard", async () => {
+    render(
+      <MantineProvider theme={testTheme}>
+        <Menu withinPortal={false}>
+          <Menu.Target>
+            <button type="button">Account</button>
+          </Menu.Target>
+          <Menu.Dropdown>
+            <Menu.Item>Account settings</Menu.Item>
+            <Menu.Item>Sign out</Menu.Item>
+          </Menu.Dropdown>
+        </Menu>
+      </MantineProvider>,
+    );
+    await userEvent.tab();
+    await userEvent.keyboard("{Enter}");
+    const first = await screen.findByRole("menuitem", {
+      name: "Account settings",
+    });
+    await waitFor(() => {
+      expect(document.activeElement).toBe(first);
+    });
   });
 });
 
