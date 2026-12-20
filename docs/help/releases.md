@@ -26,7 +26,7 @@ See [Drafts](drafts.md) for more.
 - **Releases** lists each release with its schedule, the day it ships, its cycles, the features that target them, its activities, and **Shipped** once its day has passed. Shipped releases are left out until you choose **Show shipped** in the **Views** menu. The timeline shows each release across its cycles.
 - **Cycles** lists each cycle with its schedule, its first and last days, the release that covers it, and its features. The cycle holding today reads **Current**. The timeline names each cycle, with the current one in bold.
   - Past cycles, and cycles that start after next quarter, are left out until you choose **Show past cycles** or **Show later cycles** in the **Views** menu.
-- **Schedules** lists each schedule with its current cycle and that cycle's first and last days, the features targeting it, the next release to ship and its day, how long its cycles last now, and its **Schedule ends** day. The timeline shows each schedule's cycles, and where it ends.
+- **Schedules** lists each schedule with its current cycle and that cycle's first and last days, the features targeting it, the next release to ship and its day, how long its cycles last now, and its **Schedule ends** day. The timeline shows each schedule's cycles, with a line on its last day.
 
 Each tab starts as one list. To put the rows under headings:
 

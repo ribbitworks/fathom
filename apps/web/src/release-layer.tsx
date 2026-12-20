@@ -207,8 +207,8 @@ function ReleaseBar({
 }
 
 // What the release layer shows on each stream's row: its releases over its cycles drawn faint, its
-// cycles alone, with its end named, or its cycles named, the current one marked, with its releases'
-// diamonds on them.
+// cycles alone, with a line at its end, or its cycles named, the current one marked, with its
+// releases' diamonds on them.
 export type ReleaseLayerForm = "releases" | "schedules" | "cycles";
 
 // Every other cycle is shaded apart from the one before, so each shows its own length unnamed.
