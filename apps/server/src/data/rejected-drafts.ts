@@ -346,7 +346,7 @@ export interface PartsGoing {
 // The parts of the published drafts of the records of one kind given that go back to their makers,
 // by the rule given, to active accounts only. The published draft's makers only: the actor's own
 // private changes are not part of it. Where the discarder isn't told of all of it, the fields left
-// waiting go to nobody.
+// waiting go to nobody, as do the fields withheld.
 export async function partsGoing(
   transaction: Transaction,
   actor: Actor,
@@ -355,6 +355,7 @@ export async function partsGoing(
   liveOf: (id: string) => Recorded | undefined,
   partsOf: PartsOf,
   untold?: Untold,
+  withheld: (id: string) => readonly string[] = () => [],
 ): Promise<PartsGoing> {
   const published = await draftsForRules(transaction, recordType, ids);
   const found = ids.filter((id) => published.has(id));
@@ -378,10 +379,9 @@ export async function partsGoing(
   const giving: Giving[] = [];
   for (const id of found) {
     const draft = published.get(id) as Draft;
+    const kept = new Set([...(untold?.staying ?? []), ...withheld(id)]);
     const going = Object.fromEntries(
-      Object.entries(draft.fields).filter(
-        ([field]) => untold?.staying.includes(field) !== true,
-      ),
+      Object.entries(draft.fields).filter(([field]) => !kept.has(field)),
     );
     for (const [userId, fields] of partsOf(
       recordType,
