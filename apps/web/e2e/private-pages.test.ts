@@ -6,13 +6,13 @@
 
 import type { Locator, Page } from "@playwright/test";
 import { signedInAs } from "./test-accounts.ts";
-import { expect, test } from "./test-fixtures.ts";
-import { openNewPage, removedAfterEach } from "./test-private-pages.ts";
+import { expect, test, undoneAfterEach } from "./test-fixtures.ts";
+import { openNewPage } from "./test-private-pages.ts";
 import { nameCell } from "./test-details.ts";
 
 test.use({ storageState: signedInAs("featureLead") });
 
-const made = removedAfterEach();
+const { sendAfter } = undoneAfterEach();
 
 test("refuses a missing name, a column named twice and one called Key, then makes the page and saves its rows at once", async ({
   page,
@@ -54,7 +54,10 @@ test("refuses a missing name, a column named twice and one called Key, then make
   await dialog.getByRole("button", { name: "Add page" }).click();
   const grid = page.getByRole("grid", { name: pageName });
   await expect(grid).toBeVisible();
-  made.pageId = new URL(page.url()).pathname.split("/").slice(-1).join("");
+  sendAfter(
+    "DELETE",
+    `/api/private-pages/${new URL(page.url()).pathname.split("/").at(-1) ?? ""}`,
+  );
 
   // And a row typed at once, in its empty row, which has focus, is saved at once, still there once
   // the page is read again
@@ -134,7 +137,10 @@ test("makes a page with a Record column, Enter on Several records going to the n
   await dialog.getByRole("button", { name: "Add page" }).click();
   const grid = page.getByRole("grid", { name: pageName });
   await expect(grid.getByRole("columnheader", { name: "Owns" })).toBeVisible();
-  made.pageId = new URL(page.url()).pathname.split("/").slice(-1).join("");
+  sendAfter(
+    "DELETE",
+    `/api/private-pages/${new URL(page.url()).pathname.split("/").at(-1) ?? ""}`,
+  );
 });
 
 test("cuts a long page name short in the top bar before the account's, keeping its menu in reach", async ({
@@ -144,7 +150,7 @@ test("cuts a long page name short in the top bar before the account's, keeping i
   await page.setViewportSize({ width: 680, height: 800 });
   // Overflows its room whatever letters the stamp has, within the 60-character page name limit.
   const name = `Fictional follow-ups for the spring planning round ${Date.now().toString(36)}`;
-  await openNewPage(page, made, name, [{ name: "Name", type: "text" }]);
+  await openNewPage(page, sendAfter, name, [{ name: "Name", type: "text" }]);
   await page.evaluate("document.fonts.ready");
   const bar = page.getByRole("banner");
   const shown = bar.getByText(name);
@@ -179,7 +185,7 @@ for (const width of [560, 1000]) {
     // Given a page with a long name, cut short in its heading
     await page.setViewportSize({ width, height: 800 });
     const name = `Fictional follow-ups for the spring planning round ${Date.now().toString(36)}`;
-    await openNewPage(page, made, name, [{ name: "Name", type: "text" }]);
+    await openNewPage(page, sendAfter, name, [{ name: "Name", type: "text" }]);
     await page.evaluate("document.fonts.ready");
 
     // Then Export and its ⋯ share one line
@@ -196,11 +202,11 @@ for (const width of [560, 1000]) {
 // A page of the Feature Lead's own with a second column, opened, made through the API.
 async function openTwoColumnPage(page: Page) {
   const name = `Fictional follow-ups ${Date.now().toString(36)}`;
-  await openNewPage(page, made, name, [
+  const { id } = await openNewPage(page, sendAfter, name, [
     { name: "Name", type: "text" },
     { name: "Notes", type: "text" },
   ]);
-  return name;
+  return { name, id };
 }
 
 test("asks before removing a column, Esc keeping it, then Remove and Cmd+Z", async ({
@@ -239,7 +245,7 @@ test("asks before removing the page from its ⋯, landing elsewhere, then Undo o
   page,
 }) => {
   // Given the page's ⋯, then Remove page…
-  const name = await openTwoColumnPage(page);
+  const { name, id: removedId } = await openTwoColumnPage(page);
   await page.getByRole("button", { name: `Actions for ${name}` }).click();
   await page.getByRole("menuitem", { name: "Remove page…" }).click();
   const question = page.getByRole("dialog", {
@@ -249,7 +255,6 @@ test("asks before removing the page from its ⋯, landing elsewhere, then Undo o
 
   // When Remove is taken, the page is gone, and a notification offers Undo
   await question.getByRole("button", { name: "Remove" }).click();
-  const removedId = made.pageId ?? "";
   await expect.poll(() => page.url()).not.toContain(removedId);
   await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
   const notice = page.getByRole("status").filter({
@@ -265,7 +270,7 @@ test("refuses an emptied name in Rename page, with focus there, and Esc puts foc
   page,
 }) => {
   // Given Rename page… from the page's ⋯
-  const name = await openTwoColumnPage(page);
+  const { name } = await openTwoColumnPage(page);
   const menu = page.getByRole("button", { name: `Actions for ${name}` });
   await menu.click();
   await page.getByRole("menuitem", { name: "Rename page…" }).click();
@@ -292,7 +297,7 @@ test("refuses an emptied name in a row's details, with focus there, and Remove r
   // Given a page of two rows, the first's details open
   const { id } = await openNewPage(
     page,
-    made,
+    sendAfter,
     `Fictional follow-ups ${Date.now().toString(36)}`,
     [{ name: "Name", type: "text" }],
   );

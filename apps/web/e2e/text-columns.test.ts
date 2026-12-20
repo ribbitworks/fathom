@@ -3,18 +3,14 @@
 // UI tests of a text column on People: added through New column, then a person's long text typed
 // in its cell, shown cut short on one line there and whole in their details.
 
-import { expect, test } from "./test-fixtures.ts";
+import { expect, test, undoneAfterEach } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
 import { openDetailsOf } from "./test-details.ts";
-import {
-  addedColumn,
-  discardedAfterEach,
-  focusedCell,
-} from "./test-columns.ts";
+import { addedColumn, focusedCell } from "./test-columns.ts";
 
 test.use({ storageState: signedInAs("engineeringOperationsManager") });
 
-const made = discardedAfterEach();
+undoneAfterEach();
 
 // Long enough to be cut short in its cell, and within a text column's 200 characters.
 const directions =
@@ -34,10 +30,10 @@ test("adds a text column, then shows a person's long text cut short in its cell 
   await dialog.getByLabel("Name").fill(name);
   await dialog.getByLabel("Type").click();
   await page.getByRole("option", { name: "Text", exact: true }).click();
-  const field = await addedColumn(page, dialog, made);
+  const field = await addedColumn(page, dialog);
 
   // And a person's long text is typed in its cell
-  const cell = await focusedCell(page, field.id, made);
+  const cell = await focusedCell(page, field.id);
   await page.keyboard.type(directions);
   await page.keyboard.press("Enter");
 

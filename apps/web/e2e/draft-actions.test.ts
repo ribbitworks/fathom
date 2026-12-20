@@ -5,31 +5,26 @@
 // goes with another. Each run renames to a name of its own and leaves no change behind.
 
 import type { Page } from "@playwright/test";
-import { expect, test } from "./test-fixtures.ts";
+import { expect, test, undoneAfterEach } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
 import { nameCell } from "./test-details.ts";
 import { draftKey } from "@fathom/shared";
 import {
   send,
-  settleChangesSince,
   unpublishedChanges,
   privateLink,
   privateNamed,
-  unpublishedKeys,
 } from "./test-requests.ts";
 
 test.use({ storageState: signedInAs("engineeringOperationsManager") });
 
 const person = "Max Munk";
 
-// However a run ended, the rename it made is taken back and the taking back published, since until
-// then others still see a published rename, and nothing else is published, so the account's seeded
-// changes stay for the tests after it.
-let noted = new Set<string>();
+// However a run ended, the rename it made is taken back, before the drafts are settled, which then
+// publishes the taking back, since until then others still see a published rename.
 let renamedId: string | undefined;
 
-test.beforeEach(async ({ page }) => {
-  noted = await unpublishedKeys(page);
+test.beforeEach(() => {
   renamedId = undefined;
 });
 
@@ -42,8 +37,9 @@ test.afterEach(async ({ page }) => {
     // Refused when the run discarded its unpublished rename itself, which leaves nothing to take back.
     await send(page, "DELETE", `/api/people/${renamedId}/draft`);
   }
-  expect(await settleChangesSince(page, noted, "publish")).toBe(true);
 });
+
+const { noted } = undoneAfterEach("publish");
 
 function grid(page: Page) {
   return page.getByRole("grid", { name: "People" });
@@ -75,7 +71,7 @@ async function renamed(page: Page): Promise<string> {
   renamedId = new URL(answer.url()).pathname.split("/").at(-1);
   await expect(nameCell(page, name)).toBeVisible();
   // The rename is a new change, so the count below moves only once the page's load is done.
-  expect(noted.has(draftKey("person", String(renamedId)))).toBe(false);
+  expect(noted().has(draftKey("person", String(renamedId)))).toBe(false);
   // Publishing takes the changes from a load already under way rather than loading them again, so
   // the page's load after the save must be done before a test answers the next load itself.
   const total = (await unpublishedChanges(page)).length;

@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // UI tests of the test every UI test runs in: a view a page saves never reaches the server, so no
-// test opens a page on a view an earlier one left; and the requests a test asks to send once it ends
-// are sent even after it times out, so the tests after it start from what it changed undone.
+// test opens a page on a view an earlier one left; and what a test changed is undone even after it
+// times out, the undos it asked for and the drafts it made alike, so the tests after it start from
+// what it changed undone.
 
-import { expect, sentAfterEach, test } from "./test-fixtures.ts";
+import { expect, undoneAfterEach, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
+import { openNewPage } from "./test-private-pages.ts";
 import { lastViewPaths, ok, send } from "./test-requests.ts";
 
 test.use({ storageState: signedInAs("engineeringOperationsManager") });
@@ -35,7 +37,7 @@ test.describe("a change's undo, asked for", () => {
   test.use({ storageState: signedInAs("engineeringDirector") });
   test.describe.configure({ mode: "serial" });
 
-  const sendAfter = sentAfterEach();
+  const { sendAfter } = undoneAfterEach();
 
   interface ListRow {
     id: string;
@@ -49,13 +51,22 @@ test.describe("a change's undo, asked for", () => {
   }
 
   let changed: ListRow | undefined;
+  let madePage: string | undefined;
 
-  test("sends them after a test that times out", async ({ page }) => {
+  test("undoes a test's changes once it times out", async ({ page }) => {
     // Its timeout is what's tested.
     test.info().expectedStatus = "timedOut";
-    test.setTimeout(5000);
+    test.setTimeout(10_000);
 
-    // Given a list changed, its undo asked for
+    // Given a page of the account's own, its removal asked for
+    ({ id: madePage } = await openNewPage(
+      page,
+      sendAfter,
+      `Fictional undone ${Date.now().toString(36)}`,
+      [{ name: "Name", type: "text" }],
+    ));
+
+    // And a list changed, with no undo asked for
     await page.goto("/lists");
     const { lists } = (await send(page, "GET", "/api/lists")).body as {
       lists: ListRow[];
@@ -75,15 +86,14 @@ test.describe("a change's undo, asked for", () => {
         visibility: changed.visibility,
       }),
     );
-    sendAfter("DELETE", `/api/lists/${changed.id}/draft`);
 
     // When the test runs out of time
     await new Promise(() => undefined);
   });
 
-  test("starts with the change undone", async ({ page }) => {
-    // Given the list the test before changed
-    expect(changed).toBeDefined();
+  test("starts with the changes undone", async ({ page }) => {
+    // Given the page and the list the test before made and changed
+    expect([madePage, changed]).not.toContain(undefined);
 
     // When the lists are read
     await page.goto("/lists");
@@ -93,5 +103,11 @@ test.describe("a change's undo, asked for", () => {
 
     // Then that list has no draft
     expect(lists.find(({ id }) => id === changed?.id)?.draft).toBeUndefined();
+
+    // And the page is gone
+    const pages = (await send(page, "GET", "/api/private-pages")).body as {
+      id: string;
+    }[];
+    expect(pages.map(({ id }) => id)).not.toContain(madePage);
   });
 });

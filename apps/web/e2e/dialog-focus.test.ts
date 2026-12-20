@@ -3,18 +3,19 @@
 // UI tests of where focus starts in a dialog and goes once it closes. Each leaves no change behind.
 
 import type { Page } from "@playwright/test";
-import { expect, test } from "./test-fixtures.ts";
+import { expect, test, undoneAfterEach } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
-import { openNewPage, removedAfterEach } from "./test-private-pages.ts";
+import { openNewPage } from "./test-private-pages.ts";
 import { send } from "./test-requests.ts";
 
 test.use({ storageState: signedInAs("engineeringDirector") });
 
 const viewName = "Fictional focus view";
-const made = removedAfterEach();
+const { sendAfter, undoAfter } = undoneAfterEach();
 
-// Deletes the view a test saves, even where the test stopped before deleting it itself.
-test.afterEach(async ({ page }) => {
+// Deletes the view a test saves, found by its name, so it goes even where the test stopped before
+// learning its ID.
+async function deleteSavedView(page: Page) {
   const { ok, body } = await send(page, "GET", "/api/views/people");
   // The Administrator sees no People.
   if (!ok) return;
@@ -22,12 +23,13 @@ test.afterEach(async ({ page }) => {
     if (view.name === viewName)
       await send(page, "DELETE", `/api/views/people/${view.id}`);
   }
-});
+}
 
 const views = (page: Page) => page.getByRole("button", { name: /^Views/u });
 
 // Opens Save view from the Views menu on People, with a search so there is a view to save.
 async function openSaveView(page: Page) {
+  undoAfter(deleteSavedView);
   await page.goto("/people?search=a");
   await views(page).click();
   await page.getByRole("menuitem", { name: "Save view…" }).click();
@@ -139,7 +141,7 @@ test("puts focus back on a column's heading once Edit column… and Change class
   // Given a page of the user's own with a Notes column
   await openNewPage(
     page,
-    made,
+    sendAfter,
     `Fictional focus page ${Date.now().toString(36)}`,
     [
       { name: "Name", type: "text" },

@@ -3,45 +3,23 @@
 // UI tests of a feature given a value in a Features column only drafted to be added.
 
 import type { Page } from "@playwright/test";
-import { expect, keepViewsInBrowser, test } from "./test-fixtures.ts";
+import {
+  expect,
+  keepViewsInBrowser,
+  test,
+  undoneAfterEach,
+} from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
-import { send, settleChangesSince, unpublishedKeys } from "./test-requests.ts";
+import { send, settleChangesSince } from "./test-requests.ts";
 
 test.use({ storageState: signedInAs("featureLead") });
 
-// What a run drafted, discarded so no run leaves a column behind: the feature's value first, since
-// its draft depends on the column's. A published draft taken back waits until its maker publishes
-// again, so each discard is published before the next. Only the run's own changes are published,
-// so the account's seeded ones stay for the tests after it.
-const made: { featureId?: string; fieldId?: string } = {};
-let noted = new Set<string>();
+// What a run drafted, taken back, the feature's value before the column, since its draft depends on
+// the column's, and published, as others still see what was published until then.
+const { sendAfter, noted } = undoneAfterEach("publish");
 
-const publishMade = (page: Page) => settleChangesSince(page, noted, "publish");
-
-test.beforeEach(async ({ page }) => {
-  noted = await unpublishedKeys(page);
-});
-
-test.afterEach(async ({ page }) => {
-  const { featureId, fieldId } = made;
-  delete made.featureId;
-  delete made.fieldId;
-  if (fieldId === undefined) return;
-  const discards = [
-    ...(featureId === undefined
-      ? []
-      : [`/api/records/feature/${featureId}/draft`]),
-    `/api/features/columns/${fieldId}/draft`,
-  ];
-  // Each step runs even when one before it is refused, such as a feature with no draft yet.
-  for (const path of discards) {
-    const answer = await send(page, "DELETE", path);
-    expect
-      .soft(answer.ok, `DELETE ${path}: ${JSON.stringify(answer.body)}`)
-      .toBe(true);
-    expect.soft(await publishMade(page), `publishing after ${path}`).toBe(true);
-  }
-});
+const publishMade = (page: Page) =>
+  settleChangesSince(page, noted(), "publish");
 
 test("fills a column drafted to be added, whose approval goes with the feature's", async ({
   page,
@@ -58,7 +36,7 @@ test("fills a column drafted to be added, whose approval goes with the feature's
   });
   expect(added.ok).toBe(true);
   const { field } = added.body as { field: { id: string } };
-  made.fieldId = field.id;
+  sendAfter("DELETE", `/api/features/columns/${field.id}/draft`);
   expect(await publishMade(page)).toBe(true);
   const plan = (await send(page, "GET", "/api/projects")).body as {
     features: { id: string; name: string; draft?: unknown }[];
@@ -77,7 +55,7 @@ test("fills a column drafted to be added, whose approval goes with the feature's
       response.request().method() !== "GET" && response.url().includes(id),
   );
   await page.keyboard.press("Enter");
-  made.featureId = id;
+  sendAfter("DELETE", `/api/records/feature/${id}/draft`);
   expect((await saved).ok()).toBe(true);
   await expect(cell).toContainText("7");
   expect(await publishMade(page)).toBe(true);

@@ -5,28 +5,16 @@
 // again, with nothing saved. Each test leaves no change behind.
 
 import type { Locator, Page } from "@playwright/test";
-import { expect, test } from "./test-fixtures.ts";
+import { expect, test, undoneAfterEach } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
-import {
-  privateLink,
-  settleChangesSince,
-  unpublishedKeys,
-} from "./test-requests.ts";
+import { privateLink, unpublishedKeys } from "./test-requests.ts";
 
 test.use({ storageState: signedInAs("featureLead") });
 
+const { noted } = undoneAfterEach();
+
 // Whatever a test drafted is discarded, however it ended, and nothing else, so the account's
 // seeded changes stay for the tests after it.
-let noted = new Set<string>();
-
-test.beforeEach(async ({ page }) => {
-  noted = await unpublishedKeys(page);
-});
-
-test.afterEach(async ({ page }) => {
-  expect(await settleChangesSince(page, noted, "discard")).toBe(true);
-});
-
 const openTeam = async (page: Page, name: string) => {
   await page.goto("/org-chart?teams=feature");
   await page
@@ -95,7 +83,7 @@ test.describe("as the Engineering Director", () => {
     await expect(
       name.getByText("Another feature team has that name"),
     ).toBeVisible();
-    expect(await unpublishedKeys(page)).toEqual(noted);
+    expect(await unpublishedKeys(page)).toEqual(noted());
 
     // And Esc puts the row back
     await page.keyboard.press("Escape");
