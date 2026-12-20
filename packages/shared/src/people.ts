@@ -350,6 +350,12 @@ export const leftBy = (
 // ignoring letter case, so it never matches one.
 export const temporaryIdPrefix = "TBD-";
 
+export const temporaryIdRefusal = `An ID can't start with ${temporaryIdPrefix}, which temporary IDs use.`;
+
+export const duplicateEmployeeId = "Someone already has that ID.";
+
+export const endBeforeStart = "The end date can't be before the start date.";
+
 // An ID in the ID column: a person's Employee ID or a planned hire's requisition.
 export const recordIdSchema = z
   .string()
@@ -359,7 +365,7 @@ export const recordIdSchema = z
   .refine(isPlainText, plainTextNeeded)
   .refine(
     (id) => !id.toLowerCase().startsWith(temporaryIdPrefix.toLowerCase()),
-    `An ID cannot start with ${temporaryIdPrefix}, which temporary IDs use`,
+    temporaryIdRefusal,
   );
 
 export const preferredNameSchema = plainName(personLengths.preferredName);
@@ -584,7 +590,7 @@ export const newListSchema = z.object({
       (choices) =>
         new Set(choices.map(({ label }) => label.toLowerCase())).size ===
         choices.length,
-      "A choice is in the list twice",
+      "A choice is in the list twice.",
     ),
 });
 
@@ -622,51 +628,51 @@ export const fieldRequestSchema = z
     }
     if (request.type === "choice") {
       if (request.listId === undefined && request.newList === undefined) {
-        issue("Choose a list");
+        issue("Choose a list.");
       }
       if (request.listId !== undefined && request.newList !== undefined) {
-        issue("Choose a list or a new one, not both");
+        issue("Choose a list or a new one, not both.");
       }
     } else {
       const { column, value, several } = heldAlone[request.type];
-      if (request.visibility === undefined) issue("Choose a visibility");
+      if (request.visibility === undefined) issue("Choose a visibility.");
       if (request.listId !== undefined || request.newList !== undefined) {
-        issue(`${column} has no list`);
+        issue(`${column} has no list.`);
       }
       if (request.type === "record" && request.linkedTable === undefined) {
-        issue("Choose a table");
+        issue("Choose a table.");
       }
       if (request.multiple && several === undefined) {
-        issue(`${column} holds one ${value}`);
+        issue(`${column} holds one ${value}.`);
       }
       if (request.required && !canBeRequired(request.type)) {
-        issue(`${column} can't be required`);
+        issue(`${column} can't be required.`);
       }
     }
     if (request.type === "duration" && request.unit === undefined) {
-      issue("Choose a unit");
+      issue("Choose a unit.");
     }
     if (request.type !== "duration" && request.unit !== undefined) {
-      issue("Only a Duration column has a unit");
+      issue("Only a Duration column has a unit.");
     }
     if (request.type === "lookup") {
-      if (request.lookupVia === undefined) issue("Choose a Record column");
-      if (request.lookupShows === undefined) issue("Choose a column to show");
+      if (request.lookupVia === undefined) issue("Choose a Record column.");
+      if (request.lookupShows === undefined) issue("Choose a column to show.");
     } else if (
       request.lookupVia !== undefined ||
       request.lookupShows !== undefined
     ) {
-      issue("Only a lookup column follows a Record column");
+      issue("Only a lookup column uses a Record column.");
     }
     if (request.dated === true && !canChangeOverTime(request.type)) {
-      issue("This type can't change over time");
+      issue("This type can't change over time.");
     }
     if (!isCalculatedType(request.type)) {
       if (request.calculation !== undefined) {
-        issue("Only a calculated column has a start");
+        issue("Only a calculated column has a start.");
       }
     } else if (request.calculation === undefined) {
-      issue("Choose a start");
+      issue("Choose a start.");
     } else {
       const problem = calculationProblem(request.type, request.calculation);
       if (problem !== undefined) issue(problem);

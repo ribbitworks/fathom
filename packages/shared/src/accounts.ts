@@ -7,6 +7,7 @@
 import { z } from "zod";
 import { keyNumberSchema } from "./record-keys.ts";
 import { isPlainText, plainTextNeeded } from "./text.ts";
+import { tooLong } from "./refusal-words.ts";
 
 // The bounds of every password: the rules an organization sets in Settings may ask for more than the
 // minimum, which the server checks on each password a person chooses.
@@ -24,7 +25,7 @@ export const accountName = z
   .string()
   .overwrite((name) => name.replace(/\s+/gu, " ").trim())
   .min(1, "Name needed")
-  .max(accountLengths.name, "Name is too long")
+  .max(accountLengths.name, tooLong("Name"))
   .refine(
     (name) => isPlainText(name) && !invisible.test(name),
     plainTextNeeded,
@@ -66,7 +67,7 @@ export const newAccountSchema = z.object({
   // The account's default role, any role, starting or made later.
   roleId: z.uuid(),
   // Every role the account holds, the default among them; left out, the default alone.
-  roleIds: z.array(z.uuid()).min(1, "Choose at least one role").optional(),
+  roleIds: z.array(z.uuid()).min(1, "Choose at least one role.").optional(),
 });
 
 export type NewAccountRequest = z.infer<typeof newAccountSchema>;
@@ -99,7 +100,7 @@ export const passwordChangeFields = z.object({
 });
 
 export const samePasswordMessage =
-  "The new password must differ from the current password";
+  "The new password must differ from the current password.";
 
 // Refuses a new password that is the current one, so nobody keeps a password Fathom generated.
 export function refusingSamePassword<

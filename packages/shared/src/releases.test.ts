@@ -121,8 +121,8 @@ describe("cyclePatternRequestSchema", () => {
         { ...quarters, length: 105, unit: "weeks" },
       ].map((pattern) => message(cyclePatternRequestSchema.safeParse(pattern))),
     ).toEqual([
-      "A cycle can be at most two years long",
-      "A cycle can be at most two years long",
+      "A cycle can be at most two years long.",
+      "A cycle can be at most two years long.",
     ]);
   });
 });
@@ -143,7 +143,7 @@ describe("releaseRequestSchema", () => {
       message(
         releaseRequestSchema.safeParse({ ...release, lastCycle: "2026-10-01" }),
       ),
-    ).toBe("A release's last cycle cannot come before its first");
+    ).toBe("A release's last cycle can't come before its first.");
   });
 
   it("refuses shipping before its first cycle starts", () => {

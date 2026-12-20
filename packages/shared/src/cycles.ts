@@ -199,7 +199,7 @@ export function cyclesOf(
 }
 
 export const endsBeforeFirstCycle =
-  "The schedule can't end before its first cycle starts";
+  "The schedule can't end before its first cycle starts.";
 
 // Whether a schedule with cycle patterns would end before its first cycle starts, so make none.
 export const endsTooEarly = (

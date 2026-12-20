@@ -69,10 +69,10 @@ export const activityOwnerProblem = (
   owners: Pick<ActivityRequest, "releaseId" | "projectId">,
 ): string | undefined => {
   if (owners.releaseId === null && owners.projectId === null) {
-    return "Choose a release or a project";
+    return "Choose a release or a project.";
   }
   if (owners.releaseId !== null && owners.projectId !== null) {
-    return "Choose a release or a project, not both";
+    return "Choose a release or a project, not both.";
   }
   return undefined;
 };

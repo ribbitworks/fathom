@@ -112,22 +112,22 @@ describe("a team size or end date calculation", () => {
     );
     expect(calculationProblem("calculated_end_date", finish)).toBe(undefined);
     expect(calculationProblem("calculated_team_size", finish)).toBe(
-      "Choose an end",
+      "Choose an end.",
     );
     expect(calculationProblem("calculated_end_date", teamNeeded)).toBe(
-      "Choose a team size",
+      "Choose a team size.",
     );
     expect(
       calculationProblem("calculated_team_size", {
         start: { column: kickOff },
         end: { column: delivery },
       }),
-    ).toBe("Choose an Effort column");
+    ).toBe("Choose an Effort column.");
     expect(calculationProblem("calculated_duration", teamNeeded)).toBe(
-      "Choose an end",
+      "Choose an end.",
     );
     expect(calculationProblem("calculated_date", finish)).toBe(
-      "Choose what to add",
+      "Choose what to add.",
     );
   });
 

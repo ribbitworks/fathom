@@ -118,7 +118,7 @@ describe("account requests", () => {
     expect(result.error?.issues).toEqual([
       expect.objectContaining({
         path: ["newPassword"],
-        message: "The new password must differ from the current password",
+        message: "The new password must differ from the current password.",
       }),
     ]);
   });

@@ -25,7 +25,7 @@ export const numberProblemWords = (problem: NumberProblem) =>
 export const numberProblemFor = (problem: NumberProblem, label: string) =>
   problem === "form"
     ? typeFor("number", label, numberSample)
-    : `Use at most ${digits} for ${label}, ${afterPoint}`;
+    : `Use at most ${digits} for ${label}, ${afterPoint}.`;
 
 // One form in every language, since a comma or point between digits means different things.
 // Each branch reads a run of digits only one way, so refused text is checked in linear time.
@@ -51,7 +51,7 @@ export const outOfRange = (
   name: string,
   { least, most }: { least: number; most: number },
   unit = "",
-) => `Use ${String(least)}${unit} to ${String(most)}${unit} for ${name}`;
+) => `Use ${String(least)}${unit} to ${String(most)}${unit} for ${name}.`;
 
 // What is wrong with text typed as a number, or undefined when it is empty or a number Fathom
 // keeps.
@@ -88,5 +88,5 @@ export const isNumberValue = (value: unknown): value is number =>
   typeof value === "number" && typedNumber(String(value)) === value;
 
 export const numberValueSchema = z.custom<number>(isNumberValue, {
-  error: `Type numbers such as ${numberSample}, with at most ${digits}, ${afterPoint}`,
+  error: `Type numbers such as ${numberSample}, with at most ${digits}, ${afterPoint}.`,
 });

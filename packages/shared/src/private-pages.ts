@@ -144,10 +144,10 @@ export const savedPrivatePageSchema = z.object({
 // A column on a page, as a column on any table is asked for. A choice column draws on a list made
 // on Lists, never on a new one, and a page's columns are never offered on planned hires.
 export const privateColumnRequestSchema = fieldRequestSchema
-  .refine(({ newList }) => newList === undefined, "Choose a list from Lists")
+  .refine(({ newList }) => newList === undefined, "Choose a list from Lists.")
   .refine(
     ({ dated }) => dated !== true,
-    "A page's columns can't change over time",
+    "A page's columns can't change over time.",
   );
 
 export type PrivateColumnRequest = z.infer<typeof privateColumnRequestSchema>;
@@ -158,7 +158,7 @@ export const privatePageRequestSchema = z
     name: pageName,
     columns: z
       .array(privateColumnRequestSchema)
-      .min(1, "Add a column to name each row")
+      .min(1, "Add a column to name each row.")
       .max(mostColumnsAtOnce),
   })
   .superRefine(({ columns }, context) => {
@@ -166,14 +166,14 @@ export const privatePageRequestSchema = z
     if (first !== undefined && !rowNamingTypes.includes(first.type)) {
       context.addIssue({
         code: "custom",
-        message: "The first column names each row, so choose another type",
+        message: "The first column names each row, so choose another type.",
         path: ["columns", 0, "type"],
       });
     }
     if (columns.slice(1).some(({ required }) => required)) {
       context.addIssue({
         code: "custom",
-        message: "Only the first column is required",
+        message: "Only the first column is required.",
         path: ["columns"],
       });
     }
@@ -182,7 +182,7 @@ export const privatePageRequestSchema = z
     if (lookup !== -1) {
       context.addIssue({
         code: "custom",
-        message: "Add lookups once the page is made",
+        message: "Add lookups once the page is made.",
         path: ["columns", lookup, "type"],
       });
     }
@@ -190,7 +190,7 @@ export const privatePageRequestSchema = z
     if (new Set(names).size !== names.length) {
       context.addIssue({
         code: "custom",
-        message: "Give each column its own name",
+        message: "Give each column its own name.",
         path: ["columns"],
       });
     }

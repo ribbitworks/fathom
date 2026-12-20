@@ -112,8 +112,8 @@ describe("a number's problem in words", () => {
       numberProblemFor("form", "Score"),
       numberProblemFor("digits", "Score"),
     ]).toEqual([
-      "Type a number for Score, such as 1234.5",
-      "Use at most 15 digits for Score, 6 after the point",
+      "Type a number for Score, such as 1234.5.",
+      "Use at most 15 digits for Score, 6 after the point.",
     ]);
   });
 });

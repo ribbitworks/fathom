@@ -249,21 +249,21 @@ export function checkedUpload(
 ): { name: string; type: FileType; size: number } | { refusal: string } {
   const name = sentName === undefined ? undefined : tidyName(sentName);
   if (name === undefined) {
-    return { refusal: `Choose a file with a name for ${called}` };
+    return { refusal: `Choose a file with a name for ${called}.` };
   }
   if (name.length > fileLimits.nameLength) {
-    return { refusal: `Choose a file with a shorter name for ${called}` };
+    return { refusal: `Choose a file with a shorter name for ${called}.` };
   }
   const type = typeOfName(name);
   if (type === undefined) return { refusal: notTakenType(called, name) };
   if (size === undefined || size === 0) {
     return {
-      refusal: `Choose a file with something in it for ${called}, not ${name}`,
+      refusal: `Choose a file with something in it for ${called}, not ${name}.`,
     };
   }
   if (size > fileLimits.bytes) {
     return {
-      refusal: `Choose a file up to ${inMegabytes(fileLimits.bytes)} for ${called}, not ${name}`,
+      refusal: `Choose a file up to ${inMegabytes(fileLimits.bytes)} for ${called}, not ${name}.`,
     };
   }
   return { name, type, size };
@@ -298,7 +298,7 @@ export function pastedFileName(
 }
 
 export const tooManyFiles = (called: string) =>
-  `${called} takes up to ${String(fileLimits.perCell)} files`;
+  `${called} takes up to ${String(fileLimits.perCell)} files.`;
 
 export const notTakenType = (called: string, name: string) =>
-  `Choose an image, PDF or document for ${called}, not ${name}`;
+  `Choose an image, PDF or document for ${called}, not ${name}.`;
