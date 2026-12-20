@@ -625,7 +625,10 @@ export function cycleTable({
     // change to a pattern makes others.
     sharedRecords: (records) =>
       cycleRows(
-        streamsAsShared(streams, records.map(({ stream }) => stream.id)),
+        streamsAsShared(
+          streams,
+          records.map(({ stream }) => stream.id),
+        ),
         "both",
         day,
       ),

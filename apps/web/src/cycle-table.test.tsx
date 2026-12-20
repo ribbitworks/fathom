@@ -367,10 +367,9 @@ describe("the Cycles tab's rows", () => {
 
     // Then the submitted pattern's row ends where its cycle does, as its draft, not the private one
     expect(
-      table.sharedRecords?.(rows).map(({ endsOn, draft }) => [
-        endsOn,
-        draft?.unpublished,
-      ]),
+      table
+        .sharedRecords?.(rows)
+        .map(({ endsOn, draft }) => [endsOn, draft?.unpublished]),
     ).toEqual([["2027-02-28", undefined]]);
   });
 });

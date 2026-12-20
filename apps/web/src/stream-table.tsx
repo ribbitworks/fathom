@@ -438,7 +438,10 @@ export function streamTable({
     // is made from the schedule with every draft, not the row's own, which the Draft view applies.
     sharedRecords: (rows) =>
       streamRows(
-        streamsAsShared(streams, rows.map(({ id }) => id)),
+        streamsAsShared(
+          streams,
+          rows.map(({ id }) => id),
+        ),
         show,
         day,
       ),
