@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // UI tests of a table cell's editor starting from what the cell holds: a new date typed over a whole
-// one, and focus in a filled note's panel opened with Enter. Each is closed without saving.
+// one, a refused name's outline drawn whole, and focus in a filled note's panel opened with Enter.
+// Each is closed without saving.
 
 import type { Page } from "@playwright/test";
 import { expect, test } from "./test-fixtures.ts";
@@ -33,6 +34,33 @@ test.describe("as the Workforce Administrator", () => {
     // Then the editor holds it
     await expect(page.locator(`#${id}-editor`)).toHaveValue("2020-01-02");
     await page.keyboard.press("Escape");
+  });
+
+  test("draws a refused name's outline whole, its sides included", async ({
+    page,
+  }) => {
+    // Given a person's Name cell, opened with Enter
+    await page.goto("/people");
+    await expect(page.getByRole("grid", { name: "People" })).toBeVisible();
+    const id = await firstFilled(page, "preferredName");
+    await page.locator(`#${id}`).press("Enter");
+
+    // When it is emptied and saved
+    const editor = page.locator(`#${id}-editor`);
+    await editor.fill("");
+    await editor.press("Enter");
+    await expect(editor).toHaveAttribute("aria-invalid", "true");
+
+    // Then a point on each side of its outline is the editor's, not cut away by the cell
+    const sidesShown = await editor.evaluate((field) => {
+      const edge = field.getBoundingClientRect();
+      const middle = edge.top + edge.height / 2;
+      return [edge.left + 0.5, edge.right - 0.5].map(
+        (across) => field.ownerDocument.elementFromPoint(across, middle) === field,
+      );
+    });
+    expect(sidesShown).toEqual([true, true]);
+    await editor.press("Escape");
   });
 
   test("takes a new date typed at the end of a whole one in New person's Start", async ({

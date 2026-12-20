@@ -572,7 +572,9 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
               >
                 <FirstValue
                   first={columnIndex === 0}
-                  clipped={rowProblem !== undefined}
+                  // An editor reaches past the cell's padding, so cutting it would take its
+                  // outline's sides.
+                  clipped={rowProblem !== undefined && !editingHere}
                 >
                   {columnIndex === 0 &&
                     ticks !== undefined &&
