@@ -71,7 +71,6 @@ import {
   stateOf,
   versionOf,
 } from "./record-state.ts";
-import { withUsedRecords } from "./bound-drafts.ts";
 import { readRecordMakers } from "./record-makers.ts";
 import {
   type Makers,
@@ -565,11 +564,13 @@ export async function planOut(
   const owners = ownersOf(state);
   const approvesPlan = viewer.permissions.includes("plan:approve");
   const decided = approvesPlan ? asPublished(read) : read;
+  // Each judged by its own owners, as rejecting it alone is; one taken along by approving another
+  // carries its own mark, which marks the other on the Drafts page.
   const decidedOwners = new Map(
     approvesPlan
       ? owners.map(({ type, id }) => [
           id,
-          ownersDecided(decided, withUsedRecords(decided, [{ type, id }])),
+          ownersDecided(decided, [{ type, id }]),
         ])
       : [],
   );
