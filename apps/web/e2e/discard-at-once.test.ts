@@ -6,7 +6,7 @@
 // someone to a name of its own, and takes its draft back afterwards.
 
 import type { Page } from "@playwright/test";
-import { expect, test } from "./test-fixtures.ts";
+import { expect, sentAfterEach, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
 import {
   answeredAt,
@@ -20,6 +20,8 @@ import {
 } from "./test-requests.ts";
 
 test.use({ storageState: signedInAs("engineeringOperationsManager") });
+
+const sendAfter = sentAfterEach();
 
 // Someone with no draft, renamed and submitted, so their draft waits.
 async function waitingRename(page: Page) {
@@ -47,64 +49,61 @@ test("asks before discarding a submitted draft, then takes it away at once, with
 }) => {
   // Given a person whose rename waits for approval
   const { id, renamed } = await waitingRename(page);
-  try {
-    await page.goto(`/people?search=${encodeURIComponent(renamed)}`);
-    const grid = page.getByRole("grid", { name: "People" });
-    const chooseDiscard = async () => {
-      await grid
-        .getByRole("gridcell")
-        .filter({ hasText: renamed })
-        .first()
-        .hover();
-      await grid
-        .getByRole("button", { name: `Actions for ${renamed}`, exact: true })
-        .first()
-        .click();
-      await page.getByRole("menuitem", { name: "Discard draft…" }).click();
-    };
-    const sent = changesSent(page);
-    const question = page.getByRole("dialog", {
-      name: `Discard the draft of ${renamed}?`,
-    });
+  sendAfter("DELETE", `/api/people/${id}/draft`);
+  await page.goto(`/people?search=${encodeURIComponent(renamed)}`);
+  const grid = page.getByRole("grid", { name: "People" });
+  const chooseDiscard = async () => {
+    await grid
+      .getByRole("gridcell")
+      .filter({ hasText: renamed })
+      .first()
+      .hover();
+    await grid
+      .getByRole("button", { name: `Actions for ${renamed}`, exact: true })
+      .first()
+      .click();
+    await page.getByRole("menuitem", { name: "Discard draft…" }).click();
+  };
+  const sent = changesSent(page);
+  const question = page.getByRole("dialog", {
+    name: `Discard the draft of ${renamed}?`,
+  });
 
-    // When Discard draft… is chosen, Then it asks, offering Undo, so it has no line under its title
-    await chooseDiscard();
-    await expect(question).toBeVisible();
-    await expect(question.locator("p")).toHaveCount(0);
+  // When Discard draft… is chosen, Then it asks, offering Undo, so it has no line under its title
+  await chooseDiscard();
+  await expect(question).toBeVisible();
+  await expect(question.locator("p")).toHaveCount(0);
 
-    // When Cancel is chosen, and then Esc, Then the draft stays and nothing is sent
-    await question.getByRole("button", { name: "Cancel" }).click();
-    await expect(question).toBeHidden();
-    await chooseDiscard();
-    await expect(question).toBeVisible();
-    await page.keyboard.press("Escape");
-    await expect(question).toBeHidden();
-    await expect(
-      grid.getByRole("gridcell").filter({ hasText: renamed }).first(),
-    ).toBeVisible();
-    expect(sent).toEqual([]);
+  // When Cancel is chosen, and then Esc, Then the draft stays and nothing is sent
+  await question.getByRole("button", { name: "Cancel" }).click();
+  await expect(question).toBeHidden();
+  await chooseDiscard();
+  await expect(question).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(question).toBeHidden();
+  await expect(
+    grid.getByRole("gridcell").filter({ hasText: renamed }).first(),
+  ).toBeVisible();
+  expect(sent).toEqual([]);
 
-    // When Discard is chosen, Then the draft goes at once, and a notification says so
-    await chooseDiscard();
-    const discarded = answeredAt(page, `/api/people/${id}/draft`, "DELETE");
-    await question.getByRole("button", { name: "Discard" }).click();
-    await expect(
-      page.getByText(`Discarded the draft of ${renamed}.`),
-    ).toBeVisible();
-    await expect(grid.getByText(renamed)).toHaveCount(0);
-    expect(sent).toEqual([`DELETE /api/people/${id}/draft`]);
-    // The server is read once it has answered, as the page shows the change before it does
-    expect((await discarded).ok()).toBe(true);
-    expect(await draftOfPerson(page, id)).toBeUndefined();
+  // When Discard is chosen, Then the draft goes at once, and a notification says so
+  await chooseDiscard();
+  const discarded = answeredAt(page, `/api/people/${id}/draft`, "DELETE");
+  await question.getByRole("button", { name: "Discard" }).click();
+  await expect(
+    page.getByText(`Discarded the draft of ${renamed}.`),
+  ).toBeVisible();
+  await expect(grid.getByText(renamed)).toHaveCount(0);
+  expect(sent).toEqual([`DELETE /api/people/${id}/draft`]);
+  // The server is read once it has answered, as the page shows the change before it does
+  expect((await discarded).ok()).toBe(true);
+  expect(await draftOfPerson(page, id)).toBeUndefined();
 
-    // And Undo puts the waiting draft back
-    const undone = answeredUnder(page, "/api/undo/");
-    await page.getByRole("button", { name: "Undo" }).click();
-    expect((await undone).ok()).toBe(true);
-    expect(await draftOfPerson(page, id)).toMatchObject({ state: "waiting" });
-  } finally {
-    await send(page, "DELETE", `/api/people/${id}/draft`);
-  }
+  // And Undo puts the waiting draft back
+  const undone = answeredUnder(page, "/api/undo/");
+  await page.getByRole("button", { name: "Undo" }).click();
+  expect((await undone).ok()).toBe(true);
+  expect(await draftOfPerson(page, id)).toMatchObject({ state: "waiting" });
 });
 
 test("asks before discarding a private change over a submitted draft, taking both away", async ({
@@ -113,37 +112,34 @@ test("asks before discarding a private change over a submitted draft, taking bot
   // Given a person whose rename waits for approval, renamed again privately
   const { id, renamed } = await waitingRename(page);
   const changedAgain = `${renamed} Private`;
-  try {
-    await ok(
-      send(page, "PATCH", `/api/people/${id}`, { preferredName: changedAgain }),
-    );
-    await page.goto(`/people?search=${encodeURIComponent(renamed)}`);
-    const grid = page.getByRole("grid", { name: "People" });
-    const sent = changesSent(page);
+  sendAfter("DELETE", `/api/people/${id}/draft`);
+  await ok(
+    send(page, "PATCH", `/api/people/${id}`, { preferredName: changedAgain }),
+  );
+  await page.goto(`/people?search=${encodeURIComponent(renamed)}`);
+  const grid = page.getByRole("grid", { name: "People" });
+  const sent = changesSent(page);
 
-    // When Discard draft… is chosen in its row's menu
-    await grid
-      .getByRole("gridcell")
-      .filter({ hasText: changedAgain })
-      .first()
-      .hover();
-    await grid
-      .getByRole("button", { name: `Actions for ${changedAgain}`, exact: true })
-      .first()
-      .click();
-    await page.getByRole("menuitem", { name: "Discard draft…" }).click();
+  // When Discard draft… is chosen in its row's menu
+  await grid
+    .getByRole("gridcell")
+    .filter({ hasText: changedAgain })
+    .first()
+    .hover();
+  await grid
+    .getByRole("button", { name: `Actions for ${changedAgain}`, exact: true })
+    .first()
+    .click();
+  await page.getByRole("menuitem", { name: "Discard draft…" }).click();
 
-    // Then it asks first, and Discard takes away the private change and the submitted rename
-    const question = page.getByRole("dialog", {
-      name: `Discard the draft of ${changedAgain}?`,
-    });
-    const discarded = answeredAt(page, `/api/people/${id}/draft`, "DELETE");
-    await question.getByRole("button", { name: "Discard" }).click();
-    await expect(grid.getByText(renamed)).toHaveCount(0);
-    expect(sent).toEqual([`DELETE /api/people/${id}/draft`]);
-    expect((await discarded).ok()).toBe(true);
-    expect(await draftOfPerson(page, id)).toBeUndefined();
-  } finally {
-    await send(page, "DELETE", `/api/people/${id}/draft`);
-  }
+  // Then it asks first, and Discard takes away the private change and the submitted rename
+  const question = page.getByRole("dialog", {
+    name: `Discard the draft of ${changedAgain}?`,
+  });
+  const discarded = answeredAt(page, `/api/people/${id}/draft`, "DELETE");
+  await question.getByRole("button", { name: "Discard" }).click();
+  await expect(grid.getByText(renamed)).toHaveCount(0);
+  expect(sent).toEqual([`DELETE /api/people/${id}/draft`]);
+  expect((await discarded).ok()).toBe(true);
+  expect(await draftOfPerson(page, id)).toBeUndefined();
 });

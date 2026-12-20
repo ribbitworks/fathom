@@ -6,7 +6,7 @@
 
 import type { Locator, Page } from "@playwright/test";
 import { draftKey, draftsAskedOf } from "@fathom/shared";
-import { expect, test } from "./test-fixtures.ts";
+import { expect, sentAfterEach, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
 import {
   ok,
@@ -17,6 +17,8 @@ import {
 import { openRowDetails } from "./test-details.ts";
 
 test.use({ storageState: signedInAs("engineeringDirector") });
+
+const sendAfter = sentAfterEach();
 
 let noted = new Set<string>();
 
@@ -89,27 +91,24 @@ for (const submitted of [false, true]) {
     expect(added.ok, JSON.stringify(added.body)).toBe(true);
     const { choices } = added.body as { choices: { id: string }[] };
     const id = choices[0]?.id as string;
-    try {
-      if (submitted) await submit(page, draftKey("list-item", id));
-      await page.goto(`/lists/${list.id}`);
+    sendAfter("DELETE", `/api/lists/${list.id}/choices/${id}/draft`);
+    if (submitted) await submit(page, draftKey("list-item", id));
+    await page.goto(`/lists/${list.id}`);
 
-      // When its draft is discarded from its ⋯
-      const more = page.getByRole("button", { name: `Actions for ${name}` });
-      await more.click();
-      await discard(
-        page,
-        page.getByRole("menuitem", { name: /^Discard/u }),
-        submitted,
-      );
+    // When its draft is discarded from its ⋯
+    const more = page.getByRole("button", { name: `Actions for ${name}` });
+    await more.click();
+    await discard(
+      page,
+      page.getByRole("menuitem", { name: /^Discard/u }),
+      submitted,
+    );
 
-      // Then it goes, and focus is on the choice that was before it
-      await expect(more).toHaveCount(0);
-      await expect(
-        page.locator(`#choice-${list.choices.at(-1)?.id as string}`),
-      ).toBeFocused();
-    } finally {
-      await send(page, "DELETE", `/api/lists/${list.id}/choices/${id}/draft`);
-    }
+    // Then it goes, and focus is on the choice that was before it
+    await expect(more).toHaveCount(0);
+    await expect(
+      page.locator(`#choice-${list.choices.at(-1)?.id as string}`),
+    ).toBeFocused();
   });
 
   test(`focuses the list's title once its ${which} new order is discarded`, async ({
@@ -125,27 +124,24 @@ for (const submitted of [false, true]) {
         { after: list.choices[1]?.id },
       ),
     );
-    try {
-      if (submitted) await submit(page, draftKey("choice-order", list.id));
-      await page.goto(`/lists/${list.id}`);
+    sendAfter("DELETE", `/api/lists/${list.id}/order/draft`);
+    if (submitted) await submit(page, draftKey("choice-order", list.id));
+    await page.goto(`/lists/${list.id}`);
 
-      // When the new order is discarded from the list's ⋯
-      const more = page.getByRole("button", { name: `Drafts of ${list.name}` });
-      await more.click();
-      await discard(
-        page,
-        page.getByRole("menuitem", { name: /^Discard new order/u }),
-        submitted,
-      );
+    // When the new order is discarded from the list's ⋯
+    const more = page.getByRole("button", { name: `Drafts of ${list.name}` });
+    await more.click();
+    await discard(
+      page,
+      page.getByRole("menuitem", { name: /^Discard new order/u }),
+      submitted,
+    );
 
-      // Then the ⋯ goes, and focus stays in the list's panel
-      await expect(more).toHaveCount(0);
-      await expect(
-        page.getByRole("heading", { name: list.name, exact: true }),
-      ).toBeFocused();
-    } finally {
-      await send(page, "DELETE", `/api/lists/${list.id}/order/draft`);
-    }
+    // Then the ⋯ goes, and focus stays in the list's panel
+    await expect(more).toHaveCount(0);
+    await expect(
+      page.getByRole("heading", { name: list.name, exact: true }),
+    ).toBeFocused();
   });
 
   test(`keeps focus on a feature team's ⋯ once its ${which} draft is discarded`, async ({
@@ -164,37 +160,34 @@ for (const submitted of [false, true]) {
     if (team === undefined) throw new Error("Every feature team has a draft");
     const name = `${team.name} ${Date.now().toString(36)}`;
     await ok(send(page, "PATCH", `/api/feature-teams/${team.id}`, { name }));
-    try {
-      if (submitted) await submit(page, draftKey("feature-team", team.id));
-      await page.goto("/org-chart?teams=feature");
-      await page
-        .getByRole("button", { name: "Feature teams", exact: true })
-        .click();
-      await page.getByRole("menuitem", { name }).click();
+    sendAfter("DELETE", `/api/feature-teams/${team.id}/draft`);
+    if (submitted) await submit(page, draftKey("feature-team", team.id));
+    await page.goto("/org-chart?teams=feature");
+    await page
+      .getByRole("button", { name: "Feature teams", exact: true })
+      .click();
+    await page.getByRole("menuitem", { name }).click();
 
-      // When its draft is discarded from its details' ⋯
-      await page
-        .getByRole("region", { name })
-        .getByRole("button", { name: `Actions for ${name}` })
-        .click();
-      await discard(
-        page,
-        page.getByRole("menuitem", { name: /^Discard/u }),
-        submitted,
-      );
+    // When its draft is discarded from its details' ⋯
+    await page
+      .getByRole("region", { name })
+      .getByRole("button", { name: `Actions for ${name}` })
+      .click();
+    await discard(
+      page,
+      page.getByRole("menuitem", { name: /^Discard/u }),
+      submitted,
+    );
 
-      // Then the team takes its name back, and focus is on the ⋯ that asked, which stays
-      await expect(
-        page.getByRole("heading", { name: team.name, exact: true }),
-      ).toBeVisible();
-      await expect(
-        page
-          .getByRole("region", { name: team.name })
-          .getByRole("button", { name: `Actions for ${team.name}` }),
-      ).toBeFocused();
-    } finally {
-      await send(page, "DELETE", `/api/feature-teams/${team.id}/draft`);
-    }
+    // Then the team takes its name back, and focus is on the ⋯ that asked, which stays
+    await expect(
+      page.getByRole("heading", { name: team.name, exact: true }),
+    ).toBeVisible();
+    await expect(
+      page
+        .getByRole("region", { name: team.name })
+        .getByRole("button", { name: `Actions for ${team.name}` }),
+    ).toBeFocused();
   });
 }
 
@@ -312,30 +305,27 @@ test.describe("as the Product Manager", () => {
           },
         ),
       );
-      try {
-        if (submitted) await submit(page, draftKey("release", release.id));
-        await page.goto("/releases?tab=cycles");
-        const row = page.getByRole("row").filter({ hasText: name }).first();
-        await openRowDetails(row);
-        const panel = page.locator("[data-panel-frame]");
+      sendAfter("DELETE", `/api/records/release/${release.id}/draft`);
+      if (submitted) await submit(page, draftKey("release", release.id));
+      await page.goto("/releases?tab=cycles");
+      const row = page.getByRole("row").filter({ hasText: name }).first();
+      await openRowDetails(row);
+      const panel = page.locator("[data-panel-frame]");
 
-        // When the draft is discarded from the ⋯ in the cycle's details
-        const more = panel.getByRole("button", { name: /^Actions for/u });
-        await more.click();
-        await discard(
-          page,
-          page.getByRole("menuitem", { name: /^Discard/u }),
-          submitted,
-        );
+      // When the draft is discarded from the ⋯ in the cycle's details
+      const more = panel.getByRole("button", { name: /^Actions for/u });
+      await more.click();
+      await discard(
+        page,
+        page.getByRole("menuitem", { name: /^Discard/u }),
+        submitted,
+      );
 
-        // Then the ⋯ goes, and focus is on the details' title
-        await expect(more).toHaveCount(0);
-        await expect(
-          panel.getByRole("heading", { level: 2 }).first(),
-        ).toBeFocused();
-      } finally {
-        await send(page, "DELETE", `/api/records/release/${release.id}/draft`);
-      }
+      // Then the ⋯ goes, and focus is on the details' title
+      await expect(more).toHaveCount(0);
+      await expect(
+        panel.getByRole("heading", { level: 2 }).first(),
+      ).toBeFocused();
     });
   }
 });
