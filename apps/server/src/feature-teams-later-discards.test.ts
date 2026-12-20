@@ -201,7 +201,9 @@ describe("undoing a discard made over one's own lead", () => {
       name,
       draft: { leadDay: later },
     });
-    expect((await teamSeen(team, proposer))?.draft).toBeUndefined();
+    const told = (await teamSeen(team, proposer))?.draft;
+    expect(told).toMatchObject({ changed: ["name"], needsOtherApprover: true });
+    expect(told).not.toHaveProperty("leadDay");
   });
 
   it("records in the access history whose day the discard took and the undo put back", async () => {

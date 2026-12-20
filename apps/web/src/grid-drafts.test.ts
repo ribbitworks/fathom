@@ -413,6 +413,18 @@ describe("a private change over a published draft", () => {
     );
   });
 
+  it("names in the menu of a record the published draft adds only the private change's own values", () => {
+    const mine = record({ site: "Porto", level: "L5" });
+    const columns = [
+      { key: "site", ...site },
+      { key: "level", ...level },
+    ];
+    const changed = ["site", "level"].map((key) => ({ key }));
+    expect(ownChanges(changed, columns, mine, shared, undefined)).toEqual([
+      { key: "level" },
+    ]);
+  });
+
   it("marks as live the values a published draft changes under a private discard of it", () => {
     const published = {
       action: "changed" as const,
