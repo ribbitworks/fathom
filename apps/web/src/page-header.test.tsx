@@ -389,8 +389,12 @@ describe("a page's heading tabs", () => {
     );
 
     // When the open tab is selected, then the other
-    act(() => screen.getByRole("tab", { name: "First" }).click());
-    act(() => screen.getByRole("tab", { name: "Second" }).click());
+    act(() => {
+      screen.getByRole("tab", { name: "First" }).click();
+    });
+    act(() => {
+      screen.getByRole("tab", { name: "Second" }).click();
+    });
 
     // Then only the other is opened
     expect(onTab.mock.calls).toEqual([["second"]]);
