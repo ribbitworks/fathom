@@ -190,6 +190,7 @@ Part of [UI Conventions](../ui-conventions.md): the top bar, the sidebar, the pa
     - **Undo:** Cmd or Ctrl+Z takes back an edit or a deletion, as it does any change.
   - **Writing:** Add message, outlined at the left of the panel's foot, opens the message editor in its place, with Cancel and Post under it; Post, or Cmd or Ctrl+Enter, posts. The editor then closes, with focus back on Add message. While a message posts, Cancel is turned off and the panel stays open.
     - **The editor's height:** The messages and the editor share the panel's height, the editor taking 60% at first, and scrolling in its share. The edge between them, described under Resizing a writer, gives either more.
+    - **With no messages:** The editor has the panel's height to itself, with no edge; a panel too short for it scrolls whole, keeping Cancel and Post in view.
   - **Refusals:** A refusal is in red under the editor, which is outlined in red. Message needed goes once words are typed.
   - **Esc:** With the editor closed, Esc closes the panel. In the editor with nothing typed, Esc closes the editor; with words typed, it does nothing.
   - **Read:** Opening the discussion marks it read up to the newest message shown, so the row's count turns plain at once.

@@ -419,8 +419,9 @@
   border-top: 1px solid var(--mantine-color-default-border);
 }
 
-/* A panel too short for its foot and its title scrolls whole, rather than spill over the next. */
-.frameShared {
+/* A panel too short for its foot and its title scrolls whole, rather than spill over the next or
+   past the window's bottom. */
+.frameFooted {
   overflow-y: auto;
 }
 
