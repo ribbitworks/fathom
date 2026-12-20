@@ -193,8 +193,10 @@ export function createFeatureTeamAccess(database: Database): FeatureTeamAccess {
     delete: async (actor, id) =>
       featureTeamData.deleteFeatureTeam(database, actor, id),
     discardDraft: async (actor, id) =>
-      discardAtOnce(database, actor, (transactor) =>
-        featureTeamData.discardFeatureTeamDraft(transactor, actor, id),
+      discardWithTakingBack(database, actor, { kind: "feature-team", id }, () =>
+        discardAtOnce(database, actor, (transactor) =>
+          featureTeamData.discardFeatureTeamDraft(transactor, actor, id),
+        ),
       ),
     resubmitDraft: async (actor, id) =>
       featureTeamData.resubmitFeatureTeamDraft(database, actor, id),

@@ -145,7 +145,7 @@ export async function resubmitListDraft(
   });
 }
 
-const recordIdOf = (
+export const recordIdOf = (
   kind: ListDraftKind,
   listId: string,
   choiceId?: string,

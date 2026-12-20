@@ -223,13 +223,19 @@ describe("a private change", () => {
     ]).toEqual([false, true, true]);
   });
 
-  it("is discarded as a private change, and any other draft as a draft, a private change over a submitted draft included", () => {
+  it("is discarded as a private change, over a submitted draft only others made too, and any other draft as a draft", () => {
     expect([
       discardWords({ ...waiting, unpublished: true }),
+      discardWords({
+        ...waiting,
+        unpublished: true,
+        shared: { ...waiting, othersOnly: true },
+      }),
       discardWords({ ...waiting, unpublished: true, shared: waiting }),
       discardWords(rejected),
       discardWords(undefined),
     ]).toEqual([
+      "Discard private change",
       "Discard private change",
       "Discard draft…",
       "Discard draft…",

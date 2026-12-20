@@ -12,7 +12,13 @@ import type {
   RetiredRequest,
 } from "@fathom/shared";
 import { type Actor, requirePermission } from "../access.ts";
-import { discardListDraft, resubmitListDraft } from "./list-draft-decisions.ts";
+import {
+  discardListDraft,
+  draftTypeOf,
+  recordIdOf,
+  resubmitListDraft,
+} from "./list-draft-decisions.ts";
+import { discardWithTakingBack } from "./private-discards.ts";
 import * as lists from "./lists.ts";
 import type { Saved, ChangeSetId } from "./changes.ts";
 import { seenLists } from "./page-reads.ts";
@@ -96,16 +102,27 @@ export function createListAccess(database: Database): ListAccess {
       lists.setChoiceRetired(database, editor(actor), listId, id, retired),
     deleteChoice: async (actor, listId, id) =>
       lists.deleteChoice(database, editor(actor), listId, id),
-    discardDraft: async (actor, target) =>
-      discardAtOnce(database, editor(actor), (transactor) =>
-        discardListDraft(
-          transactor,
-          editor(actor),
-          target.kind,
-          target.listId,
-          target.kind === "choice" ? target.choiceId : undefined,
-        ),
-      ),
+    discardDraft: async (actor, target) => {
+      const choiceId = target.kind === "choice" ? target.choiceId : undefined;
+      return discardWithTakingBack(
+        database,
+        editor(actor),
+        {
+          kind: draftTypeOf(target.kind),
+          id: recordIdOf(target.kind, target.listId, choiceId),
+        },
+        () =>
+          discardAtOnce(database, editor(actor), (transactor) =>
+            discardListDraft(
+              transactor,
+              editor(actor),
+              target.kind,
+              target.listId,
+              choiceId,
+            ),
+          ),
+      );
+    },
     resubmitDraft: async (actor, target) =>
       resubmitListDraft(
         database,
