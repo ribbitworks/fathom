@@ -4,7 +4,7 @@ category: "Standards"
 audience: "Contributors"
 applies_to: ["apps/web/**", "docs/testing/**"]
 dependencies: ["docs/standards/ui-conventions.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-19"
+last_updated: "2026-12-20"
 ---
 
 # Tables, Addresses and Search
@@ -155,7 +155,7 @@ Part of [UI Conventions](../ui-conventions.md): tables, their views and grouping
   - **One view, two forms:** Features' table and Board share one view, which keeps the Board's columns and card parts, but not which form shows. A table and its timeline share one view the same way, which keeps the rows on the timeline.
     - **The Board's Views menu:** it leaves out what only changes the table (its sort, units, and hidden, frozen, moved and widened columns), which stays in the view and shows again on the table.
     - **Other pages:** each of Projects' tabs has views of its own, while a view on Drafts keeps its tab.
-  - **The last view:** A page opened from the menu shows its last view (see [Kept in the address](#the-address)), even when it is the page already open. The server keeps it for each account and page, so it follows the account to another browser.
+  - **The last view:** A page opened from the menu shows its last view (see [Kept in the address](#the-address)), even when it is the page already open. The server keeps it for each account and page, so it follows the account to another browser. A change is sent a moment after the last of several, or at once when the page is left or reloaded.
     - **What it holds:** The tab, the view, the saved view it started from, whether the page shows its table, its timeline or Features' Board, and on a page whose views may keep it, the day or month shown: People's and the Org chart's date, or the month a month grid counts. It never holds the record shown, an open form, a note's panel, or another time shown, such as the Board's first cycle.
     - **Addresses:** An address naming a view, as a link does, wins and becomes the last view. An address naming a tab other than the page's first shows the last view only if it was on that tab. On a page whose tabs are tables of their own, an address naming a record, a column or a note opens its tab, whichever was last shown. On a page whose tab, team or other choice narrows what it lists, such as Drafts' tabs and the Org chart's one team alone, Feature teams or its day, on which the person may not be employed, an address naming an item, or the person the Org chart finds, opens without that choice, so the item is listed; each page's route names those choices as `narrowing` in the `Shown` it gives `openOnLastView`, and a saved view that held one is left out too.
     - **Clear view and history:** Clear view makes the default the last view, on today. A last view isn't a draft and has no history.

@@ -169,8 +169,9 @@ export async function sendJson(
   method: Method,
   path: string,
   body: object,
+  sending?: Sending,
 ): Promise<void> {
-  await send(method, path, body);
+  await send(method, path, body, sending);
 }
 
 // Sends JSON to the API with a method that changes data, and returns the answer, checked against

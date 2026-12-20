@@ -396,6 +396,28 @@ describe("keeping a page's view", () => {
     expect(bodyOf(fetch, "PUT", path)).toEqual([kept]);
   });
 
+  it("keeps a change made just before the page is reloaded, sent to outlive the page", async () => {
+    const fetch = serverAnswers({
+      [`GET ${every}`]: () => Response.json({}),
+      [`PUT ${path}`]: keepsIt,
+    });
+    const { rerender } = await keep(new QueryClient(), peopleShown());
+
+    rerender({ shown: peopleShown({ view: sorted }) });
+    act(() => {
+      window.dispatchEvent(new PageTransitionEvent("pagehide"));
+    });
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    expect(bodyOf(fetch, "PUT", path)).toEqual([kept]);
+    const sent = fetch.mock.calls.find(
+      ([, init]) => (init as RequestInit | undefined)?.method === "PUT",
+    );
+    expect((sent?.[1] as RequestInit | undefined)?.keepalive).toBe(true);
+  });
+
   it("keeps nothing more when a change is undone before it is kept", async () => {
     const fetch = serverAnswers({
       [`GET ${every}`]: () => Response.json({}),
