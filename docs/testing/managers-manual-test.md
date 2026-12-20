@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**", "packages/fixtures/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/people.md"]
-last_updated: "2026-12-17"
+last_updated: "2026-12-19"
 ---
 
 # Manual Test: Managers and Teams on People
@@ -15,7 +15,7 @@ Verifies the People table's **Has reports**, **Reports to**, **Reporting since**
 
 - Who can be picked as a manager, and how each is described in the picker.
 - Checking and clearing **Has reports** as drafts, and the rule that refuses clearing it.
-- Team names and their colours.
+- Team names and their colours, and a drafted team name marked on its members' rows.
 - The red **Left** box on a manager who has left.
 - How the rows read grouped by manager.
 - The warning on a manager's **End** while people still report to them after it.
@@ -33,7 +33,7 @@ As [Manual Test Basics](manual-test-basics.md#test-accounts) sets out, this test
 
 ## Common Procedures
 
-This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Restore the Seed Data](manual-test-basics.md#restore-the-seed-data) and [Submit](manual-test-basics.md#submit).
+This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Restore the Seed Data](manual-test-basics.md#restore-the-seed-data), [Submit](manual-test-basics.md#submit) and [Discard the Private Changes](manual-test-basics.md#discard-the-private-changes).
 
 ## Terms
 
@@ -308,3 +308,40 @@ Proved by automated tests in `apps/web/src/people-grid-managers.test.tsx` and `a
   - **Notes:**
 
 **Afterwards:** Clear the search box, then select **Views**, then **Clear view**.
+
+### MGR-13: A Drafted Team Name Is Marked on Its Members' Rows
+
+**Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, the same as MGR-12.
+
+**Preconditions:** **People** page open from the left-hand menu, with the search box cleared and no grouping.
+
+- [ ] `1AB1` Search for `Atmananda Ganaka`.
+  - **Expected:** One row shows, 'Atmananda Ganaka'.
+  - **Notes:**
+
+- [ ] `9630` Select 'Atmananda Ganaka'.
+  - **Expected:** The details of 'Atmananda Ganaka' open beside the table.
+  - **Notes:**
+
+- [ ] `31D2` Select 'Payments team' beside **Team name**, in the **Reporting** section.
+  - **Expected:** A box to type in opens in place of 'Payments team'.
+  - **Notes:**
+
+- [ ] `F858` Replace 'Payments team' with `Harbour payments`, and press Enter.
+  - **Expected:**
+    - **Team name** reads `Harbour payments`.
+    - A hollow violet dot is before it.
+    - Under it, a green dot, then 'Payments team' in grey.
+  - **Notes:**
+
+- [ ] `AFB0` Search for `Samuel Richter`.
+  - **Expected:**
+    - One row shows, 'Samuel Richter'.
+    - Its **Reporting team** cell reads 'Harbour payments', after a hollow violet dot.
+  - **Notes:**
+
+- [ ] `02C0` Point at the hollow violet dot in the **Reporting team** cell.
+  - **Expected:** A tip reads "Draft: changed from “Payments team”, private, by Engineering Operations Manager".
+  - **Notes:**
+
+**Afterwards:** Run [Discard the Private Changes](manual-test-basics.md#discard-the-private-changes), then clear the search box.
