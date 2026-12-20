@@ -242,8 +242,9 @@ export interface DetailRows<Row> {
 }
 
 export function detailRows<Row extends { id: string; draft?: unknown }>(
-  // The record's rows as each Draft view shows them, and a row as it is live, if it is.
-  rowsAs: (show: Show) => readonly Row[],
+  // The record's rows as Drafts & Live and Drafts applied show them, and a row as it is live, if it
+  // is.
+  rowsAs: (show: "both" | "drafts") => readonly Row[],
   liveOf: (row: Row) => Row | undefined,
   id: string | undefined,
   show: Show,
@@ -251,7 +252,13 @@ export function detailRows<Row extends { id: string; draft?: unknown }>(
   const rows = rowsAs("both");
   const drafted = rows.find((row) => row.id === id);
   if (drafted === undefined) return undefined;
-  const shown = recordIn(rows, rowsAs(show), id, show);
+  const live = liveOf(drafted);
+  const shown = recordIn(
+    rows,
+    show !== "live" ? rowsAs(show) : live === undefined ? [] : [live],
+    id,
+    show,
+  );
   if (shown === undefined) return undefined;
-  return { shown, drafted, live: liveOf(drafted) ?? drafted };
+  return { shown, drafted, live: live ?? drafted };
 }
