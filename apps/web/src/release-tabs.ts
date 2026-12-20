@@ -14,6 +14,7 @@ import {
   releaseColumnNames,
 } from "@fathom/shared";
 import { noDrafts } from "./drafts.ts";
+import { recordIn } from "./live-records.ts";
 import { derivedColumn } from "./grid-drafts.ts";
 import type { ReactNode } from "react";
 import { type AddedColumns, addedColumnsOf } from "./added-columns.ts";
@@ -230,32 +231,27 @@ export const ownDraftActions = (
   // eslint-disable-next-line security/detect-object-injection
 ) => draftActions(ownRefOf[type], changes);
 
-// A record's rows for its details, by its ID, if its rows hold it: as the Draft view shows it, with
-// its draft whatever the view, which its marks are worked out from, and as it is live, or, while it
-// is only drafted to be added, as drafted.
+// A record's rows for its details, by its ID, if its rows hold it: as the Draft view shows it beside
+// its row, as recordIn gives it, with its draft whatever the view, which its marks are worked out
+// from, and as it is live, or, while it is only drafted to be added, as drafted. Live only has none
+// of one only drafted to be added.
 export interface DetailRows<Row> {
   shown: Row;
   drafted: Row;
   live: Row;
 }
 
-export function detailRows<Row extends { id: string }>(
+export function detailRows<Row extends { id: string; draft?: unknown }>(
   // The record's rows as each Draft view shows them, and a row as it is live, if it is.
   rowsAs: (show: Show) => readonly Row[],
   liveOf: (row: Row) => Row | undefined,
   id: string | undefined,
   show: Show,
 ): DetailRows<Row> | undefined {
-  const drafted = rowsAs("both").find((row) => row.id === id);
+  const rows = rowsAs("both");
+  const drafted = rows.find((row) => row.id === id);
   if (drafted === undefined) return undefined;
-  const live = liveOf(drafted) ?? drafted;
-  const applied = rowsAs("drafts").find((row) => row.id === id);
-  const shownBy: Record<Show, Row> = {
-    both: drafted,
-    drafts: applied ?? drafted,
-    live,
-  };
-  // The view is always one of the fixed views.
-  // eslint-disable-next-line security/detect-object-injection
-  return { shown: shownBy[show], drafted, live };
+  const shown = recordIn(rows, rowsAs(show), id, show);
+  if (shown === undefined) return undefined;
+  return { shown, drafted, live: liveOf(drafted) ?? drafted };
 }
