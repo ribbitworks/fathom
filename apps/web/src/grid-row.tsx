@@ -45,7 +45,12 @@ import { RowTick } from "./row-ticks.tsx";
 import { standInSource } from "./stand-in-source.tsx";
 import { DraftedItem } from "./status-mark.tsx";
 import { HeldKey } from "./held-context.tsx";
-import { draftTint, notYetLive, besideLive } from "./draft-marks.ts";
+import {
+  draftTint,
+  keepsSharedValues,
+  notYetLive,
+  besideLive,
+} from "./draft-marks.ts";
 import {
   detailsCell,
   EmptyCell,
@@ -281,6 +286,7 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
     const sharedDraftIn = (column: Column<Rec, Change>) =>
       record !== undefined &&
       sharedRecord !== undefined &&
+      keepsSharedValues(draft) &&
       fromShared(column, record, sharedRecord, liveRecord)
         ? (sharedRecord.draft as DraftOf<Rec>)
         : undefined;
