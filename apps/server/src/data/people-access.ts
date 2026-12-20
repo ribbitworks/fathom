@@ -51,6 +51,7 @@ import { readTimeZone, readToday } from "./settings.ts";
 import { seenPeople, seenPeopleColumns, seenPeoplePage } from "./page-reads.ts";
 import type { PeopleRead } from "./people-table-reads.ts";
 import { columnEditor } from "./column-state.ts";
+import { discardColumn } from "./column-access.ts";
 import { discardAtOnce } from "./discard-at-once.ts";
 
 export interface PeopleAccess {
@@ -452,12 +453,8 @@ export function createPeopleAccess(database: Database): PeopleAccess {
       columnEditor(actor, "people");
       return columnDrafts.deleteField(database, actor, id);
     },
-    discardColumnDraft: async (actor, id) => {
-      const maker = columnEditor(actor, "people");
-      return discardAtOnce(database, maker, (transactor) =>
-        columnDrafts.discardColumnDraft(transactor, maker, { id }),
-      );
-    },
+    discardColumnDraft: async (actor, id) =>
+      discardColumn(database, columnEditor(actor, "people"), { id }),
     resubmitColumnDraft: async (actor, id) =>
       columnDrafts.resubmitColumnDraft(
         database,

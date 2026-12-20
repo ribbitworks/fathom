@@ -441,8 +441,8 @@ describe("a maker's other private changes, after one is withdrawn as its record 
   });
 
   it("saved with a change withdrawn, are published alone, while its maker sees that change and its withdrawal", async () => {
-    // Given Ben's private undo of his published addition of Kai and Mo, and Alice's discard of Mo's
-    // draft, published
+    // Given Ben's private undo of his published addition of Kai and Mo, and Mo's addition approved,
+    // then removed
     const ben = await user(["people:edit", "people:view", "personal:view"]);
     const kaiName = unique("Fictional Kai");
     const moName = unique("Fictional Mo");
@@ -462,15 +462,10 @@ describe("a maker's other private changes, after one is withdrawn as its record 
     await publish(ben);
     const undone = await undo(ben, added.changeSetId);
     expect(undone.statusCode, undone.body).toBe(200);
-    // Only someone who changed Mo's draft may discard it, so Alice renames Mo first. Ben's waiting
-    // addition leaves that rename private until her discard takes it out, so only she sees it.
-    const moRenamed = unique("Fictional Mo Renamed");
-    await saved(alice, "PATCH", `/api/people/${mo}`, {
-      preferredName: moRenamed,
-    });
+    expect((await decide("approval", { people: [mo] })).statusCode).toBe(200);
+    await saved(alice, "DELETE", `/api/people/${mo}`);
     await publish(alice);
-    await saved(alice, "DELETE", `/api/people/${mo}/draft`);
-    await publish(alice);
+    expect((await decide("approval", { people: [mo] })).statusCode).toBe(200);
     expect(await unpublished(ben)).toHaveLength(1);
 
     // When Ben publishes the rest of his undo
@@ -484,13 +479,10 @@ describe("a maker's other private changes, after one is withdrawn as its record 
           kind,
           records.map(({ name }) => name).sort(),
         ]);
-    for (const [other, moSeen] of [
-      [alice, moRenamed],
-      [approver, moName],
-    ] as const) {
+    for (const other of [alice, approver]) {
       expect(await namesSeenBy(other)).toEqual([
         ["edit", [kaiName]],
-        ["edit", [kaiName, moSeen].sort()],
+        ["edit", [kaiName, moName].sort()],
       ]);
     }
     const seenByBen = await namesSeenBy(ben);

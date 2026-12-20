@@ -24,6 +24,22 @@ export interface ColumnAccess {
   resubmitDraft(actor: Actor, id: string): Promise<ChangeSetId>;
 }
 
+// Discards a column's draft as its editor, as a record's draft is discarded.
+export const discardColumn = async (
+  database: Database,
+  editor: Actor,
+  target: columnDrafts.ColumnDraftTarget,
+): Promise<ChangeSetId> =>
+  discardWithTakingBack(
+    database,
+    editor,
+    { kind: "field", id: target.id },
+    () =>
+      discardAtOnce(database, editor, (transactor) =>
+        columnDrafts.discardColumnDraft(transactor, editor, target),
+      ),
+  );
+
 export function createColumnAccess(
   database: Database,
   table: RecordTable,
@@ -37,18 +53,7 @@ export function createColumnAccess(
     remove: async (actor, id) =>
       columnDrafts.deleteField(database, editor(actor), id, table),
     discardDraft: async (actor, id) =>
-      discardWithTakingBack(
-        database,
-        editor(actor),
-        { kind: "field", id },
-        () =>
-          discardAtOnce(database, editor(actor), (transactor) =>
-            columnDrafts.discardColumnDraft(transactor, editor(actor), {
-              id,
-              table,
-            }),
-          ),
-      ),
+      discardColumn(database, editor(actor), { id, table }),
     resubmitDraft: async (actor, id) =>
       columnDrafts.resubmitColumnDraft(database, editor(actor), { id, table }),
   };

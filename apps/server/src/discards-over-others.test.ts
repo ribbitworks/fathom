@@ -191,8 +191,8 @@ const kinds: Record<string, Kind> = {
           await saved(alice, "PATCH", path, { name: renamed, leadId });
           return { name: renamed, leadId };
         },
-        byBob: async () => {
-          await saved(bob, "PATCH", path, { name: live });
+        setBack: async (who) => {
+          await saved(who, "PATCH", path, { name: live });
           return { name: live, leadId };
         },
       };
@@ -218,8 +218,8 @@ const kinds: Record<string, Kind> = {
           await saved(alice, "PATCH", path, changed);
           return changed;
         },
-        byBob: async () => {
-          await saved(bob, "PATCH", path, { focusPercent });
+        setBack: async (who) => {
+          await saved(who, "PATCH", path, { focusPercent });
           return { focusPercent, bufferPercent: bufferPercent + 5 };
         },
       };

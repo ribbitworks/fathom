@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Integration tests that a private change to a column keeps the column out of sight, and its draft
-// beyond reach, where the submitted draft it stands over is in a class the reader doesn't see.
+// beyond reach but for the reader's own change, where the submitted draft it stands over is in a
+// class the reader doesn't see.
 
 import type { Field, Unpublished } from "@fathom/shared";
 import { afterAll, beforeAll, beforeEach, expect, it } from "vitest";
@@ -89,14 +90,34 @@ const changed = () => ({
   visibility: "general",
 });
 
-it.each([
-  [
-    "discarding the column's draft",
+it("discards only the reader's own private change, the submitted draft staying", async () => {
+  // When the editor discards the column's draft
+  const discarded = await test.request(
+    editor.cookie,
     "DELETE",
-    () => `${column()}/draft`,
+    `${column()}/draft`,
     undefined,
-    "There is no such draft",
-  ],
+    { publish: false },
+  );
+
+  // Then their change is gone, with nothing to undo, and the submitted draft is still there
+  expect(discarded.statusCode, discarded.body).toBe(200);
+  expect(discarded.json()).toEqual({ changeSetId: null });
+  const unpublished = await test.request(
+    editor.cookie,
+    "GET",
+    "/api/unpublished",
+  );
+  expect(
+    unpublished.json<Unpublished>().changes.map((change) => change.key),
+  ).not.toContain(`field ${id}`);
+  const people = await test.request(approver.cookie, "GET", "/api/people");
+  expect(
+    people.json<{ fields: Field[] }>().fields.find((field) => field.id === id),
+  ).toMatchObject({ name: secret });
+});
+
+it.each([
   [
     "removing the column",
     "DELETE",

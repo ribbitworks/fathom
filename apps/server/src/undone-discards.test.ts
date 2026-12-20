@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Integration tests that undoing a draft's discard leaves who changed the draft as it was, for every
-// kind of record whose changes can be undone, so nobody then approves what they changed themselves.
+// kind of record whose changes can be undone, so nobody then approves what they changed themselves,
+// and that discarding a private change over a draft only others made leaves that draft waiting.
 
 import type {
   ChangeHistory,
@@ -14,17 +15,9 @@ import type {
 import { permissionSchema, planningSettingsId } from "@fathom/shared";
 import { drafts, users } from "@fathom/db";
 import { and, eq } from "drizzle-orm";
-import {
-  afterAll,
-  beforeAll,
-  describe,
-  expect,
-  it,
-  onTestFinished,
-} from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   approvedPerson,
-  errorOf,
   ok,
   startTestApp,
   type TestApp,
@@ -309,32 +302,24 @@ const kinds: [string, () => Promise<Drafted>][] = [
   ],
 ];
 
-describe("undoing the discard of a draft with the undoer's private change over it", () => {
-  it.each(kinds)("keeps the private change to %s private", async (_, draft) => {
-    const { discard, change, approval } = await draft();
-    await change(other);
-    const { changeSetId } = await ok<{ changeSetId: string }>(
-      await send(other, "DELETE", discard),
-    );
+describe("discarding a private change over a draft only others made", () => {
+  it.each(kinds)(
+    "leaves the draft of %s waiting, with nothing to undo",
+    async (_, draft) => {
+      const { discard, change, approval } = await draft();
+      await change(other);
+      const { changeSetId } = await ok<{ changeSetId: string | null }>(
+        await send(other, "DELETE", discard),
+      );
 
-    await ok(
-      await test.request(
-        other.cookie,
-        "POST",
-        `/api/undo/${changeSetId}`,
-        undefined,
-        { publish: false },
-      ),
-    );
-
-    const { changes } = await ok<{ changes: unknown[] }>(
-      await test.request(other.cookie, "GET", "/api/unpublished"),
-    );
-    expect(changes).toHaveLength(1);
-    const approver = await test.signedIn(permissions);
-    await ok(await send(approver, "POST", "/api/drafts/approval", approval));
-    await ok(await send(other, "POST", "/api/unpublished/discard"));
-  });
+      expect(changeSetId).toBeNull();
+      const { changes } = await ok<{ changes: unknown[] }>(
+        await test.request(other.cookie, "GET", "/api/unpublished"),
+      );
+      expect(changes).toEqual([]);
+      await ok(await send(other, "POST", "/api/drafts/approval", approval));
+    },
+  );
 });
 
 describe("undoing the discard of a submitted draft with its own maker's private change over it", () => {
@@ -369,87 +354,53 @@ describe("undoing the discard of a submitted draft with its own maker's private 
   );
 });
 
-describe("undoing the discard of a submitted removal with the undoer's private change under it", () => {
+describe("discarding a private change under another's submitted removal", () => {
   it.each(
     kinds.filter(
       ([kind]) => kind !== "a list's order" && kind !== "the planning settings",
     ),
-  )(
-    "puts the removal of %s back and keeps the private change private",
-    async (_, draft) => {
-      // Given the other's private change, with the maker's removal submitted over it since
-      const { discard, change, approval, removal } = await draft();
-      await ok(await send(other, "POST", "/api/drafts/approval", approval));
-      const { url, type, id } = removal as NonNullable<Drafted["removal"]>;
-      await privately(async () => change(other));
-      await ok(await send(maker, "DELETE", url));
+  )("leaves the removal of %s waiting", async (_, draft) => {
+    // Given the other's private change, with the maker's removal submitted over it since
+    const { discard, change, approval, removal } = await draft();
+    await ok(await send(other, "POST", "/api/drafts/approval", approval));
+    const { url, type, id } = removal as NonNullable<Drafted["removal"]>;
+    await privately(async () => change(other));
+    await ok(await send(maker, "DELETE", url));
 
-      // When the other discards both and undoes it
-      const { changeSetId } = await ok<{ changeSetId: string }>(
-        await test.request(other.cookie, "DELETE", discard, undefined, {
-          publish: false,
-        }),
-      );
-      await ok(
-        await test.request(
-          other.cookie,
-          "POST",
-          `/api/undo/${changeSetId}`,
-          undefined,
-          { publish: false },
-        ),
-      );
+    // When the other discards their change
+    const { changeSetId } = await ok<{ changeSetId: string | null }>(
+      await test.request(other.cookie, "DELETE", discard, undefined, {
+        publish: false,
+      }),
+    );
 
-      // Then the removal waits again, with the private change still the other's alone
-      const [waiting] = await test.connection
-        .select({ action: drafts.action })
-        .from(drafts)
-        .where(and(eq(drafts.recordType, type), eq(drafts.recordId, id)));
-      expect(waiting?.action).toBe("deleted");
-      const { changes } = await ok<{ changes: unknown[] }>(
-        await test.request(other.cookie, "GET", "/api/unpublished"),
-      );
-      expect(changes).toHaveLength(1);
-      await ok(await send(other, "POST", "/api/unpublished/discard"));
-    },
-  );
-});
-
-describe("undoing the discard of a draft two people changed", () => {
-  it.each(kinds)(
-    "leaves %s's draft to be approved by someone else",
-    async (_, draft) => {
-      const { discard, change, approval } = await draft();
-      await change(other);
-      const { changeSetId } = await ok<{ changeSetId: string }>(
-        await send(other, "DELETE", discard),
-      );
-
-      await ok(await send(other, "POST", `/api/undo/${changeSetId}`));
-
-      const own = await send(maker, "POST", "/api/drafts/approval", approval);
-      expect(own.statusCode, own.body).toBe(403);
-      expect(errorOf(own)).toBe(
-        "This account changed a draft here, so another approver must approve it.",
-      );
-    },
-  );
-});
-
-// The maker's rename of a person, submitted, and the other's start date, kept private. The other
-// made no part of the submitted draft, so their discard gives nothing back, and can be undone.
-async function renamedWithPrivateDate(url: string): Promise<void> {
-  await ok(
-    await send(maker, "PATCH", url, {
-      preferredName: unique("Fictional Renamed"),
-    }),
-  );
-  await privately(async () =>
-    ok(await send(other, "PATCH", url, { startDate: "2021-02-01" })),
-  );
-  onTestFinished(async () => {
-    await ok(await send(other, "POST", "/api/unpublished/discard"));
+    // Then the removal waits as it did, and the other has no change left
+    expect(changeSetId).toBeNull();
+    const [waiting] = await test.connection
+      .select({ action: drafts.action })
+      .from(drafts)
+      .where(and(eq(drafts.recordType, type), eq(drafts.recordId, id)));
+    expect(waiting?.action).toBe("deleted");
+    const { changes } = await ok<{ changes: unknown[] }>(
+      await test.request(other.cookie, "GET", "/api/unpublished"),
+    );
+    expect(changes).toEqual([]);
   });
+});
+
+// A rename of a person by an account since deactivated, which gets nothing back, and the other's
+// part, both submitted, so the other's discard of the draft gives nothing back, and can be undone.
+// Returns the rename.
+async function renamedByOneGone(url: string, othersPart: object) {
+  const gone = await test.signedIn(permissions);
+  const preferredName = unique("Fictional Renamed");
+  await ok(await send(gone, "PATCH", url, { preferredName }));
+  await ok(await send(other, "PATCH", url, othersPart));
+  await test.connection
+    .update(users)
+    .set({ deactivatedAt: new Date() })
+    .where(eq(users.id, gone.id));
+  return preferredName;
 }
 
 describe("undoing the discard of a draft two people made that gives nothing back", () => {
@@ -462,17 +413,7 @@ describe("undoing the discard of a draft two people made that gives nothing back
       );
     });
     const url = `/api/people/${id}`;
-    const gone = await test.signedIn(permissions);
-    await ok(
-      await send(gone, "PATCH", url, {
-        preferredName: unique("Fictional Renamed"),
-      }),
-    );
-    await ok(await send(other, "PATCH", url, { startDate: "2021-02-01" }));
-    await test.connection
-      .update(users)
-      .set({ deactivatedAt: new Date() })
-      .where(eq(users.id, gone.id));
+    await renamedByOneGone(url, { startDate: "2021-02-01" });
     const third = await test.signedIn(permissions);
     const madeBy = async () => {
       const { people } = await ok<{ people: Person[] }>(
@@ -499,13 +440,14 @@ describe("a live person's draft, changed by two people and discarded by one", ()
   const approve = (who: User, id: string) =>
     send(who, "POST", "/api/drafts/approval", { people: [id] });
 
-  // The other discards the draft in which the maker renamed the person.
+  // The other discards the draft in which they set a start date, beside a rename by an account
+  // since deactivated.
   const discarded = async () => {
     const id = await approvedPerson(test, maker.cookie, async (added) => {
       await ok(await approve(other, added));
     });
     const url = `/api/people/${id}`;
-    await renamedWithPrivateDate(url);
+    await renamedByOneGone(url, { startDate: "2021-02-01" });
     const { changeSetId } = await ok<{ changeSetId: string }>(
       await send(other, "DELETE", `${url}/draft`),
     );
@@ -523,18 +465,18 @@ describe("a live person's draft, changed by two people and discarded by one", ()
       ),
     );
 
-  it("needs another approver at once when the discard is undone, its maker's change being back for everyone", async () => {
+  it("needs another approver at once when the discard is undone, the undoer's change being back for everyone", async () => {
     // Given the discard
     const { id, changeSetId } = await discarded();
 
     // When it is undone, with nothing submitted after
     await undo(changeSetId, { publish: false });
 
-    // Then the maker can't approve their own change, now back
-    expect((await approve(maker, id)).statusCode).toBe(403);
+    // Then the undoer can't approve their own change, now back
+    expect((await approve(other, id)).statusCode).toBe(403);
   });
 
-  it("can be approved by the maker once it is discarded again and drafted by someone else", async () => {
+  it("can be approved by the undoer once it is discarded again and drafted by someone else", async () => {
     // Given the discard undone, and the draft back
     const { id, url, changeSetId } = await discarded();
     await undo(changeSetId);
@@ -544,13 +486,12 @@ describe("a live person's draft, changed by two people and discarded by one", ()
     const third = await test.signedIn(permissions);
     await ok(await send(third, "PATCH", url, { employeeId: unique("FP") }));
 
-    // Then the maker changed nothing in that draft
-    expect((await approve(maker, id)).statusCode).toBe(200);
+    // Then the undoer changed nothing in that draft
+    expect((await approve(other, id)).statusCode).toBe(200);
   });
 });
 
 describe("a person's submitted draft with the discarder's private change over it", () => {
-  const rename = { preferredName: unique("Fictional Renamed") };
   const draftOf = async (who: User, id: string) =>
     (
       await ok<{ people: Person[] }>(
@@ -558,8 +499,8 @@ describe("a person's submitted draft with the discarder's private change over it
       )
     ).people.find((one) => one.id === id);
 
-  // The maker's rename submitted, the other's private change over it, and the other's discard of
-  // both undone.
+  // A rename by an account since deactivated and the other's new employee ID, submitted, the other's
+  // private change over them, and the other's discard of the draft undone.
   async function undoneOver(change: (url: string) => Promise<unknown>) {
     const id = await approvedPerson(test, maker.cookie, async (added) => {
       await ok(
@@ -567,7 +508,7 @@ describe("a person's submitted draft with the discarder's private change over it
       );
     });
     const url = `/api/people/${id}`;
-    await ok(await send(maker, "PATCH", url, rename));
+    const renamed = await renamedByOneGone(url, { employeeId: unique("FP") });
     await change(url);
     const { changeSetId } = await ok<{ changeSetId: string }>(
       await test.request(other.cookie, "DELETE", `${url}/draft`, undefined, {
@@ -583,7 +524,7 @@ describe("a person's submitted draft with the discarder's private change over it
         { publish: false },
       ),
     );
-    return id;
+    return { id, renamed };
   }
 
   const changedPrivately = (change: object) => async (url: string) =>
@@ -594,11 +535,15 @@ describe("a person's submitted draft with the discarder's private change over it
     );
 
   it("puts the private change back as private when the discard is undone", async () => {
-    const id = await undoneOver(changedPrivately({ startDate: "2021-02-01" }));
+    const { id } = await undoneOver(
+      changedPrivately({ startDate: "2021-02-01" }),
+    );
 
-    // Everyone else reads the rename alone, and the start date waits with the other, unsubmitted
+    // Everyone else reads the submitted draft alone, and the start date waits with the other,
+    // unsubmitted
     const third = await test.signedIn(permissions);
-    expect((await draftOf(third, id))?.draft?.changed).toEqual([
+    expect((await draftOf(third, id))?.draft?.changed.toSorted()).toEqual([
+      "employeeId",
       "preferredName",
     ]);
     const own = (await draftOf(other, id))?.draft;
@@ -610,16 +555,12 @@ describe("a person's submitted draft with the discarder's private change over it
 
   it("counts the undoer's own change, submitted alone, for approving their own", async () => {
     // Given the other's private change to a second person, in the same set as the one put back
-    const [second] = await Promise.all([
-      approvedPerson(test, maker.cookie, async (added) => {
-        await ok(
-          await send(other, "POST", "/api/drafts/approval", {
-            people: [added],
-          }),
-        );
-      }),
-    ]);
-    const id = await undoneOver(async (url) => {
+    const second = await approvedPerson(test, maker.cookie, async (added) => {
+      await ok(
+        await send(other, "POST", "/api/drafts/approval", { people: [added] }),
+      );
+    });
+    const { id } = await undoneOver(async (url) => {
       await changedPrivately({ startDate: "2021-02-01" })(url);
       await changedPrivately({ preferredName: unique("Fictional Kept") })(
         `/api/people/${second}`,
@@ -641,50 +582,19 @@ describe("a person's submitted draft with the discarder's private change over it
     await ok(await send(other, "POST", "/api/unpublished/discard"));
   });
 
-  it("shows others the discard of a submitted removal as bringing the person back", async () => {
-    // Given the other's private rename, with the maker's removal submitted under it since
-    const id = await approvedPerson(test, maker.cookie, async (added) => {
-      await ok(
-        await send(other, "POST", "/api/drafts/approval", { people: [added] }),
-      );
-    });
-    const url = `/api/people/${id}`;
-    await changedPrivately(rename)(url);
-    await ok(await send(maker, "DELETE", url));
-    const third = await test.signedIn(permissions);
-    const name = (await draftOf(third, id))?.preferredName;
-
-    // When the other discards both
-    await ok(
-      await test.request(other.cookie, "DELETE", `${url}/draft`, undefined, {
-        publish: false,
-      }),
-    );
-
-    // Then a third user's history shows the person brought back by the discard
-    const { entries } = await ok<ChangeHistory>(
-      await test.request(third.cookie, "GET", "/api/changes"),
-    );
-    const discarded = entries.find(({ kind }) => kind === "discard");
-    expect(
-      discarded?.records.find((record) => record.name === name),
-    ).toMatchObject({ kind: "person", action: "created" });
-    await ok(await send(other, "POST", "/api/unpublished/discard"));
-  });
-
   it("puts back the submitted value of a field the private change hid", async () => {
     const otherName = unique("Fictional Renamed");
-    const id = await undoneOver(changedPrivately({ preferredName: otherName }));
+    const { id, renamed } = await undoneOver(
+      changedPrivately({ preferredName: otherName }),
+    );
 
     const third = await test.signedIn(permissions);
-    expect((await draftOf(third, id))?.preferredName).toBe(
-      rename.preferredName,
-    );
+    expect((await draftOf(third, id))?.preferredName).toBe(renamed);
     expect((await draftOf(other, id))?.preferredName).toBe(otherName);
   });
 
   it("puts back the submitted draft under a private removal", async () => {
-    const id = await undoneOver(async (url) =>
+    const { id, renamed } = await undoneOver(async (url) =>
       ok(
         await test.request(other.cookie, "DELETE", url, undefined, {
           publish: false,
@@ -696,14 +606,45 @@ describe("a person's submitted draft with the discarder's private change over it
     const shown = await draftOf(third, id);
     expect([shown?.draft?.action, shown?.preferredName]).toEqual([
       "changed",
-      rename.preferredName,
+      renamed,
     ]);
     const own = (await draftOf(other, id))?.draft;
     expect([own?.action, own?.unpublished]).toEqual(["deleted", true]);
   });
 });
 
-describe("a feature team's submitted draft with the discarder's private rename over it", () => {
+describe("the discard of a submitted removal of a person", () => {
+  it("shows others the person brought back", async () => {
+    // Given the other's removal of a person, submitted
+    const id = await approvedPerson(test, maker.cookie, async (added) => {
+      await ok(
+        await send(other, "POST", "/api/drafts/approval", { people: [added] }),
+      );
+    });
+    const url = `/api/people/${id}`;
+    const third = await test.signedIn(permissions);
+    const name = (
+      await ok<{ people: Person[] }>(
+        await test.request(third.cookie, "GET", "/api/people"),
+      )
+    ).people.find((one) => one.id === id)?.preferredName;
+    await ok(await send(other, "DELETE", url));
+
+    // When the other discards it
+    await ok(await send(other, "DELETE", `${url}/draft`));
+
+    // Then a third user's history shows the person brought back by the discard
+    const { entries } = await ok<ChangeHistory>(
+      await test.request(third.cookie, "GET", "/api/changes"),
+    );
+    const discarded = entries.find(({ kind }) => kind === "discard");
+    expect(
+      discarded?.records.find((record) => record.name === name),
+    ).toMatchObject({ kind: "person", action: "created" });
+  });
+});
+
+describe("a feature team's submitted draft with another's private rename over it", () => {
   const teamOf = async (who: User, id: string) =>
     (
       await ok<{ teams: FeatureTeam[] }>(
@@ -711,7 +652,7 @@ describe("a feature team's submitted draft with the discarder's private rename o
       )
     ).teams.find((team) => team.id === id);
 
-  it("is sent with the submitted draft, and put back under the rename when the discard is undone", async () => {
+  it("is sent with the submitted draft, which stays waiting once the rename is discarded", async () => {
     // Given the maker's team waiting, and the other's private rename over it
     const name = unique("Fictional Feature Team");
     const { id } = await ok<{ id: string }>(
@@ -719,13 +660,12 @@ describe("a feature team's submitted draft with the discarder's private rename o
       201,
     );
     const url = `/api/feature-teams/${id}`;
-    const rename = unique("Fictional Renamed");
     await ok(
       await test.request(
         other.cookie,
         "PATCH",
         url,
-        { name: rename },
+        { name: unique("Fictional Renamed") },
         { publish: false },
       ),
     );
@@ -733,26 +673,18 @@ describe("a feature team's submitted draft with the discarder's private rename o
       name,
     });
 
-    // When the other discards both and undoes it
-    const { changeSetId } = await ok<{ changeSetId: string }>(
+    // When the other discards the rename
+    await ok(
       await test.request(other.cookie, "DELETE", `${url}/draft`, undefined, {
         publish: false,
       }),
     );
-    await ok(
-      await test.request(
-        other.cookie,
-        "POST",
-        `/api/undo/${changeSetId}`,
-        undefined,
-        { publish: false },
-      ),
-    );
 
-    // Then everyone else reads the maker's team, and the rename waits with the other, unsubmitted
-    const third = await test.signedIn(permissions);
-    expect((await teamOf(third, id))?.name).toBe(name);
-    const own = await teamOf(other, id);
-    expect([own?.name, own?.draft?.unpublished]).toEqual([rename, true]);
+    // Then everyone reads the maker's team, still waiting
+    for (const reader of [other, await test.signedIn(permissions)]) {
+      const team = await teamOf(reader, id);
+      expect([team?.name, team?.draft?.state]).toEqual([name, "waiting"]);
+      expect(team?.draft).not.toHaveProperty("unpublished");
+    }
   });
 });

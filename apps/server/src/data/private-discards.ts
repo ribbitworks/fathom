@@ -13,6 +13,7 @@ import {
 } from "@fathom/shared";
 import { type Actor } from "../access.ts";
 import { draftKeys, draftMakers, everything } from "./draft-makers.ts";
+import { discardsWhole, leftToOthers } from "./draft-standing.ts";
 import { NotFoundError } from "../errors.ts";
 import { type ChangeSetId } from "./changes.ts";
 import { lockDrafts } from "./drafts.ts";
@@ -89,7 +90,7 @@ async function overOthersOnly(
   const maker = (
     await draftMakers(database, kind, [id], everything, actor)
   ).get(id);
-  return maker?.published?.changedByUser === false;
+  return leftToOthers(maker, { whole: discardsWhole(kind, actor) });
 }
 
 // Discards a record's draft as the discard given does. The actor's own private change goes alone
