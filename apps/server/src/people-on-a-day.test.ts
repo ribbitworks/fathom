@@ -129,10 +129,12 @@ describe("People on a chosen day", () => {
 
     const day = await peopleOn("2024-06-01");
 
-    expect([
-      day.get(report)?.draft?.changed.filter((field) => field.startsWith("manager")),
-      day.get(moved)?.draft?.changed.filter((field) => field.startsWith("manager")),
-    ]).toEqual([["managerId"], ["managerFrom"]]);
+    const lineFields = (id: string) =>
+      day.get(id)?.draft?.changed.filter((key) => key.startsWith("manager"));
+    expect([lineFields(report), lineFields(moved)]).toEqual([
+      ["managerId"],
+      ["managerFrom"],
+    ]);
   });
 
   it("leaves a line drafted from a later day out of an earlier one", async () => {
