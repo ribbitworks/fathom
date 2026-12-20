@@ -292,30 +292,9 @@
   height: var(--release-span);
 }
 
-/* What a stream's end says beside its line, such as its last day. */
-.timelineStreamEndLabel {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 7px;
-  display: flex;
-  align-items: center;
-  color: var(--mantine-color-dimmed);
-  font-size: var(--mantine-font-size-xs);
-  white-space: nowrap;
-}
-
-/* An end too near the timeline's own end for its words after it: the line kept inside, and its
-   words before it, over the last cycles, which still take the pointer. The gap is endLabelGap in
-   release-layer.tsx. */
+/* An end on the timeline's last day: the line kept inside, so it doesn't widen the view. */
 .timelineStreamEndBefore {
   transform: translateX(-100%);
-}
-
-.timelineStreamEndBefore .timelineStreamEndLabel {
-  right: 7px;
-  left: auto;
-  pointer-events: none;
 }
 
 .timelineReleaseSlot {
