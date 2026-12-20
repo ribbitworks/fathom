@@ -102,6 +102,8 @@ const movedDays = (
     ? [from, to]
     : undefined;
 
+const onDay = (day: string) => ` on ${formatDay(day)}`;
+
 // A replaced plan names its own day, since until then today's value holds.
 function comingPhrase(
   name: string,
@@ -126,9 +128,9 @@ function comingPhrase(
     { strong: name },
     " from ",
     { value: before },
-    `${moved === undefined ? "" : ` on ${formatDay(moved[0])}`} to `,
+    `${moved === undefined ? "" : onDay(moved[0])} to `,
     { value: after },
-    ` on ${formatDay(day)}`,
+    onDay(day),
   ];
 }
 
@@ -508,7 +510,7 @@ function withItsDay(changed: DraftField, day: string | undefined): DraftField {
     ? changed
     : {
         ...changed,
-        phrase: [...fieldPhrase(changed), ` on ${formatDay(day)}`],
+        phrase: [...fieldPhrase(changed), onDay(day)],
       };
 }
 

@@ -54,6 +54,21 @@ describe("a private change's draft as the published draft it stands over", () =>
       asPublishedDraft(mine, { action: "changed", state: "waiting" }),
     ).toMatchObject({ madeBy: "Fictional Maker", unpublished: undefined });
   });
+
+  it("names the days of the published draft's own changes, not the private change's", () => {
+    const dated = { ...mine, takesEffect: { positionId: "2026-03-02" } };
+    const over = { action: "changed" as const, state: "waiting" as const };
+
+    expect(asPublishedDraft(dated, over)).toMatchObject({
+      takesEffect: undefined,
+    });
+    expect(
+      asPublishedDraft(dated, {
+        ...over,
+        takesEffect: { isManager: "2026-04-01" },
+      }),
+    ).toMatchObject({ takesEffect: { isManager: "2026-04-01" } });
+  });
 });
 
 const waiting = {
