@@ -50,30 +50,64 @@ describe("the empty row", () => {
       { name: "Widget", next: "Starter" },
     ]);
   });
+  const startingTeal = {
+    ...gadgetTable(),
+    columnsFor: (...given: Parameters<typeof gadgetColumns>) =>
+      gadgetColumns(...given).map((column) =>
+        column.key === colour.id
+          ? { ...column, newRowValue: () => ["c1"] }
+          : column,
+      ),
+  };
+
   it("stays empty when its list is opened and left without a choice", async () => {
+    // Given an empty row whose Colour starts on Teal
     const add = vi.fn();
     renderGadgets({
       gadgets: [gadget("g1")],
-      table: {
-        ...gadgetTable(),
-        columnsFor: (fields, lists, order) =>
-          gadgetColumns(fields, lists, order).map((column) =>
-            column.key === colour.id
-              ? { ...column, newRowValue: () => ["c1"] }
-              : column,
-          ),
-      },
+      table: startingTeal,
       given: actions({ add }),
     });
+
+    // When its list is opened, then another row's cell selected
     act(() => {
       document.getElementById(`cell-new-0-${colour.id}`)?.focus();
     });
     await userEvent.keyboard("{Enter}");
     await screen.findByRole("listbox");
     await userEvent.click(screen.getByText("Gadget g1"));
+
+    // Then the row holds nothing and names no problem
     expect(screen.queryByRole("alert")).toBeNull();
     expect(screen.queryByText("Teal")).toBeNull();
     expect(add).not.toHaveBeenCalled();
+  });
+
+  it("stays empty, adding nothing, when Tab passes its last cell's list unchanged on a table without drafts", async () => {
+    // Given an empty row whose last cell, Colour, starts on Teal, where values save at once
+    const add = vi.fn();
+    renderGadgets({
+      gadgets: [],
+      table: startingTeal,
+      given: actions({ add }),
+      withDrafts: false,
+    });
+
+    // When its list is opened and Tab pressed
+    act(() => {
+      document.getElementById(`cell-new-0-${colour.id}`)?.focus();
+    });
+    await userEvent.keyboard("{Enter}");
+    await screen.findByRole("listbox");
+    await userEvent.keyboard("{Tab}");
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+
+    // Then nothing is added and the row holds nothing
+    expect(add).not.toHaveBeenCalled();
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.queryByText("Teal")).toBeNull();
   });
 });
 
@@ -275,24 +309,76 @@ describe("clearing a new row", () => {
     expect(screen.getAllByRole("row", { name: "New gadget" })).toHaveLength(1);
     expect(document.activeElement?.id).toMatch(/^cell-new-\d+-name$/);
   });
-  it("keeps a new row on a table without drafts unadded while its menu is open", async () => {
+  const settled = () =>
+    act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+  const addedNames = (add: ReturnType<typeof vi.fn>) =>
+    add.mock.calls.map(([rows]) =>
+      (rows as { request: GadgetChange }[]).map(({ request }) => request.name),
+    );
+  const filledWithoutDrafts = async () => {
     const add =
       vi.fn<RecordActions<Gadget, GadgetChange, GadgetChange>["add"]>();
-    renderGadgets({ gadgets: [], given: actions({ add }), withDrafts: false });
+    renderGadgets({
+      gadgets: [gadget("g1")],
+      given: actions({ add }),
+      withDrafts: false,
+    });
     act(() => {
       document.getElementById("cell-new-0-name")?.focus();
     });
     await userEvent.keyboard("Widget{Tab}");
+    return add;
+  };
+
+  it("keeps a new row on a table without drafts unadded while its menu is open, so Clear row takes it away", async () => {
+    // Given a new row filled in where values save at once
+    const add = await filledWithoutDrafts();
+
+    // When its ⋯ menu opens and Clear row is chosen
     await userEvent.click(rowActions("new gadget"));
     await userEvent.click(
       await screen.findByRole("menuitem", { name: "Clear row" }),
     );
-    await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 0));
-    });
+    await settled();
+
+    // Then nothing was added and the row is gone
     expect(add).not.toHaveBeenCalled();
     expect(screen.queryByText("Widget")).toBeNull();
   });
+
+  it.each([
+    [
+      "⋯",
+      async () => {
+        await userEvent.click(rowActions("new gadget"));
+      },
+    ],
+    [
+      "Shift+F10",
+      async () => {
+        await userEvent.keyboard("{Escape}{Shift>}{F10}{/Shift}");
+      },
+    ],
+  ])(
+    "adds a new row on a table without drafts once its menu, opened by %s, closes on another row",
+    async (_, opens) => {
+      // Given a new row filled in where values save at once, with its menu open
+      const add = await filledWithoutDrafts();
+      await opens();
+      await screen.findByRole("menu");
+      await settled();
+      expect(add).not.toHaveBeenCalled();
+
+      // When another row's cell is selected
+      await userEvent.click(screen.getByText("Gadget g1"));
+      await settled();
+
+      // Then the row is added
+      expect(addedNames(add)).toEqual([["Widget"]]);
+    },
+  );
 });
 
 describe("the problems with a new record", () => {

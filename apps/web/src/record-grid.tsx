@@ -134,10 +134,9 @@ function DrawnGrid<Rec extends GridRecord, Change, Request>(
   };
   const saving = { ...withLayout, ...gridSaving(withLayout) };
   const withSaving = { ...saving, ...useFilePasting(saving) };
+  const holdsNewRows = state.newRows.some(saving.clearable);
   useUnsavedWork({
-    question: state.newRows.some(saving.clearable)
-      ? newRecordQuestion(given.table.one)
-      : undefined,
+    question: holdsNewRows ? newRecordQuestion(given.table.one) : undefined,
     discard: saving.discardNewRows,
   });
   const withMenus = {
@@ -225,7 +224,7 @@ function DrawnGrid<Rec extends GridRecord, Change, Request>(
   const leavesOut = leavesOutRecords(view, pageFilter, viewChoices);
   const noneShown =
     shownRecords.length === 0 &&
-    !grid.newRows.some(grid.clearable) &&
+    !holdsNewRows &&
     !(table.emptyRowAlone === true && !leavesOut);
   const { drawRows, totalRow, ariaRowCount } = gridRows(grid, noneShown);
   const span = columns.length + besides.length + 1;

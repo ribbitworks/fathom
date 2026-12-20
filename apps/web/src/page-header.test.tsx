@@ -367,9 +367,7 @@ describe("a page heading's tabs and switch", () => {
       title.closest(`.${String(headerClasses.heading)}`)?.getAttribute("style"),
     ).toContain("--title-whole: 90px");
   });
-});
 
-describe("a page's heading tabs", () => {
   it("open another tab, and leave the open one as it is when it is selected again", () => {
     // Given the first of two tabs open
     const onTab = vi.fn();

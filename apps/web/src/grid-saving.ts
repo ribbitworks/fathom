@@ -21,7 +21,14 @@ import type { Refusal } from "./api.ts";
 import { sameValue } from "./drafts.ts";
 import { pendingId } from "./grid-drafts.ts";
 import type { LayoutGrid } from "./grid-layout.ts";
-import type { Cell, NewRow, Row, UnreadValue } from "./grid-places.ts";
+import {
+  type Cell,
+  cellAround,
+  cellIdOf,
+  type NewRow,
+  type Row,
+  type UnreadValue,
+} from "./grid-places.ts";
 import type {
   AnyColumn,
   Column,
@@ -200,6 +207,7 @@ export function gridSaving<Rec extends GridRecord, Change, Request>(
     | "writingInPanel"
     | "setEditing"
     | "focusNew"
+    | "latestNewRows"
   >,
 ) {
   const {
@@ -638,6 +646,22 @@ export function gridSaving<Rec extends GridRecord, Change, Request>(
     }
     submitNewRows([...kept, ...made]);
   };
+  // Where records have no drafts, a new row filled in is added once focus leaves it, by Tab past its
+  // end, another row or anything else on the page, as every value there saves at once. It waits for
+  // the cell being left to put its value in the row, and for focus to land: in the row's menu,
+  // drawn outside the row, the row is still in use.
+  const leaveNewRow = (key: string) => {
+    setTimeout(() => {
+      const now = document.activeElement;
+      if (now?.closest('[role="menu"]')) return;
+      const cell = now === null ? null : cellAround(now);
+      if (cell?.id.startsWith(cellIdOf({ row: key, column: "" })) === true) {
+        return;
+      }
+      submitNewRows(grid.latestNewRows.current);
+    }, 0);
+  };
+
   return {
     newValue,
     valueAt,
@@ -655,6 +679,7 @@ export function gridSaving<Rec extends GridRecord, Change, Request>(
     clearNewRow,
     discardNewRows,
     submitNewRows,
+    leaveNewRow,
     onPaste,
   };
 }

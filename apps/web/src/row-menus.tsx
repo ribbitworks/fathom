@@ -177,6 +177,7 @@ export function rowMenus<Rec extends GridRecord, Change, Request>(
     | "moveTo"
     | "clearable"
     | "clearNewRow"
+    | "leaveNewRow"
     | "withDrafts"
     | "allColumns"
     | "liveById"
@@ -213,6 +214,7 @@ export function rowMenus<Rec extends GridRecord, Change, Request>(
     rowKey,
     activeNow,
     moveTo,
+    leaveNewRow,
     clearable,
     clearNewRow,
     withDrafts,
@@ -526,6 +528,8 @@ export function rowMenus<Rec extends GridRecord, Change, Request>(
       stillOpen={(key) => menuFor?.key === key && menuFor.place !== "end"}
       onClose={() => {
         setMenuFor(undefined);
+        const row = rows.find((one) => rowKey(one) === menuFor?.key);
+        if (!withDrafts && row?.newRow !== undefined) leaveNewRow(rowKey(row));
       }}
       items={(key) => {
         const row = rows.find((one) => rowKey(one) === key);

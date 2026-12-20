@@ -11,7 +11,7 @@ import {
 } from "react";
 import {
   cellFirstPressed,
-  cellPressed,
+  cellPressedAt,
   placeClicked,
   pressSelects,
 } from "./cell-press.ts";
@@ -199,11 +199,7 @@ export function useCellClicks<Rec extends GridRecord, Change, Request>(
   });
 
   const onCellPress = (event: ReactMouseEvent, cell: Cell) => {
-    const { currentTarget, nativeEvent } = event;
-    // What a cell draws elsewhere, such as its menu, is pressed through it.
-    if (currentTarget.contains(event.target as Node)) {
-      cellPressed(nativeEvent, currentTarget, placeOf(cell));
-    }
+    cellPressedAt(event, placeOf(cell));
   };
 
   // The cell clicked, which for a second click is the first one's, wherever it landed.

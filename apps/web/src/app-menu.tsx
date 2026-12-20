@@ -38,7 +38,8 @@ export const closesOnBlankClick =
 export interface ScreenPoint {
   x: number;
   y: number;
-  // The height of an element the point starts, so a menu turned up for want of room below clears it.
+  // The height of the element whose top the point is, so a menu turned up for want of room below
+  // sits clear of it.
   height?: number;
 }
 
