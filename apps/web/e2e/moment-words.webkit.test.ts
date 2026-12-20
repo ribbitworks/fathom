@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// UI tests, in Safari's engine too, that a moment reads in Fathom's own words, its day and time
-// joined by a comma, as every browser joins them alike.
+// UI tests, in Safari's engine too, of how the change history words a moment: its day and time
+// joined by a comma.
 
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
