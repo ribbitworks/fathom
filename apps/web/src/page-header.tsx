@@ -180,8 +180,11 @@ export function HeadingTabs<Tab extends string>({
         tab: tablePageClasses.headingTab,
       }}
       onChange={(next) => {
-        // A tab can't be cleared, so one always matches; the filter types it with no check.
-        for (const one of tabs.filter(({ value }) => value === next)) {
+        // A tab can't be cleared, so one always matches; the filter types it with no check. The open
+        // tab selected again is left as it is, keeping its search, filters and grouping.
+        for (const one of tabs.filter(
+          ({ value }) => value === next && value !== tab,
+        )) {
           onTab(one.value);
         }
       }}
