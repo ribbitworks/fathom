@@ -222,7 +222,23 @@ describe("a change the page can't tell the draft of", () => {
     expect(drafted(record, { name: "New" }, { name: "New" })).toBe(draft);
   });
 
-  it("waits for a field the record doesn't hold, such as a manager's identifier", () => {
+  it("waits for a field the record doesn't hold", () => {
     expect(drafted(row(), {}, { managerId: "m1" })).toBeUndefined();
+  });
+});
+
+describe("a field the record holds in another shape", () => {
+  it("is drafted by the value it is held as", () => {
+    const sized = (record: Row) => ({ sizeId: record.size });
+    const record = row({ size: "s" });
+    expect(
+      withPendingChange(
+        record,
+        { ...record, size: "m" },
+        { sizeId: "m" },
+        [],
+        sized,
+      ).draft,
+    ).toMatchObject({ changed: ["sizeId"], live: { sizeId: "s" } });
   });
 });

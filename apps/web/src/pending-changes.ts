@@ -35,8 +35,7 @@ interface Part {
 }
 
 // The values a change gives a record, as it held them and as it now does, with the fields that mean
-// one thing with any of them. Undefined where the record doesn't hold a field the change names, such
-// as a manager's identifier.
+// one thing with any of them. Undefined where the record doesn't hold a field the change names.
 function partsOf(
   record: Held,
   changed: Held,
@@ -77,6 +76,9 @@ export function withPendingChange<
   change: object,
   // The groups of its kind's fields that each mean one thing together.
   together: readonly (readonly string[])[] = [],
+  // The values of fields a draft names that the record holds in another shape, such as a manager's
+  // identifier, by field.
+  heldAs: (row: Rec) => Readonly<Record<string, unknown>> = () => ({}),
 ): Rec {
   const { draft } = record;
   const withOthers = togetherWith(together);
@@ -87,8 +89,8 @@ export function withPendingChange<
   const parts =
     draft === undefined || isOwn
       ? partsOf(
-          valuesOf(record),
-          valuesOf(changed),
+          valuesOf({ ...record, ...heldAs(record) }),
+          valuesOf({ ...changed, ...heldAs(changed) }),
           valuesOf(change),
           withOthers,
         )
