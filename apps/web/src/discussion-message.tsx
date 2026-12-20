@@ -57,13 +57,12 @@ export function MessageForm({
 }) {
   const send = () => {
     if (sending) return;
-    const body = current();
-    const found = messageProblem(body);
+    const found = messageProblem(written());
     onProblem(found);
-    if (found === undefined) onSend(body);
+    if (found === undefined) onSend(current());
     else focusForm(id);
   };
-  const { writer, current, changed, empty, view } = useNoteWriter({
+  const { writer, current, written, changed, empty, view } = useNoteWriter({
     id,
     note,
     setup,

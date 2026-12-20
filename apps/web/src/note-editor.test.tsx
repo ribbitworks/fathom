@@ -215,15 +215,18 @@ describe("the note panel", () => {
     expect(onSave).toHaveBeenCalledWith("**Bold** words and _more_");
   });
 
-  it("cleans the Markdown written to what notes allow", async () => {
+  it("refuses a link the Markdown holds to what isn't a web address, keeping what was typed", async () => {
     const { onSave } = sheet("");
     await userEvent.click(await screen.findByText("Markdown"));
     await userEvent.click(markdownBox());
-    await userEvent.paste(
-      '#### Heading\n\nText <mark>marked</mark> <span data-colour="sea">sea</span> [run](javascript:alert(1))',
-    );
+    const typed = "[Help](javascript:alert(1))";
+    await userEvent.paste(typed);
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
-    expect(onSave).toHaveBeenCalledWith("### Heading\n\nText marked sea run");
+    expect(screen.getByRole("alert").textContent).toBe(
+      "A note's links must be web addresses, starting with http or https, or Help pages, such as lists.md.",
+    );
+    expect(onSave).not.toHaveBeenCalled();
+    expect((markdownBox() as HTMLTextAreaElement).value).toBe(typed);
   });
 
   it("keeps the note the same when switching between the editor and Markdown", async () => {
