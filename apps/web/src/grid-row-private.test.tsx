@@ -448,16 +448,16 @@ describe("a read-only table's rows under a private change over a published draft
       ],
     });
 
-    // Then the submitted version's row follows, and the private row marks its own name alone as
-    // private, its code keeping the published draft's dot
+    // Then the submitted version's row follows, and the private row has its private dot, on its
+    // name, and no value dotted, as for any record being added
     expect([
       sharedCellOf("g1", "name").textContent,
-      marksOf(cellOf("g1", "name"))[1],
-      marksOf(cellOf("g1", "code"))[1],
+      marksOf(cellOf("g1", "name")),
+      marksOf(cellOf("g1", "code")),
     ]).toEqual([
       expect.stringContaining("Gadget g1"),
-      "privateMark",
-      "draftMark",
+      ["changedValue", "privateMark"],
+      ["changedValue", undefined],
     ]);
   });
 
