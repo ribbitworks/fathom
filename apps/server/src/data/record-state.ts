@@ -115,6 +115,9 @@ export interface UniqueValue {
   field: string;
   within?: string;
   message: string;
+  // Said instead where only live records hold the value and their drafts give it up, so it is taken
+  // only until those drafts are approved.
+  heldMessage?: string;
 }
 
 export interface KindState {
@@ -352,18 +355,31 @@ export function takenValue(
   except: string,
 ): UniqueValue | undefined {
   const versions = everyVersion(state, kind.type);
-  return (kind.unique ?? []).find((unique) => {
+  const { live, drafts } = stateOf(state, kind.type);
+  for (const unique of kind.unique ?? []) {
     const wanted = uniqueKey(unique, record);
-    if (wanted.value === undefined) return false;
+    if (wanted.value === undefined) continue;
     if (unique.within !== undefined && (wanted.within ?? null) === null) {
-      return false;
+      continue;
     }
-    return versions.some(([id, version]) => {
-      if (id === except || version === undefined) return false;
+    // A record holding it both live and in its draft is named twice.
+    const holders = versions.flatMap(([id, version]) => {
+      if (id === except || version === undefined) return [];
       const key = uniqueKey(unique, version);
-      return key.value === wanted.value && key.within === wanted.within;
+      return key.value === wanted.value && key.within === wanted.within
+        ? [id]
+        : [];
     });
-  });
+    if (holders.length === 0) continue;
+    const givenUp = (id: string) =>
+      live.has(id) &&
+      drafts.has(id) &&
+      holders.filter((other) => other === id).length === 1;
+    return unique.heldMessage !== undefined && holders.every(givenUp)
+      ? { ...unique, message: unique.heldMessage }
+      : unique;
+  }
+  return undefined;
 }
 
 export const valueTaken = (

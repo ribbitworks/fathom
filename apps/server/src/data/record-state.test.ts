@@ -12,14 +12,21 @@ import {
   readsKind,
   subjectFor,
   shownVersion,
+  takenValue,
   usesOf,
   valueTaken,
   withVersion,
 } from "./record-state.ts";
 import { activityKind } from "./activity-kinds.ts";
 import { allocationKind } from "./allocation-kinds.ts";
-import { releaseKind } from "./release-kinds.ts";
-import { draft, kindState, recordsState } from "./test-records-state.ts";
+import { patternKind, releaseKind } from "./release-kinds.ts";
+import {
+  draft,
+  kindState,
+  pattern,
+  recordsState,
+  stream,
+} from "./test-records-state.ts";
 
 // A kind that links to streams and has no value that must be unique.
 const linking: RecordKind = {
@@ -138,6 +145,70 @@ describe("a value taken", () => {
     expect(
       valueTaken(releaseKind, state, { streamId: "t", name: "Taken" }, "q"),
     ).toBe(false);
+  });
+
+  describe("by a live record a draft changes", () => {
+    const wanted = pattern({ streamId: stream, startsOn: "2027-01-01" });
+    const held = (changed: ReturnType<typeof draft>) =>
+      recordsState({
+        "cycle-pattern": kindState(
+          [["p", pattern({ streamId: stream, startsOn: "2027-01-01" })]],
+          [["p", changed]],
+        ),
+      });
+
+    it("says it stays taken until that draft is approved, where the draft moves it away", () => {
+      const state = held(
+        draft(
+          "changed",
+          pattern({ streamId: stream, startsOn: "2027-04-01" }),
+        ),
+      );
+      expect(takenValue(patternKind, state, wanted, "q")?.message).toBe(
+        "This schedule's cycles change on that day until the draft changing them is approved.",
+      );
+    });
+
+    it("says so too where the draft removes it", () => {
+      expect(
+        takenValue(patternKind, held(draft("deleted")), wanted, "q")?.message,
+      ).toBe(
+        "This schedule's cycles change on that day until the draft changing them is approved.",
+      );
+    });
+
+    it("says only that it is taken where the draft keeps it", () => {
+      const state = held(
+        draft(
+          "changed",
+          pattern({ streamId: stream, startsOn: "2027-01-01", length: 6 }),
+        ),
+      );
+      expect(takenValue(patternKind, state, wanted, "q")?.message).toBe(
+        "This schedule already has cycles that change on that day.",
+      );
+    });
+
+    it("says only that it is taken where another record holds it too", () => {
+      const state = recordsState({
+        "cycle-pattern": kindState(
+          [["p", pattern({ streamId: stream, startsOn: "2027-01-01" })]],
+          [
+            ["p", draft("deleted")],
+            [
+              "r",
+              draft(
+                "created",
+                pattern({ streamId: stream, startsOn: "2027-01-01" }),
+              ),
+            ],
+          ],
+        ),
+      });
+      expect(takenValue(patternKind, state, wanted, "q")?.message).toBe(
+        "This schedule already has cycles that change on that day.",
+      );
+    });
   });
 });
 
