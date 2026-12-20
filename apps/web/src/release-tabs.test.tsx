@@ -1,14 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for what the Releases page's tabs share about features: those targeting the cycles given,
-// as drafts make them or as they are live, and a row's Features column naming them.
+// Tests for what the Releases page's tabs share: features targeting the cycles given, as drafts make
+// them or as they are live, a row's Features column naming them, and the rows beside a record's
+// details.
 
 import { MantineProvider } from "@mantine/core";
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { cycleChoiceId } from "./projects.ts";
 import type { GridDraft, GridRecord } from "./record-table.ts";
-import { featuresColumn, plannedFeatures } from "./release-tabs.ts";
+import { detailRows, featuresColumn, plannedFeatures } from "./release-tabs.ts";
 import { streamId } from "./test-releases.ts";
 import { featureDraft, fictionalFeature, testTheme } from "./test-support.tsx";
 
@@ -199,5 +200,63 @@ describe("a row's Features column", () => {
     expect(container.querySelector("[data-tip]")?.textContent).toBe(
       "Fictional Sync, Fictional Export, Fictional Moved, Fictional Added",
     );
+  });
+});
+
+describe("the rows beside a release's details", () => {
+  interface Row {
+    id: string;
+    name: string;
+    draft?: { action: string; state: string };
+  }
+  const id = "70000000-0000-4000-8000-000000000001";
+  const rowsOf =
+    ({ both = [], drafts = [] }: { both?: Row[]; drafts?: Row[] }) =>
+    (show: "both" | "drafts") =>
+      show === "both" ? both : drafts;
+  const live = (row: Row): Row => ({ id: row.id, name: "Fictional Live" });
+
+  it("keeps a release drafted to be removed beside its details where Drafts applied leaves it out", () => {
+    const removed: Row = {
+      id,
+      name: "Fictional Gone",
+      draft: { action: "deleted", state: "waiting" },
+    };
+    expect(
+      detailRows(rowsOf({ both: [removed], drafts: [] }), live, id, "drafts"),
+    ).toEqual({
+      shown: removed,
+      drafted: removed,
+      live: { id, name: "Fictional Live" },
+    });
+  });
+
+  it("shows a release whose rejected change is taken back as its row shows it, keeping its draft", () => {
+    const draft = { action: "changed", state: "rejected" };
+    const drafted: Row = { id, name: "Fictional Renamed", draft };
+    const takenBack: Row = { id, name: "Fictional Live" };
+    expect(
+      detailRows(
+        rowsOf({ both: [drafted], drafts: [takenBack] }),
+        live,
+        id,
+        "drafts",
+      )?.shown,
+    ).toEqual({ id, name: "Fictional Live", draft });
+  });
+
+  it("has none for a release only drafted to be added in Live only", () => {
+    const added: Row = {
+      id,
+      name: "Fictional New",
+      draft: { action: "added", state: "waiting" },
+    };
+    expect(
+      detailRows(rowsOf({ both: [added] }), () => undefined, id, "live"),
+    ).toBeUndefined();
+  });
+
+  it("has none for a release its rows don't hold", () => {
+    expect(detailRows(rowsOf({}), live, id, "both")).toBeUndefined();
   });
 });

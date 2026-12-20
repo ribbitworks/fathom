@@ -378,13 +378,28 @@ describe("a person's details", () => {
       team: "Fictional crew",
       isManager: true,
       teamName: "Uma's crew",
+      featureTeams: [
+        {
+          id: "f1",
+          name: "Fictional Squad Renamed",
+          colour: null,
+          draft: {
+            ...draft("changed"),
+            changed: ["name"],
+            live: { name: "Fictional Squad" },
+          },
+        },
+      ],
       draft: {
         ...draft("changed", "rejected"),
         changed: ["teamName"],
         live: { teamName: null, values: {}, links: {} },
       },
     });
-    const everyone = [robin, sasha, taken, leaving, joining, refused];
+    const kept = person("9", "Yara Fictional", {
+      draft: draft("deleted", "rejected"),
+    });
+    const everyone = [robin, sasha, taken, leaving, joining, refused, kept];
 
     it("marks someone drafted to be added beside live", async () => {
       answers(everyone);
@@ -402,17 +417,32 @@ describe("a person's details", () => {
       ).toBeDefined();
     });
 
-    it("says who is drafted to be removed with Drafts applied", async () => {
+    it("keeps the details of someone drafted to be removed open with Drafts applied, marked", async () => {
       answers(everyone);
       renderApp("/people?open=E7&show=drafts");
-      expect(await screen.findByText("Drafted to be removed.")).toBeDefined();
+      const shown = await panel("Wendy Fictional");
+      expect(within(shown).getByText(/Draft: removed/)).toBeDefined();
     });
 
-    it("takes rejected drafts back with Drafts applied", async () => {
+    it("says why someone whose removal was rejected is locked", async () => {
+      answers(everyone);
+      renderApp("/people?open=E9");
+      await panel("Yara Fictional");
+      expect(
+        screen.getByText(
+          "Its removal was rejected. Discard the draft to change it.",
+        ),
+      ).toBeDefined();
+    });
+
+    it("takes back only the person's own rejected draft with Drafts applied, keeping a feature team's drafted name", async () => {
       answers(everyone);
       renderApp("/people?open=E3&show=drafts");
       await panel("Uma Fictional");
       expect(within(row("Team name")).queryByText("Uma's crew")).toBeNull();
+      expect(
+        within(row("Feature teams")).getByText("Fictional Squad Renamed"),
+      ).toBeDefined();
     });
 
     it("leaves out reports whose addition was rejected with Drafts applied", async () => {
@@ -427,10 +457,13 @@ describe("a person's details", () => {
       ).toBeDefined();
     });
 
-    it("says when adding someone was rejected, with Drafts applied", async () => {
+    it("keeps the details of someone whose addition was rejected open with Drafts applied", async () => {
       answers(everyone);
       renderApp("/people?open=E6&show=drafts");
-      expect(await screen.findByText("Rejected, so not added.")).toBeDefined();
+      await panel("Rex Fictional");
+      expect(
+        screen.queryByText("Only drafted to be added, so not live yet."),
+      ).toBeNull();
     });
   });
 
