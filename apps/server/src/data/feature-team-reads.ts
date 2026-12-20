@@ -26,6 +26,7 @@ import {
   inForceOn,
   removedWhenApplied,
   seesEmployment,
+  seesField,
 } from "@fathom/shared";
 import { and, inArray, or, sql } from "drizzle-orm";
 import { type Actor, requirePermission, requireView } from "../access.ts";
@@ -40,6 +41,7 @@ import {
   type Member,
 } from "./feature-team-rules.ts";
 import {
+  discardsWholeTeam,
   draftAsSeen,
   draftedOn,
   type FillerSight,
@@ -355,6 +357,17 @@ async function teamDraftsTold(
     }),
   );
 }
+
+// Whether the actor's discard of a team's draft takes it whole, judged by the draft they are told of.
+export const discardTakesWholeTeam = async (
+  reader: Reader,
+  actor: Actor,
+  id: string,
+): Promise<boolean> =>
+  discardsWholeTeam(
+    seesField(actor, "featureTeamDates"),
+    (await teamDraftsTold(reader, actor, [id])).get(id),
+  );
 
 export const readTeamDrafts = (
   reader: Reader,

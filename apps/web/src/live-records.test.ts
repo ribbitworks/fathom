@@ -159,6 +159,26 @@ describe("a record once its draft is discarded", () => {
     expect(back?.draft?.unpublished).toBeUndefined();
   });
 
+  it("is, under a private change over a published draft only others made, as that draft makes it", () => {
+    const kept = discardedRecord(
+      gadget("g1", {
+        values: { f1: ["c3"] },
+        draft: {
+          ...waiting,
+          action: "changed",
+          changed: ["f1"],
+          live: { values: { f1: ["c1"] }, links: {} },
+          unpublished: true,
+          shared: { ...publishedDraft, action: "created", othersOnly: true },
+        },
+      }),
+      liveGadgets,
+    );
+    expect(kept?.values).toEqual({ f1: ["c2"] });
+    expect(kept?.draft).toMatchObject({ state: "waiting" });
+    expect(kept?.draft?.unpublished).toBeUndefined();
+  });
+
   it("is, under a private change over a published draft, as it is live, that draft going too", () => {
     const live = discardedRecord(
       privately({ changed: ["f1"], values: { f1: ["c3"] } }),
