@@ -271,13 +271,13 @@ Proved by automated tests in `apps/web/src/people-page-saved-views.test.tsx`.
 
 - [ ] `AFC7` Open the Views menu.
   - **Expected:**
-    - Under the heading **Hidden**, the menu lists **Show all columns**, **Key** and **Site**, in that order.
+    - Last in the menu, under the heading **Hidden**, it lists **Show all columns**, **Show Key** and **Show Site**, in that order.
     - The **Hidden** heading and its items are set apart from the items around them.
   - **Notes:**
 
-- [ ] `F9D2` Press the Down arrow key until **Site** is highlighted, then press Enter.
+- [ ] `F9D2` Press the Down arrow key until **Show Site** is highlighted, then press Enter.
   - **Expected:**
-    - The menu stays open, with **Site** ticked.
+    - The menu stays open, with **Show Site** ticked.
     - **Site** is back in the place it had before.
   - **Notes:**
 

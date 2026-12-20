@@ -129,7 +129,7 @@ describe("the strip and the Columns menu", () => {
     const menu = await screen.findByRole("menu");
     expect([
       within(menu).queryByText("Hidden"),
-      within(menu).queryByRole("menuitem", { name: /^Key/u }),
+      within(menu).queryByRole("menuitem", { name: /^Show Key/u }),
     ]).toEqual([null, null]);
   });
 

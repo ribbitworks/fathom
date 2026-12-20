@@ -51,10 +51,11 @@ describe("saved views", () => {
   it("offers only saving the day shown until there is a view or a saved one", async () => {
     await openAt("/people");
     expect(await viewsMenuLayout()).toEqual([
-      "Hidden",
-      "Key",
-      "—",
+      "Manage views",
       "Save view…",
+      "—",
+      "Hidden",
+      "Show Key",
     ]);
   });
 
@@ -119,13 +120,14 @@ describe("saved views", () => {
       "Harbour, chosen",
       "Theirs",
       "—",
-      "Hidden",
-      "Key",
-      "—",
+      "Manage views",
       "Clear view",
       "Save as new view…",
       "Rename…",
       "Delete view",
+      "—",
+      "Hidden",
+      "Show Key",
     ]);
   });
 
@@ -207,10 +209,11 @@ describe("saved views", () => {
       "Shared views",
       "Theirs",
       "—",
-      "Hidden",
-      "Key",
-      "—",
+      "Manage views",
       "Save view…",
+      "—",
+      "Hidden",
+      "Show Key",
     ]);
   });
 
@@ -220,10 +223,11 @@ describe("saved views", () => {
       "Shared views",
       "Theirs",
       "—",
-      "Hidden",
-      "Key",
-      "—",
+      "Manage views",
       "Save view…",
+      "—",
+      "Hidden",
+      "Show Key",
     ]);
   });
 
@@ -245,10 +249,11 @@ describe("saved views", () => {
         "Shared views",
         "Theirs",
         "—",
-        "Hidden",
-        "Key",
-        "—",
+        "Manage views",
         "Save view…",
+        "—",
+        "Hidden",
+        "Show Key",
       ]);
     });
 
@@ -621,9 +626,9 @@ describe("saved views", () => {
       "Harbour",
       "Theirs, chosen",
       "Name descending, remove sort",
-      "Key",
       "Clear view",
       "Save as new view…",
+      "Show Key",
     ]);
     // Every saved view keeps room for the tick, so names line up.
     expect(
@@ -647,8 +652,8 @@ describe("saved views", () => {
     expect(items.map((item) => item.textContent)).toEqual([
       "Harbour",
       "Theirs",
-      "Key",
       "Save view…",
+      "Show Key",
     ]);
     expect(items.filter((item) => item.querySelector("[data-chosen]"))).toEqual(
       [],

@@ -478,7 +478,7 @@ describe("the Schedules table", () => {
       (await screen.findAllByRole("menuitem")).map(
         ({ textContent }) => textContent,
       ),
-    ).toEqual(["Key"]);
+    ).toEqual(["Show Key"]);
   });
 
   it("offers hiding retired streams again while they show, though none is retired any more", async () => {

@@ -170,7 +170,7 @@ describe("the Cycles tab", () => {
     expect(
       (await screen.findAllByRole("menuitem"))
         .map(({ textContent }) => textContent)
-        .filter((text) => text.startsWith("Show")),
+        .filter((text) => / cycles \(/u.test(text)),
     ).toEqual([
       "Show past cycles (1), chosen",
       "Show later cycles (1), chosen",

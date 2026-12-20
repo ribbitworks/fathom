@@ -456,13 +456,8 @@ export function ViewsMenu(props: ViewsMenuProps) {
   );
 }
 
-// What the menu holds, drawn each time it opens. Choosing a view applies it. The menu names each
-// level of the sort, the frozen columns, the columns moved, and the columns whose widths are set,
-// which the table itself already shows, each item removing what it names, and the hidden columns,
-// each ticked to show it again. It clears the view, saves it as a new one, and updates, renames, or
-// deletes the one applied when the user may change it, and shares it or stops sharing it when they
-// may. What it lists is what the view had as it opened, so a tick, which leaves it open, moves
-// nothing under the pointer.
+// What the menu holds, drawn each time it opens. What it lists is what the view had as it opened, so
+// a tick, which leaves it open, moves nothing under the pointer.
 function ViewsMenuItems(props: ViewsMenuProps) {
   const {
     saved,
@@ -556,40 +551,6 @@ function ViewsMenuItems(props: ViewsMenuProps) {
       ),
     },
     {
-      key: "hidden",
-      items: hidden.length > 0 && (
-        <>
-          <Menu.Label>Hidden</Menu.Label>
-          {hidden.length > 1 && (
-            <Menu.Item
-              onClick={() => {
-                onView(
-                  withHidden(
-                    view,
-                    columns,
-                    hidden.map(({ key }) => key),
-                    false,
-                  ),
-                );
-              }}
-            >
-              Show all columns
-            </Menu.Item>
-          )}
-          {hidden.map((column) => (
-            <MenuToggle
-              key={column.key}
-              label={column.label}
-              on={!hiddenNow.has(column.key)}
-              onToggle={(on) => {
-                onView(withHidden(view, columns, [column.key], !on));
-              }}
-            />
-          ))}
-        </>
-      ),
-    },
-    {
       key: "widths",
       items: widths.length > 0 && (
         <Menu.Item
@@ -622,8 +583,12 @@ function ViewsMenuItems(props: ViewsMenuProps) {
   if (addsToTimeline) {
     sections.unshift({ key: "timeline", items: <>{timelineItems}</> });
   }
-  const actions = savable || current !== undefined;
-  const hasChoices = choices.length > 0;
+  const clears = !empty || current !== undefined || timeChanged;
+  const saves = saved !== undefined && savable;
+  const owns = saved !== undefined && current?.canChange === true;
+  const actions = clears || saves || owns;
+  const hiddenShown = laysOutColumns ? hidden : [];
+  const hides = hiddenShown.length > 0 || choices.length > 0;
   return (
     <>
       {saved &&
@@ -675,10 +640,9 @@ function ViewsMenuItems(props: ViewsMenuProps) {
         </Fragment>
       ))}
       {actions && (listed || sections.length > 0) && <Menu.Divider />}
-      {(!empty || current !== undefined || timeChanged) && (
-        <Menu.Item onClick={onClear}>Clear view</Menu.Item>
-      )}
-      {saved && savable && (
+      {actions && <Menu.Label>Manage views</Menu.Label>}
+      {clears && <Menu.Item onClick={onClear}>Clear view</Menu.Item>}
+      {saves && (
         <Menu.Item
           onClick={() => {
             saved.onSave(
@@ -695,7 +659,7 @@ function ViewsMenuItems(props: ViewsMenuProps) {
           {current === undefined ? "Save view…" : "Save as new view…"}
         </Menu.Item>
       )}
-      {saved && current?.canChange && (
+      {owns && (
         <>
           {changed && (
             <Menu.Item
@@ -732,9 +696,34 @@ function ViewsMenuItems(props: ViewsMenuProps) {
           </Menu.Item>
         </>
       )}
-      {hasChoices && (listed || sections.length > 0 || actions) && (
-        <Menu.Divider />
+      {hides && (listed || sections.length > 0 || actions) && <Menu.Divider />}
+      {hides && <Menu.Label>Hidden</Menu.Label>}
+      {hiddenShown.length > 1 && (
+        <Menu.Item
+          onClick={() => {
+            onView(
+              withHidden(
+                view,
+                columns,
+                hiddenShown.map(({ key }) => key),
+                false,
+              ),
+            );
+          }}
+        >
+          Show all columns
+        </Menu.Item>
       )}
+      {hiddenShown.map((column) => (
+        <MenuToggle
+          key={column.key}
+          label={`Show ${column.label}`}
+          on={!hiddenNow.has(column.key)}
+          onToggle={(on) => {
+            onView(withHidden(view, columns, [column.key], !on));
+          }}
+        />
+      ))}
       <ChoiceItems choices={choices} view={view} onView={onView} />
     </>
   );

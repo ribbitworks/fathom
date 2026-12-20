@@ -279,7 +279,7 @@ describe("a read-only table of drafts", () => {
     // When it is chosen under Hidden in the Views menu
     await userEvent.click(screen.getByRole("button", { name: "Views" }));
     await userEvent.click(
-      await screen.findByRole("menuitem", { name: /^Next/u }),
+      await screen.findByRole("menuitem", { name: "Show Next" }),
     );
 
     // Then the view names it shown

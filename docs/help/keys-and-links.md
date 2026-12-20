@@ -23,7 +23,7 @@ A record that isn't saved yet has no key.
 The tables on **People**, **Features**, **Activities**, **Projects**, **Lists**, **Accounts**, **Roles**, **Data classes**, **Drafts**, your private pages, and the **Releases** and **Schedules** tabs of **Releases** have a **Key** column, hidden at first. On **Drafts**, it shows the key of the record each draft changes. A draft of the planning settings or of an allocation has no key. To show it:
 
 1. Select **Views**.
-1. Under **Hidden**, select **Key**.
+1. Under **Hidden**, select **Show Key**.
 
 You're done when the **Key** column shows after the column that names each record. See [Saved views](saved-views.md) for hiding it again.
 

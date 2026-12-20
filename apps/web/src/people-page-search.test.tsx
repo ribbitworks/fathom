@@ -198,11 +198,12 @@ describe("searching and sorting", () => {
     expect(await viewsMenuLayout()).toEqual([
       "Frozen to Site, reset",
       "—",
-      "Hidden",
-      "Key",
-      "—",
+      "Manage views",
       "Clear view",
       "Save view…",
+      "—",
+      "Hidden",
+      "Show Key",
     ]);
     await userEvent.keyboard("{Escape}");
     await userEvent.click(header("Site"));
@@ -256,11 +257,12 @@ describe("searching and sorting", () => {
       "—",
       "Frozen to Site, reset",
       "—",
-      "Hidden",
-      "Key",
-      "—",
+      "Manage views",
       "Clear view",
       "Save view…",
+      "—",
+      "Hidden",
+      "Show Key",
     ]);
     await userEvent.keyboard("{Escape}");
 

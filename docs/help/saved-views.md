@@ -145,7 +145,7 @@ You can hide any column except the one naming each row, such as **Name** on **Pe
 To show it again:
 
 1. Select **Views**.
-1. Under **Hidden**, select the column's name. The menu stays open, so you can show others too.
+1. Under **Hidden**, at the end of the menu, select the column's item, such as **Show Site**. The menu stays open, so you can show others too.
 
 Some columns start hidden, such as **Key**. They're under **Hidden** from the start, and you show them the same way.
 
@@ -155,7 +155,7 @@ You're done when the column is back in its place.
 
 ### Undo One Part of a View
 
-In the **Views** menu, under **Sort**, each level of the sort is named, and then any frozen columns, moved columns, hidden columns, set widths and units. Select one to undo just that part.
+In the **Views** menu, under **Sort**, each level of the sort is named, and then any frozen columns, moved columns, set widths and units. Select one to undo just that part. Hidden columns are shown again under **Hidden**, at the end of the menu.
 
 You're done when that part is gone from the menu.
 
