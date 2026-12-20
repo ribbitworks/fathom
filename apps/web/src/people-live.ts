@@ -41,6 +41,13 @@ const liveMade = madeOnce<Person[]>();
 export const livePeople = (people: readonly Person[]): Person[] =>
   liveMade(people, [], () => makeLivePeople(people));
 
+// Everyone with their own drafts undone, as a rejected draft is taken back, keeping what other
+// records' drafts change, such as a feature team's name.
+const takenBackMade = madeOnce<Person[]>();
+
+const takenBackPeople = (people: readonly Person[]): Person[] =>
+  takenBackMade(people, [], () => makeLivePeople(people, { ownOnly: true }));
+
 const liveById = (people: readonly Person[] | undefined) =>
   new Map(livePeople(people ?? []).map((one) => [one.id, one]));
 
@@ -82,7 +89,7 @@ export function changesFromDay(
 export const peopleAsShown = (
   people: readonly Person[],
   show: Show,
-): Person[] => recordsAsShown(show, people, livePeople);
+): Person[] => recordsAsShown(show, people, livePeople, takenBackPeople);
 
 // A person's feature teams under their live names, without the drafts renaming them.
 const withLiveTeamNames = (person: Person): Person =>
@@ -99,7 +106,10 @@ const withLiveTeamNames = (person: Person): Person =>
       }
     : person;
 
-function makeLivePeople(people: readonly Person[]): Person[] {
+function makeLivePeople(
+  people: readonly Person[],
+  { ownOnly = false }: { ownOnly?: boolean } = {},
+): Person[] {
   const drafted = new Map(people.map((person) => [person.id, person.draft]));
   const named = managersNamed(people);
   const nameOf = new Map(
@@ -176,7 +186,7 @@ function makeLivePeople(people: readonly Person[]): Person[] {
         };
   };
   const live = liveRecordsOf(people, detailKeys).map((row): Person => {
-    const shown = withLiveTeamNames(row);
+    const shown = ownOnly ? row : withLiveTeamNames(row);
     const draft = drafted.get(shown.id);
     if (draft?.action !== "changed") return shown;
     const person = withLiveComingValues(withLiveComing(shown, draft), draft);
