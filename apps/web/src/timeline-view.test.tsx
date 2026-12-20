@@ -560,7 +560,7 @@ describe("the release layer's forms", () => {
           "timelineCycle timelineCycleAlternate",
           "timelineCycle timelineCycleBlock",
           "timelineCycle timelineCycleAlternate",
-          // Its end is the timeline's last day, so its words go before its line, inside it.
+          // Its end is the timeline's last day, so its line is kept inside it.
           "timelineStreamEnd timelineStreamEndBefore",
         ],
       },
@@ -568,8 +568,9 @@ describe("the release layer's forms", () => {
     const majors = within(timeline).getByRole("list", {
       name: "Cycles of Fictional Majors",
     });
-    expect(majors.querySelector("[aria-hidden='true']")).toBeNull();
-    expect(majors.lastElementChild?.textContent).toBe("Ends Dec 31, 2027");
+    // Its end is a line alone, as its table and details say the day.
+    expect(majors.lastElementChild?.textContent).toBe("");
+    expect(majors.lastElementChild?.getAttribute("aria-hidden")).toBe("true");
     const [first] = within(majors).getAllByRole("listitem");
     expect([first?.getAttribute("data-tip"), first?.textContent]).toEqual([
       "27.1: Jan 1 to Mar 31, 2027",
@@ -585,7 +586,7 @@ describe("the release layer's forms", () => {
     ).toBeNull();
   });
 
-  it("names a schedule's end after its line where the timeline goes on long enough", () => {
+  it("draws a schedule's end line at its day where the timeline goes on after it", () => {
     // Given a schedule ending a year before another's last cycle
     const timeline = showTimeline({
       streams: [
@@ -599,11 +600,10 @@ describe("the release layer's forms", () => {
       layerForm: "schedules",
     });
 
-    // Then its end is named after its line
+    // Then its end line stands at its day, not kept back inside the timeline
     const end = within(timeline)
       .getByRole("list", { name: "Cycles of Fictional Majors" })
       .querySelector("[class*='timelineStreamEnd']");
-    expect(end?.textContent).toBe("Ends Dec 31, 2027");
     expect(end?.className).not.toMatch(/timelineStreamEndBefore/);
   });
 

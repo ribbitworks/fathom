@@ -311,9 +311,6 @@ function ShipsMark({
   );
 }
 
-// The room between an end line and its words, as the stylesheet sets it.
-const endLabelGap = 7;
-
 function ReleaseLanes({
   row: { stream, cycles, end, releases, live },
   form,
@@ -332,35 +329,18 @@ function ReleaseLanes({
   today: string;
   onOpen: OpenMark;
 }): ReactNode {
-  // The stream's end line, named with its last day where asked: after the line, or before it where
-  // the timeline ends too soon after, so All still fits the whole timeline. An end after the
-  // timeline's last day draws nothing, as a line there would widen the view past its days.
-  const endLine = (named: boolean) => {
-    if (end === undefined || end.at > days) return false;
-    const words = `Ends ${formatDay(end.day)}`;
-    return (
-      <li
-        className={[
-          timelineClasses.timelineStreamEnd,
-          (
-            named
-              ? fits(words, px.of(days - end.at), endLabelGap)
-              : end.at < days
-          )
-            ? undefined
-            : timelineClasses.timelineStreamEndBefore,
-        ].join(" ")}
-        style={{ left: px(end.at) }}
-        aria-hidden={!named}
-      >
-        {named && (
-          <span className={timelineClasses.timelineStreamEndLabel}>
-            {words}
-          </span>
-        )}
-      </li>
-    );
-  };
+  // The stream's end line, kept inside the timeline where it ends on its last day. An end after
+  // that day draws nothing, as a line there would widen the view past its days.
+  const endLine = end !== undefined && end.at <= days && (
+    <li
+      className={[
+        timelineClasses.timelineStreamEnd,
+        end.at < days ? undefined : timelineClasses.timelineStreamEndBefore,
+      ].join(" ")}
+      style={{ left: px(end.at) }}
+      aria-hidden
+    />
+  );
   const bars = releases.map((span) => (
     <ReleaseBar
       key={span.release.id}
@@ -409,7 +389,7 @@ function ReleaseLanes({
                 aria-hidden
               />
             ))}
-            {endLine(false)}
+            {endLine}
             {bars}
           </ul>
           {liveLane}
@@ -434,7 +414,7 @@ function ReleaseLanes({
                 onOpen={onOpen}
               />
             ))}
-            {endLine(true)}
+            {endLine}
           </ul>
         </TableTips>
       );
@@ -460,7 +440,7 @@ function ReleaseLanes({
                 onOpen={onOpen}
               />
             ))}
-            {endLine(false)}
+            {endLine}
             {releases.map((span) => (
               <ShipsMark
                 key={span.release.id}

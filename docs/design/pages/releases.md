@@ -4,7 +4,7 @@ category: "Design"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/design/visual-design.md", "docs/standards/ui-conventions.md", "docs/help/releases.md"]
-last_updated: "2026-12-19"
+last_updated: "2026-12-20"
 ---
 
 # Fathom: Releases Page
@@ -32,7 +32,7 @@ The Releases page holds releases, their cycles and the schedules they belong to,
 - **Marks on each tab:** Ended cycles are faded on all three, the one exception to how [the past looks](../../standards/ui-conventions/drafts-and-values.md#values).
   - Releases: each release is a span over its schedule's faint cycles, with its diamond.
   - Cycles: named blocks, the current one bold.
-  - Schedules: unnamed blocks, each shaded apart from the one before, and the end named after its line, or just before it where the timeline ends there.
+  - Schedules: unnamed blocks, each shaded apart from the one before, and a line at the schedule's end, with no words, as its table and details give the day. An end after the timeline's last day draws no line.
 - **Opening a record:** Every mark opens its record, on its own kind's tab.
 - **Zoom, axis and scrolling:** as [The shared timeline](../../standards/ui-conventions/dates-timelines-and-boards.md#timelines) sets out.
 - **Today:** a red line marks today, in Fathom's time zone, as [Application settings](administration.md#application-settings) sets out.

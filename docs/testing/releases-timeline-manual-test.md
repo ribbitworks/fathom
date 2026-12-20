@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md"]
-last_updated: "2026-12-19"
+last_updated: "2026-12-20"
 ---
 
 # Manual Test: Release Timelines and Links
@@ -185,8 +185,7 @@ Covered by [REL-17](releases-manual-test.md#rel-17-a-release-ships-on-a-day-of-i
 - [ ] `5E7C` Select **All** at the top right of the timeline.
   - **Expected:**
     - The whole timeline fits across, with no scrolling sideways.
-    - At the right end of 'Field Apps''s row, its cycles stop at that day, with a short upright grey line there.
-    - Just before the line, it reads "Ends" and the day, such as "Ends Sep 30, 2029", whole.
+    - At the right end of 'Field Apps''s row, its cycles stop at that day, with a short upright grey line there and no words beside it.
   - **Notes:**
 
 **Afterwards:** Run Discard the Private Changes.

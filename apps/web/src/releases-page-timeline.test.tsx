@@ -210,13 +210,21 @@ describe("the timeline", () => {
     // Each cycle's name is only for assistive technology, and its title.
     expect(
       lane.map((item) => item.querySelector("[aria-hidden]")?.textContent),
-    ).toEqual([undefined, undefined, undefined, undefined, undefined]);
+    ).toEqual([undefined, undefined, undefined, undefined]);
     expect(lane.map(({ textContent }) => textContent)).toEqual([
       "27.1, Jan 1 to Mar 31, 2027",
       "27.2, Apr 1 to Jun 30, 2027",
       "27.3, Jul 1 to Sep 30, 2027",
       "27.4, Oct 1 to Dec 31, 2027",
-      "Ends Dec 31, 2027",
+    ]);
+    // The schedule's end is a line alone, hidden from assistive technology, as its table and
+    // details say the day.
+    const end = within(timeline)
+      .getByRole("list", { name: "Cycles of Fictional Majors" })
+      .querySelector("[class*='timelineStreamEnd']");
+    expect([end?.textContent, end?.getAttribute("aria-hidden")]).toEqual([
+      "",
+      "true",
     ]);
     expect(
       within(timeline).queryByRole("list", {
