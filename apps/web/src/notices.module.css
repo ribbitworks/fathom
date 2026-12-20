@@ -1,0 +1,10 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+
+/* Where the app's notifications show. */
+
+/* The notifications start under the top bar, not over it, since the pointer is still on the bar's
+   Publish after a change is published, and a notification pointed at stays open. Only the top
+   places, since a place at the bottom given a top too would stretch over the page. */
+.notices[data-position^="top"] {
+  top: calc(var(--app-shell-header-offset, 0px) + var(--mantine-spacing-md));
+}
