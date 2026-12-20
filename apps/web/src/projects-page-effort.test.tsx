@@ -266,6 +266,12 @@ describe("the Features page", () => {
       ).not.toBeNull();
     });
 
+    it("reads a cell's hours once when it is shown in hours", async () => {
+      await open(withEstimate(316));
+      expect(await screen.findByText("316 hours")).not.toBeNull();
+      expect(screen.queryByText("316 hours, 316 hours")).toBeNull();
+    });
+
     it("names one of a unit in the details as the amount is shown, rounded up", async () => {
       // Given 152 hours, 19 person-days, which reads 1 person-month to no decimal places
       await open(withEstimate(152), {}, `${inMonthsWhole}&open=${first.id}`);
