@@ -5,6 +5,7 @@
 // format characters, such as those joining emoji, are left alone.
 
 import { z } from "zod";
+import { tooLong } from "./refusal-words.ts";
 
 // Global, so plainTextOf takes out every one; search and replace never keep its place between calls.
 const notPlain = /[\p{Cc}\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069]/gu;
@@ -16,8 +17,13 @@ export const plainTextNeeded = "Plain text needed, without hidden characters";
 
 // A name as Fathom keeps it: given, at most so long once trimmed, and plain, so no hidden character
 // turns the words after it round wherever it is named.
-export const plainName = (maximum: number) =>
-  z.string().trim().min(1).max(maximum).refine(isPlainText, plainTextNeeded);
+export const plainName = (maximum: number, tooLongWords = tooLong("Name")) =>
+  z
+    .string()
+    .trim()
+    .min(1)
+    .max(maximum, tooLongWords)
+    .refine(isPlainText, plainTextNeeded);
 
 // The text with every character plain text never holds taken out.
 export const plainTextOf = (text: string): string => text.replace(notPlain, "");

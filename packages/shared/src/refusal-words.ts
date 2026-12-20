@@ -48,6 +48,9 @@ export const unknownTimeZone = "Fathom does not know that time zone.";
 export const tooManyAttempts =
   "Too many attempts. Wait a minute, then try again.";
 
+// The names a pattern gives a stream's cycles, which are many.
+export const namesTooLong = "Names are too long.";
+
 // Such as Type a date for Start, such as 2026-10-31.
 export const typeFor = (noun: string, label: string, sample: string) =>
   `Type a ${noun} for ${label}, such as ${sample}.`;

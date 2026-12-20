@@ -30,6 +30,7 @@ import {
   byName,
   capitalized,
   isPlainText,
+  plainName,
   plainTextNeeded,
   plainTextOf,
 } from "./text.ts";
@@ -80,6 +81,18 @@ describe("plainTextOf", () => {
     expect(plainTextOf(`${mark(0x202e)}\u0007${mark(0x061c)} 👩‍💻`)).toBe(
       "abab 👩‍💻",
     );
+  });
+});
+
+describe("a plain name", () => {
+  it("is refused in Fathom's words when too long, as its field is named", () => {
+    expect(plainName(3).safeParse("Avery").error?.issues[0]?.message).toBe(
+      "Name is too long.",
+    );
+    expect(
+      plainName(3, "Names are too long.").safeParse("Avery").error?.issues[0]
+        ?.message,
+    ).toBe("Names are too long.");
   });
 });
 
