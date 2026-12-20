@@ -92,6 +92,7 @@ export function ColumnDetails<Change>({
   discussion,
   recordProblem = noRecordProblem,
   liveShown,
+  saysHeld = true,
 }: {
   columns: readonly Column<never, Change>[];
   // The record and its columns as they are live, where a Live line shows a value filled in.
@@ -123,6 +124,9 @@ export function ColumnDetails<Change>({
   // What is wrong with the record's values taken together, as its table checks them.
   recordProblem?:
     RecordTable<never, Change, unknown>["recordProblem"] | undefined;
+  // Whether the details start by saying why the record is locked, as they do unless they follow
+  // details of the record's own that say it.
+  saysHeld?: boolean;
 }) {
   const { closeStale, editingOf } = useRecordEditing<
     never,
@@ -186,12 +190,9 @@ export function ColumnDetails<Change>({
     title: addedColumnsTitle,
     keys: rows.map(({ column }) => column.key).filter((key) => !named.has(key)),
   };
-  const heldWhy = heldBackWhy(record);
   return (
     <DetailSections>
-      {heldWhy !== undefined && (
-        <ReasonLine id="record-held-back">{heldWhy}</ReasonLine>
-      )}
+      {saysHeld && <HeldBackLine record={record} />}
       {[...sections, others].map((section, index) => {
         const shown = section.keys.flatMap((key) =>
           rows.filter(({ column }) => column.key === key),
@@ -376,5 +377,13 @@ function DetailRow<Change>({
         shown
       )}
     </Row>
+  );
+}
+
+// Why a record can't be changed for now, as its details say first, if it can't.
+export function HeldBackLine({ record }: { record: GridRecord }) {
+  const why = heldBackWhy(record);
+  return (
+    why !== undefined && <ReasonLine id="record-held-back">{why}</ReasonLine>
   );
 }

@@ -13,6 +13,7 @@ import { type ReactNode, useMemo } from "react";
 import type { CellChange } from "./cell-kinds.tsx";
 import type { NoteOpening } from "./note-editing.tsx";
 import { AddedValues } from "./release-added-values.tsx";
+import { HeldBackLine } from "./column-details.tsx";
 import type { SidePanel } from "./side-panel.tsx";
 import { RecordPanel } from "./record-details.tsx";
 import { type Decide, noRecordActions } from "./record-table.ts";
@@ -166,6 +167,7 @@ function StreamPanel({
       }
       onClose={onClose}
     >
+      <HeldBackLine record={rows.drafted} />
       <ScheduleDetails
         key={`details-${stream.id}`}
         rows={rows}

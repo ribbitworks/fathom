@@ -38,6 +38,7 @@ import { Row, ShowOnItem } from "./record-detail-row.tsx";
 import { useRecordEditing } from "./record-editing.tsx";
 import { type Decide, noOthers, noRecordActions } from "./record-table.ts";
 import { AddedValues } from "./release-added-values.tsx";
+import { HeldBackLine } from "./column-details.tsx";
 import type { AddedToTable } from "./releases-tab-table.tsx";
 import { RecordKey } from "./record-key.tsx";
 import type { ReleasePart } from "./release-dialogs.tsx";
@@ -266,6 +267,7 @@ function ReleasePanel({
       nameDraft={release.draft}
       onClose={onClose}
     >
+      <HeldBackLine record={rows.drafted} />
       <ReleaseDetails
         key={release.id}
         streams={streams}
