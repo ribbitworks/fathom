@@ -224,7 +224,9 @@ function DrawnGrid<Rec extends GridRecord, Change, Request>(
   }
   const leavesOut = leavesOutRecords(view, pageFilter, viewChoices);
   const noneShown =
-    shownRecords.length === 0 && !(table.emptyRowAlone === true && !leavesOut);
+    shownRecords.length === 0 &&
+    !grid.newRows.some(grid.clearable) &&
+    !(table.emptyRowAlone === true && !leavesOut);
   const { drawRows, totalRow, ariaRowCount } = gridRows(grid, noneShown);
   const span = columns.length + besides.length + 1;
   // Menus and choices stay shown beside their cell however the table scrolls, so they are not hidden

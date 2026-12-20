@@ -421,6 +421,21 @@ describe("adding rows refused, by the page or the server", () => {
     expect(screen.getByRole("alert").textContent).toContain("Nowhere");
   });
 
+  it("drops the line saying the table is empty while a pasted row waits", async () => {
+    renderGadgets({
+      gadgets: [],
+      fields: [],
+      table: nameThen(nextColumn("choice")),
+    });
+    expect(screen.getByText("No gadgets yet")).toBeTruthy();
+    act(() => {
+      document.getElementById("cell-new-0-next")?.focus();
+    });
+    await userEvent.paste("Nowhere");
+    expect(screen.getByRole("alert").textContent).toContain("Nowhere");
+    expect(screen.queryByText("No gadgets yet")).toBeNull();
+  });
+
   it("names each row the server refuses under it, with focus in the first, and goes on to the next once one is put right", async () => {
     // Given a server refusing the first and third rows added
     const add = vi.fn<RecordActions<Gadget, GadgetChange, GadgetChange>["add"]>(
