@@ -15,7 +15,7 @@ import {
   clickedPoint,
   MenuAtPoint,
   noPoint,
-  pointBelow,
+  boxOf,
   type ScreenPoint,
 } from "./app-menu.tsx";
 import { actionsFor, MoreButton, opensMenu } from "./row-controls.tsx";
@@ -24,7 +24,7 @@ import { valueStore } from "./value-store.ts";
 // Beside the pointer for a right-click, and under what has focus for Shift+F10 or the menu key, so
 // the menu opens in the window however far the record's ⋯ is.
 export const menuPoint = (event: MouseEvent | KeyboardEvent): ScreenPoint =>
-  "clientX" in event ? clickedPoint(event) : pointBelow(event.currentTarget);
+  "clientX" in event ? clickedPoint(event) : boxOf(event.currentTarget);
 
 export interface ShownMenu {
   // The record whose menu shows, or last showed, so its items stay drawn as it closes.
@@ -126,7 +126,7 @@ export function RecordMoreButton({
       tabIndex={-1}
       onClick={(event) => {
         if (stopsClick) event.stopPropagation();
-        menu.openAt(record, pointBelow(event.currentTarget));
+        menu.openAt(record, boxOf(event.currentTarget));
       }}
       aria-haspopup="menu"
       aria-expanded={open}
