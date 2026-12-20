@@ -261,6 +261,9 @@ export interface Column<
   current?: boolean;
   // How many characters the column's cells fit, in place of what its kind works out.
   cellChars?: number;
+  // Set while the words the cells show are still being read, such as a lookup's before its linked
+  // table loads, so the column is measured once they are rather than at its heading's width.
+  wordsUnread?: boolean;
   // Whether the heading alone is centred, over cells that place their own content, such as a month's;
   // a kind that centres its cells, such as a checkbox, centres its heading with them.
   headingCentred?: boolean;

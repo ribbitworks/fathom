@@ -138,6 +138,11 @@ function longestIn<Rec extends GridRecord>(
 // The longest each column's cells hold, among every record the table holds, so the widths never
 // depend on the search or filters a page opens with, measured as drawn. A name counts no more than
 // its limit, so its marks alone take it further. A column set in characters needs none.
+// Whether a column's width comes from what its cells hold, and they can be read yet.
+export const measuredByText = (
+  column: Pick<AnyColumn, "cellChars" | "wordsUnread">,
+) => column.cellChars === undefined && column.wordsUnread !== true;
+
 export function longestTexts<Rec extends GridRecord>(
   columns: readonly Column<Rec>[],
   records: readonly Rec[],
@@ -146,7 +151,7 @@ export function longestTexts<Rec extends GridRecord>(
 ): Map<string, LongestText> {
   return new Map(
     columns
-      .filter((column) => column.cellChars === undefined)
+      .filter(measuredByText)
       .map((column) => [
         column.key,
         longestIn(

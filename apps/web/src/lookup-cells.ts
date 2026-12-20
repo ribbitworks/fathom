@@ -71,6 +71,7 @@ export function lookupColumn<Rec extends CellRecord, Change extends CellChange>(
       ? {}
       : {
           changesWith: [via.key],
+          ...(asShown === undefined ? { wordsUnread: true } : {}),
           value: (record: Rec) => shown(chosenIds(via.value(record))),
           live: (draft, record) =>
             shownLive(chosenIds(via.live(draft, record))),

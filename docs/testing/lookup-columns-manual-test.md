@@ -128,12 +128,12 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `A5E1` Select **New column**, type `Feature cycle` in **Name**, choose **Lookup** in **Type**, keep **Feature** in **Record column**, choose **Target cycle** in **Shows**, then select **Add column**.
   - **Expected:**
     - **Feature cycle** is the last column of the table, with no dot.
-    - 'Follow up offline''s **Feature cycle** cell reads "Field Apps:" and the name of 'Offline Forms''s target cycle, such as "Field Apps: FA27.1".
+    - 'Follow up offline''s **Feature cycle** cell reads "Field Apps:" and the name of 'Offline Forms''s target cycle, such as "Field Apps: FA27.1", in full.
   - **Notes:**
 - [ ] `1BD2` Reload the page.
   - **Expected:**
     - 'Follow up offline''s **Feature** cell reads "Offline Forms".
-    - Its **Feature cycle** cell reads as it did in `A5E1`.
+    - Its **Feature cycle** cell reads as it did in `A5E1`, in full.
   - **Notes:**
 
 ### LOOK-05: A Linked Customer's Draft Marks the Lookup
