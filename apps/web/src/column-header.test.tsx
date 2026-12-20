@@ -157,8 +157,8 @@ describe("hiding columns", () => {
       within(menu)
         .getAllByRole("menuitem")
         .map(({ textContent }) => textContent)
-        .slice(0, 3),
-    ).toEqual(["Show all columns", "Code", "Colour"]);
+        .slice(-3),
+    ).toEqual(["Show all columns", "Show Code", "Show Colour"]);
   });
 
   const itemsOf = (menu: HTMLElement) =>
@@ -173,31 +173,31 @@ describe("hiding columns", () => {
     const item = (name: string) => within(menu).getByRole("menuitem", { name });
 
     // When one is ticked in the Views menu, Then it shows, and the menu lists both still
-    await userEvent.click(item("Code"));
+    await userEvent.click(item("Show Code"));
     expect(headerOf("Code")).not.toBeNull();
     expect(headerOf("Colour")).toBeNull();
-    expect(itemsOf(menu).slice(0, 3)).toEqual([
+    expect(itemsOf(menu).slice(-3)).toEqual([
       "Show all columns",
-      "Code, chosen",
-      "Colour",
+      "Show Code, chosen",
+      "Show Colour",
     ]);
 
     // When it is unticked, Then it is hidden again
-    await userEvent.click(item("Code, chosen"));
+    await userEvent.click(item("Show Code, chosen"));
     expect(headerOf("Code")).toBeNull();
   });
 
   it("lists only the columns still hidden the next time it opens", async () => {
     renderViewing({ ...emptyView, hidden: ["code", "f1"] });
     await userEvent.click(
-      within(await viewsMenu()).getByRole("menuitem", { name: "Code" }),
+      within(await viewsMenu()).getByRole("menuitem", { name: "Show Code" }),
     );
     await userEvent.keyboard("{Escape}");
     await waitFor(() => {
       expect(screen.queryByRole("menu")).toBeNull();
     });
 
-    expect(itemsOf(await viewsMenu())[0]).toBe("Colour");
+    expect(itemsOf(await viewsMenu())).toEqual(["Clear view", "Show Colour"]);
   });
 
   it("stays open once its last hidden column is ticked, then goes with nothing left to offer", async () => {
@@ -207,8 +207,13 @@ describe("hiding columns", () => {
     const before = itemsOf(menu);
 
     // When it is ticked, Then the menu stays as it was
-    await userEvent.click(within(menu).getByRole("menuitem", { name: "Code" }));
-    expect(itemsOf(menu)).toEqual(["Code, chosen", ...before.slice(1)]);
+    await userEvent.click(
+      within(menu).getByRole("menuitem", { name: "Show Code" }),
+    );
+    expect(itemsOf(menu)).toEqual([
+      ...before.slice(0, -1),
+      "Show Code, chosen",
+    ]);
 
     // When the menu closes, Then its button goes
     await userEvent.keyboard("{Escape}");
@@ -383,10 +388,10 @@ describe("hiding columns", () => {
     renderViewing({ ...emptyView, hidden: ["code"] });
     await viewsMenu();
     await userEvent.click(
-      await screen.findByRole("menuitem", { name: "Code" }),
+      await screen.findByRole("menuitem", { name: "Show Code" }),
     );
     expect(
-      screen.getByRole("menuitem", { name: "Code, chosen" }),
+      screen.getByRole("menuitem", { name: "Show Code, chosen" }),
     ).toBeDefined();
 
     // When it closes, taking its button away

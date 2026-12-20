@@ -28,7 +28,7 @@ The **Drafts** page, under **History** in the left-hand menu, lists the drafts i
 ### Find a Draft
 
 1. Select the tab that holds it. Your rejected drafts are under **Private**, and drafts you can't decide are under **All drafts**.
-1. Type in the search box: a name, a value, who made the draft, or the whole key of its record, such as `#PERSON-12`. To see each record's key, select **Views**, then **Key** under **Hidden**.
+1. Type in the search box: a name, a value, who made the draft, or the whole key of its record, such as `#PERSON-12`. To see each record's key, select **Views**, then **Show Key** under **Hidden**.
 
 To see only some drafts, such as your rejected ones, open the **State** column's menu and filter by **Rejected**. As on any table, you can also:
 

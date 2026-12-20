@@ -514,7 +514,7 @@ Covered by [MGR-01](managers-manual-test.md#mgr-01-has-reports-shows-who-is-mark
 
 - [ ] `AD8C` Select **Views**.
   - **Expected:**
-    - **Show departed (10)** is the last item, after a line.
+    - **Show departed (10)** is the last item, under the heading **Hidden**, after a line.
     - It has no tick.
   - **Notes:**
 

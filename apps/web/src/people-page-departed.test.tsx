@@ -57,16 +57,16 @@ describe("Show departed", () => {
     expect(address(history)).toContain("departed=shown");
   });
 
-  it("is last in the Views menu, after the view's own items", async () => {
+  it("is last in the Views menu, after the view's own items and its hidden columns", async () => {
     await openAt("/people?search=Fictional", { "GET /api/people": withCasey });
     await userEvent.click(screen.getByRole("button", { name: /^Views/u }));
     const items = within(
       await screen.findByRole("menu", { name: /^Views/u }),
     ).getAllByRole("menuitem");
     expect(items.map(({ textContent }) => textContent)).toEqual([
-      "Key",
       "Clear view",
       "Save view…",
+      "Show Key",
       "Show departed (1)",
     ]);
   });

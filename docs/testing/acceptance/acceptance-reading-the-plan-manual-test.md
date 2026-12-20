@@ -366,7 +366,7 @@ Covered by SAFE-01 in [Keeping Fathom Safe](acceptance-keeping-fathom-safe-manua
 
 **Preconditions:** READ-12 done, with `Fictional follow-ups` open.
 
-- [ ] `9BB3` Open the Views menu, then select **Key** under **Hidden**.
+- [ ] `9BB3` Open the Views menu, then select **Show Key** under **Hidden**.
   - **Expected:**
     - The table's second column is headed **Key**.
     - It reads a key starting "#ROW-" for `Ask about the lamps`.

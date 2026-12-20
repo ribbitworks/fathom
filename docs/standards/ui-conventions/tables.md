@@ -98,10 +98,10 @@ Part of [UI Conventions](../ui-conventions.md): tables, their views and grouping
   - **What leaves it out:** An export, and so the question before exporting Personal or Confidential data, and Metrics, whose breakdown or Measure on it drops, as one on a column the role can't see does. The empty row skips it, but still names a required one it needs, such as Site needed. A new record's form shows every column.
   - **Shared views:** Hidden columns reveal no value, so they don't decide who sees a shared view.
   - **Drawn by:** The column menu in `apps/web/src/column-header.tsx`, with the view's hidden columns kept by `withHidden` in `apps/web/src/table-view.ts` and listed by `ViewsMenu` in `apps/web/src/views-menu.tsx`.
-  - **Example:** On People, select Hide column in the Site column's menu, then Site under Hidden in the Views menu.
+  - **Example:** On People, select Hide column in the Site column's menu, then Show Site under Hidden in the Views menu.
 - **Columns hidden at first:** A table may start a column hidden, such as the Key column. Showing one is kept in the view and saved with it, as hiding a column is.
   - **Drawn by:** A column's `hiddenAtFirst`. `apps/web/src/table-view.ts` keeps the view's shown columns, and the server sends and keeps them as `shown` in `packages/shared/src/views.ts`.
-  - **Example:** On People, Key under Hidden in the Views menu.
+  - **Example:** On People, Show Key under Hidden in the Views menu.
 - **Ticking rows:** A table that acts on several rows at once has a tick box before each row's slot. Actions on the ticked rows show in the page's heading (see [Actions on ticked rows](pages-and-panels.md#the-page-heading)).
   - **Ticking every row:** A box in the first header cell ticks every shown row that can be ticked, and says aloud how many are ticked.
   - **Keyboard:** Space on a row's first cell ticks it.
@@ -115,7 +115,7 @@ Part of [UI Conventions](../ui-conventions.md): tables, their views and grouping
   - **Sorting and filtering:** It sorts and filters by the key's number.
   - **New rows:** A new row, not yet saved, shows no key.
   - **Drawn by:** `keyColumn` in `apps/web/src/grid-columns.tsx`, placed by `RecordGrid` from the table's `keyOf`.
-  - **Example:** On People, choose Key under Hidden in the Views menu.
+  - **Example:** On People, choose Show Key under Hidden in the Views menu.
 - **Filtering a column:** A column's filter that offers its empty values, such as Empty, No date or No number, also offers every value that isn't empty, under it and in the same style: Not empty, or Any date and Any number to match No date and No number.
   - **On a choice column:** Not empty comes after Empty, under the choices in use.
   - **One or the other:** Ticking one unticks the other, since both would show every row.
@@ -135,7 +135,7 @@ Part of [UI Conventions](../ui-conventions.md): tables, their views and grouping
   - **Drawn by:** A `PageFilter`, pilled by `FilterPill`, both in `apps/web/src/filter-pills.tsx`, given to `RecordGrid` as `pageFilter` in `apps/web/src/record-table.ts`, with its pill drawn by `ViewBar` in `apps/web/src/table-controls.tsx` and its Save view part by `viewParts` in `apps/web/src/views-menu.tsx`; Features' is `customerFilter` in `apps/web/src/customer-filter.ts`.
   - **Example:** On Projects' Customers tab, choose Show all features in Bluefin Harbour Authority's menu.
 - **What the Views menu holds:** Besides the sort, saved views and Clear view, the Views menu may hold choices of which records the table shows beyond its filters, and, while a [table's timeline](dates-timelines-and-boards.md#timelines) shows, Add all. A page's modes and switches stay where they are.
-  - **The choice:** It is a ticked item, last in the menu, after a divider, kept in the address and saved with the view, and is offered while it would change the rows or while it is on.
+  - **The choice:** It is a ticked item, last in the menu under Hidden, after the hidden columns, kept in the address and saved with the view, and is offered while it would change the rows or while it is on.
   - **Adding records:** A choice that shows records otherwise left out, such as Show retired, says how many it adds, such as Show retired (1). Save view's Includes names it Show.
   - **Keeping only some:** A choice that keeps only the records matching it, such as Over, says how many it keeps, such as Over (4). With two on, the table keeps the records matching either. Save view's Includes names it Only.
   - **Drawn by:** `hiddenUnlessShown` and `keptByChoices` in `apps/web/src/view-choices.ts`, each giving a `ViewChoice` from `apps/web/src/views-menu.tsx` as `RecordGrid`'s `viewChoices` in `apps/web/src/record-table.ts`, shown by `ViewsMenu` as a `MenuToggle` from `apps/web/src/app-menu.tsx`, and named in Save view's Includes by `viewParts`.
@@ -151,7 +151,7 @@ Part of [UI Conventions](../ui-conventions.md): tables, their views and grouping
     - **Changing it:** Only the maker, or someone who may share views on the table, updates, renames or deletes one.
     - **Kept from a reader:** A shared view is kept from a reader when it filters, sorts, breaks down, adds up or groups by a column they can't see, at either level, or groups by data they can't see.
   - **Pages not opened:** A role that doesn't open a table's page is sent none of its views. The views are kept, and come back with the page.
-  - **The menu:** While a view is applied, Save as new view… sits beside Update view, and Stop sharing makes a shared view personal again. The menu names the view the address started from, marked once the view has changed. With none applied, it is marked once the view differs from the table's default. On a page whose views may keep the day or month shown, that is part of the view: moving off the applied view's day, or with none applied off today, marks it, Update view keeps the day shown, and Today is a change like any other.
+  - **The menu:** It lists My views and Shared views, then the view's parts (Sort, Frozen to, Columns moved, Widths and Units), then, under Manage views, Clear view, Save view… or Save as new view…, Update view, Rename…, Share or Stop sharing and Delete view. Last, under Hidden, come Show all columns when more than one column is hidden, Show and each hidden column's name, such as Show Key, and then the page's choices, such as Show departed. While a view is applied, Save as new view… sits beside Update view, and Stop sharing makes a shared view personal again. The menu names the view the address started from, marked once the view has changed. With none applied, it is marked once the view differs from the table's default. On a page whose views may keep the day or month shown, that is part of the view: moving off the applied view's day, or with none applied off today, marks it, Update view keeps the day shown, and Today is a change like any other.
   - **One view, two forms:** Features' table and Board share one view, which keeps the Board's columns and card parts, but not which form shows. A table and its timeline share one view the same way, which keeps the rows on the timeline.
     - **The Board's Views menu:** it leaves out what only changes the table (its sort, units, and hidden, frozen, moved and widened columns), which stays in the view and shows again on the table.
     - **Other pages:** each of Projects' tabs has views of its own, while a view on Drafts keeps its tab.

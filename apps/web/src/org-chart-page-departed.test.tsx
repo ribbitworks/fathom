@@ -59,6 +59,16 @@ describe("Show departed on the org chart", () => {
     expect(history.location.search).toContain("departed=shown");
   });
 
+  it("offers it last, under Hidden, though no column is hidden", async () => {
+    await openWithVic("/org-chart");
+    const menu = await viewsMenu();
+
+    expect(within(menu).getByText("Hidden")).toBeDefined();
+    expect(within(menu).getAllByRole("menuitem").at(-1)?.textContent).toMatch(
+      /^Show departed \(1\)/u,
+    );
+  });
+
   it("shows them from a link that has it on", async () => {
     await openWithVic("/org-chart?departed=shown");
     expect(

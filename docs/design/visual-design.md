@@ -99,7 +99,7 @@ It applies the components and typeface chosen in [ADR 0004](../adr/0004-ui-compo
   - **Row count:** Counts as [Tables](../standards/ui-conventions/tables.md#tables) sets out, as Metrics does.
   - **Clear all:** Clears the whole view but leaves the metrics open. Rows stay put while edited, as [Staying Put](../standards/ui-conventions/tables.md#staying-put) sets out.
 - **Saved views:** A Views menu, after Group by, as [What the Views menu holds](../standards/ui-conventions/tables.md#tables) and [Saved views on every page](../standards/ui-conventions/tables.md#tables) set out.
-  - **Order:** The views under My views and Shared views; each change the view makes, such as Sort or Hidden, with an × to undo it; the actions below; then the page's own choices, such as Show departed.
+  - **Order:** The views under My views and Shared views; each change the view makes, such as Sort, with an × to undo it; the actions below, under Manage views; then, last, under Hidden, each hidden column as Show and its name, and the page's own choices, such as Show departed.
   - **Name:** The applied view's name, with a dot once it has changed.
   - **Actions:** Clear view, which also closes the metrics; Save view…, or Save as new view… while a view is applied; Update view; Rename…; sharing; and Delete view.
   - **Save dialog:** A name, a checkbox to share, and the parts the view keeps listed under Includes.

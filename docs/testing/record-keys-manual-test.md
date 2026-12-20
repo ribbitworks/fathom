@@ -232,11 +232,11 @@ Proved by automated tests in `apps/web/src/go-page.test.tsx`.
 
 - [ ] `FDB3` Open the **Views** menu.
   - **Expected:**
-    - Under the heading **Hidden**, the menu lists **Key**.
+    - Under the heading **Hidden**, the menu lists **Show Key**.
     - The table has no **Key** column.
   - **Notes:**
 
-- [ ] `A9C0` Select **Key** under **Hidden**.
+- [ ] `A9C0` Select **Show Key** under **Hidden**.
   - **Expected:** The item is ticked, and the menu stays open.
   - **Notes:**
 
