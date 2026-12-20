@@ -297,7 +297,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `2D66` Select the **⋯** button beside 'Sites' at the top of the panel, then **Approve draft…**.
   - **Expected:**
     - A dialog titled "Approve 2 drafts?" opens.
-    - Under "Also approves the drafts these depend on:" it lists "the choice Harbourside in Sites".
+    - Under "Also approves the drafts these depend on:" it lists "adding the choice Harbourside in Sites".
   - **Notes:**
 
 - [ ] `52C7` Select **Approve**.

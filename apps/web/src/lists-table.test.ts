@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Tests for the Lists page's table: each list's row and its drafts, the table's columns, the
-// problems a name typed in a row has, and grouping by kind.
+// problems a name typed in a row has, what a list's menu says its choices' drafts change, and
+// grouping by kind.
 
-import type { Choice, List } from "@fathom/shared";
+import { type Choice, type List, plainTextNeeded } from "@fathom/shared";
 import { describe, expect, it } from "vitest";
 import {
   listColumnOrder,
@@ -12,6 +13,7 @@ import {
   listRows,
   listTable,
 } from "./lists-table.tsx";
+import { recordDraft } from "./test-support.tsx";
 
 const made = (madeBy: string, madeAt: string) => ({
   state: "waiting" as const,
@@ -332,6 +334,11 @@ describe("the table of lists", () => {
     ["no problem in a name of its own", "Sites", undefined],
     ["a blank name", "  ", { message: "Name needed", column: "name" }],
     [
+      "a name that isn't plain text",
+      "Sites\u202E",
+      { message: plainTextNeeded, column: "name" },
+    ],
+    [
       "another list's name, in any case and spacing",
       " locations ",
       { message: "Another list has that name", column: "name" },
@@ -345,6 +352,35 @@ describe("the table of lists", () => {
     expect(
       table.recordProblem({ name }, () => [{ name: "Locations" }]),
     ).toEqual(problem);
+  });
+
+  it("names no change to Choices in a list's menu where a choice's draft changes only its description", () => {
+    const described = list("l2", {
+      name: "Locations",
+      choices: [
+        choice("c1", "Kestrel Bay", {
+          description: "Main office.",
+          draft: recordDraft({
+            changed: ["description"],
+            live: { description: "Head office." },
+          }),
+        }),
+        choice("c2", "Ashgrove"),
+      ],
+    });
+    const row = rowOf(described);
+    const draft = row.draft as NonNullable<ListRow["draft"]>;
+
+    expect(draft.changed).toEqual(["choices"]);
+    expect(
+      listTable({
+        lists: [described],
+        shown: [described],
+        unchangeable: new Map(),
+        onOpen: () => undefined,
+        menuItems: () => null,
+      }).draftFields(row, draft, [], []),
+    ).toEqual([]);
   });
 
   it("groups lists by kind, those built in first", () => {

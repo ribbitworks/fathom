@@ -318,7 +318,7 @@ Covered by [HIRE-07](#hire-07-a-feature-lead-sees-placeholders-only).
 - [ ] `1BCB` Select **Approve 1 draft…** at the right of the page's heading.
   - **Expected:**
     - A dialog titled "Approve 2 drafts?" opens.
-    - It reads "Also approves the drafts these depend on:", and names `Fictional new starter` under it.
+    - It reads "Also approves the drafts these depend on:", and names "adding Fictional new starter" under it.
   - **Notes:**
 
 - [ ] `36EF` In the dialog, select **Approve**.

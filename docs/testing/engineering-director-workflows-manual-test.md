@@ -111,7 +111,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
   - **Notes:**
 
 - [ ] `36FF` Select **Approve 1 draft…** at the right of the page's heading.
-  - **Expected:** The dialog reads "Also approves the drafts these depend on:" and names `Fictional new starter`.
+  - **Expected:** The dialog reads "Also approves the drafts these depend on:" and names "adding Fictional new starter".
   - **Notes:**
 
 - [ ] `696E` Select **Approve** in the dialog.

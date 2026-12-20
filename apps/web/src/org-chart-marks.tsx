@@ -45,7 +45,7 @@ export function PersonMarks({
 }
 
 // A team's name as the chart marks it: a draft's dot when a draft renames it, or, shown live only,
-// Live's while a draft to rename it waits.
+// Live's while any draft of the team waits.
 export function TeamMarks({
   person,
   plain = false,
@@ -61,7 +61,7 @@ export function TeamMarks({
     <DraftedItem
       draft={
         person.renamed === undefined
-          ? undefined
+          ? person.teamDraft
           : changeOf(person.renamed.draft)
       }
     >

@@ -71,7 +71,7 @@ export function answers(
   options: {
     fields?: object[];
     positionHidden?: boolean;
-    fill?: () => Response;
+    fill?: () => Response | Promise<Response>;
     permissions?: string[];
     // Further answers, such as a refusal, which take the place of those above.
     more?: Parameters<typeof serverAnswers>[0];
@@ -128,14 +128,15 @@ export async function openForm() {
   await screen.findByRole("heading", { name: "Fill planned hire" });
 }
 
-export const fillNow = () =>
-  userEvent.click(
-    within(
-      screen
-        .getByRole("heading", { name: "Fill planned hire" })
-        .closest("section") as HTMLElement,
-    ).getByRole("button", { name: "Fill" }),
-  );
+export const fillForm = () =>
+  screen
+    .getByRole("heading", { name: "Fill planned hire" })
+    .closest("section") as HTMLElement;
+
+export const fillButton = () =>
+  within(fillForm()).getByRole("button", { name: "Fill" });
+
+export const fillNow = () => userEvent.click(fillButton());
 
 export const type = (label: string, text: string) =>
   userEvent.type(screen.getByRole("textbox", { name: label }), text);

@@ -23,7 +23,7 @@ import {
   saved,
   sent,
 } from "./test-projects-page.tsx";
-import { pasting, recordCell, screenshot } from "./test-support.tsx";
+import { pasting, recordCell, screenshot, undone } from "./test-support.tsx";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -87,9 +87,6 @@ const open = async () => {
   const dialog = await screen.findByRole("dialog", { name: "Edit milestone" });
   return { fetch, dialog };
 };
-
-const undone = (fetch: Awaited<ReturnType<typeof open>>["fetch"]) =>
-  fetch.mock.calls.filter(([url]) => url.startsWith("/api/undo/"));
 
 describe("a milestone's files in Edit milestone", () => {
   it("leave Undo to a Save that keeps every file", async () => {

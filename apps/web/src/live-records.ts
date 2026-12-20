@@ -23,6 +23,7 @@ import { ownChanges } from "./grid-drafts.ts";
 import {
   type AddingDraft,
   discardRemoves,
+  keepsSharedValues,
   notYetLive,
   overPublished,
   takesBackAdding,
@@ -30,7 +31,7 @@ import {
 } from "./draft-marks.ts";
 import { draftedLists, liveLists } from "./lists.ts";
 import type { CountedDrafts } from "./metrics-panel.tsx";
-import { asPublishedDraft } from "./published-drafts.ts";
+import { asPublishedDraft, liveUnderShared } from "./published-drafts.ts";
 import type { CellRecord, GridDraft, GridRecord } from "./record-table.ts";
 
 import type { TableColumn } from "./table-view.ts";
@@ -395,6 +396,7 @@ export function withPrivateUndone<Rec extends GridRecord>(
     const draft = {
       ...asPublishedDraft<GridDraft>(over.draft, shared),
       changed: shared.changed,
+      live: liveUnderShared(over.draft, record),
     };
     return [{ ...back, draft }];
   });
@@ -441,7 +443,7 @@ export function ownChangesOf<
   liveRecords: (records: readonly Rec[]) => Rec[],
 ): Change[] {
   const { draft } = record;
-  if (draft?.unpublished !== true || draft.shared === undefined) {
+  if (!keepsSharedValues(draft)) {
     return [...changes];
   }
   return ownChanges(

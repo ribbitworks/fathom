@@ -3,13 +3,13 @@
 // UI tests of a calculated column on People working out from a person's own Start, which moves its
 // Class up to the Start date's.
 
-import { expect, test } from "./test-fixtures.ts";
+import { expect, test, undoneAfterEach } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
-import { addedColumn, discardedAfterEach } from "./test-columns.ts";
+import { addedColumn } from "./test-columns.ts";
 
 test.use({ storageState: signedInAs("engineeringDirector") });
 
-const made = discardedAfterEach();
+undoneAfterEach();
 
 test("adds a person's Start plus a fixed duration, in the Start date's class", async ({
   page,
@@ -44,7 +44,7 @@ test("adds a person's Start plus a fixed duration, in the Start date's class", a
 
   // Then Class moves up to Personal, the Start date's class, and the column is added from it
   await expect(dialog.getByRole("radio", { name: /^Personal/u })).toBeChecked();
-  const field = await addedColumn(page, dialog, made);
+  const field = await addedColumn(page, dialog);
   expect(field).toMatchObject({
     visibility: "personal",
     calculation: {

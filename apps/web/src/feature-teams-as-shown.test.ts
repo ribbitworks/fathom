@@ -369,4 +369,24 @@ describe("a drafted change of lead on the chart", () => {
     );
     expect([card?.teamCard, card?.teamPart?.part]).toEqual([true, "added"]);
   });
+
+  it("gives the team's name Live's mark of a change of lead or a removal, under Live only alone", () => {
+    const removed = team({ draft: draft({ action: "deleted" }) });
+    const renamed = team({
+      draft: draft({ changed: ["name"], live: { name: "Fictional Port" } }),
+    });
+    const teamDraftOf = (one: FeatureTeam, show: Show) =>
+      featureTeamPeople([one], everyone, show, chartDay, chartDay)[0]
+        ?.teamDraft;
+
+    expect([
+      teamDraftOf(changed(), "live"),
+      teamDraftOf(removed, "live"),
+    ]).toEqual([changed().draft, removed.draft]);
+    expect([
+      teamDraftOf(changed(), "both"),
+      teamDraftOf(removed, "drafts"),
+      teamDraftOf(renamed, "live"),
+    ]).toEqual([undefined, undefined, undefined]);
+  });
 });

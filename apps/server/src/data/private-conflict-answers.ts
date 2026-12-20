@@ -17,6 +17,7 @@ import { type StoredChange, type Transaction } from "./changes.ts";
 import { shownChanges } from "./change-history.ts";
 import { detailOfField } from "./dated-fields.ts";
 import { currentDaysOf } from "./dated-values.ts";
+import { liveOnOwnDays, readPlansFor } from "./private-planned.ts";
 import { publishedMakers } from "./draft-makers.ts";
 import type { Recorded } from "./draft-records.ts";
 import { peopleDaysOf } from "./feature-team-later.ts";
@@ -383,7 +384,20 @@ export async function withValuesKept(
     versionsRead,
     going,
   );
-  const seenOf = (row: Row) => seenByOthers(versions, row);
+  const plans = await readPlansFor(
+    transaction,
+    rows,
+    versions.people.columns.today,
+  );
+  // A value someone else had approved for the later day the change plans its own from counts as
+  // theirs, as one changed today does.
+  const seenOf = (row: Row): Seen => {
+    const seen = seenByOthers(versions, row);
+    const planned = plans.get(row.recordId);
+    return planned === undefined
+      ? seen
+      : { ...seen, live: liveOnOwnDays(seen.live, row, planned) };
+  };
   const found = await withLiveDays(
     transaction,
     actor,

@@ -409,6 +409,7 @@ describe("a read-only table's rows under a private change over a published draft
     // Then its own row is followed by the published draft's, marking every value, and nothing more
     const own = cellOf("g1", "code").closest("tr") as HTMLElement;
     expect(own.className).not.toMatch(/draftRow/);
+    expect(own.querySelectorAll('[class*="draftCell"]')).toHaveLength(0);
     const sharedRow = own.nextElementSibling as HTMLElement;
     expect(sharedRow.className).toMatch(/sharedRow/);
     expect(sharedRow.textContent).toContain("NEW");
@@ -444,6 +445,48 @@ describe("a read-only table's rows under a private change over a published draft
     // Then only the published draft's cell is shaded
     expect(cellOf("g1", "code").hasAttribute("data-shaded")).toBe(false);
     expect(sharedCellOf("g1", "code").hasAttribute("data-shaded")).toBe(true);
+  });
+
+  it("shows a published draft adding a record under its maker's private change to it, marking only what that change makes", () => {
+    // Given g1 only drafted to be added, published, and a private change renaming it
+    renderReadOnly({
+      gadgets: [
+        gadget("g1", {
+          name: "Gadget renamed",
+          code: "NEW",
+          draft: {
+            ...waiting,
+            action: "created",
+            changed: ["name", "code"],
+            live: { values: {}, links: {} },
+            unpublished: true,
+            shared: {
+              action: "created",
+              state: "waiting",
+              fields: {
+                name: "Gadget g1",
+                code: "NEW",
+                values: {},
+                links: {},
+              },
+              changed: ["name", "code"],
+            },
+          },
+        }),
+      ],
+    });
+
+    // Then the submitted version's row follows, and the private row has its private dot, on its
+    // name, and no value dotted, as for any record being added
+    expect([
+      sharedCellOf("g1", "name").textContent,
+      marksOf(cellOf("g1", "name")),
+      marksOf(cellOf("g1", "code")),
+    ]).toEqual([
+      expect.stringContaining("Gadget g1"),
+      ["changedValue", "privateMark"],
+      ["changedValue", undefined],
+    ]);
   });
 
   it("works out a published draft's live value under a private change with that draft's record", () => {
@@ -517,9 +560,9 @@ describe("a read-only table's rows under a private change over a published draft
     expect(marksOf(sharedCellOf("g1", "name"))).toEqual([undefined, undefined]);
   });
 
-  it("marks on the published draft's row a value the private change sets back to live", () => {
-    // Given g1's private change to its code over a published draft renaming it, which the private
-    // change sets back to its live name
+  // g1's private change to its code over a published draft renaming it, which the private change
+  // sets back to its live name.
+  const renderSetBack = () =>
     renderReadOnly({
       gadgets: [
         gadget("g1", {
@@ -546,6 +589,11 @@ describe("a read-only table's rows under a private change over a published draft
       ],
     });
 
+  it("marks on the published draft's row a value the private change sets back to live", () => {
+    // Given g1's private change to its code over a published draft renaming it, which the private
+    // change sets back to its live name
+    renderSetBack();
+
     // Then the published draft's row shows and marks its name, and the private row its live one
     expect([
       sharedCellOf("g1", "name").textContent,
@@ -557,6 +605,22 @@ describe("a read-only table's rows under a private change over a published draft
       ["draftCell", "draftMark"],
       expect.stringContaining("Gadget g1"),
       [undefined, undefined],
+    ]);
+  });
+
+  it("names the live value a private change sets back as what the published draft changed, and on the Live row", () => {
+    // Given g1's private change to its code over a published draft renaming it, which the private
+    // change sets back to its live name, so the read sends no live name
+    renderSetBack();
+    const shared = sharedCellOf("g1", "name");
+    const own = cellOf("g1", "name");
+    const liveName = (shared.closest("tr")?.nextElementSibling as HTMLElement)
+      .children[[...(own.closest("tr") as HTMLElement).children].indexOf(own)];
+
+    // Then the published draft's name says it changed the live one, which the Live row shows
+    expect([shared.textContent, liveName?.textContent]).toEqual([
+      expect.stringContaining("Draft: changed from “Gadget g1”"),
+      expect.stringContaining("Gadget g1"),
     ]);
   });
 

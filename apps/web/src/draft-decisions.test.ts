@@ -30,7 +30,7 @@ describe("drafts of lists alone", () => {
       decidedKinds,
       lists,
     );
-    expect(decision.named).toEqual(["the list Teams"]);
+    expect(decision.named).toEqual(["adding the list Teams"]);
     expect(decision.othersApprove).toBeUndefined();
   });
 });
@@ -370,7 +370,7 @@ describe("approving all the drafts waiting", () => {
     );
     expect(decision).toMatchObject({
       selection: { people: ["p2"], lists: [] },
-      othersLeft: ["the list Teams"],
+      othersLeft: ["adding the list Teams"],
     });
     expect(decision.beyondRole).toBeUndefined();
   });

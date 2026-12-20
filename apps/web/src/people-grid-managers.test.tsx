@@ -186,6 +186,62 @@ describe("managers and teams", () => {
     );
   });
 
+  it("marks a member's Reporting team with their manager's draft renaming the team", () => {
+    render(
+      grid({
+        people: [
+          person("p1", {
+            teamName: "Drafted Crew",
+            draft: {
+              state: "waiting",
+              madeBy: null,
+              madeAt: null,
+              action: "changed",
+              changed: ["teamName"],
+              live: { teamName: "Harbour Crew", values: {}, links: {} },
+            },
+          }),
+          person("p2", { manager: lead("p1"), team: "Drafted Crew" }),
+          person("p5", { manager: lead("p4"), team: "Fictional p4" }),
+        ],
+      }),
+    );
+    expect(text("p2", "team")).toBe(
+      "Drafted Crew, Draft: changed from “Harbour Crew”",
+    );
+    expect(text("p5", "team")).toBe("Fictional p4");
+  });
+
+  it("names a team that had no name by its manager's name before their draft", () => {
+    render(
+      grid({
+        people: [
+          person("p1", {
+            preferredName: "Drafted Lead",
+            teamName: "Drafted Crew",
+            draft: {
+              state: "waiting",
+              madeBy: null,
+              madeAt: null,
+              action: "changed",
+              changed: ["preferredName", "teamName"],
+              live: {
+                preferredName: "Fictional Lead",
+                teamName: null,
+                values: {},
+                links: {},
+              },
+            },
+          }),
+          person("p2", { manager: lead("p1"), team: "Drafted Crew" }),
+        ],
+      }),
+    );
+    expect(text("p2", "team")).toBe(
+      "Drafted Crew, Draft: changed from “Fictional Lead”",
+    );
+  });
+
   it("marks a live manager who has left in the Live row under a drafted move", () => {
     render(
       grid({

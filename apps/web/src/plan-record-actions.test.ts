@@ -76,7 +76,7 @@ describe("approving an activity's draft", () => {
     expect(decisions).toMatchObject([
       {
         named: ["the activity Fictional Migration of a project"],
-        included: ["the column Fictional Effort"],
+        included: ["adding the column Fictional Effort"],
       },
     ]);
   });
@@ -123,7 +123,7 @@ describe("approving drafts from the plan's pages", () => {
     const decision = decided(shown, { ...noDrafts(), columns: [column.id] });
 
     // Then the decision names it
-    expect(decision?.named).toEqual(["the column Fictional Effort"]);
+    expect(decision?.named).toEqual(["adding the column Fictional Effort"]);
   });
 
   it("takes along the drafted column a proposal's draft gives a value", () => {
@@ -141,6 +141,6 @@ describe("approving drafts from the plan's pages", () => {
     });
 
     // Then the column is approved with it
-    expect(decision?.included).toEqual(["the column Fictional Effort"]);
+    expect(decision?.included).toEqual(["adding the column Fictional Effort"]);
   });
 });

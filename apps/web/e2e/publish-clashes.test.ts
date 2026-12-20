@@ -7,21 +7,22 @@
 
 import type { Person } from "@fathom/shared";
 import type { Browser, Page } from "@playwright/test";
-import { expect, keepViewsInBrowser, test } from "./test-fixtures.ts";
+import {
+  expect,
+  keepViewsInBrowser,
+  undoneAfterEach,
+  test,
+} from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
 import { contrastOf } from "./test-contrast.ts";
 import { ok, type PersonRow, personOnly, send } from "./test-requests.ts";
 
 test.use({ storageState: signedInAs("engineeringOperationsManager") });
 
+const { sendAfter } = undoneAfterEach();
+
 type ManagedRow = PersonRow &
   Pick<Person, "isManager" | "manager" | "managerFrom" | "comingManager">;
-
-// The person's draft taken back, by one who changed it, which a discard does for everyone at once,
-// so the next run starts from the person as they are live.
-async function discardDraft(page: Page, id: string) {
-  await send(page, "DELETE", `/api/people/${id}/draft`);
-}
 
 // The Workforce Administrator's private rename of someone with no draft, and the Engineering
 // Director's rename of them since, published and approved, since a waiting draft would hold the
@@ -47,6 +48,10 @@ async function withClash(
   await keepViewsInBrowser(directorContext);
   const director = await directorContext.newPage();
   await director.goto("/people");
+  // After the discard, taken back for everyone who changed it at once, so the next run starts from
+  // the person as they are live.
+  sendAfter("DELETE", `/api/people/${person.id}/draft`);
+  sendAfter("POST", "/api/unpublished/discard", personOnly(person.id));
   try {
     await ok(
       send(page, "PATCH", `/api/people/${person.id}`, { preferredName: mine }),
@@ -64,8 +69,6 @@ async function withClash(
     );
     await test({ id: person.id, mine, theirs });
   } finally {
-    await send(page, "POST", "/api/unpublished/discard", personOnly(person.id));
-    await discardDraft(page, person.id);
     await directorContext.close();
   }
 }
@@ -219,6 +222,7 @@ test("asks once about a manager and the day they start, and keeps both", async (
       send(director, "POST", "/api/drafts/approval", { people: [person.id] }),
     );
   };
+  sendAfter("POST", "/api/unpublished/discard", personOnly(person.id));
   try {
     await ok(send(page, "PATCH", path, chosen(mine, person.managerFrom)));
     await approved(chosen(theirs, "2026-02-01"));
@@ -266,7 +270,6 @@ test("asks once about a manager and the day they start, and keeps both", async (
     });
     expect(after?.draft).toBeUndefined();
   } finally {
-    await send(page, "POST", "/api/unpublished/discard", personOnly(person.id));
     await directorContext.close();
   }
 });

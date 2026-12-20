@@ -2,18 +2,18 @@
 
 // UI tests of a schedule's cycles: renaming them from a cycle where they already change.
 
-import { expect, test } from "./test-fixtures.ts";
+import { expect, test, undoneAfterEach } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
-import { settleChangesSince, unpublishedKeys } from "./test-requests.ts";
 import { openDetailsOf } from "./test-details.ts";
 
 test.use({ storageState: signedInAs("engineeringOperationsManager") });
+
+undoneAfterEach();
 
 test("renames a schedule's cycles from one where their length changes", async ({
   page,
 }) => {
   // Given Platform, whose quarters become half years
-  const noted = await unpublishedKeys(page);
   await page.goto("/releases?tab=schedules");
   await openDetailsOf(page, "Platform");
   const panel = page.getByRole("region", { name: "Platform" });
@@ -31,5 +31,4 @@ test("renames a schedule's cycles from one where their length changes", async ({
   await expect(
     panel.getByRole("cell", { name: /^Half \d\d\.\d+/u }).first(),
   ).toBeVisible();
-  expect(await settleChangesSince(page, noted, "discard")).toBe(true);
 });

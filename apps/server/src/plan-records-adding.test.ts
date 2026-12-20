@@ -262,6 +262,61 @@ describe.each([
   });
 });
 
+describe("adding several at once with refusals at more than one stage", () => {
+  it("names a feature team that can't be chosen and a name another feature has, together", async () => {
+    const taken = unique("Fictional Taken");
+    await ok(
+      await send(
+        "POST",
+        "/api/features",
+        { records: [{ name: taken }] },
+        { publish: false },
+      ),
+      201,
+    );
+
+    const response = await send(
+      "POST",
+      "/api/features",
+      {
+        records: [
+          { name: unique("Fictional Teamed"), featureTeamId: randomUUID() },
+          { name: taken },
+        ],
+      },
+      { publish: false },
+    );
+
+    expect(response.json()).toMatchObject({
+      refusals: [
+        { row: 0, error: "Choose a feature team that has been approved." },
+        { row: 1, field: "name", error: "Another feature has that name" },
+      ],
+    });
+  });
+
+  it("names the activity that belongs to no release or project", async () => {
+    const { id: projectId } = await addProject();
+
+    const response = await send(
+      "POST",
+      "/api/activities",
+      {
+        records: [
+          { name: unique("Fictional Owned"), projectId },
+          { name: unique("Fictional Unowned") },
+        ],
+      },
+      { publish: false },
+    );
+
+    expect(response.statusCode).toBe(400);
+    expect(response.json()).toMatchObject({
+      refusals: [{ row: 1, error: "Choose a release or a project" }],
+    });
+  });
+});
+
 describe("adding an activity to a project that was removed", () => {
   it("is refused, saying to refresh", async () => {
     // Given a project that no longer exists

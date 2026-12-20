@@ -3,7 +3,7 @@
 // Unit tests for a feature team's draft as a reader sees it, by role and data class: the fields and
 // lead days it changes, who made it, and why it was rejected.
 
-import { type ClassAccess } from "@fathom/shared";
+import { type ClassAccess, withImplied } from "@fathom/shared";
 import { describe, expect, it } from "vitest";
 import type { Draft } from "./draft-records.ts";
 import type { Maker } from "./draft-makers.ts";
@@ -12,7 +12,7 @@ import {
   isToldOf,
   type TeamVersions,
   teamSight,
-  toldBeneathOwn,
+  toldOf,
 } from "./feature-team-sight.ts";
 import {
   draftOf,
@@ -219,6 +219,66 @@ describe("a team's draft as a reader sees it", () => {
     });
   });
 
+  describe("to a role that approves feature teams", () => {
+    const approving = (access: ClassAccess): ClassAccess => ({
+      ...access,
+      permissions: withImplied([
+        ...access.permissions,
+        "feature-teams:approve",
+      ]),
+    });
+
+    it("is marked when the role doesn't see someone who hasn't started that it names", () => {
+      const fields = { name: "Fictional Renamed", leadId: starter };
+
+      expect(seenAs(approving(teamMember), fields)?.holdsUnseen).toBe(true);
+      expect(
+        seenAs(approving(workforceAdministrator), fields),
+      ).not.toHaveProperty("holdsUnseen");
+      expect(seenAs(teamMember, fields)).not.toHaveProperty("holdsUnseen");
+    });
+
+    it("is marked when the role doesn't see a day it gives", () => {
+      expect(
+        seenAs(approving(teamMember), {
+          name: "Fictional Renamed",
+          leadFrom: { [member]: "2026-08-01" },
+        })?.holdsUnseen,
+      ).toBe(true);
+    });
+
+    it("is marked when the reader is told it only in part, as without its later lead", () => {
+      expect(
+        seenAs(
+          approving(teamMember),
+          { name: "Fictional Renamed" },
+          { toldInPart: true },
+        )?.holdsUnseen,
+      ).toBe(true);
+    });
+
+    it("is judged, beneath the reader's own change, by the draft submitted", () => {
+      const submitted = draftOf({ leadId: starter });
+      const own = (fields: Record<string, unknown>) =>
+        draftAsSeen(
+          sightOf(approving(teamMember)),
+          versionsOf({ ...live, ...fields }),
+          draftOf(fields, { unpublished: true, shared: submitted }),
+          undefined,
+        ).draft;
+
+      expect(own({ name: "Fictional Renamed" })?.holdsUnseen).toBe(true);
+      expect(
+        draftAsSeen(
+          sightOf(approving(teamMember)),
+          versionsOf({ ...live, name: "Fictional Renamed" }),
+          draftOf({ name: "Fictional Renamed" }, { unpublished: true }),
+          undefined,
+        ).draft,
+      ).not.toHaveProperty("holdsUnseen");
+    });
+  });
+
   describe("why a draft was rejected", () => {
     const rejected = { state: "rejected" as const, reason: "Fictional reason" };
 
@@ -365,7 +425,7 @@ describe("a draft dated from another day", () => {
     );
   });
 
-  describe("beneath a reader's own change", () => {
+  describe("on its own or beneath a reader's own change", () => {
     it.each([
       ["a role that sees its days", workforceAdministrator, draftOf(later)],
       [
@@ -374,7 +434,7 @@ describe("a draft dated from another day", () => {
         draftOf({ name: "Fictional Renamed" }),
       ],
     ])("is told whole to %s", (_, access, submitted) => {
-      expect(toldBeneathOwn(access, submitted)).toBe(submitted);
+      expect(toldOf(access, submitted)).toBe(submitted);
     });
 
     it("keeps only its other changes, without its reason, for another role", () => {
@@ -383,16 +443,16 @@ describe("a draft dated from another day", () => {
         { state: "rejected", reason: "Fictional" },
       );
 
-      expect(toldBeneathOwn(teamMember, rejected)).toEqual(
+      expect(toldOf(teamMember, rejected)).toEqual(
         draftOf(
           { name: "Fictional Renamed" },
-          { state: "rejected", reason: null },
+          { state: "rejected", reason: null, toldInPart: true },
         ),
       );
     });
 
     it("goes for another role where the later lead is all it changes", () => {
-      expect(toldBeneathOwn(teamMember, draftOf(later))).toBeUndefined();
+      expect(toldOf(teamMember, draftOf(later))).toBeUndefined();
     });
   });
 });

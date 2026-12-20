@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Unit tests of which records a user's private changes are to that are there for everyone else, what
-// taking back a change to one gone records, and the role it is recorded as.
+// taking back a change to one gone records, the role it is recorded as, and a change begun over a
+// draft that went without going live.
 
 import { defaultClasses } from "@fathom/shared";
 import { describe, expect, it } from "vitest";
@@ -11,9 +12,19 @@ import { emptyLists, type ListsState } from "./list-state.ts";
 import {
   existsFor,
   lastRoleFor,
+  overGone,
   wentAway,
   withoutRemovals,
 } from "./private-gone.ts";
+import {
+  leeds,
+  lisbon,
+  live,
+  porto,
+  privateChange,
+  published,
+  removal,
+} from "./test-private-changes.ts";
 import { takingBack } from "./private-withdrawals.ts";
 import type { OpenDraftChange, Row, Versions } from "./private-versions.ts";
 import { draft, kindState, recordsState } from "./test-records-state.ts";
@@ -334,5 +345,61 @@ describe("the role a withdrawal is recorded as", () => {
     expect(lastRoleFor([change("record-2", "role-2")], [row("person")])).toBe(
       null,
     );
+  });
+});
+
+describe("a private change begun over a published draft that went without going live", () => {
+  const theirs = published({ site: porto });
+
+  it("is as if begun over the record as it is live", () => {
+    const row = privateChange({ site: lisbon }, { site: porto });
+
+    expect(overGone(row, theirs, undefined, live).startedFrom).toEqual({
+      site: leeds,
+    });
+  });
+
+  it("starts from nothing for a value the live record doesn't hold", () => {
+    const row = privateChange({ team: "team-b" }, { team: "team-a" });
+
+    expect(
+      overGone(row, published({ team: "team-a" }), undefined, undefined)
+        .startedFrom,
+    ).toEqual({ team: null });
+  });
+
+  it.each([
+    [
+      "one begun before that draft",
+      privateChange({ site: lisbon }, { site: leeds }),
+      theirs,
+    ],
+    [
+      "a draft rejected where it stands",
+      privateChange({ site: lisbon }, { site: porto }),
+      published({ site: porto }, "rejected"),
+    ],
+    [
+      "a draft its maker changed since",
+      privateChange({ site: lisbon }, { site: porto }),
+      published({ name: "Fictional Renamed" }),
+    ],
+    ["a removal", privateChange({}, { site: porto }, "deleted"), undefined],
+  ])("is as it was for %s", (_, row, now) => {
+    expect(overGone(row, theirs, now, live)).toBe(row);
+  });
+
+  it("is as it was where what it began over is live already", () => {
+    const row = privateChange({ site: lisbon }, { site: leeds });
+
+    expect(overGone(row, published({ site: leeds }), undefined, live)).toBe(
+      row,
+    );
+  });
+
+  it("is as it was where the draft that went removed the record", () => {
+    const row = privateChange({ site: lisbon }, { site: porto });
+
+    expect(overGone(row, removal, undefined, live)).toBe(row);
   });
 });

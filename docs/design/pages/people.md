@@ -4,7 +4,7 @@ category: "Design"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/design/visual-design.md", "docs/standards/ui-conventions.md", "docs/help/people.md"]
-last_updated: "2026-12-16"
+last_updated: "2026-12-19"
 ---
 
 # Fathom: People Page
@@ -33,6 +33,7 @@ People lists everyone employed, one row each, with planned hires beside them. It
 - **Changes over time:** A column added to People may keep its values over time, as Position does. New column offers the box for every type but Note, Files, Lookup and the calculated ones, ticked at first, before Required. It is fixed once the column is made: Edit column shows it greyed, its line reading A column cannot start or stop changing over time. No other table offers it, nor does a page's own column.
 - **Start:** A person's start date. A planned hire's is its target date, with a grey Expected box after it, changed as any date is by a role that may change planned hires. It sorts and filters as a date, Metrics break it down by month, and it is empty for a hire with no target date.
   - **Readers sent people's dates but not the target date:** See the month the hire is expected in its place, such as Mar 2027 with the Expected box, read only, since the month is General. A month sorts as its first day, and a date filter finds it when any of its days is in range.
+  - **Readers sent the target date but not people's dates:** See Start in its place, in the table and in saved views, with planned hires' target dates and people's cells empty.
   - **Readers sent neither:** See no Start column, and no Start in any record's details. A planned hire's heading still names its month, such as Planned, expected Mar 2027.
 - **Next change:** The day of the person's next change after the day shown, the same day their details' Timeline section names next, by the same rule and from the same reading, or empty. It never says what changes. Read only.
   - **Who gets it:** Readers who see start and end dates and Planned values, each counting only the changes their classes let them see, as their timeline does. Others have no column, and nothing says it's missing. A date that comes from a planned reorganization, a planned value or a filled hire is recorded in the access history as a view of it.
@@ -49,7 +50,7 @@ People lists everyone employed, one row each, with planned hires beside them. It
   - **Coming column values:** A column that changes over time does the same, for readers who see Planned values and the column, such as Ashgrove from Mar 11, 2027, or None from Mar 11, 2027 for a value emptied then; a Checkbox's reads No. The Drafts page words it Site from Kestrel Bay to Ashgrove on Mar 11, 2027, and a draft moving only the day Site Ashgrove moved from Mar 1, 2027 to Mar 11, 2027. A draft replacing a plan with one on another day names both days, as Position's does.
   - **Coming manager:** On today, in Person details only, the first change of manager planned for a later day follows today's manager in grey, such as Ana Ruiz from Mar 1, 2027, or No manager from it, only to readers who see Future reorganizations. The cell shows today's manager alone. A draft planning one changes the coming manager and leaves today's; its dot's tip names both before it. The Drafts page words a draft moving only its day Reports to Ana Ruiz moved from Feb 1, 2027 to Mar 1, 2027. For readers sent Next change, the dot is on Next change instead, since today's manager doesn't change.
 - **Reporting since:** The date the line runs from, in Past managers' class; changing it moves the line. Shown, in the table and in details, only to readers who see Past managers as well as start and end dates.
-- **Reporting team:** Follows from Reports to and isn't edited, shown by the team's name, or its manager's while it has none. The team is renamed on the [Org chart](org-chart.md) or in its manager's details.
+- **Reporting team:** Follows from Reports to and isn't edited, shown by the team's name, or its manager's while it has none. The team is renamed on the [Org chart](org-chart.md) or in its manager's details. A name its manager's draft changes has that draft's dot, as a value another record's draft changes has.
 - **Effort columns:** An added Effort column is shown in the unit its column menu's Show in chooses, as Effort is on Features, with the conversions read once People holds one. A person's details spell it out in People's unit, with its hours, and edit it with a menu of units beside the field, as New person and Fill do. Beside the Org chart, which has no column to take a unit from, the details start in hours. Metrics adds it up, and nothing counts it in capacity, as [Units](../visual-design.md#components) sets out.
 - **Feature teams:** After Reporting team, each person's feature teams on the date shown, each after its colour's square, named as the Draft view shows them, so a team its draft renames has the rename's dot, as a renamed choice does, read only, since allocations decide them, as [Feature team membership](../domain-model.md#feature-teams) sets out. Sent only to those who see feature teams.
 
@@ -76,7 +77,7 @@ The date row sits above the table here and above the [Org chart](org-chart.md), 
 
 Person details open beside People or the Org chart, as [Details Panels](../../standards/ui-conventions/pages-and-panels.md#details-panels) sets out.
 
-- **Heading:** The name, then the position and Show on org chart or Show in People. For someone who has left, each link turns on Show departed, so their card or row shows.
+- **Heading:** The name, then the position and Show on org chart or Show in People. For someone who has left, each link turns on Show departed, so their card or row shows. For someone not yet started, Show on org chart opens the chart on their start day, offered only to a role that may show later days.
 - **Sections, in order:**
   - Details: People's built-in columns, in People's order and with its labels, each where the kind of record has it
   - Columns: every added column People shows the reader

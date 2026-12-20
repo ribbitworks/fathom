@@ -16,6 +16,7 @@ import {
   renderApp,
   serverAnswers,
   timesAsked,
+  undone,
 } from "./test-support.tsx";
 import {
   s1,
@@ -31,7 +32,6 @@ import {
   cell,
   inRow,
   focusCell,
-  undone,
   settle,
   offeredOptions,
   paste,

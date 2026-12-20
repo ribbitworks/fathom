@@ -64,7 +64,7 @@ import {
 import { readHireDrafts, readLiveHires } from "./hire-reads.ts";
 import {
   hiredState,
-  hiresAmong,
+  managerColumnsAmong,
   hiresReportTo,
   refuseUnmarkingPlanned,
   managerAllowed,
@@ -153,17 +153,10 @@ export async function approveHiresIn(
   const heldValues: (typeof fieldValues.$inferInsert)[] = [];
   const removed: string[] = [];
   const seesPositions = seesSensitivity(actor, tierOf("positionId"));
-  const managingHires = await hiresAmong(
+  const managerColumns = await managerColumnsAmong(
     transaction,
-    wanted.flatMap(({ hire }) =>
-      typeof hire?.managerId === "string" ? [hire.managerId] : [],
-    ),
+    wanted.map(({ hire }) => hire?.managerId),
   );
-  // The columns that hold a hire's manager: a person's, or a planned hire's.
-  const managerColumns = (managerId: string | null) =>
-    managerId !== null && managingHires.has(managerId)
-      ? { managerId: null, managerHireId: managerId }
-      : { managerId, managerHireId: null };
   for (const { id, before, draft, hire } of wanted) {
     made.push(...hireChanges(id, draft.action, before, hire, tierOf));
     if (hire !== undefined && newlyManaged(before, hire)) {

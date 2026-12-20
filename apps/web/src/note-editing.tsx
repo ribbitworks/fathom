@@ -317,14 +317,6 @@ export function afterNote(
   );
 }
 
-// A form the page may close to go on, such as a New form stacked under a record's details.
-export interface LeftForm {
-  saving: boolean;
-  // What to ask before giving up what it holds, if anything is entered.
-  question: { title: string; keep: string } | undefined;
-  close: () => void;
-}
-
 // Puts focus back, as a panel opened beside a record's details closes, on what opened it, or, with
 // another record shown, on the details' title.
 export const focusAfterBeside = (
@@ -334,23 +326,3 @@ export const focusAfterBeside = (
 ) => {
   focusSoon(stillShown ? openerId : detailsTitleId);
 };
-
-// Goes on once the page's forms and any note being changed have been given up, asking first about
-// the first holding something; nothing goes on while a form is saving.
-export function leavingForms(
-  forms: readonly LeftForm[],
-  notes: Pick<NoteEditing, "changing" | "discard">,
-  ask: ReturnType<typeof useDiscardQuestion>["ask"],
-  go: () => void,
-) {
-  if (forms.some(({ saving }) => saving)) return;
-  ask(
-    forms.find(({ question }) => question !== undefined)?.question ??
-      (notes.changing ? noteQuestion : undefined),
-    () => {
-      notes.discard();
-      for (const form of forms) form.close();
-      go();
-    },
-  );
-}

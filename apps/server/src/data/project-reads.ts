@@ -20,6 +20,7 @@ import {
   type Milestone,
   type Permission,
   type PlanChoices,
+  type RecordRef,
   type Project,
   type ProjectPlan,
   type Proposal,
@@ -61,13 +62,16 @@ import { milestoneDays, milestonesOf } from "./project-kinds.ts";
 import { text } from "./reporting.ts";
 import { fieldOfValue, readerKeyOf } from "./values.ts";
 import {
+  asPublished,
   type KindState,
   linkedIds,
   type RecordsState,
   shownIds,
   shownVersion,
   stateOf,
+  versionOf,
 } from "./record-state.ts";
+import { withUsedRecords } from "./bound-drafts.ts";
 import { readRecordMakers } from "./record-makers.ts";
 import {
   type Makers,
@@ -236,6 +240,7 @@ function projectOut(
   makers: Makers,
   id: string,
   today: string,
+  mark: { holdsUnseen?: true },
 ): Project {
   const project = shownVersion(state, "project", id) as Recorded;
   const found = milestonesOf(state, id);
@@ -258,7 +263,7 @@ function projectOut(
       ),
     dates,
     ...(sameDates(dates, liveDates) ? {} : { liveDates }),
-    ...valuedOut(state, makers, "project", id),
+    ...valuedOut(state, makers, "project", id, mark),
   };
 }
 
@@ -292,6 +297,7 @@ function proposalOut(
   state: RecordsState,
   makers: Makers,
   id: string,
+  mark: { holdsUnseen?: true },
 ): Proposal {
   const proposal = shownVersion(state, "proposal", id) as Recorded;
   return {
@@ -309,7 +315,7 @@ function proposalOut(
         ? proposal.estimateHours
         : null,
     removalReasons: reasonsOf(proposal),
-    ...valuedOut(state, makers, "proposal", id),
+    ...valuedOut(state, makers, "proposal", id, mark),
   };
 }
 
@@ -514,6 +520,7 @@ const ownersOf = (state: RecordsState) =>
       const draft = stateOf(state, type).drafts.get(id);
       const published = draft?.unpublished === true ? draft.shared : draft;
       return {
+        type,
         id,
         live: text(live?.ownerId),
         shown: text(shownVersion(state, type, id)?.ownerId),
@@ -521,6 +528,21 @@ const ownersOf = (state: RecordsState) =>
       };
     }),
   );
+
+// The people a decision on the records given makes or stops being an owner, as drafted against
+// live. A role that doesn't see one can't tell what the decision does, so may not make it.
+export const ownersDecided = (
+  state: RecordsState,
+  records: readonly RecordRef[],
+): string[] =>
+  records.flatMap(({ type, id }) => {
+    if (type !== "project" && type !== "proposal") return [];
+    const live = text(stateOf(state, type).live.get(id)?.ownerId);
+    const drafted = text(versionOf(state, type, id)?.ownerId);
+    return live === drafted
+      ? []
+      : [live, drafted].filter((owner) => owner !== null);
+  });
 
 export async function planOut(
   transaction: Transaction,
@@ -541,12 +563,23 @@ export async function planOut(
   const markOf = (id: string) =>
     unseenMark(partlySeen.has(id) ? "part" : "all", approvesWork);
   const owners = ownersOf(state);
+  const approvesPlan = viewer.permissions.includes("plan:approve");
+  const decided = approvesPlan ? asPublished(read) : read;
+  const decidedOwners = new Map(
+    approvesPlan
+      ? owners.map(({ type, id }) => [
+          id,
+          ownersDecided(decided, withUsedRecords(decided, [{ type, id }])),
+        ])
+      : [],
+  );
   const hidden = await hiddenPeople(
     transaction,
     viewer,
-    owners.flatMap(({ live, shown, published }) =>
-      [live, shown, published].filter((id) => id !== null),
-    ),
+    owners.flatMap(({ id, live, shown, published }) => [
+      ...[live, shown, published].filter((owner) => owner !== null),
+      ...(decidedOwners.get(id) ?? []),
+    ]),
     "projects",
     today,
   );
@@ -575,12 +608,19 @@ export async function planOut(
       seenField(unseen, field) &&
       (byViewer || field !== "ownerId" || !ownerUnchanged.has(id)),
   );
+  const ownedMarkOf = (id: string) =>
+    unseenMark(
+      (decidedOwners.get(id) ?? []).some((owner) => hidden.has(owner))
+        ? "part"
+        : "all",
+      approvesPlan,
+    );
   const staffed = staffedWork(shown);
   const projects = inOrder(shown, "project").map((id) =>
-    projectOut(shown, makers, id, today),
+    projectOut(shown, makers, id, today, ownedMarkOf(id)),
   );
   const proposals = inOrder(shown, "proposal").map((id) =>
-    proposalOut(shown, makers, id),
+    proposalOut(shown, makers, id, ownedMarkOf(id)),
   );
   const columnsOf = columnsOutOf(transaction, viewer, columns);
   return seenRecords(viewer, {

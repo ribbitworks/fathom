@@ -98,9 +98,25 @@ const datedChoices = <Approved extends Pick<Change, "field" | "newValue">>(
     );
 };
 
+// Whether a person's private change plans its own value of a choice for the very day approved, so
+// submitting compares it with the plan approved for that day, which it began over.
+const plansSameDay = (
+  row: Row,
+  choice: readonly Pick<Change, "field" | "newValue">[],
+): boolean => {
+  const own = new Map(Object.entries(row.fields));
+  return (
+    row.recordType === "person" &&
+    choice.some(
+      ({ field, newValue }) =>
+        isDatedDay({ field, newValue }) && own.get(field) === newValue,
+    )
+  );
+};
+
 // A private change begun over a draft approved from a day of its own, as if begun over the record as
 // it now is live, which holds no plan for a later day. Comparing the two would otherwise ask about a
-// change nobody made.
+// change nobody made. A person's change planned for the same day stays begun over the plan.
 export function overPlanned(
   row: Row,
   approved: readonly Pick<Change, "field" | "newValue">[],
@@ -108,7 +124,7 @@ export function overPlanned(
 ): Row {
   const values = new Map(Object.entries(live));
   const begun = datedChoices(row.recordType, approved)
-    .filter((choice) => beganOver(row, choice))
+    .filter((choice) => beganOver(row, choice) && !plansSameDay(row, choice))
     .flat()
     .map(({ field }) => [field, values.get(field) ?? null] as const);
   return begun.length === 0
@@ -175,23 +191,31 @@ export async function keepOverApproved(
               made,
               liveNow.get(row.recordId) ?? {},
             );
-        if (now === row) continue;
-        await transaction
-          .update(privateChanges)
-          .set({
-            action: now.action,
-            fields: now.fields,
-            startedFrom: now.startedFrom,
-            writtenAt: new Date(),
-          })
-          .where(
-            and(
-              eq(privateChanges.recordType, row.recordType),
-              eq(privateChanges.recordId, row.recordId),
-              eq(privateChanges.userId, row.userId),
-            ),
-          );
+        await rewritten(transaction, row, now);
       }
     }
   }
+}
+
+export async function rewritten(
+  transaction: Transaction,
+  row: Row,
+  now: Row,
+): Promise<void> {
+  if (now === row) return;
+  await transaction
+    .update(privateChanges)
+    .set({
+      action: now.action,
+      fields: now.fields,
+      startedFrom: now.startedFrom,
+      writtenAt: new Date(),
+    })
+    .where(
+      and(
+        eq(privateChanges.recordType, row.recordType),
+        eq(privateChanges.recordId, row.recordId),
+        eq(privateChanges.userId, row.userId),
+      ),
+    );
 }

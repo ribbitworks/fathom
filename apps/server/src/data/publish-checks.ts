@@ -69,6 +69,9 @@ import { linkedPeopleOf } from "./column-types.ts";
 import { linkingTableOf } from "./linked-people.ts";
 import { type HiddenReader, hiddenReader } from "./listed-people.ts";
 import { readLive } from "./people-reads.ts";
+import { datedDayFieldsIn, refuseDraftedDays } from "./dated-changes.ts";
+import { currentDaysOf } from "./dated-values.ts";
+import { text } from "./reporting.ts";
 
 interface Checking {
   transaction: Transaction;
@@ -82,6 +85,8 @@ interface Checking {
   fills: string[];
   // Today, read once, when a check first needs it.
   today: () => Promise<string>;
+  // The day each detail in force today began, for every person published, read once.
+  currentDays: () => Promise<Map<string, Map<string, string | null>>>;
   // What a table of the plan's records are checked against, read once for each table, for all the
   // records of it published.
   readsOf: (table: RecordTable) => Promise<ColumnReads>;
@@ -305,6 +310,21 @@ async function checkPerson(checking: Checking, row: Row): Promise<void> {
     had,
     checking.hidden,
   );
+  const today = await checking.today();
+  if (before !== undefined && datedDayFieldsIn(after).length > 0) {
+    refuseDraftedDays(
+      actor,
+      before,
+      after,
+      {
+        start: text(after.startDate),
+        end: text(after.endDate),
+        columns,
+        current: (await checking.currentDays()).get(id),
+      },
+      today,
+    );
+  }
   await checkPersonChange({
     transaction,
     actor,
@@ -313,7 +333,7 @@ async function checkPerson(checking: Checking, row: Row): Promise<void> {
     live,
     person: before,
     after,
-    today: await checking.today(),
+    today,
   });
 }
 
@@ -510,6 +530,7 @@ export async function refuseMisfits(
   const reads = new Map<RecordTable, Promise<ColumnReads>>();
   let today: Promise<string> | undefined;
   let people: Promise<TableColumns> | undefined;
+  let days: Promise<Map<string, Map<string, string | null>>> | undefined;
   const hidden = hiddenReader(transaction, actor, "people");
   await hidden.among(
     rows.flatMap((row) =>
@@ -531,6 +552,12 @@ export async function refuseMisfits(
     today: () => {
       today ??= readToday(transaction);
       return today;
+    },
+    currentDays: () => {
+      days ??= checking
+        .today()
+        .then((day) => currentDaysOf(transaction, idsOf(rows, "person"), day));
+      return days;
     },
     readsOf: (table) => {
       const read =

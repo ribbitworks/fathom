@@ -5,14 +5,13 @@
 import { act, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { bodyOf, timesAsked } from "./test-support.tsx";
+import { bodyOf, timesAsked, undone } from "./test-support.tsx";
 import { viewsButton, viewsMenu } from "./test-menus.tsx";
 import {
   s1,
   session,
   viewer,
   savedAs,
-  undone,
   openAt,
   shownNames,
   choose,

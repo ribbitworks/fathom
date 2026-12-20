@@ -67,7 +67,16 @@ export async function draftsOn(
       from === undefined ||
       (managerId === text(before.managerId) &&
         (managerId === null || from === text(before.managerFrom)));
-    const fields = unchanged ? rest : { ...rest, managerId, managerFrom: from };
+    // Only what differs from the line live on the day, as a draft holds only the fields it changes.
+    const fields = unchanged
+      ? rest
+      : {
+          ...rest,
+          ...(managerId === text(before.managerId) ? {} : { managerId }),
+          ...(managerId === null || from === text(before.managerFrom)
+            ? {}
+            : { managerFrom: from }),
+        };
     return Object.keys(fields).length === 0 ? undefined : { ...draft, fields };
   });
 }

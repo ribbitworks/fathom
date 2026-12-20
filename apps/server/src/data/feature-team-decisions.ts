@@ -12,7 +12,6 @@ import { type Change, type Transaction } from "./changes.ts";
 import {
   type Draft,
   drafted,
-  draftFields,
   draftTier,
   refuseRejected,
   rejectionChange,
@@ -43,6 +42,7 @@ import {
   featureTeamTier,
   peopleNamed,
   seesTeamField,
+  seesWholeDraft,
   withoutLeavers,
 } from "./feature-team-sight.ts";
 import { text } from "./reporting.ts";
@@ -170,9 +170,11 @@ async function seenTeams(
   for (const [id, draft] of found) {
     const before = live.get(id);
     if (
-      !draftFields(before, draft).every(seesTeamField(actor)) ||
-      (!seesPeople &&
-        draftHoldsNotStarted(before, drafted(before, draft), everyone))
+      !seesWholeDraft(
+        { seen: seesTeamField(actor), seesPeople, everyone },
+        before,
+        draft,
+      )
     ) {
       throw new ForbiddenError(unseenDraft);
     }

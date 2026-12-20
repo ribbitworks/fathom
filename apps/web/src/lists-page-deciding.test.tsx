@@ -130,7 +130,7 @@ describe("drafts on the Lists page", () => {
       within(dialog)
         .getAllByRole("listitem")
         .map((item) => item.textContent),
-    ).toEqual(["the list Teams", "the choice Platform in Teams"]);
+    ).toEqual(["adding the list Teams", "adding the choice Platform in Teams"]);
     await userEvent.click(
       within(dialog).getByRole("button", { name: "Close" }),
     );

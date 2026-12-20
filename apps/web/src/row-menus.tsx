@@ -42,7 +42,12 @@ import { besideOnTimeline } from "./timeline-row-name.tsx";
 import { focusRecordCell } from "./grid-row.tsx";
 import { panelMenuId } from "./panel-menu.tsx";
 import { recordIn, withOwnDraft } from "./live-records.ts";
-import { discardWords, discardRemoves, inSentence } from "./draft-marks.ts";
+import {
+  discardWords,
+  discardRemoves,
+  inSentence,
+  keepsSharedValues,
+} from "./draft-marks.ts";
 import { removingColour } from "./theme.ts";
 
 // A table's own item in a record's menu, by its words and what it does to the record, given where
@@ -425,7 +430,7 @@ export function rowMenus<Rec extends GridRecord, Change, Request>(
                   table.draftFields(record, draft, fields, lists),
                   allColumns,
                   record,
-                  draft.unpublished === true
+                  keepsSharedValues(draft)
                     ? sharedById.get(record.id)
                     : undefined,
                   liveById.get(record.id),

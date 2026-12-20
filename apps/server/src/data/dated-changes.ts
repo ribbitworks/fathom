@@ -25,6 +25,7 @@ import {
   type Draft,
   type Recorded,
   eachShown,
+  same,
   withShared,
 } from "./draft-records.ts";
 import {
@@ -126,30 +127,81 @@ export function datedDays(
         "Changes to someone not yet added take effect on their start date.",
       );
     }
-    const name = named(
-      builtInFieldNames.get(field) ??
-        columns.find(({ id }) => valueField(id) === field)?.name,
-    );
-    if (!changesValuesOn(actor, day, today)) {
-      throw new BadRequestError(notOnOtherDay(name, day > today));
-    }
-    // A change takes the place of the value in force today, never one before it, as a line's does.
-    const currentFrom = current.get(field);
-    if (typeof currentFrom === "string" && day < currentFrom) {
-      throw new BadRequestError(
-        changesNotBefore(name, dayInWords(currentFrom)),
-      );
-    }
-    if (start !== null && day < start) {
-      throw new BadRequestError(notBeforeStart(dayInWords(start)));
-    }
-    if (end !== null && day > end) {
-      throw new BadRequestError(notAfterEnd(dayInWords(end)));
-    }
+    refuseDay(actor, field, day, { start, end, columns, current }, today);
     days[dayField] = day;
     /* eslint-enable security/detect-object-injection */
   }
   return days;
+}
+
+// Refuses a dated detail's day that the role may not change values on, before the day the value in
+// force today began, since a change takes its place and never one before it, as a line's does, or
+// outside the person's employment.
+function refuseDay(
+  actor: ClassAccess,
+  field: string,
+  day: string,
+  {
+    start,
+    end,
+    columns,
+    current,
+  }: {
+    start: string | null;
+    end: string | null;
+    columns: readonly Pick<ColumnInfo, "id" | "name">[];
+    current: ReadonlyMap<string, string | null>;
+  },
+  today: string,
+): void {
+  const name = named(
+    builtInFieldNames.get(field) ??
+      columns.find(({ id }) => valueField(id) === field)?.name,
+  );
+  if (!changesValuesOn(actor, day, today)) {
+    throw new BadRequestError(notOnOtherDay(name, day > today));
+  }
+  const currentFrom = current.get(field);
+  if (typeof currentFrom === "string" && day < currentFrom) {
+    throw new BadRequestError(changesNotBefore(name, dayInWords(currentFrom)));
+  }
+  if (start !== null && day < start) {
+    throw new BadRequestError(notBeforeStart(dayInWords(start)));
+  }
+  if (end !== null && day > end) {
+    throw new BadRequestError(notAfterEnd(dayInWords(end)));
+  }
+}
+
+// Refuses a person's draft giving a dated detail or value a day a fresh change couldn't, checking
+// only those whose value or day it changes from the person before it, as a manager's line is.
+export function refuseDraftedDays(
+  actor: ClassAccess,
+  before: Recorded,
+  after: Recorded,
+  bounds: {
+    start: string | null;
+    end: string | null;
+    columns: readonly Pick<ColumnInfo, "id" | "name" | "dated">[];
+    // The day each detail in force today took effect from, if the person has any yet.
+    current: ReadonlyMap<string, string | null> | undefined;
+  },
+  today: string,
+): void {
+  const current = bounds.current ?? new Map<string, string | null>();
+  for (const [field, dayField] of datedDayFieldsOf(bounds.columns)) {
+    // The fields are Position's, Has reports' and dated columns' own.
+    /* eslint-disable security/detect-object-injection */
+    const day = after[dayField];
+    if (
+      typeof day !== "string" ||
+      (same(after[field], before[field]) && day === before[dayField])
+    ) {
+      continue;
+    }
+    /* eslint-enable security/detect-object-injection */
+    refuseDay(actor, field, day, { ...bounds, current }, today);
+  }
 }
 
 // A changed person's draft fields as they stand on a day: a dated detail counts from its day, or

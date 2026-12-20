@@ -3,31 +3,12 @@
 // UI tests of a checkbox column on People: added through New column, which asks nothing about being
 // filled in, then a person's box ticked with a click and unticked with Space.
 
-import { expect, test } from "./test-fixtures.ts";
+import { expect, test, undoneAfterEach } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
-import { send } from "./test-requests.ts";
 
 test.use({ storageState: signedInAs("engineeringOperationsManager") });
 
-// What a run drafted, discarded so no run leaves a column behind: the person's draft first, since
-// it depends on the column's. The person's box ends as it started, which may leave them no draft.
-const made: { personId?: string; fieldId?: string } = {};
-
-test.afterEach(async ({ page }) => {
-  const { personId, fieldId } = made;
-  delete made.personId;
-  delete made.fieldId;
-  if (personId !== undefined) {
-    await send(page, "DELETE", `/api/people/${personId}/draft`);
-  }
-  if (fieldId !== undefined) {
-    const path = `/api/people/columns/${fieldId}/draft`;
-    const answer = await send(page, "DELETE", path);
-    expect
-      .soft(answer.ok, `${path}: ${JSON.stringify(answer.body)}`)
-      .toBe(true);
-  }
-});
+undoneAfterEach();
 
 test("adds a checkbox column, then ticks and unticks a person's box", async ({
   page,
@@ -53,7 +34,6 @@ test("adds a checkbox column, then ticks and unticks a person's box", async ({
   );
   await dialog.getByRole("button", { name: "Add column" }).click();
   const { field } = (await (await saved).json()) as { field: { id: string } };
-  made.fieldId = field.id;
   await expect(dialog).toHaveCount(0);
 
   // And a person's box in it is ticked with a click and unticked with Space
@@ -62,10 +42,6 @@ test("adds a checkbox column, then ticks and unticks a person's box", async ({
     .fill("Samuel Richter");
   const cell = page.locator(`[id^="cell-"][id$="-${field.id}"]`).first();
   await expect(cell).toHaveText("No");
-  const id = String(await cell.getAttribute("id"))
-    .replace(/^cell-/u, "")
-    .replace(`-${field.id}`, "");
-  made.personId = id;
   await cell.click();
   await expect(cell).toContainText("Yes");
   await page.keyboard.press("Space");

@@ -248,6 +248,45 @@ describe("a change of manager, as shown before it is saved", () => {
     expect(row).not.toHaveProperty("managerId");
   });
 
+  it("dates a new manager with no day given from today, or a later start", () => {
+    const starting = { ...uma, startDate: "2026-09-01" };
+    const later = personUpdate(starting, { managerId: "2" }, "Uma", now).next({
+      people: [sasha, starting],
+      fields: [],
+      order: [],
+    }).people[1];
+
+    expect([
+      changedTo({ managerId: "2" })?.managerFrom,
+      later?.managerFrom,
+    ]).toEqual([now, "2026-09-01"]);
+  });
+
+  it("dates a first manager from today", () => {
+    const first = live({ manager: null, managerFrom: null });
+    const row = personUpdate(first, { managerId: "2" }, "Uma", now).next({
+      people: [sasha, first],
+      fields: [],
+      order: [],
+    }).people[1];
+
+    expect(row?.managerFrom).toBe(now);
+  });
+
+  it("keeps the date of the manager named again, and gives none where the reader sees no days", () => {
+    const unseen = live({
+      manager: { id: "4", preferredName: "Lena Fictional" },
+    });
+    const hidden = personUpdate(unseen, { managerId: "2" }, "Uma", now).next({
+      people: [sasha, unseen],
+      fields: [],
+      order: [],
+    }).people[1];
+
+    expect(changedTo({ managerId: "4" })?.managerFrom).toBe("2024-05-01");
+    expect(hidden).not.toHaveProperty("managerFrom");
+  });
+
   it("shows no manager once the manager is taken away", () => {
     expect(changedTo({ managerId: null })).toMatchObject({
       manager: null,
@@ -292,6 +331,29 @@ describe("a change of manager, as shown before it is saved", () => {
       manager: { id: "5", preferredName: "Ida Fictional" },
       managerLeft: true,
     });
+  });
+
+  it("names a manager's renamed team on their reports' rows at once", () => {
+    const people = personUpdate(
+      sasha,
+      { teamName: "Fictional Core" },
+      "Sasha",
+      now,
+    ).next({
+      people: [
+        sasha,
+        { ...uma, manager: { id: "2", preferredName: "Sasha Fictional" } },
+        lena,
+      ],
+      fields: [],
+      order: [],
+    }).people;
+
+    expect(people.map(({ team }) => team)).toEqual([
+      undefined,
+      "Fictional Core",
+      undefined,
+    ]);
   });
 
   it("keeps a value the change leaves out", () => {

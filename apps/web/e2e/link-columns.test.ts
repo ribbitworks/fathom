@@ -3,17 +3,13 @@
 // UI tests of a Record column on People: added through New column, linking to People, Features or
 // Projects, then a record linked from the keyboard in a cell, by typing part of its name.
 
-import { expect, test } from "./test-fixtures.ts";
+import { expect, test, undoneAfterEach } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
-import {
-  addedColumn,
-  discardedAfterEach,
-  focusedCell,
-} from "./test-columns.ts";
+import { addedColumn, focusedCell } from "./test-columns.ts";
 
 test.use({ storageState: signedInAs("engineeringOperationsManager") });
 
-const made = discardedAfterEach();
+undoneAfterEach();
 
 const cases = [
   {
@@ -56,11 +52,11 @@ for (const { table, linkedTable, typed, linked } of cases) {
     await dialog.getByLabel("Table").click();
     await page.getByRole("option", { name: table, exact: true }).click();
     await expect(dialog.getByLabel("Table")).toHaveValue(table);
-    const field = await addedColumn(page, dialog, made);
+    const field = await addedColumn(page, dialog);
     expect(field).toMatchObject({ type: "record", linkedTable });
 
     // And a record is linked from the keyboard in a person's cell
-    const cell = await focusedCell(page, field.id, made);
+    const cell = await focusedCell(page, field.id);
     await page.keyboard.press("Enter");
     await page.keyboard.type(typed);
     await expect(page.getByRole("option", { name: linked })).toBeVisible();

@@ -6,6 +6,7 @@
 import {
   type ClassAccess,
   type DataClasses,
+  decides,
   type FeatureTeam,
   type FeatureTeamDraft,
   hireCalled,
@@ -17,6 +18,7 @@ import {
   seesView,
   type TeamHire,
   type Tier,
+  unseenMark,
 } from "@fathom/shared";
 import { stableJson } from "./changes.ts";
 import {
@@ -67,9 +69,10 @@ export const isToldOf = (access: ClassAccess, draft: Draft): boolean =>
   seesField(access, "featureTeamDates") ||
   !datesPerson(listedDraft(draft).fields);
 
-// What a reader is told of the submitted draft their own change stands over. Its reason goes with a
-// later lead, since it may name them.
-export function toldBeneathOwn(
+// What a reader is told of a submitted draft, on its own or beneath their own change: all of it, or,
+// where it dates a later lead they are not told of, the rest, marked as told in part. Its reason goes
+// with a later lead, since it may name them.
+export function toldOf(
   access: ClassAccess,
   submitted: Draft,
 ): Draft | undefined {
@@ -79,7 +82,7 @@ export function toldBeneathOwn(
       ([field]) => field !== "leadId" && field !== "leadFrom",
     ),
   );
-  const told = { ...submitted, fields, reason: null };
+  const told = { ...submitted, fields, reason: null, toldInPart: true };
   return wantsNoDraft(told) ? undefined : told;
 }
 
@@ -210,6 +213,8 @@ export interface TeamSight {
   seesTier: (tier: Tier) => boolean;
   seen: (field: string) => boolean;
   shown: (personId: unknown) => personId is string;
+  // Whether the reader's role approves feature teams' drafts, so is told of one it can't approve.
+  approves: boolean;
 }
 
 export function teamSight(
@@ -225,6 +230,7 @@ export function teamSight(
     seesTier: (tier) => seesClass(access.permissions, tier),
     seen: seesTeamField(access),
     shown: seenBy(everyone, seesPeople && !peopleAsTodayOn(access, day, today)),
+    approves: decides(access.permissions, { kind: "feature-team" }),
   };
 }
 
@@ -249,11 +255,27 @@ export interface TeamVersions {
   team: Recorded;
 }
 
+// Whether a reader sees all of a team's draft, as deciding it needs: each field it changes, and,
+// unless they see people, no one it names who has not started, judged by the team today.
+export const seesWholeDraft = (
+  {
+    seen,
+    seesPeople,
+    everyone,
+  }: Pick<TeamSight, "seen" | "seesPeople" | "everyone">,
+  teamToday: Recorded | undefined,
+  draft: Draft,
+  before: Recorded | undefined = teamToday,
+): boolean =>
+  draftFields(before, draft).every(seen) &&
+  (seesPeople ||
+    !draftHoldsNotStarted(teamToday, drafted(teamToday, draft), everyone));
+
 // A team's draft as the reader sees it, or none when it changes nothing they may see. Readers who do
 // not see the days changes take effect from are not told them. A draft holding someone who has not
 // started is judged as it was made, against the team today.
 export function draftAsSeen(
-  { everyone, seesPeople, seesDays, seen, shown }: TeamSight,
+  { everyone, seesPeople, seesDays, seen, shown, approves }: TeamSight,
   { before, teamToday, after, team }: TeamVersions,
   draft: Draft | undefined,
   maker: Maker | undefined,
@@ -306,11 +328,12 @@ export function draftAsSeen(
       ? { leadId: shown(version.leadId) ? version.leadId : null }
       : {}),
   });
+  const sight = { seen, seesPeople, everyone };
   // A rejected draft's reason covers all of it, so is shown only to those who see all of it.
   const reasonShown = (rejected: Draft) =>
-    draftFields(before, rejected).every(seen) &&
-    (seesPeople ||
-      !draftHoldsNotStarted(teamToday, drafted(teamToday, rejected), everyone));
+    seesWholeDraft(sight, teamToday, rejected, before);
+  // The draft decided is the one submitted, judged as deciding it judges it, by the team today.
+  const decided = draft.unpublished === true ? draft.shared : draft;
   return {
     draft: {
       action: draft.action,
@@ -325,6 +348,14 @@ export function draftAsSeen(
       }),
       ...(leadDay === undefined ? {} : { leadDay }),
       ...(hireLeadDay === undefined ? {} : { hireLeadDay }),
+      ...unseenMark(
+        decided === undefined ||
+          (decided.toldInPart !== true &&
+            seesWholeDraft(sight, teamToday, decided))
+          ? "all"
+          : "part",
+        approves,
+      ),
       ...draftStanding(draft, maker, { reasonShown }),
       changedBy: fieldEditorsOf(maker, changed),
     },

@@ -13,6 +13,7 @@ import {
   renderApp,
   serverAnswers,
   undoWithKeys,
+  undone,
 } from "./test-support.tsx";
 import { turnedOffItem } from "./test-menus.tsx";
 import {
@@ -32,7 +33,6 @@ import {
   row,
   focusRow,
   entryName,
-  undone,
   startsWith,
   rowMenu,
 } from "./test-lists-page.tsx";

@@ -331,7 +331,7 @@ describe("changing drafts", () => {
     });
   });
 
-  it("refuses an Employee ID someone has, live or in a draft, or that two people asked for share", async () => {
+  it("refuses an Employee ID someone has, live or in a draft", async () => {
     const employeeId = unique("E-Taken");
     const holder = await livePerson({ employeeId });
     await saved("PATCH", `/api/people/${holder.id}`, {
@@ -354,18 +354,6 @@ describe("changing drafts", () => {
           positionId: testPosition,
         },
       ],
-      [
-        {
-          preferredName: "Fictional",
-          employeeId: "E-Twin",
-          positionId: testPosition,
-        },
-        {
-          preferredName: "Fictional",
-          employeeId: "e-twin",
-          positionId: testPosition,
-        },
-      ],
     ]) {
       const response = await send(editor.cookie, "POST", "/api/people", {
         people,
@@ -381,6 +369,33 @@ describe("changing drafts", () => {
     expect(
       await saved("PATCH", `/api/people/${holder.id}`, { employeeId }),
     ).not.toBeNull();
+  });
+
+  it("refuses an Employee ID two people asked for share, naming both", async () => {
+    const response = await send(editor.cookie, "POST", "/api/people", {
+      people: [
+        {
+          preferredName: "Fictional",
+          employeeId: "E-Twin",
+          positionId: testPosition,
+        },
+        {
+          preferredName: "Fictional",
+          employeeId: "e-twin",
+          positionId: testPosition,
+        },
+      ],
+    });
+    expect(response.statusCode).toBe(409);
+    expect(response.json()).toEqual({
+      worded: true,
+      error: "Someone already has that ID",
+      field: "employeeId",
+      refusals: [
+        { row: 0, error: "Someone already has that ID", field: "employeeId" },
+        { row: 1, error: "Someone already has that ID", field: "employeeId" },
+      ],
+    });
   });
 });
 

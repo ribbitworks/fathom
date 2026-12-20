@@ -5,6 +5,7 @@
 // includes, or rejecting them must include, from the drafts each draft uses, as the server says.
 
 import type { RecordDraft, RecordRef } from "@fathom/shared";
+import { decidedName } from "./draft-marks.ts";
 
 // A record's draft, whatever its live values hold.
 export type AnyRecordDraft = Omit<RecordDraft, "live" | "shared"> & {
@@ -115,7 +116,7 @@ export function recordNames(
   const wanted = keyed(chosen);
   return nodes
     .filter(({ ref }) => wanted.has(recordKey(ref)))
-    .map(({ subject }) => subject);
+    .map(({ subject, draft }) => decidedName(subject, draft));
 }
 
 // The records in one selection that are not in another.

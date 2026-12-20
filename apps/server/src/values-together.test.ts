@@ -7,16 +7,21 @@
 import {
   cyclePatterns,
   dataClasses,
+  datedValues,
   listItems,
+  people,
   releaseStreams,
 } from "@fathom/db";
-import type {
-  Permission,
-  PrivateConflicts,
-  ProjectPlan,
-  UnpublishedPublished,
+import {
+  changesNotBefore,
+  dayInWords,
+  named,
+  type Permission,
+  type PrivateConflicts,
+  type ProjectPlan,
+  type UnpublishedPublished,
 } from "@fathom/shared";
-import { eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import {
@@ -54,6 +59,22 @@ const submitted = async (who: User) =>
 
 const holders = async (who: User) =>
   (await changesOf(who)).map(({ heldBy }) => heldBy?.names);
+
+// A position besides the two every test person may hold.
+async function thirdPosition(): Promise<string> {
+  const [positions] = await test.connection
+    .select({ listId: listItems.listId })
+    .from(listItems)
+    .where(eq(listItems.id, otherTestPosition));
+  const third = randomUUID();
+  await test.connection.insert(listItems).values({
+    id: third,
+    listId: String(positions?.listId),
+    label: unique("Fictional Position"),
+    position: 99,
+  });
+  return third;
+}
 
 describe("a manager and the day they start", () => {
   const since = "2025-01-01";
@@ -118,6 +139,33 @@ describe("a manager and the day they start", () => {
       manager: { id: theirs },
       managerFrom: later,
     });
+  });
+
+  it("asks before replacing a manager approved since for the same later day", async () => {
+    // Given Bob's manager from a later day, then Alice's from that day, approved
+    await gives(bob, mine, planned);
+    await gives(alice, theirs, planned);
+    await publish(alice);
+    await approvedNow();
+
+    // When Bob submits
+    const asked = await send(bob, "POST", "/api/unpublished/publish");
+
+    // Then he is asked which to keep, as for a manager in force today
+    expect(asked.statusCode, asked.body).toBe(409);
+    expect(asked.json<PrivateConflicts>().conflicts).toMatchObject([
+      {
+        field: "managerId",
+        state: "live",
+        beside: [
+          {
+            mine: { field: "managerFrom" },
+            theirs: { field: "managerFrom" },
+          },
+        ],
+      },
+    ]);
+    await discard(bob);
   });
 
   it("keeps a day shared with a draft approved since, asking nothing", async () => {
@@ -248,6 +296,52 @@ describe("a part of a choice the role can't see", () => {
       givenUp: [{ field: "managerId" }],
     });
   });
+
+  it("is never shown in Submit's question, for a Position approved for the same later day", async () => {
+    // Given a Position planned for a later day, then another approved for that day, and planned
+    // values since made a class the planner doesn't see
+    const [person = ""] = await livePeople(1);
+    const other = await user([
+      ...edits.filter((permission) => !permission.startsWith("confidential")),
+      "personal:view",
+      "personal:edit",
+    ]);
+    const planned = "2099-01-01";
+    const third = await thirdPosition();
+    try {
+      await test.connection
+        .insert(dataClasses)
+        .values({ field: "plannedValues", dataClass: "personal" });
+      await change(other, person, {
+        positionId: otherTestPosition,
+        positionFrom: planned,
+      });
+      await change(alice, person, {
+        positionId: third,
+        positionFrom: planned,
+      });
+      await publish(alice);
+      await decide("approval", { people: [person] });
+    } finally {
+      await test.connection.delete(dataClasses);
+    }
+
+    // When they submit
+    const response = await send(other, "POST", "/api/unpublished/publish");
+
+    // Then the Position is given up, and nothing names the one approved, its day or who chose it
+    expect(response.statusCode, response.body).toBe(200);
+    expect(response.json()).toMatchObject({
+      givenUp: [{ field: "positionId" }],
+    });
+    const [position] = await test.connection
+      .select({ label: listItems.label })
+      .from(listItems)
+      .where(eq(listItems.id, third));
+    expect(response.body).not.toContain(String(position?.label));
+    expect(response.body).not.toContain(planned);
+    expect(response.body).not.toContain(alice.name);
+  });
 });
 
 describe("Has reports and the day it changes", () => {
@@ -294,13 +388,121 @@ describe("Has reports and the day it changes", () => {
     await discard(bob);
   });
 
+  it.each([
+    ["Position", { positionId: otherTestPosition }, "positionFrom"],
+    ["Has reports", { isManager: true }, "isManagerFrom"],
+  ])(
+    "is refused on Submit where %s is kept from before the day approved since",
+    async (name, value, dayField) => {
+      // Given Bob's value from an earlier day, then Alice's from a later one, approved
+      const [person = ""] = await livePeople(1);
+      const gives = (maker: User, day: string) =>
+        saved(maker, "PATCH", `/api/people/${person}`, {
+          ...value,
+          [dayField]: day,
+        });
+      await gives(bob, "2025-03-01");
+      await gives(alice, since);
+      await publish(alice);
+      await decide("approval", { people: [person] });
+
+      // When Bob keeps his on Submit
+      const kept = await keepingSide(bob, "mine");
+
+      // Then it is refused as a direct change from that day is
+      expect(kept.statusCode, kept.body).toBe(409);
+      expect(kept.json<{ error: string }>().error).toContain(
+        changesNotBefore(named(name), dayInWords(since)),
+      );
+      await discard(bob);
+    },
+  );
+
+  it("is asked about beside other values, with no day for a live one held from the start", async () => {
+    // Given Bob's changes to a position and a name, then both changed live underneath, the position
+    // as one held from the start. Only data from before Fathom kept days holds a changed value with
+    // none, so it is written directly.
+    const [person = "", other = ""] = await livePeople(2);
+    await saved(bob, "PATCH", `/api/people/${person}`, {
+      positionId: otherTestPosition,
+      positionFrom: "2025-03-01",
+    });
+    await saved(bob, "PATCH", `/api/people/${other}`, {
+      preferredName: "Fictional Two",
+    });
+    await test.connection
+      .update(datedValues)
+      .set({ choiceId: await thirdPosition() })
+      .where(
+        and(
+          eq(datedValues.personId, person),
+          eq(datedValues.builtIn, "positionId"),
+          isNull(datedValues.fromDate),
+        ),
+      );
+    await test.connection
+      .update(people)
+      .set({ preferredName: "Fictional One" })
+      .where(eq(people.id, other));
+
+    // When Bob submits
+    const response = await send(bob, "POST", "/api/unpublished/publish");
+
+    // Then both are asked about, and the live position has no day
+    expect(response.statusCode, response.body).toBe(409);
+    const { conflicts } = response.json<PrivateConflicts>();
+    expect(conflicts).toHaveLength(2);
+    expect(conflicts).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ field: "preferredName" }),
+        expect.objectContaining({
+          field: "positionId",
+          beside: [
+            expect.objectContaining({
+              theirs: expect.objectContaining({ newValue: null }) as unknown,
+            }),
+          ],
+        }),
+      ]),
+    );
+    await discard(bob);
+  });
+
+  it("asks before replacing a Position approved since for the same later day", async () => {
+    // Given Bob's Position from a later day, then Alice's other one from that day, approved
+    const [person = ""] = await livePeople(1);
+    const planned = "2099-01-01";
+    const third = await thirdPosition();
+    await saved(bob, "PATCH", `/api/people/${person}`, {
+      positionId: otherTestPosition,
+      positionFrom: planned,
+    });
+    await saved(alice, "PATCH", `/api/people/${person}`, {
+      positionId: third,
+      positionFrom: planned,
+    });
+    await publish(alice);
+    await decide("approval", { people: [person] });
+
+    // When Bob submits
+    const asked = await send(bob, "POST", "/api/unpublished/publish");
+
+    // Then he is asked which to keep
+    expect(asked.statusCode, asked.body).toBe(409);
+    expect(asked.json<PrivateConflicts>().conflicts).toMatchObject([
+      { field: "positionId", state: "live" },
+    ]);
+    await discard(bob);
+  });
+
   it("asks nothing where both chose the same day", async () => {
     const response = await asked(bob, since);
     expect(response.statusCode, response.body).toBe(200);
   });
 
-  it("is asked about beside other values, with no day for a live one held from the start", async () => {
-    // Given Bob's change over Alice's waiting position and name, then hers rejected
+  it("is asked about beside other values, over drafts changed since, then rejected where they stand", async () => {
+    // Given Bob's change over Alice's waiting position and name, then hers changed again and rejected
+    // where they stand
     const [person = "", other = ""] = await livePeople(2);
     const change = (maker: User, id: string, changed: object) =>
       saved(maker, "PATCH", `/api/people/${id}`, changed);
@@ -315,25 +517,27 @@ describe("Has reports and the day it changes", () => {
       positionFrom: "2025-03-01",
     });
     await change(bob, other, { preferredName: "Fictional Two" });
-    await decide("rejection", { people: [person, other], reason: "Fictional" });
+    await change(alice, person, {
+      positionId: otherTestPosition,
+      positionFrom: "2025-08-01",
+    });
+    await change(alice, other, { preferredName: "Fictional Three" });
+    await publish(alice);
+    for (const id of [person, other]) {
+      await rejectedInPlace(test, { type: "person", id }, "Fictional");
+    }
 
     // When Bob submits
     const response = await send(bob, "POST", "/api/unpublished/publish");
 
-    // Then both are asked about, and the live position has no day
+    // Then both are asked about, each named as the rejected one
+    expect(response.statusCode, response.body).toBe(409);
     const { conflicts } = response.json<PrivateConflicts>();
     expect(conflicts).toHaveLength(2);
     expect(conflicts).toEqual(
       expect.arrayContaining([
-        expect.objectContaining({ field: "preferredName" }),
-        expect.objectContaining({
-          field: "positionId",
-          beside: [
-            expect.objectContaining({
-              theirs: expect.objectContaining({ newValue: null }) as unknown,
-            }),
-          ],
-        }),
+        expect.objectContaining({ field: "preferredName", state: "rejected" }),
+        expect.objectContaining({ field: "positionFrom", state: "rejected" }),
       ]),
     );
     await discard(bob);

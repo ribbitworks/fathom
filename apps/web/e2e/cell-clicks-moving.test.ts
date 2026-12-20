@@ -6,10 +6,9 @@
 // first, before another record's details show.
 
 import type { Locator, Page } from "@playwright/test";
-import { expect, test } from "./test-fixtures.ts";
+import { expect, test, undoneAfterEach } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
 import { clickTwice, nameCell } from "./test-details.ts";
-import { settleChangesSince, unpublishedKeys } from "./test-requests.ts";
 
 test.use({
   storageState: signedInAs("productManager"),
@@ -17,22 +16,17 @@ test.use({
   viewport: { width: 1440, height: 1200 },
 });
 
+undoneAfterEach();
+
 // Past a name's wait for a second click.
 const late = 350;
 
 const edited = "Report Builder";
 const lower = "Site Diary";
 
-let noted: ReadonlySet<string> = new Set();
-
 test.beforeEach(async ({ page }) => {
-  noted = await unpublishedKeys(page);
   await page.goto("/features");
   await expect(nameCell(page, lower)).toBeVisible();
-});
-
-test.afterEach(async ({ page }) => {
-  expect(await settleChangesSince(page, noted, "discard")).toBe(true);
 });
 
 const rowOf = (page: Page, name: string) =>

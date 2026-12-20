@@ -246,7 +246,7 @@ export {
   layOutDropsDigits,
   type Typing,
 } from "./days.ts";
-export { byName, capitalized } from "./text.ts";
+export { byName, capitalized, isPlainText, plainTextNeeded } from "./text.ts";
 export {
   changedMonthsInWords,
   type ValueKind,
@@ -534,14 +534,7 @@ export {
   tidyName,
   typeOfName,
 } from "./files.ts";
-export {
-  byKey,
-  bySubject,
-  currentRecordOn,
-  type Dated,
-  inForceOn,
-  inForceOrLater,
-} from "./in-force.ts";
+export * from "./in-force.ts";
 export { allOf, eitherOf } from "./words.ts";
 export { sameItems, sameOrder } from "./same-items.ts";
 export {

@@ -11,7 +11,7 @@ import {
 } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { bodyOf, chooseIn, optionsIn } from "./test-support.tsx";
+import { bodyOf, chooseIn, optionsIn, undone } from "./test-support.tsx";
 import { turnedOffItem } from "./test-menus.tsx";
 import {
   s1,
@@ -21,7 +21,6 @@ import {
   role,
   savedAs,
   openPeople,
-  undone,
   settle,
 } from "./test-people-page.tsx";
 import { refusal } from "./test-refusal.ts";

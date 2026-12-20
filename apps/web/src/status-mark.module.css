@@ -237,7 +237,9 @@
   content: "\200b";
 }
 
-/* The space before the day, widened to the marks' gap; a space a line ends on takes no room. */
+/* The space before the day, widened to the marks' gap; a space a line ends on takes no room. Kept
+   where it stands alone in a flex row, which drops a space with nothing beside it. */
 .dayGap {
+  white-space: pre-wrap;
   word-spacing: calc(var(--fathom-mark-gap) - 0.25em);
 }

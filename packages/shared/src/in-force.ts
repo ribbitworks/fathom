@@ -60,3 +60,16 @@ export function currentRecordOn<Row extends Dated>(
 ): Row | undefined {
   return inForceOn(records, day) ?? records[0];
 }
+
+// The record current on a day for a subject that starts on a day of its own, such as a person's
+// reporting line: the one in force, or, before the subject starts, its first. Once the subject has
+// started, a day before its first record has none.
+export function currentFromStartOn<Row extends Dated>(
+  records: readonly Row[],
+  day: string,
+  start: string | null,
+): Row | undefined {
+  return start !== null && start > day
+    ? currentRecordOn(records, day)
+    : inForceOn(records, day);
+}

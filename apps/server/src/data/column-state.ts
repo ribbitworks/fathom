@@ -37,7 +37,12 @@ import {
   type Tier,
 } from "@fathom/shared";
 import { and, asc, eq, inArray, min } from "drizzle-orm";
-import { type Actor, mostSensitive, seesSensitivity } from "../access.ts";
+import {
+  type Actor,
+  mostSensitive,
+  seesHiresStart,
+  seesSensitivity,
+} from "../access.ts";
 import { BadRequestError, ConflictError, ForbiddenError } from "../errors.ts";
 import type { Transaction } from "./changes.ts";
 import { readColumnOrder } from "./column-order.ts";
@@ -504,7 +509,7 @@ async function columnsAsAdded(
 // and the order of the columns they see: on People, those drafted to be added last, and on Features,
 // the order they were first added in. A column whose values are
 // more sensitive than the actor may see is left out, as are built-in dates for those without
-// Personal details.
+// Personal details, but for Start to those who see the hiring plan.
 export async function readColumnsOut(
   reader: Reader,
   actor: Actor,
@@ -561,7 +566,7 @@ export async function readColumnsOut(
     ...[...builtIn]
       .filter(
         ([key, tier]) =>
-          seesSensitivity(actor, tier) &&
+          (seesSensitivity(actor, tier) || seesHiresStart(actor, key)) &&
           seesBuiltInColumn(actor.permissions, key) &&
           (builtInColumnsFrom.get(key) ?? []).every((from) =>
             // Every column a built-in one is worked out from is built in too.

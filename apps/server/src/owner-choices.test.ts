@@ -250,6 +250,49 @@ describe("an owner not yet started", () => {
     }
   });
 
+  it("marks a draft also renaming the project as one such a role can't approve", async () => {
+    const id = await draftedToJoining();
+    const drafted = (await readPlan(approver.cookie)).projects.find(
+      (one) => one.id === id,
+    );
+    const renamed = await test.request(
+      approver.cookie,
+      "PUT",
+      `/api/projects/${id}`,
+      { name: unique("Fictional Renamed Project"), ownerId: drafted?.ownerId },
+      { publish: true },
+    );
+    expect(renamed.statusCode, renamed.body).toBe(200);
+    const decider = await test.signedIn(["plan:view", "plan:approve"]);
+
+    const draft = (await readPlan(decider.cookie)).projects.find(
+      (one) => one.id === id,
+    )?.draft;
+    expect(draft?.changed).toContain("name");
+    expect(draft?.holdsUnseen).toBe(true);
+  });
+
+  it("marks a proposal's draft renaming it and giving it to them as one such a role can't approve", async () => {
+    const hidden = await joining();
+    const proposal = await addProposal();
+    await approve([{ type: "proposal", id: proposal.id }]);
+    const drafted = await test.request(
+      approver.cookie,
+      "PUT",
+      `/api/proposals/${proposal.id}`,
+      { name: unique("Fictional Renamed Proposal"), ownerId: hidden },
+      { publish: true },
+    );
+    expect(drafted.statusCode, drafted.body).toBe(200);
+    const decider = await test.signedIn(["plan:view", "plan:approve"]);
+
+    const draft = (await readPlan(decider.cookie)).proposals.find(
+      (one) => one.id === proposal.id,
+    )?.draft;
+    expect(draft?.changed).toContain("name");
+    expect(draft?.holdsUnseen).toBe(true);
+  });
+
   it("leaves a new project drafted with them readable to such a role, naming no owner", async () => {
     const hidden = await joining();
     const added = await test.request(

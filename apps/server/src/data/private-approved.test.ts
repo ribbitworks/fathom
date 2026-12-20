@@ -170,10 +170,18 @@ describe("a private change begun over a draft approved from a day of its own", (
   }));
   const chosen = { managerId: "person-3", managerFrom: "2099-01-01" };
 
-  it("is as if begun over the record as it is live until that day", () => {
+  it("is as if begun over the record as it is live until that day, for a change from another day", () => {
+    const later = { ...chosen, managerFrom: "2099-02-01" };
+
     expect(
-      overPlanned(privateChange(chosen, plan), approved, now).startedFrom,
+      overPlanned(privateChange(later, plan), approved, now).startedFrom,
     ).toEqual(now);
+  });
+
+  it("stays begun over the plan for a person's change planned for the same day", () => {
+    const row = privateChange(chosen, plan);
+
+    expect(overPlanned(row, approved, now)).toBe(row);
   });
 
   it("starts from nothing for a day the live record doesn't hold", () => {

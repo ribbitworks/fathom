@@ -1,37 +1,31 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// What the UI tests of a page under Mine share: making a page, and removing the page a test made.
+// What the UI tests of a page under Mine share: making a page, removed once the test ends.
 
 import type { Page } from "@playwright/test";
 
-import { expect, test } from "./test-fixtures.ts";
+import { expect, type UndoAfter } from "./test-fixtures.ts";
 import { send } from "./test-requests.ts";
 
-interface MadePage {
-  pageId?: string;
-}
+const notFound = 404;
 
-// The page a test makes, removed after each test so no run leaves one behind.
-export function removedAfterEach(): MadePage {
-  const made: MadePage = {};
-  test.afterEach(async ({ page }) => {
-    const { pageId } = made;
-    delete made.pageId;
-    if (pageId === undefined) return;
-    const path = `/api/private-pages/${pageId}`;
+// Removes a page of the user's own once the test ends, checked, since a page is no draft for the
+// settling to find, and one the test removed itself is already gone.
+export const removedOnceDone = (undoAfter: UndoAfter, id: string) => {
+  undoAfter(async (page) => {
+    const path = `/api/private-pages/${id}`;
     const answer = await send(page, "DELETE", path);
     expect
-      .soft(answer.ok, `${path}: ${JSON.stringify(answer.body)}`)
+      .soft(answer.ok || answer.status === notFound, JSON.stringify(answer))
       .toBe(true);
   });
-  return made;
-}
+};
 
 // A page of the user's own with the columns given, made through the API and opened, answering its
 // ID and its columns' IDs.
 export async function openNewPage(
   page: Page,
-  made: MadePage,
+  undoAfter: UndoAfter,
   name: string,
   columns: readonly {
     name: string;
@@ -47,7 +41,7 @@ export async function openNewPage(
   const { id, columns: added } = (
     answer.body as { page: { id: string; columns: { id: string }[] } }
   ).page;
-  made.pageId = id;
+  removedOnceDone(undoAfter, id);
   await page.goto(`/mine/${id}`);
   await expect(page.getByRole("grid", { name })).toBeVisible();
   return { id, columnIds: added.map((column) => column.id) };

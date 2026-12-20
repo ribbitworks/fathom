@@ -5,23 +5,16 @@
 // click on its line, changing and ending it.
 
 import type { Page } from "@playwright/test";
-import { expect, test } from "./test-fixtures.ts";
+import { expect, test, undoneAfterEach } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
 import { changedShare } from "./test-allocations.ts";
-import { settleChangesSince, unpublishedKeys } from "./test-requests.ts";
 
 test.use({ storageState: signedInAs("engineeringDirector") });
 
-// The account's unpublished changes before each test, so only the test's own are discarded after it.
-let noted = new Set<string>();
+undoneAfterEach();
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/capacity?mode=people");
-  noted = await unpublishedKeys(page);
-});
-
-test.afterEach(async ({ page }) => {
-  expect(await settleChangesSince(page, noted, "discard")).toBe(true);
 });
 
 // Opens New allocation from the first row's menu, with focus in Work.

@@ -8,6 +8,7 @@ import { columnTableSchema } from "./column-tables.ts";
 import { draftActionSchema, draftShape, sharedDraftOf } from "./drafts.ts";
 import { numberProblem, numberProblemWords } from "./numbers.ts";
 import { keyNumberSchema } from "./record-keys.ts";
+import { plainName } from "./text.ts";
 
 export const listLengths = {
   name: 40,
@@ -288,7 +289,7 @@ export const listsSchema = z.object({ lists: z.array(listSchema) });
 const description = z.string().trim().max(listLengths.description).default("");
 
 export const listRequestSchema = z.object({
-  name: z.string().trim().min(1).max(listLengths.name),
+  name: plainName(listLengths.name),
   description,
   visibility: tierSchema.default("general"),
 });
@@ -298,7 +299,7 @@ export type ListRequest = z.infer<typeof listRequestSchema>;
 // A choice's meaning is required in a list with meanings, and its weight in feature sizes; each is
 // refused in any other list, and kept as it is when a change leaves it out.
 export const choiceRequestSchema = z.object({
-  label: z.string().trim().min(1).max(listLengths.choice),
+  label: plainName(listLengths.choice),
   description,
   meaning: meaningSchema.nullable().optional(),
   weight: weightSchema.nullable().optional(),

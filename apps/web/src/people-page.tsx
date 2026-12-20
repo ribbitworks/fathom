@@ -10,7 +10,6 @@ import type { HireFill, List, Person } from "@fathom/shared";
 import {
   addedColumnsRefusal,
   defaultClasses,
-  leftBy,
   seesNextChange,
   sharesViews,
 } from "@fathom/shared";
@@ -39,7 +38,8 @@ import {
   recordQuestion,
 } from "./new-person-panel.tsx";
 import { entered, newRecordId } from "./new-record-panel.tsx";
-import { afterNote, leavingForms } from "./note-editing.tsx";
+import { useLeavingForms } from "./leaving-forms.ts";
+import { afterNote } from "./note-editing.tsx";
 import { DiscussionProvider } from "./discussion-row.tsx";
 import {
   namedBy,
@@ -97,6 +97,7 @@ import { TableReasonLine, useTurnedOff } from "./turned-off.tsx";
 import { useSavedViews } from "./saved-views.tsx";
 import { usePersonTimeline } from "./person-timeline.tsx";
 import { usePeopleColumnWords } from "./people-column-words.ts";
+import { orgChartSearchOf } from "./org-chart-link.ts";
 import { today } from "./today.ts";
 import { noteRecordIn } from "./live-records.ts";
 import { peopleOwnDays } from "./calculation-fields.tsx";
@@ -252,34 +253,29 @@ export function PeoplePage({
   const question = useDiscardQuestion();
   // Showing another record, or adding one, gives up a record being added or filled that holds
   // something, a note changed, and a message being written, asking first.
-  const leave = (go: () => void) => {
-    leavingForms(
-      [
-        {
-          saving: false,
-          question:
-            beingAdded !== undefined && entered(beingAdded)
-              ? recordQuestion(beingAdded.kind)
-              : undefined,
-          close: added.close,
+  const { leave } = useLeavingForms(
+    [
+      {
+        saving: false,
+        question:
+          beingAdded !== undefined && entered(beingAdded)
+            ? recordQuestion(beingAdded.kind)
+            : undefined,
+        close: added.close,
+      },
+      {
+        saving: false,
+        question:
+          filling !== undefined && entered(filling) ? fillQuestion : undefined,
+        close: () => {
+          setFilling(undefined);
         },
-        {
-          saving: false,
-          question:
-            filling !== undefined && entered(filling)
-              ? fillQuestion
-              : undefined,
-          close: () => {
-            setFilling(undefined);
-          },
-        },
-        discussion.leaving,
-      ],
-      notes,
-      question.ask,
-      go,
-    );
-  };
+      },
+      discussion.leaving,
+    ],
+    notes,
+    question.ask,
+  );
   // The person whose details are open, with someone the day doesn't list read from today.
   const shownPerson =
     shownRecord ??
@@ -391,7 +387,7 @@ export function PeoplePage({
     setFilling((current) => current && { ...current, saving: true });
     save({
       // Readers who see Personal details are told who; the reload says for the rest.
-      next: withFill(hire, request),
+      next: withFill(hire, request, today()),
       save: () => fillHire(hire.id, request),
       failure: `Fathom could not fill ${noticeName(hire, lists.data as List[])}.`,
       onFailed: () => {
@@ -565,29 +561,31 @@ export function PeoplePage({
                           canEditHires={canEditHires}
                           seesFeatureTeams={seesFeatureTeams}
                           narrow={narrow}
-                          elsewhere={(person) =>
-                            !isHire(person) && (
-                              <Anchor
-                                size="sm"
-                                renderRoot={(props) => (
-                                  <Link
-                                    {...props}
-                                    to="/org-chart"
-                                    search={{
-                                      person: person.employeeId,
-                                      // The chart leaves out someone who has left unless people
-                                      // still report to them.
-                                      ...(leftBy(person, today())
-                                        ? { departed: "shown" as const }
-                                        : {}),
-                                    }}
-                                  />
-                                )}
-                              >
-                                Show on org chart
-                              </Anchor>
-                            )
-                          }
+                          elsewhere={(person) => {
+                            const chartSearch = isHire(person)
+                              ? undefined
+                              : orgChartSearchOf(
+                                  person,
+                                  today(),
+                                  dates?.laterDays === true,
+                                );
+                            return (
+                              chartSearch !== undefined && (
+                                <Anchor
+                                  size="sm"
+                                  renderRoot={(props) => (
+                                    <Link
+                                      {...props}
+                                      to="/org-chart"
+                                      search={chartSearch}
+                                    />
+                                  )}
+                                >
+                                  Show on org chart
+                                </Anchor>
+                              )
+                            );
+                          }}
                           onPerson={showRecord}
                           onFollow={(next) => {
                             onOpen(next, true);

@@ -27,7 +27,11 @@ import { recordHiringChanges } from "./hire-fields.ts";
 import { asksForLists, rejectListDrafts } from "./list-approvals.ts";
 import { draftTiers } from "./person-tiers.ts";
 import { readOnce } from "./planning-records.ts";
-import { discardPrivateOfGone, readPrivateBefore } from "./private-gone.ts";
+import {
+  beginOverGone,
+  discardPrivateOfGone,
+  readPrivateBefore,
+} from "./private-gone.ts";
 import { checkRecordsAsked } from "./projects.ts";
 import { rejectRecordDrafts } from "./record-decisions.ts";
 import { readRecordsState } from "./records.ts";
@@ -163,6 +167,7 @@ export async function rejectDrafts(
       actor.dataClasses,
       privateBefore,
       await readGivenBack(transaction, rejecting),
+      beginOverGone,
     );
     return gaveBack ?? rejected;
   });

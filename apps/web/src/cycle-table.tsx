@@ -57,6 +57,7 @@ import {
   type PlannedFeatures,
   scheduleColumn,
 } from "./release-tabs.ts";
+import { streamsAsShared } from "./published-drafts.ts";
 import {
   changeBehind,
   type CycleChange,
@@ -482,8 +483,11 @@ export function cycleColumns(
     repeated(inSchedule(row)) > 1
       ? `${withSchedule(row.stream, row.name)}, ${formatDay(row.startsOn)}`
       : listed(row.stream, row);
+  // Each release by the name its first record gives it, so a record names it before its live copy.
   const releaseNames = new Map(
-    records.map((row) => [row.release, row.releaseName]),
+    records
+      .map((row): [string, string] => [row.release, row.releaseName])
+      .reverse(),
   );
   const releases = releaseListNames(streams);
   return [
@@ -524,6 +528,7 @@ export function cycleColumns(
       colour: releaseColourOf,
       // A release renamed keeps its identifier, so each row names its own.
       content: ({ releaseName }) => releaseName,
+      liveWords: ({ draft }) => draft?.live.releaseName,
     },
     ...(planned === undefined
       ? []
@@ -615,6 +620,18 @@ export function cycleTable({
     columnsFor: (_fields, _lists, _order, records) =>
       cycleColumns(streams, records, planned),
     liveRecords: (records) => liveRows(records, day),
+    // The rows as everyone else sees them, beside live, where alone they show, made again from
+    // their schedules as published, with the cycles the published patterns make, since a private
+    // change to a pattern makes others.
+    sharedRecords: (records) =>
+      cycleRows(
+        streamsAsShared(
+          streams,
+          records.map(({ stream }) => stream.id),
+        ),
+        "both",
+        day,
+      ),
     draftFields: (row, draft) =>
       draftFieldsOf(describedColumns(row), row, draft),
     draftSubject: ({ subject }) => subject,

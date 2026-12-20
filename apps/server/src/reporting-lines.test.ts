@@ -5,7 +5,7 @@
 // who sees managers, their dates, and changes to them.
 
 import { accessHistory, drafts, people, reportingLines } from "@fathom/db";
-import type { ChangeHistory } from "@fathom/shared";
+import type { ChangeHistory, Person } from "@fathom/shared";
 import { asc, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { rolesGranting } from "./access.ts";
@@ -141,6 +141,38 @@ describe("a reporting line", () => {
     expect(await linesOf(starter)).toEqual([
       { managerId: manager, fromDate: day(30) },
     ]);
+  });
+
+  it("names no manager on a day before the first line of someone started by then", async () => {
+    const manager = await person();
+    const started = await person({ startDate: day(-400) });
+    await reportsTo(started, manager);
+
+    const response = await test.request(
+      cookie,
+      "GET",
+      `/api/people?on=${day(-30)}`,
+    );
+
+    expect(response.statusCode, response.body).toBe(200);
+    const shown = new Map(
+      response.json<{ people: Person[] }>().people.map((one) => [one.id, one]),
+    );
+    expect(shown.get(started)?.manager).toBeNull();
+    expect(shown.get(started)?.managerFrom ?? null).toBeNull();
+  });
+
+  it("refuses another manager before the planned first line of someone started before it", async () => {
+    const manager = await person();
+    const started = await person({ startDate: day(-400) });
+    await reportsTo(started, manager, day(10));
+
+    const response = await change(started, { managerId: await person() });
+
+    expect(response.statusCode, response.body).toBe(400);
+    expect(response.json<{ error: string }>().error).toMatch(
+      /^Changes to manager cannot be made before /,
+    );
   });
 
   it.each([

@@ -76,6 +76,20 @@ describe("columns", () => {
     expect(seen).toContain("employeeId");
   });
 
+  it("keeps Start in its place for a reader who sees the hiring plan but not Personal data", async () => {
+    const planner = await test.signedIn([
+      "people:view",
+      "hiring-plan:view",
+      "confidential:view",
+    ]);
+    const { cookie } = await editor();
+    const whole = (await readPeople(cookie)).order;
+    const seen = (await readPeople(planner.cookie)).order;
+    expect(seen).toContain("startDate");
+    expect(seen).not.toContain("endDate");
+    expect(seen).toEqual(whole.filter((key) => seen.includes(key)));
+  });
+
   it("refuses a column name already used, ignoring letter case, and lists that are missing or retired", async () => {
     const { cookie } = await editor();
     const { list } = await listWith(cookie, ["A"]);

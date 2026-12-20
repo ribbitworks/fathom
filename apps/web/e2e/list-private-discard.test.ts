@@ -6,11 +6,13 @@
 // draft back afterwards.
 
 import type { Page } from "@playwright/test";
-import { expect, test } from "./test-fixtures.ts";
+import { expect, undoneAfterEach, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
 import { changesSent, listOnly, ok, send } from "./test-requests.ts";
 
 test.use({ storageState: signedInAs("engineeringDirector") });
+
+const { sendAfter } = undoneAfterEach();
 
 interface ListRow {
   id: string;
@@ -58,39 +60,34 @@ test("asks before discarding a private change to a list over its submitted draft
   const list = await privateOverSubmitted(page);
   const draftOf = async () =>
     (await readLists(page)).find((one) => one.id === list.id)?.draft;
-  try {
-    await page.goto(`/lists/${list.id}`);
-    const sent = changesSent(page);
-    const question = page.getByRole("dialog", {
-      name: `Discard the draft of ${list.name}?`,
-    });
-    const chooseDiscard = async () => {
-      await page
-        .getByRole("button", { name: `Drafts of ${list.name}` })
-        .click();
-      await page.getByRole("menuitem", { name: "Discard draft…" }).click();
-    };
+  sendAfter("DELETE", `/api/lists/${list.id}/draft`);
+  await page.goto(`/lists/${list.id}`);
+  const sent = changesSent(page);
+  const question = page.getByRole("dialog", {
+    name: `Discard the draft of ${list.name}?`,
+  });
+  const chooseDiscard = async () => {
+    await page.getByRole("button", { name: `Drafts of ${list.name}` }).click();
+    await page.getByRole("menuitem", { name: "Discard draft…" }).click();
+  };
 
-    // When Discard draft… is chosen, then it asks; Cancel leaves both drafts and sends nothing
-    await chooseDiscard();
-    await question.getByRole("button", { name: "Cancel" }).click();
-    await expect(question).toBeHidden();
-    expect(sent).toEqual([]);
-    expect(await draftOf()).toMatchObject({ unpublished: true });
+  // When Discard draft… is chosen, then it asks; Cancel leaves both drafts and sends nothing
+  await chooseDiscard();
+  await question.getByRole("button", { name: "Cancel" }).click();
+  await expect(question).toBeHidden();
+  expect(sent).toEqual([]);
+  expect(await draftOf()).toMatchObject({ unpublished: true });
 
-    // When Discard is chosen, then both go at once, and a notification says so
-    await chooseDiscard();
-    await question.getByRole("button", { name: "Discard" }).click();
-    await expect(
-      page.getByText(`Discarded the draft of ${list.name}.`),
-    ).toBeVisible();
-    expect(sent).toEqual([`DELETE /api/lists/${list.id}/draft`]);
-    await expect.poll(draftOf).toBeUndefined();
+  // When Discard is chosen, then both go at once, and a notification says so
+  await chooseDiscard();
+  await question.getByRole("button", { name: "Discard" }).click();
+  await expect(
+    page.getByText(`Discarded the draft of ${list.name}.`),
+  ).toBeVisible();
+  expect(sent).toEqual([`DELETE /api/lists/${list.id}/draft`]);
+  await expect.poll(draftOf).toBeUndefined();
 
-    // And Undo puts the submitted draft back
-    await page.getByRole("button", { name: "Undo" }).click();
-    await expect.poll(draftOf).toMatchObject({ state: "waiting" });
-  } finally {
-    await send(page, "DELETE", `/api/lists/${list.id}/draft`);
-  }
+  // And Undo puts the submitted draft back
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect.poll(draftOf).toMatchObject({ state: "waiting" });
 });

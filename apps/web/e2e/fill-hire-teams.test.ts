@@ -2,31 +2,17 @@
 
 // UI tests of filling a planned hire on feature teams from People: the team its person leads, a
 // required amount of work saved in the unit chosen, a hire with allocations, and a team's draft
-// refusing the fill, keeping what was entered. Each test leaves no change behind.
+// refusing the fill, keeping what was entered and where focus was, and a fill on the first click once
+// its refused fields are put right. Each test leaves no change behind.
 
 import type { Page } from "@playwright/test";
-import { expect, test } from "./test-fixtures.ts";
+import { expect, test, undoneAfterEach } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
-import {
-  privateLink,
-  send,
-  settleChangesSince,
-  unpublishedKeys,
-} from "./test-requests.ts";
+import { privateLink, send } from "./test-requests.ts";
 
 test.use({ storageState: signedInAs("engineeringOperationsManager") });
 
-// Whatever a test drafted is discarded, however it ended, and nothing else, so the account's
-// seeded changes stay for the tests after it.
-let noted = new Set<string>();
-
-test.beforeEach(async ({ page }) => {
-  noted = await unpublishedKeys(page);
-});
-
-test.afterEach(async ({ page }) => {
-  expect(await settleChangesSince(page, noted, "discard")).toBe(true);
-});
+undoneAfterEach();
 
 // A planned hire on People: the name the chart gives it, and what finds it alone in the search box.
 interface FoundHire {
@@ -258,4 +244,28 @@ test("refuses the fill while a draft changes the hire's team, keeping what was e
   await expect(form.getByRole("textbox", { name: "Name" })).toHaveValue(
     "Fictional Joiner",
   );
+  // And focus stays where it was, in ID
+  await expect(form.getByRole("textbox", { name: "ID" })).toBeFocused();
+});
+
+test("fills on the first click once its refused fields are put right", async ({
+  page,
+}) => {
+  // Given the fill form, refused with Name and ID empty
+  const form = await openFill(page);
+  const fill = form.getByRole("button", { name: "Fill", exact: true });
+  await fill.click();
+  await expect(form.getByText("ID needed")).toBeVisible();
+
+  // When both are typed, and Fill clicked low down, where leaving ID would move it from
+  await form.getByRole("textbox", { name: "Name" }).fill("Fictional Joiner");
+  await form.getByRole("textbox", { name: "ID" }).fill("EMP-9303");
+  const box = await fill.boundingBox();
+  await fill.click({
+    position: { x: (box?.width ?? 0) / 2, y: (box?.height ?? 0) - 2 },
+  });
+
+  // Then the form closes on the person, drafted
+  await expect(form).toHaveCount(0);
+  await expect(privateLink(page)).toBeVisible();
 });

@@ -129,6 +129,49 @@ const isEmpty = (value: unknown) =>
 const sameOrEmpty = (one: unknown, other: unknown) =>
   (isEmpty(one) && isEmpty(other)) || sameValue(one, other);
 
+// A private change's live values, with those of the fields the published draft under it changes that
+// the change puts back as they are live, which the read leaves to the record: its own fields, and its
+// columns' values in whichever map holds them.
+export function liveUnderShared(
+  draft: {
+    changed: readonly string[];
+    live?: object | undefined;
+    shared?: { changed: readonly string[] } | undefined;
+  },
+  record: object,
+): Valued {
+  const live = (draft.live ?? {}) as Valued;
+  const fields = record as Valued;
+  const kept = (draft.shared?.changed ?? []).filter(
+    (key) => !draft.changed.includes(key),
+  );
+  if (kept.length === 0) return live;
+  const own = kept.flatMap((key) =>
+    Object.hasOwn(fields, key) && !valueMaps.some((map) => map === key)
+      ? // The key is checked to be the record's own.
+        // eslint-disable-next-line security/detect-object-injection
+        [[key, fields[key]] as const]
+      : [],
+  );
+  const maps = valueMaps.flatMap((map) => {
+    /* eslint-disable security/detect-object-injection -- the map is one of a record's own */
+    const held = fields[map];
+    const given = live[map];
+    /* eslint-enable security/detect-object-injection */
+    if (!isValued(held)) return [];
+    const put = Object.entries(held).filter(([key]) => kept.includes(key));
+    return put.length === 0
+      ? []
+      : [
+          [
+            map,
+            { ...Object.fromEntries(put), ...(isValued(given) ? given : {}) },
+          ] as const,
+        ];
+  });
+  return { ...Object.fromEntries(own), ...live, ...Object.fromEntries(maps) };
+}
+
 // A record as everyone else sees it: as the published draft under the user's private change makes
 // it, with that draft, changing only what differs from live; as it is live under a private change
 // over none; or as it is. The read names the fields the private change holds, the published draft's
@@ -159,21 +202,12 @@ export function asShared<Rec extends { draft?: RecordDraft | undefined }>(
           (key) => !sameOrEmpty(valueAt(fields, key), liveOf(key)),
         )
       : shared.changed;
-  const keptLive = Object.fromEntries(
-    shared.changed
-      .filter(
-        (key) => !draft.changed.includes(key) && Object.hasOwn(values, key),
-      )
-      // The key is checked to be the record's own.
-      // eslint-disable-next-line security/detect-object-injection
-      .map((key) => [key, values[key]]),
-  );
   return {
     ...withValues(values, fields, shared.changed),
     draft: {
       ...asPublishedDraft(draft, shared),
       changed,
-      live: { ...keptLive, ...live },
+      live: liveUnderShared(draft, record),
     },
   } as unknown as Rec;
 }
@@ -227,9 +261,18 @@ export function choicesAsShared(
   };
 }
 
-// A schedule as everyone else sees it, with its cycle patterns and releases.
+// A schedule as everyone else sees it, with its cycle patterns and releases, and the cycles those
+// patterns make.
 export const streamAsShared = (stream: ReleaseStream): ReleaseStream => ({
   ...asShared(stream),
+  cycles: stream.publishedCycles ?? stream.cycles,
   patterns: stream.patterns.map(asShared),
   releases: stream.releases.map(asShared),
 });
+
+// The schedules of the IDs given, as everyone else sees them.
+export const streamsAsShared = (
+  streams: readonly ReleaseStream[],
+  ids: readonly string[],
+): ReleaseStream[] =>
+  streams.filter(({ id }) => ids.includes(id)).map(streamAsShared);

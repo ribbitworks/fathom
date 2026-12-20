@@ -160,19 +160,21 @@ async function readHistories(
   return histories;
 }
 
-// Every person's values in columns that change over time planned for a later day, earliest first,
-// by person and column.
+// Every person's values, or those of the people given, in columns that change over time planned for
+// a later day, earliest first, by person and column.
 export const readPlannedColumnValues = (
   reader: Reader,
   today: string,
-  personId?: string,
+  personIds?: readonly string[],
 ): Promise<Map<string, Map<string, PlannedValue[]>>> =>
   // Rows from a later day always have one.
   readHistories(
     reader,
     and(
       gt(datedValues.fromDate, today),
-      personId === undefined ? undefined : eq(datedValues.personId, personId),
+      personIds === undefined
+        ? undefined
+        : inArray(datedValues.personId, [...personIds]),
     ),
   ) as Promise<Map<string, Map<string, PlannedValue[]>>>;
 

@@ -16,7 +16,7 @@ import {
   comingKeys,
   liveWithComing,
 } from "./coming-manager.tsx";
-import { derivedColumn, isPending } from "./grid-drafts.ts";
+import { derivedColumn, isPending, renamingOf } from "./grid-drafts.ts";
 import { notYetLive } from "./draft-marks.ts";
 import { choice } from "./lists.ts";
 import type { Column } from "./people-grid.tsx";
@@ -142,6 +142,7 @@ function makeReportingColumns(
   lists: readonly List[],
   today: string,
 ): [Column, Column] {
+  const byId = new Map(people.map((person) => [person.id, person]));
   // People report only to people; a planned hire reports to a person or another planned hire.
   const hires = new Set(people.filter(isHire).map(({ id }) => id));
   const madeNames = new Set(people.filter(hasMadeName).map(({ id }) => id));
@@ -196,6 +197,19 @@ function makeReportingColumns(
         choiceFilledIn: (id) => madeTeams.has(id),
         emptyLabel: "No team",
         readOnly: true,
+        // The team's name is its manager's to change, so their draft renaming it marks it.
+        changedElsewhere: (person) => {
+          const manager = byId.get(person.manager?.id ?? "");
+          // A team with no name is named by its manager, as they were before the draft.
+          const was =
+            manager?.draft?.live.teamName ??
+            manager?.draft?.live.preferredName ??
+            manager?.preferredName;
+          const renaming = renamingOf(manager?.draft, "teamName", was);
+          return renaming === undefined || was === undefined
+            ? renaming
+            : { ...renaming, was };
+        },
         change: () => ({}),
       },
       ["managerId"],

@@ -49,6 +49,11 @@ export const overPublished = <
 export const takesBackAdding = (draft: AddingDraft): boolean =>
   draft?.takesBack === true && draft.shared?.action === "created";
 
+// Whether a draft is the user's private change keeping values the published draft under it gives:
+// every private change over one but the discard of a record that draft adds, which keeps none.
+export const keepsSharedValues = (draft: AddingDraft): boolean =>
+  overPublished(draft) && !takesBackAdding(draft);
+
 // Whether a record is only drafted to be added, so not live: by its own draft, or by the waiting
 // draft the user's private discard takes back.
 export const notYetLive = (draft: AddingDraft): boolean =>
@@ -160,6 +165,16 @@ export const draftSubject = (name: string, adding: boolean): string =>
 // such as Discard adding Harbor 4?
 export const askedSubject = (name: string, adding: boolean): string =>
   adding ? `adding ${name}` : draftSubject(name, false);
+
+// A draft as a question deciding it names it, saying whether it adds or removes its record, such as
+// removing the milestone Pilot release, since approving can't be undone.
+export const decidedName = (
+  name: string,
+  draft: Pick<DraftLike, "action"> | undefined,
+): string => {
+  if (draft?.action === "created") return askedSubject(name, true);
+  return draft?.action === "deleted" ? `removing ${name}` : name;
+};
 
 export const discardedWords = (subject: string): string =>
   `Discarded ${subject}.`;

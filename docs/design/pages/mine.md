@@ -34,14 +34,14 @@ Mine holds a person's own pages, each a table of free rows typed in like a sprea
 
 One dialog, titled New page, in two steps: the name, then the columns.
 
-- **Name:** refused under the field as Name needed, Name is too long, or Another page has that name, among the maker's own pages, ignoring letter case; the server refuses a name taken since in the same words, and the dialog returns to this step with focus on it.
+- **Name:** refused under the field as Name needed; Name is too long; Plain text needed, without hidden characters; or Another page has that name, among the maker's own pages, ignoring letter case. The server refuses a name taken since in the same words, and the dialog returns to this step with focus on it.
 - **Columns:** one row each, with Name, Type and, for Choice from a list, List, or, for Record, Table and Several records, typed in as a table is: Tab moves across, and Enter goes to the next row's name. The empty last row is where a new column is typed; typing in it adds another empty row under it. Each row but the first and the empty one has a × at its end.
   - **The first row:** Name, Text, naming each row of the page. Its name and type can change, but it stays first and has no ×. Its types are only those that can name a row: Text, Number and Date.
   - **Types:** every column type, in the order the column dialog offers them, but Duration, whose unit this dialog has no field for, and the calculated types, which use a table's other columns. An Effort column needs no setting, so it is offered, after Date.
   - **Lists:** Choice from a list offers the lists on Lists as they are live, with their drafts undone, leaving out a retired list and one only drafted to be added, since a page saves at once and its own lists wait for #215.
   - **Record:** offered to a role that sees any table a Record column may link to, and Table offers each one it sees.
   - **Class:** every column made here is General.
-  - **Refusals:** under its field, with focus on the first: Name needed, Another column has that name for the later of two and for one called Key or Actions, the names of the column of row keys and of the hidden column of row menus, and List needed.
+  - **Refusals:** under its field, with focus on the first: Name needed; Another column has that name, for the later of two and for one called Key or Actions, the names of the column of row keys and of the hidden column of row menus; Plain text needed, without hidden characters; and List needed.
 - **Back:** returns to the name, keeping the columns.
 - **Add page:** makes the page and its columns at once, with no draft, opens it, and puts it last under Mine.
 - **Leaving:** Cancel, ×, or Esc with anything typed asks Discard the new page?, with Keep adding; with nothing typed it closes at once.

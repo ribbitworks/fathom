@@ -161,7 +161,7 @@ Run the test cases in the order they are listed. Start with Start Fathom, then R
     - **Made by** reads "Engineering Operations Manager".
     - **Drafted** reads today's date.
     - **Reason** reads "None".
-    - Under **Approved with it**, **Drafts** lists "the column Skills", "the list Skills" and "the choice Rust in Skills", one to a line, in any order, each after a small grey key starting `#`.
+    - Under **Approved with it**, **Drafts** lists "adding the column Skills", "adding the list Skills" and "adding the choice Rust in Skills", one to a line, in any order, each after a small grey key starting `#`.
     - Under them come the buttons **Approve draft…** and **Reject draft…**, then the link **Show on People**.
   - **Notes:**
 
