@@ -2,7 +2,7 @@
 
 // UI tests of writing a message in a record's discussion: an empty one refused, Esc keeping words
 // typed, Ctrl+Enter posting, a message kept through Back until discarded, and its buttons in view in a
-// short window.
+// short window, in the editor and the Markdown alike.
 
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
@@ -83,7 +83,7 @@ test("keeps a message being written through Back, and closes the discussion once
 
 for (const newestFirst of [false, true]) {
   for (const height of [800, 600]) {
-    test(`shows Post and Cancel whole as a message is started in a window ${String(height)} pixels tall, ${newestFirst ? "newest" : "oldest"} first`, async ({
+    test(`shows Post and Cancel whole as a message is started, and in its Markdown, in a window ${String(height)} pixels tall, ${newestFirst ? "newest" : "oldest"} first`, async ({
       page,
     }) => {
       // Given an account's order for its messages, answered here so the account keeps its own
@@ -100,6 +100,17 @@ for (const newestFirst of [false, true]) {
       await expect(
         discussion.getByRole("textbox", { name: "Message" }),
       ).toBeFocused();
+      for (const name of ["Post", "Cancel"]) {
+        await expect(discussion.getByRole("button", { name })).toBeInViewport({
+          ratio: 1,
+        });
+      }
+
+      // And once the Markdown shows in place of the editor
+      await discussion.getByText("Markdown", { exact: true }).click();
+      await expect(
+        discussion.getByRole("textbox", { name: "Markdown" }),
+      ).toBeVisible();
       for (const name of ["Post", "Cancel"]) {
         await expect(discussion.getByRole("button", { name })).toBeInViewport({
           ratio: 1,

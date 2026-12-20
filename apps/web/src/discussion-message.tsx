@@ -63,7 +63,7 @@ export function MessageForm({
     if (found === undefined) onSend(body);
     else focusForm(id);
   };
-  const { writer, current, changed, empty } = useNoteWriter({
+  const { writer, current, changed, empty, view } = useNoteWriter({
     id,
     note,
     setup,
@@ -88,6 +88,14 @@ export function MessageForm({
     if (problem !== undefined)
       wholeInItsFrame(document.getElementById(buttonsId(id)));
   }, [problem, id]);
+  // Switching between the editor and the Markdown draws the other box, the panel losing its place,
+  // so the buttons are brought back into view, as after a refusal.
+  const shownView = useRef(view);
+  useEffect(() => {
+    if (shownView.current === view) return;
+    shownView.current = view;
+    wholeInItsFrame(document.getElementById(buttonsId(id)));
+  }, [view, id]);
   // A form closed by its panel, rather than by its buttons, leaves nothing being written.
   useEffect(
     () => () => {
