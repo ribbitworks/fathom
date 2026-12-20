@@ -75,7 +75,7 @@ export async function checkTeamsForFeatures(
 ): Promise<void> {
   const refusals = [...(await teamRefusals(reader, named, editor)).values()];
   const refused =
-    refusals.find((error) => error instanceof BadRequestError) ?? refusals[0];
+    refusals.find(({ statusCode }) => statusCode === 400) ?? refusals[0];
   if (refused !== undefined) throw refused;
 }
 
