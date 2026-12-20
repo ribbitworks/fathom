@@ -35,7 +35,7 @@ A feature needs none of these links: one with no project or proposal is an idea 
 
 ### Project
 
-- **Fields:** a name, plain text, required and unique ignoring letter case. Optionally a Project ID, unique ignoring letter case when entered, an owner, who is a person, customers, and the proposals it links to.
+- **Fields:** a name, plain text, required and unique ignoring letter case. Optionally a Project ID, plain text, unique ignoring letter case when entered, an owner, who is a person, customers, and the proposals it links to.
 - **Dates:** from its milestones, never entered: its first and last milestone and its next customer delivery.
 - **Scope:** the features it needs, held in the project's draft whichever side they are edited from. Linking a feature is enough to show the project funds it. Time spent on the project that isn't a feature goes to one of its [activities](#activity), since people are allocated to features and activities, never to projects.
 - **Removing:** removes its milestones in the same draft. A project with activities can't be removed yet ([issue #207](https://github.com/ribbitworks/fathom/issues/207)).
@@ -58,7 +58,7 @@ A feature needs none of these links: one with no project or proposal is an idea 
 ### Proposal
 
 - **What it is:** work offered or requested that may become a project, such as a bid or a customer request. Projects link to proposals; a proposal is never made into a project, and nothing marks it Won.
-- **Fields:** a name, plain text, required and unique ignoring letter case, and a status, required, starting as the first status offered, Open to start. Optionally a Proposal ID, unique ignoring letter case when entered, a web link, an owner, who is a person, customers, picked directly from Customers, and an Effort, in hours as a feature's estimate is.
+- **Fields:** a name, plain text, required and unique ignoring letter case, and a status, required, starting as the first status offered, Open to start. Optionally a Proposal ID, plain text, unique ignoring letter case when entered, a web link, an owner, who is a person, customers, picked directly from Customers, and an Effort, in hours as a feature's estimate is.
 - **Effort:** the one typed, or else the total of its features' estimates, those with none left out; none when no feature has one. The total is worked out where it is shown, never kept.
 - **Status:** a choice of the built-in Proposal statuses, with no rules tied to them, so any status may follow any other.
 - **Scope:** the features it proposes, which count toward the forecast by their own status. Each change, from either side, is a draft of the proposal. It keeps the reason given for each feature removed from it while that feature is not in it.
@@ -175,7 +175,7 @@ Percentages are whole.
 
 - **Person:** An employee, current or former, with their preferred name, plain text, ID, and position, all required, start and end dates, both optional, whether they are flagged as a manager, values for the columns added to People, and their work email address if the link to user accounts proposed below is adopted.
 - **Active:** from their start date until their end date passes, with no separate flag; a person with no start date counts as current. People who leave are kept, with their end date.
-- **ID:** the Employee ID the organization uses, free text up to 40 characters. No two rows of the ID column, people or planned hires, have the same one, ignoring letter case.
+- **ID:** the Employee ID the organization uses, plain text up to 40 characters. No two rows of the ID column, people or planned hires, have the same one, ignoring letter case.
 - **Position:** a choice of the built-in Positions list, required for people and planned hires alike.
 - **Dated value:** a person's position and manager flag, and their values in the [columns that change over time](#tables-and-columns), are each kept from the day they take effect, in force until the next, as [Dated](../product/domain.md#people-terms) defines. The first holds from the start, so a person always has a position. Adding a person gives them their first values; approving a change gives them a new one from today, or from the day the change names. They are kept apart from the person, in one store, as [ADR 0005](../adr/0005-flexible-data-model.md) sets out for column values.
 - **Gender:** not built in. An organization that records it adds a column of its own on People, in the Personal class.
@@ -229,7 +229,7 @@ Percentages are whole.
 
 - **Planned hire:** A role to be filled, kept as a record apart from people, so plans never mix with HR facts and are filled rather than converted. It is shown beside them as a row of the People table.
   - **Fields:** an optional name, plain text, its requisition, or a temporary ID until it has one, a position, a state, and optionally a target date, its manager, whether it is flagged as a manager itself, and values for the columns it shares with people.
-  - **ID:** its requisition, free text up to 40 characters, shares the ID column with people's Employee IDs. Until it has one, it has a temporary ID, TBD- and the next number, never reused. An ID typed in cannot start with TBD-, and clearing a requisition gives the hire a new temporary ID.
+  - **ID:** its requisition, plain text up to 40 characters, shares the ID column with people's Employee IDs. Until it has one, it has a temporary ID, TBD- and the next number, never reused. An ID typed in cannot start with TBD-, and clearing a requisition gives the hire a new temporary ID.
   - **Target date:** the day the new hire starts work. Its first month that can be allocated, its Expected month, is the month of its target date, or of its person's start date once filled; a hire with no target date is expected from the current month. A reader who doesn't see start dates is shown the month of its target date, filled or not.
   - **Manager:** a person or a planned hire flagged as a manager, a planned manager, whose team it joins, never both and never itself, and its managers never loop.
   - **A planned manager:** its flag cannot be cleared, nor the hire removed, while a planned hire not yet filled, live or in a draft, reports to it. A planned team has no name until its planned manager is filled.
