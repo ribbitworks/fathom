@@ -417,6 +417,12 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
             ? {
                 onBlur: (event: FocusEvent<HTMLTableRowElement>) => {
                   if (event.currentTarget.contains(event.relatedTarget)) return;
+                  // The row's own menu opens in a portal, outside the row, while the row is still in use.
+                  if (
+                    event.relatedTarget instanceof Element &&
+                    event.relatedTarget.closest('[role="menu"]')
+                  )
+                    return;
                   setTimeout(() => {
                     submitNewRows(latestNewRows.current);
                   }, 0);
