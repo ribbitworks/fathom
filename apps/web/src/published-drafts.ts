@@ -21,6 +21,7 @@ interface PublishedOver {
   madeAs?: string | null | undefined;
   madeAt?: string | null | undefined;
   editors?: (string | null)[] | undefined;
+  takesEffect?: Record<string, string> | undefined;
 }
 
 // A private change's draft as the published draft it stands over, no longer the user's: what that
@@ -36,11 +37,14 @@ export function asPublishedDraft<Draft extends object>(
     madeAs,
     madeAt,
     editors,
+    takesEffect,
   }: PublishedOver,
 ) {
   return {
     ...draft,
     ...(action === undefined ? {} : { action }),
+    // The days of the published draft's own changes, not the private one's.
+    takesEffect,
     state,
     reason,
     changedBy,
