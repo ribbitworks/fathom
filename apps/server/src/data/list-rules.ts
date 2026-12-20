@@ -164,14 +164,15 @@ export async function columnsDrawingOn(
     .from(fields)
     .where(and(eq(fields.listId, id), isNotNull(fields.pageId)));
   const seen = await draftsForRules(transaction, "field", undefined, editor);
-  // Each column once, by the name the editor sees while that version draws on the list; a live column
-  // drawing on it still does, by its live name, until a draft moving it off or removing it is approved.
+  // Each column once: a live column drawing on the list by its live name, as the list's Used by
+  // names it, until a draft moving it off or removing it is approved; one drawing on it only in a
+  // draft, by the name that draft gives it.
   const drawing = [...new Set([...live.keys(), ...seen.keys()])].flatMap(
     (column) => {
       const now = live.get(column);
+      if (now?.listId === id) return [now.name];
       const version = drafted(now, seen.get(column));
-      if (version?.listId === id) return [String(version.name)];
-      return now?.listId === id ? [now.name] : [];
+      return version?.listId === id ? [String(version.name)] : [];
     },
   );
   const named = [...new Set([...builtInColumns, ...drawing])].sort((a, b) =>
