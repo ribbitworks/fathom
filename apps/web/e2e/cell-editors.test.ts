@@ -52,13 +52,14 @@ test.describe("as the Workforce Administrator", () => {
     await expect(editor).toHaveAttribute("aria-invalid", "true");
 
     // Then a point on each side of its outline is the editor's, not cut away by the cell
-    const sidesShown = await editor.evaluate((field) => {
+    const sidesShown = await page.evaluate<boolean[]>(`(() => {
+      const field = document.getElementById(${JSON.stringify(`${id}-editor`)});
       const edge = field.getBoundingClientRect();
       const middle = edge.top + edge.height / 2;
       return [edge.left + 0.5, edge.right - 0.5].map(
-        (across) => field.ownerDocument.elementFromPoint(across, middle) === field,
+        (across) => document.elementFromPoint(across, middle) === field,
       );
-    });
+    })()`);
     expect(sidesShown).toEqual([true, true]);
     await editor.press("Escape");
   });

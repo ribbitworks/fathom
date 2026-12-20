@@ -26,9 +26,7 @@ test("keeps a drafted note's dot on its words' line, so its row keeps its height
 }) => {
   // Given a feature's empty Notes cell
   await page.goto("/features");
-  await page
-    .getByRole("textbox", { name: "Search features" })
-    .fill(feature);
+  await page.getByRole("textbox", { name: "Search features" }).fill(feature);
   const name = nameCell(page, feature);
   const row = page.getByRole("row").filter({ has: name });
   const cell = row.locator('[id^="cell-"][id$="-note"]');
