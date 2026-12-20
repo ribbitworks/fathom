@@ -45,7 +45,7 @@ import { RowTick } from "./row-ticks.tsx";
 import { standInSource } from "./stand-in-source.tsx";
 import { DraftedItem } from "./status-mark.tsx";
 import { HeldKey } from "./held-context.tsx";
-import { draftTint, takesBackAdding, besideLive } from "./draft-marks.ts";
+import { draftTint, notYetLive, besideLive } from "./draft-marks.ts";
 import {
   detailsCell,
   EmptyCell,
@@ -271,17 +271,16 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
         ? liveById.get(record.id)
         : undefined;
     // Under a private change over a published draft, the record as that draft has it, which marks
-    // the values the private change leaves as it has them.
+    // the values the private change leaves as it has them, one waiting to be added included.
     const sharedRecord =
       record !== undefined &&
       draft?.unpublished === true &&
-      (liveRecord !== undefined || takesBackAdding(draft))
+      (liveRecord !== undefined || notYetLive(draft.shared))
         ? sharedById.get(record.id)
         : undefined;
     const sharedDraftIn = (column: Column<Rec, Change>) =>
       record !== undefined &&
       sharedRecord !== undefined &&
-      liveRecord !== undefined &&
       fromShared(column, record, sharedRecord, liveRecord)
         ? (sharedRecord.draft as DraftOf<Rec>)
         : undefined;

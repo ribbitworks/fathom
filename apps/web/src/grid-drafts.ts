@@ -489,15 +489,16 @@ type ValueColumn<Rec> = {
 };
 
 // Under a private change over a published draft, whether a column's value comes from that draft:
-// it changes the value, and the private change leaves it as that draft has it.
+// it changes the value, every value of a record it adds, and the private change leaves it as that
+// draft has it.
 export const fromShared = <Rec>(
   column: ValueColumn<Rec>,
   record: Rec,
   shared: Rec,
-  live: Rec,
+  live: Rec | undefined,
 ): boolean =>
   !showsOtherwise(column, record, shared) &&
-  sharedChanges(column, shared, live);
+  (live === undefined || sharedChanges(column, shared, live));
 
 // What a private change over a published draft changes itself, as its row rings them: each change
 // but those whose column takes its value from that draft. A change with no column stays.
@@ -508,7 +509,7 @@ export const ownChanges = <Rec, Change extends { key: string }>(
   shared: Rec | undefined,
   live: Rec | undefined,
 ): Change[] =>
-  shared === undefined || live === undefined
+  shared === undefined
     ? [...changes]
     : changes.filter(({ key }) => {
         const column = columns.find((each) => each.key === key);
