@@ -191,4 +191,24 @@ test.describe("as the Administrator", () => {
       page.getByRole("dialog").getByRole("textbox", { name: "Name" }),
     ).toBeFocused();
   });
+
+  test("puts focus in Name, the first field refused, when New account is created with nothing typed", async ({
+    page,
+  }) => {
+    // Given New account, with nothing typed
+    await page.goto("/accounts");
+    await page.getByRole("button", { name: "New account" }).click();
+    const dialog = page.getByRole("dialog", { name: "New account" });
+
+    // When the account is created
+    await dialog.getByRole("button", { name: "Create account" }).click();
+
+    // Then Name and Email address are refused, and focus is in Name
+    const name = dialog.getByRole("textbox", { name: "Name" });
+    await expect(name).toHaveAttribute("aria-invalid", "true");
+    await expect(
+      dialog.getByRole("textbox", { name: "Email address" }),
+    ).toHaveAttribute("aria-invalid", "true");
+    await expect(name).toBeFocused();
+  });
 });
