@@ -14,6 +14,7 @@ import {
   type Gadget,
   type GadgetChange,
   actions,
+  colour,
   gadget,
   gadgetColumns,
   gadgetTable,
@@ -48,6 +49,31 @@ describe("the empty row", () => {
     expect(add.mock.calls.at(0)?.[0].map(({ request }) => request)).toEqual([
       { name: "Widget", next: "Starter" },
     ]);
+  });
+  it("stays empty when its list is opened and left without a choice", async () => {
+    const add = vi.fn();
+    renderGadgets({
+      gadgets: [gadget("g1")],
+      table: {
+        ...gadgetTable(),
+        columnsFor: (...given) =>
+          gadgetColumns(...given).map((column) =>
+            column.key === colour.id
+              ? { ...column, newRowValue: () => ["c1"] }
+              : column,
+          ),
+      },
+      given: actions({ add }),
+    });
+    act(() => {
+      document.getElementById(`cell-new-0-${colour.id}`)?.focus();
+    });
+    await userEvent.keyboard("{Enter}");
+    await screen.findByRole("listbox");
+    await userEvent.click(screen.getByText("Gadget g1"));
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.queryByText("Teal")).toBeNull();
+    expect(add).not.toHaveBeenCalled();
   });
 });
 

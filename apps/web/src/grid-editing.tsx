@@ -18,6 +18,7 @@ import { caretToEnd } from "./editor-focus.ts";
 import { focusSoon, wholeInView } from "./focus.ts";
 import { focusNoteSoon } from "./note-editor.tsx";
 import { focusRecordCell } from "./grid-row.tsx";
+import { sameValue } from "./drafts.ts";
 import { isPending } from "./grid-drafts.ts";
 import { emptyValue, kindOf, readOnlyInCell } from "./grid-columns.tsx";
 import type { Cell, Row } from "./grid-places.ts";
@@ -240,6 +241,17 @@ export function gridEditing<Rec extends GridRecord, Change, Request>(
       openedWith !== undefined && given === openedWith.text
         ? openedWith.value
         : given;
+    const { row, column } = at(cell);
+    // Leaving an empty row's cell as it opened, such as a list looked at, puts nothing in the row.
+    if (
+      how === "leave" &&
+      row.newRow &&
+      emptyNewRow(row.newRow) &&
+      sameValue(value, valueAt(row, column))
+    ) {
+      setEditing(undefined);
+      return;
+    }
     if (!save(cell, value)) {
       // Only a record's value is refused, since a new row keeps what is typed until it is added.
       if (how === "leave") {
@@ -248,7 +260,6 @@ export function gridEditing<Rec extends GridRecord, Change, Request>(
       }
       return;
     }
-    const { row, column } = at(cell);
     // Where records have no drafts, Tab past a new row's last cell adds it, as Enter does, since
     // every value there saves at once.
     const addsRow =
