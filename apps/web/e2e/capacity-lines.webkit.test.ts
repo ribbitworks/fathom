@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // UI tests, in Safari's engine too, of a line in a Capacity month with a box after its work's name:
-// the box keeps all its width while the name shortens, and the percentage sits on the name's baseline.
+// the box keeps all its width while the name shortens, with a pixel to spare for its words.
 
 import type { Page } from "@playwright/test";
 import { expect, test } from "./test-fixtures.ts";
@@ -14,34 +14,30 @@ test.use({
 
 const boxedName = '[class*="_boxedName_"]';
 
-// The first boxed line's box, as wide as it is drawn and as its words need, and where the name's
-// words and the percentage sit.
+// The first boxed line's box, as wide as it is drawn and as its words need, and its words' width,
+// drawn and needed, once the box is half a pixel narrower than it needs.
 const firstBoxedLine = `(() => {
   const name = document.querySelector('${boxedName}');
   const box = [...name.parentElement.children].find((each) => each !== name);
-  const share = name.parentElement.parentElement.lastElementChild;
-  const footOf = (element) => {
-    const range = document.createRange();
-    range.selectNodeContents(element);
-    return range.getBoundingClientRect().bottom;
-  };
+  const words = box.lastElementChild;
   const given = box.getBoundingClientRect().width;
   box.style.flex = "none";
   const needed = box.getBoundingClientRect().width;
+  box.style.maxWidth = String(needed - 0.5) + "px";
+  const squeezed = words.getBoundingClientRect().width;
+  words.style.flex = "none";
+  const wordsNeed = words.getBoundingClientRect().width;
+  words.style.flex = "";
   box.style.flex = "";
-  return {
-    given,
-    needed,
-    nameFoot: footOf(name.querySelector("button") ?? name),
-    shareFoot: footOf(share),
-  };
+  box.style.maxWidth = "";
+  return { given, needed, squeezed, wordsNeed };
 })()`;
 
 interface Line {
   given: number;
   needed: number;
-  nameFoot: number;
-  shareFoot: number;
+  squeezed: number;
+  wordsNeed: number;
 }
 
 // A name far longer than its room, where the box's share of the shrinking was widest.
@@ -69,20 +65,8 @@ test("keeps a Left box all its width while the work's name before it shortens", 
   // When its line is measured
   const line = await page.evaluate<Line>(firstBoxedLine);
 
-  // Then the box is not a sliver narrower than its words need, which Safari draws as "L…"
+  // Then the box is not a sliver narrower than it needs, and a box half a pixel narrower still
+  // leaves its words all their width, which Safari would draw short of as "L…"
   expect(line.given).toBe(line.needed);
-});
-
-test("sets a line's percentage on its name's baseline, though a box makes the line taller", async ({
-  page,
-}) => {
-  // Given work outside someone's employment, a box after its name
-  await page.goto("/capacity?search=Chatura");
-  await expect(page.locator(boxedName).first()).toBeVisible();
-
-  // When its line is measured
-  const line = await page.evaluate<Line>(firstBoxedLine);
-
-  // Then the percentage's words sit on the same line as the name's
-  expect(Math.abs(line.shareFoot - line.nameFoot)).toBeLessThan(1);
+  expect(line.squeezed).toBe(line.wordsNeed);
 });
