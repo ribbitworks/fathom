@@ -57,8 +57,8 @@ const rename = async (who: User, id: string) => {
 describe("a private value taken back without being submitted", () => {
   it("stays private as the submitted draft under it is discarded, and as that is undone", async () => {
     const [id] = (await livePeople(1)) as [string];
-    await rename(bob, id);
-    await publish(bob);
+    await rename(alice, id);
+    await publish(alice);
     const day = privateDay();
     await change(alice, id, { startDate: day });
     const { changeSetId } = await saved<{ changeSetId: string }>(
@@ -71,7 +71,7 @@ describe("a private value taken back without being submitted", () => {
     expect.soft(await shows(approver, day), "after undo").toBe(false);
     expect
       .soft((await personOf(approver, id))?.draft?.editors)
-      .toEqual([bob.name]);
+      .toEqual([alice.name]);
     expect.soft(await shows(alice, day), "own").toBe(true);
 
     await publish(alice);

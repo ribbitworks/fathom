@@ -612,6 +612,7 @@ describe("unpublished changes", () => {
           madeAs: expect.any(String) as unknown,
           madeAt: expect.any(String) as unknown,
           editors: [expect.any(String)],
+          othersOnly: true,
         },
       }),
       undefined,
