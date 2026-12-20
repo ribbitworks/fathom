@@ -7,7 +7,7 @@ import { features } from "@fathom/db";
 import { plainTextNeeded } from "@fathom/shared";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { errorOf, unique } from "./test-app.ts";
+import { errorOf, turned, unique } from "./test-app.ts";
 import {
   closeFeatureTests,
   liveFeature,
@@ -21,8 +21,6 @@ import {
 
 beforeAll(startFeatureTests);
 afterAll(closeFeatureTests);
-
-const turned = (name: string) => `${name} \u202Ereversed`;
 
 describe("a record's name", () => {
   it("is refused with a hidden character when the record is added", async () => {

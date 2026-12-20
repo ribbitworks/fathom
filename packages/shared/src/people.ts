@@ -348,6 +348,7 @@ export const recordIdSchema = z
   .trim()
   .min(1)
   .max(personLengths.employeeId)
+  .refine(isPlainText, plainTextNeeded)
   .refine(
     (id) => !id.toLowerCase().startsWith(temporaryIdPrefix.toLowerCase()),
     `An ID cannot start with ${temporaryIdPrefix}, which temporary IDs use`,

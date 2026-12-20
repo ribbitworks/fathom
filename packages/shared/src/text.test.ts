@@ -4,6 +4,11 @@
 
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
+import {
+  hireChangeSchema,
+  hireFillSchema,
+  hireRequestSchema,
+} from "./hires.ts";
 import { choiceRequestSchema, listRequestSchema } from "./lists.ts";
 import { featureTeamRequestSchema } from "./feature-teams.ts";
 import {
@@ -78,9 +83,9 @@ describe("plainTextOf", () => {
   });
 });
 
-describe("a name", () => {
-  // Each schema's field holding a name, given one with a character that turns the words after it
-  // round.
+describe("a name or ID", () => {
+  // Each schema's field holding a name or ID, given one with a character that turns the words after
+  // it round.
   it.each<[string, z.ZodType, string]>([
     ["a list's name", listRequestSchema, "name"],
     ["a list made with its column's name", newListSchema, "name"],
@@ -96,12 +101,29 @@ describe("a name", () => {
     ["a person's name", personRequestSchema, "preferredName"],
     ["a renamed person's name", personChangeSchema, "preferredName"],
     ["a team's name", personChangeSchema, "teamName"],
+    ["a person's Employee ID", personRequestSchema, "employeeId"],
+    ["a changed Employee ID", personChangeSchema, "employeeId"],
+    ["a planned hire's requisition", hireRequestSchema, "requisition"],
+    ["a changed requisition", hireChangeSchema, "requisition"],
   ])("refuses %s when it is not plain text", (_case, schema, field) => {
     const result = schema.safeParse({ [field]: `Due${mark(0x202e)}etad` });
     expect(
       result.error?.issues.some(
         ({ path, message }) =>
           path.join(".") === field && message === plainTextNeeded,
+      ),
+    ).toBe(true);
+  });
+
+  it("refuses the Employee ID of a new person filling a planned hire when it is not plain text", () => {
+    const result = hireFillSchema.safeParse({
+      by: "new person",
+      employeeId: `E${mark(0x202e)}7`,
+    });
+    expect(
+      result.error?.issues.some(
+        ({ path, message }) =>
+          path.join(".") === "employeeId" && message === plainTextNeeded,
       ),
     ).toBe(true);
   });
