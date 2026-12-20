@@ -223,3 +223,27 @@ test("draws the whole of the page's name on a phone, the tails of its letters in
   // Then the name, which clips what it holds, is as tall as its text
   expect(heights.drawn).toBeGreaterThanOrEqual(heights.text);
 });
+
+test("shows a notification under the top bar, clear of its controls", async ({
+  page,
+}) => {
+  // Given People, with a row's link copied, which shows a notification
+  await page.goto("/people");
+  await page
+    .getByRole("grid", { name: "People" })
+    .getByRole("button", { name: /^Actions for / })
+    .first()
+    .click();
+  await page.getByRole("menuitem", { name: "Copy link" }).click();
+  const notice = page.getByText(
+    /^(Link copied\.|The link couldn't be copied\.)$/u,
+  );
+  await expect(notice).toBeVisible();
+
+  // Then the notification starts under the bar
+  const bar = await page.getByRole("banner").boundingBox();
+  const shown = await notice.boundingBox();
+  expect(shown?.y ?? 0).toBeGreaterThanOrEqual(
+    (bar?.y ?? 0) + (bar?.height ?? 0),
+  );
+});
