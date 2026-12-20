@@ -371,7 +371,7 @@ Proved by automated tests in `apps/web/src/add-from-panel.test.tsx`; adding a re
 - [ ] `2A3D` In the ⋯ menu of 'Harbour Cranes Upgrade', select **Approve draft…**.
   - **Expected:**
     - A dialog asks "Approve 2 drafts?"
-    - Under "Also approves the drafts these depend on:", it lists "the column Fictional Region".
+    - Under "Also approves the drafts these depend on:", it lists "adding the column Fictional Region".
   - **Notes:**
 
 - [ ] `CAA0` Select **Approve** in the dialog.

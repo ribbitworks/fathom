@@ -315,7 +315,7 @@ describe("the Drafts page", () => {
     expect(
       within(
         await screen.findByRole("region", { name: "Approved with it" }),
-      ).getByText("the choice Platform in Sites"),
+      ).getByText("adding the choice Platform in Sites"),
     ).toBeDefined();
     expect(app.location.search).toContain("open=");
 

@@ -439,7 +439,7 @@ Covered by [VIEW-01](saved-views-manual-test.md#view-01-a-personal-view-is-kept-
 - [ ] `A361` Open the **⋯** menu of `Fictional Harbour Lights`, and select **Approve draft…**.
   - **Expected:**
     - A dialog titled "Approve 2 drafts?" opens.
-    - Under "Also approves the drafts these depend on:", it lists "the proposal Fictional Ferry Proposal".
+    - Under "Also approves the drafts these depend on:", it lists "adding the proposal Fictional Ferry Proposal".
   - **Notes:**
 
 - [ ] `383E` Select **Approve** in the dialog.

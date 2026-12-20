@@ -19,7 +19,7 @@ import {
   sameOrder,
 } from "@fathom/shared";
 import { sendJsonFor } from "./api.ts";
-import type { DraftLike } from "./draft-marks.ts";
+import { decidedName, type DraftLike } from "./draft-marks.ts";
 import { plannedHireName } from "./people-rows.ts";
 import {
   type RecordNode,
@@ -446,21 +446,28 @@ export function draftNames(
   const names: string[] = [
     ...people
       .filter(({ id }) => selection.people.includes(id))
-      .map(({ preferredName }) => preferredName),
+      .map((person) => decidedName(person.preferredName, person.draft)),
     ...people
       .filter(({ id }) => selection.plannedHires.includes(id))
-      .map((hire) => plannedHireName(hire, lists)),
+      .map((hire) => decidedName(plannedHireName(hire, lists), hire.draft)),
   ];
   names.push(
     ...fields
       .filter(({ id }) => selection.columns.includes(id))
-      .map(({ name }) => `the column ${name}`),
+      .map((field) => decidedName(`the column ${field.name}`, field.draft)),
   );
   for (const list of lists) {
-    if (selection.lists.includes(list.id)) names.push(`the list ${list.name}`);
+    if (selection.lists.includes(list.id)) {
+      names.push(decidedName(`the list ${list.name}`, list.draft));
+    }
     for (const choice of list.choices) {
       if (selection.choices.includes(choice.id)) {
-        names.push(`the choice ${choice.label} in ${list.name}`);
+        names.push(
+          decidedName(
+            `the choice ${choice.label} in ${list.name}`,
+            choice.draft,
+          ),
+        );
       }
     }
     if (selection.orders.includes(list.id)) {
@@ -470,7 +477,7 @@ export function draftNames(
   names.push(
     ...featureTeams
       .filter(({ id }) => selection.featureTeams.includes(id))
-      .map(({ name }) => `the feature team ${name}`),
+      .map((team) => decidedName(`the feature team ${team.name}`, team.draft)),
     ...recordNames(selection.records, records),
   );
   return names;

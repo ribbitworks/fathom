@@ -118,6 +118,8 @@ Part of [UI Conventions](../ui-conventions.md): how drafts, values and data clas
   - **Example:** On People, as the Engineering Operations Manager, open Bhargava Pandey's details: Reports to.
 - **Approving several:** Approving several drafts at once, all those waiting from the Draft menu or those ticked on the Drafts page, approves those the user may approve and leaves the rest waiting: drafts holding a change the user submitted and may not approve, drafts of an area the role doesn't approve, and drafts that use either.
   - **The dialog:** The dialog asking first names the drafts it approves, up to five, then how many others, such as and 2 others, and names those left under This needs another approver and stays waiting, or These need another approver and stay waiting.
+  - **Adding or removing:** Each draft that adds or removes its record says so before its name, wherever the question names drafts, such as adding the milestone Second crane live and removing the milestone Pilot release, since approving can't be undone.
+    - **Drawn by:** `decidedName` in `apps/web/src/draft-marks.ts`, through `draftNames` in `apps/web/src/drafts.ts` and `recordNames` in `apps/web/src/record-drafts.ts`.
   - **The notification:** The notification after it adds how many, such as Approved 4 drafts. 2 need another approver.
   - **Every draft left:** Only when every draft is left does the dialog approve none, titled Another approver needed, naming them.
   - **A single draft:** A single draft, from its menu or details, has no others to approve, so the dialog names why it can't be approved.

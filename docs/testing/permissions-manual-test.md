@@ -166,7 +166,7 @@ Covered by [PERM-05](#perm-05-edit-people-changes-people-their-classified-values
 - [ ] `219C` Select **Approve 1 draft…** at the right of the page's heading.
   - **Expected:**
     - A dialog titled "Another approver needed" opens
-    - It reads "This role can't approve these drafts:" above "the list Skills" and "the choice Rust in Skills"
+    - It reads "This role can't approve these drafts:" above "adding the list Skills" and "adding the choice Rust in Skills"
     - Its only button is **Close**
   - **Notes:**
 

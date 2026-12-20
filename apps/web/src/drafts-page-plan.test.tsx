@@ -623,7 +623,7 @@ describe("the Drafts page", () => {
       name: "Approve 2 drafts?",
     });
     expect(
-      within(dialog).getByText("the schedule Fictional Majors"),
+      within(dialog).getByText("adding the schedule Fictional Majors"),
     ).toBeDefined();
     await userEvent.click(
       within(dialog).getByRole("button", { name: "Approve" }),

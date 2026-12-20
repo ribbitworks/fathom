@@ -161,6 +161,16 @@ export const draftSubject = (name: string, adding: boolean): string =>
 export const askedSubject = (name: string, adding: boolean): string =>
   adding ? `adding ${name}` : draftSubject(name, false);
 
+// A draft as a question deciding it names it, saying whether it adds or removes its record, such as
+// removing the milestone Pilot release, since approving can't be undone.
+export const decidedName = (
+  name: string,
+  draft: Pick<DraftLike, "action"> | undefined,
+): string => {
+  if (draft?.action === "created") return askedSubject(name, true);
+  return draft?.action === "deleted" ? `removing ${name}` : name;
+};
+
 export const discardedWords = (subject: string): string =>
   `Discarded ${subject}.`;
 
