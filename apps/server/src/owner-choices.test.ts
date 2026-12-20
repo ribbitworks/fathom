@@ -250,6 +250,28 @@ describe("an owner not yet started", () => {
     }
   });
 
+  it("marks a draft also renaming the project as one such a role can't approve", async () => {
+    const id = await draftedToJoining();
+    const drafted = (await readPlan(approver.cookie)).projects.find(
+      (one) => one.id === id,
+    );
+    const renamed = await test.request(
+      approver.cookie,
+      "PUT",
+      `/api/projects/${id}`,
+      { name: unique("Fictional Renamed Project"), ownerId: drafted?.ownerId },
+      { publish: true },
+    );
+    expect(renamed.statusCode, renamed.body).toBe(200);
+    const decider = await test.signedIn(["plan:view", "plan:approve"]);
+
+    const draft = (await readPlan(decider.cookie)).projects.find(
+      (one) => one.id === id,
+    )?.draft;
+    expect(draft?.changed).toContain("name");
+    expect(draft?.holdsUnseen).toBe(true);
+  });
+
   it("leaves a new project drafted with them readable to such a role, naming no owner", async () => {
     const hidden = await joining();
     const added = await test.request(

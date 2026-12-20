@@ -274,6 +274,7 @@ async function teamRenamesSeen(
     ...teamSight(actor, new Map(), { day, today }),
     seesPeople: false,
     seesDays: false,
+    approves: false,
     seen,
   };
   return new Map(

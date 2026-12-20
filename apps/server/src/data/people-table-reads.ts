@@ -58,7 +58,11 @@ import {
   seesColumn,
   typeOf,
 } from "./column-types.ts";
-import { readRecordsShown, sightToDecide } from "./linked-people.ts";
+import {
+  personDraftSights,
+  readRecordsShown,
+  sightToDecide,
+} from "./linked-people.ts";
 import { readToday } from "./settings.ts";
 import { readTeamsCarried } from "./feature-team-fills.ts";
 import { readTeamsOfMembers } from "./feature-team-reads.ts";
@@ -101,7 +105,7 @@ import {
   readNextChanges,
   withNextChanges,
 } from "./next-changes-read.ts";
-import { draftsAsShown } from "./drafts.ts";
+import { draftsAsShown, readPersonDrafts } from "./drafts.ts";
 import { draftsOn } from "./people-drafts-on.ts";
 import { withComingLines, withLineEditors } from "./people-drafts-shown.ts";
 
@@ -372,6 +376,25 @@ async function readPeopleIn(
     day,
   );
   const { live, drafts: draftsNow } = records;
+  // A plan left out of the drafts read for a role that doesn't see it is still part of what approving
+  // decides, so an Approver's mark is judged on the whole published draft, as approving is.
+  const decidedSight =
+    approvesPeople &&
+    !(["pastValues", "plannedValues", "futureReorganizations"] as const).every(
+      (field) => seesField(access, field),
+    )
+      ? await personDraftSights(
+          database,
+          { ...actor, dataClasses: access.dataClasses },
+          allColumns,
+          { live: read, drafts: await readPersonDrafts(database) },
+          today,
+        )
+      : undefined;
+  const markSight = (id: string) => {
+    const sight = sightToDecide(records, id, seesDraftField);
+    return sight === "all" && decidedSight?.(id) === "part" ? "part" : sight;
+  };
   const ids = [
     ...live.keys(),
     ...[...draftsNow.keys()].filter((id) => !live.has(id)),
@@ -555,7 +578,7 @@ async function readPeopleIn(
         maker,
         reasonShown,
       }),
-      ...unseenMark(sightToDecide(records, id, seesDraftField), approvesPeople),
+      ...unseenMark(markSight(id), approvesPeople),
       ...draftStanding(draft, maker, { reasonShown }),
       changedBy: fieldEditorsOf(maker, fields, readerKeyOf),
     };
