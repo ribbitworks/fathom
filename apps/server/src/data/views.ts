@@ -35,7 +35,7 @@ import {
 } from "@fathom/shared";
 import { and, asc, eq, ne, or, sql } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
-import { type Actor, mostSensitive } from "../access.ts";
+import { type Actor, mostSensitive, seesHiresStart } from "../access.ts";
 import {
   BadRequestError,
   ConflictError,
@@ -144,18 +144,23 @@ const groups = (table: Table, grouping: string) =>
   knows(table, grouping) || groupingNeed(table, grouping) !== undefined;
 
 // Whether the actor sees a column of a view's table: any column the table lists, by the shared rule
-// and any need of a built-in column of its own.
+// and any need of a built-in column of its own. Start keeps its place for those who see the hiring
+// plan, but a column worked out from it needs people's start dates.
 export const seesViewColumn = (
   actor: Actor,
   table: Table,
   key: string,
-): boolean => {
+): boolean =>
+  seesViewColumnBy(actor, table, key) ||
+  (seesHiresStart(actor, key) && table.columns.classed.has(key));
+
+const seesViewColumnBy = (actor: Actor, table: Table, key: string): boolean => {
   const column = table.columns.classed.get(key);
   return (
     column === undefined ||
     (seesBuiltInColumn(actor.permissions, key) &&
       (builtInColumnsFrom.get(key) ?? []).every((from) =>
-        seesViewColumn(actor, table, from),
+        seesViewColumnBy(actor, table, from),
       ) &&
       (column.table === "private"
         ? seesPrivateColumn(actor, {

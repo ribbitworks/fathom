@@ -4,7 +4,7 @@ category: "Design"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/design/visual-design.md", "docs/standards/ui-conventions.md", "docs/help/people.md"]
-last_updated: "2026-12-16"
+last_updated: "2026-12-19"
 ---
 
 # Fathom: People Page
@@ -33,6 +33,7 @@ People lists everyone employed, one row each, with planned hires beside them. It
 - **Changes over time:** A column added to People may keep its values over time, as Position does. New column offers the box for every type but Note, Files, Lookup and the calculated ones, ticked at first, before Required. It is fixed once the column is made: Edit column shows it greyed, its line reading A column cannot start or stop changing over time. No other table offers it, nor does a page's own column.
 - **Start:** A person's start date. A planned hire's is its target date, with a grey Expected box after it, changed as any date is by a role that may change planned hires. It sorts and filters as a date, Metrics break it down by month, and it is empty for a hire with no target date.
   - **Readers sent people's dates but not the target date:** See the month the hire is expected in its place, such as Mar 2027 with the Expected box, read only, since the month is General. A month sorts as its first day, and a date filter finds it when any of its days is in range.
+  - **Readers sent the target date but not people's dates:** See Start in its place, in the table and in saved views, with planned hires' target dates and people's cells empty.
   - **Readers sent neither:** See no Start column, and no Start in any record's details. A planned hire's heading still names its month, such as Planned, expected Mar 2027.
 - **Next change:** The day of the person's next change after the day shown, the same day their details' Timeline section names next, by the same rule and from the same reading, or empty. It never says what changes. Read only.
   - **Who gets it:** Readers who see start and end dates and Planned values, each counting only the changes their classes let them see, as their timeline does. Others have no column, and nothing says it's missing. A date that comes from a planned reorganization, a planned value or a filled hire is recorded in the access history as a view of it.

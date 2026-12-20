@@ -297,6 +297,23 @@ describe("saved views", () => {
     ).toEqual({ order: ["preferredName", "gone"] });
   });
 
+  it("keep Start's place for a reader who sees the hiring plan but not Personal data", async () => {
+    const maker = await test.signedIn("workforce-administrator");
+    const planner = await test.signedIn([
+      "people:view",
+      "hiring-plan:view",
+      "confidential:view",
+    ]);
+    const order = ["startDate", "endDate", "preferredName"];
+    const { view } = (
+      await share(maker.cookie, "Start for the plan", { order })
+    ).json<Saved>();
+    expect(
+      (await viewsOf(planner.cookie)).find(({ id }) => id === view.id)
+        ?.definition,
+    ).toEqual({ order: ["startDate", "preferredName"] });
+  });
+
   it("keep the places of columns a reader may not see when that reader updates them", async () => {
     const maker = await test.signedIn("workforce-administrator");
     const { view } = (
