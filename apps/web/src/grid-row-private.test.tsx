@@ -418,6 +418,48 @@ describe("a read-only table's rows under a private change over a published draft
     expect(sharedRow.nextElementSibling).toBeNull();
   });
 
+  it("shows a published draft adding a record under its maker's private change to it, marking only what that change makes", () => {
+    // Given g1 only drafted to be added, published, and a private change renaming it
+    renderReadOnly({
+      gadgets: [
+        gadget("g1", {
+          name: "Gadget renamed",
+          code: "NEW",
+          draft: {
+            ...waiting,
+            action: "created",
+            changed: ["name", "code"],
+            live: { values: {}, links: {} },
+            unpublished: true,
+            shared: {
+              action: "created",
+              state: "waiting",
+              fields: {
+                name: "Gadget g1",
+                code: "NEW",
+                values: {},
+                links: {},
+              },
+              changed: ["name", "code"],
+            },
+          },
+        }),
+      ],
+    });
+
+    // Then the submitted version's row follows, and the private row marks its own name alone as
+    // private, its code keeping the published draft's dot
+    expect([
+      sharedCellOf("g1", "name").textContent,
+      marksOf(cellOf("g1", "name"))[1],
+      marksOf(cellOf("g1", "code"))[1],
+    ]).toEqual([
+      expect.stringContaining("Gadget g1"),
+      "privateMark",
+      "draftMark",
+    ]);
+  });
+
   it("works out a published draft's live value under a private change with that draft's record", () => {
     const shown = gadgetTable();
     const live = (_: unknown, one?: Gadget) => `from ${one?.code ?? "nothing"}`;
