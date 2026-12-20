@@ -442,7 +442,7 @@ export function ownChangesOf<
   liveRecords: (records: readonly Rec[]) => Rec[],
 ): Change[] {
   const { draft } = record;
-  if (draft?.unpublished !== true || draft.shared === undefined) {
+  if (!keepsSharedValues(draft)) {
     return [...changes];
   }
   return ownChanges(

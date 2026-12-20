@@ -409,6 +409,7 @@ describe("a read-only table's rows under a private change over a published draft
     // Then its own row is followed by the published draft's, marking every value, and nothing more
     const own = cellOf("g1", "code").closest("tr") as HTMLElement;
     expect(own.className).not.toMatch(/draftRow/);
+    expect(own.querySelectorAll('[class*="draftCell"]')).toHaveLength(0);
     const sharedRow = own.nextElementSibling as HTMLElement;
     expect(sharedRow.className).toMatch(/sharedRow/);
     expect(sharedRow.textContent).toContain("NEW");

@@ -49,6 +49,11 @@ export const overPublished = <
 export const takesBackAdding = (draft: AddingDraft): boolean =>
   draft?.takesBack === true && draft.shared?.action === "created";
 
+// Whether a draft is the user's private change keeping values the published draft under it gives:
+// every private change over one but the discard of a record that draft adds, which keeps none.
+export const keepsSharedValues = (draft: AddingDraft): boolean =>
+  overPublished(draft) && !takesBackAdding(draft);
+
 // Whether a record is only drafted to be added, so not live: by its own draft, or by the waiting
 // draft the user's private discard takes back.
 export const notYetLive = (draft: AddingDraft): boolean =>
