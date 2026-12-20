@@ -86,6 +86,8 @@ export const patternKind: RecordKind = {
       field: "startsOn",
       within: "streamId",
       message: "This schedule already has cycles that change on that day.",
+      heldMessage:
+        "This schedule's cycles change on that day until the draft changing them is approved.",
     },
   ],
   readWith: featuresOrConfiguration,

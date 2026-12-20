@@ -234,6 +234,36 @@ describe("changing one cycle's length", () => {
     ]);
   });
 
+  it("refuses cycles changing on a day a drafted change moves away from, until it is approved", async () => {
+    // Given live cycles changing to six months from July, and a draft moving that change earlier
+    const stream = await draftStream();
+    await draftPattern(stream.id);
+    await draftPattern(stream.id, {
+      ...quarters,
+      startsOn: "2027-07-01",
+      length: 6,
+    });
+    await approveAll((await readStream(stream.id)) as ReleaseStream);
+    const moved = await changeLength(stream.id, "2027-04-01", {
+      length: 2,
+      later: "move",
+    });
+    expect(moved.statusCode, moved.body).toBe(200);
+
+    // When the cycles are to change on July's first day again
+    const response = await draftPattern(stream.id, {
+      ...quarters,
+      startsOn: "2027-07-01",
+      length: 4,
+    });
+
+    // Then the refusal names the draft to approve first
+    expect(response.statusCode).toBe(409);
+    expect(response.json<{ error: string }>().error).toBe(
+      "This schedule's cycles change on that day until the draft changing them is approved.",
+    );
+  });
+
   it("binds a change of cycles to removing a release they no longer make", async () => {
     const stream = await withRelease();
     const releaseId = String(stream.releases[0]?.id);
