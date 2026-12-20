@@ -20,7 +20,7 @@ import { clickTwice, openDetailsOf } from "./test-details.ts";
 
 test.use({ storageState: signedInAs("engineeringOperationsManager") });
 
-const { sendAfter } = undoneAfterEach();
+const { undoAfter } = undoneAfterEach();
 
 const survey = {
   name: "site-survey.txt",
@@ -201,7 +201,7 @@ test("brings back a removed row on a private page with its file, through Cmd+Z",
 }) => {
   // Given a page with a Files column, and a row holding a file
   const name = `Fictional site visits ${Date.now().toString(36)}`;
-  const { id } = await openNewPage(page, sendAfter, name, [
+  const { id } = await openNewPage(page, undoAfter, name, [
     { name: "Name", type: "text" },
     { name: "Papers", type: "files" },
   ]);

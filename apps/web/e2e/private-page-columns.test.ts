@@ -16,14 +16,14 @@ import { send } from "./test-requests.ts";
 
 test.use({ storageState: signedInAs("featureLead") });
 
-const { sendAfter } = undoneAfterEach();
+const { undoAfter } = undoneAfterEach();
 const pageName = () => `Fictional follow-ups ${Date.now().toString(36)}`;
 
 test("refuses a missing name and a taken one, then adds a column, which Cmd+Z takes away", async ({
   page,
 }) => {
   // Given a page with one column, and its New column
-  await openNewPage(page, sendAfter, pageName(), [
+  await openNewPage(page, undoAfter, pageName(), [
     { name: "Name", type: "text" },
   ]);
   await page.getByRole("button", { name: "New column" }).click();
@@ -74,7 +74,7 @@ test("fills in a column just added, its values there once the page is read again
 }) => {
   // Given a Duration column just added
   const name = pageName();
-  await openNewPage(page, sendAfter, name, [{ name: "Name", type: "text" }]);
+  await openNewPage(page, undoAfter, name, [{ name: "Name", type: "text" }]);
   await page.getByRole("button", { name: "New column" }).click();
   const dialog = page.getByRole("dialog", { name: "New column" });
   await dialog.getByRole("textbox", { name: "Name" }).fill("Length");
@@ -112,7 +112,7 @@ test("renames a column from its menu, and asks before removing it from the dialo
   page,
 }) => {
   // Given a page with two columns
-  await openNewPage(page, sendAfter, pageName(), [
+  await openNewPage(page, undoAfter, pageName(), [
     { name: "Name", type: "text" },
     { name: "Notes", type: "text" },
   ]);
@@ -168,7 +168,7 @@ test("turns off New column on a page of the most columns, saying why", async ({
     name: `Column ${String(index + 1)}`,
     type: "text" as const,
   }));
-  const { id } = await openNewPage(page, sendAfter, pageName(), columns);
+  const { id } = await openNewPage(page, undoAfter, pageName(), columns);
   for (
     let added = mostColumnsAtOnce;
     added < privatePageCaps.columns;
@@ -199,7 +199,7 @@ test("turns off removing a column a calculated column works out from, saying whi
   page,
 }) => {
   // Given a page whose Chase by works out from its Raised
-  const { id, columnIds } = await openNewPage(page, sendAfter, pageName(), [
+  const { id, columnIds } = await openNewPage(page, undoAfter, pageName(), [
     { name: "Item", type: "text" },
     { name: "Raised", type: "date" },
   ]);

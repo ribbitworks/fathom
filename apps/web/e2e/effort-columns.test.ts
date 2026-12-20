@@ -14,7 +14,7 @@ import { openDetailsOf } from "./test-details.ts";
 
 test.use({ storageState: signedInAs("engineeringOperationsManager") });
 
-const { sendAfter } = undoneAfterEach();
+const { undoAfter } = undoneAfterEach();
 
 // An Effort column added to People through New column.
 async function addedEffortColumn(page: Page) {
@@ -158,7 +158,7 @@ test.describe("on a page under Mine", () => {
   }) => {
     // Given a row of 20 hours, shown in person-days
     const name = `Fictional handovers ${Date.now().toString(36)}`;
-    const { id, columnIds } = await openNewPage(page, sendAfter, name, [
+    const { id, columnIds } = await openNewPage(page, undoAfter, name, [
       { name: "Name", type: "text" },
       { name: "Work", type: "effort" },
     ]);

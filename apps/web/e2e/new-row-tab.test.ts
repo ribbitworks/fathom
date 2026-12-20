@@ -3,18 +3,18 @@
 // UI tests of Tab across a table's empty row: it goes on to each cell the role can fill in, passing
 // a note without opening its panel and skipping cells the role can't change.
 
-import { expect, test } from "./test-fixtures.ts";
+import { expect, test, undoneAfterEach } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
 import { expectAddedRow } from "./test-new-rows.ts";
-import { settleChangesSince, unpublishedKeys } from "./test-requests.ts";
 
 test.use({ storageState: signedInAs("productManager") });
+
+undoneAfterEach();
 
 test("types a new feature across its row, past its Note, and adds it with Enter", async ({
   page,
 }) => {
   // Given a new feature's Name typed in the empty row on Features
-  const noted = await unpublishedKeys(page);
   await page.goto("/features");
   const table = page.getByRole("grid", { name: "Features" });
   await table.hover();
@@ -40,5 +40,4 @@ test("types a new feature across its row, past its Note, and adds it with Enter"
   await expect(editor).toBeFocused();
   await page.keyboard.press("Enter");
   await expectAddedRow(table, /^Fictional Tabbed/u);
-  expect(await settleChangesSince(page, noted, "discard")).toBe(true);
 });

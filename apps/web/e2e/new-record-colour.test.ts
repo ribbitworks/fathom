@@ -4,14 +4,12 @@
 // after Feature team, and saved with the draft that adds the record.
 
 import type { Page } from "@playwright/test";
-import { expect, test } from "./test-fixtures.ts";
+import { expect, test, undoneAfterEach } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
 import { projectDetails } from "./test-projects.ts";
-import {
-  answeredAt,
-  settleChangesSince,
-  unpublishedKeys,
-} from "./test-requests.ts";
+import { answeredAt } from "./test-requests.ts";
+
+undoneAfterEach();
 
 const labelsIn = async (panel: ReturnType<Page["getByRole"]>) =>
   (await panel.locator("dt").allInnerTexts()).map((label) => label.trim());
@@ -45,9 +43,6 @@ test.describe("as the Feature Lead", () => {
   test("adds a feature with a colour chosen in New feature, after Feature team", async ({
     page,
   }) => {
-    // Given the Feature Lead's changes noted
-    const noted = await unpublishedKeys(page);
-
     // When a feature is added with Teal chosen in New feature
     await page.goto("/features");
     await page.getByRole("button", { name: "New feature" }).click();
@@ -64,7 +59,6 @@ test.describe("as the Feature Lead", () => {
     expect(features.find((feature) => feature.name === name)?.colour).toBe(
       "teal",
     );
-    expect(await settleChangesSince(page, noted, "discard")).toBe(true);
   });
 });
 
@@ -85,9 +79,6 @@ test.describe("as the Product Manager", () => {
   test("adds an activity with a colour chosen in New activity", async ({
     page,
   }) => {
-    // Given the Product Manager's changes noted
-    const noted = await unpublishedKeys(page);
-
     // When an activity is added to Crane Control with Teal chosen in New activity
     await (
       await projectDetails(page, "Crane Control")
@@ -105,6 +96,5 @@ test.describe("as the Product Manager", () => {
     expect(activities.find((activity) => activity.name === name)?.colour).toBe(
       "teal",
     );
-    expect(await settleChangesSince(page, noted, "discard")).toBe(true);
   });
 });
