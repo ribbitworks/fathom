@@ -513,6 +513,44 @@ describe("rows keeping their place", () => {
     expect(result.current).toEqual(["d", "e", "g"]);
   });
 
+  it("puts a row added since by others under its own group, after the rows there, rather than last", () => {
+    // Given rows grouped by their name's first letter
+    const grouped: Row[] = [
+      { id: "a", name: "Ann", start: "", levels: [] },
+      { id: "b", name: "Bea", start: "", levels: [] },
+    ];
+    const useGrouped = (all: Row[], mine: Set<string>) =>
+      ids(
+        useSteadyOrder(
+          all,
+          byName,
+          (some) => applyView(some, columns, byName),
+          (r) => r.id,
+          mine,
+          undefined,
+          (r) => r.name.charAt(0),
+        ),
+      );
+    const { result, rerender } = renderHook(
+      ({ all, mine }: { all: Row[]; mine: Set<string> }) =>
+        useGrouped(all, mine),
+      { initialProps: { all: grouped, mine: new Set<string>() } },
+    );
+    // When others add a row in the first group, and the user adds one too
+    rerender({
+      all: [
+        ...grouped,
+        { id: "c", name: "Amy", start: "", levels: [] },
+        { id: "d", name: "Abe", start: "", levels: [] },
+        { id: "e", name: "Cal", start: "", levels: [] },
+      ],
+      mine: new Set(["d"]),
+    });
+    // Then theirs goes at the end of its group, the user's after every group, then one in a group
+    // not shown
+    expect(result.current).toEqual(["a", "c", "b", "d", "e"]);
+  });
+
   it("shows rows the user added in the order they added them, whatever order they come in", () => {
     const named = view({ search: "y" });
     const { result, rerender } = renderHook(

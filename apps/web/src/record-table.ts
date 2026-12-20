@@ -519,6 +519,9 @@ export interface RecordTable<Rec extends GridRecord, Change, Request> {
   // For a table that makes a record of each of someone's rows under several groups: what each row
   // is of, so the count above the table and the metrics count it once. Otherwise the record's id.
   countedAs?: (record: Rec) => string;
+  // For a table whose records' ids change as drafts change them, such as a cycle's with its first
+  // day: what tells a record across those changes, so its row keeps its place. Otherwise its id.
+  steadyIdOf?: (record: Rec) => string;
   // The ways the rows can be grouped under headings, for a table that groups them.
   groupings?: readonly RowGrouping<Rec>[];
   // For a table whose records are made for its grouping, such as one row under each manager in

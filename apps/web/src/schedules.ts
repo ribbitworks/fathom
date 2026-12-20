@@ -186,18 +186,27 @@ export const changeBehind = (
 export type CycleTwin =
   { cycle: Cycle; twin: Cycle | undefined } | { cycle: undefined; twin: Cycle };
 
-export function cycleTwins(
+// Whether a cycle's name is the only one of its kind among the cycles shown and among those live,
+// so that it tells the same cycle on both sides.
+export function namedOnce(
   shown: readonly Cycle[],
   live: readonly Cycle[],
-): CycleTwin[] {
+): (name: string) => boolean {
   const once = (cycles: readonly Cycle[]) => {
     const counts = nameCounts(cycles.map(({ name }) => name));
     return (name: string) => counts(name) === 1;
   };
   const shownOnce = once(shown);
   const liveOnce = once(live);
-  const byName = (cycle: Cycle) =>
-    shownOnce(cycle.name) && liveOnce(cycle.name);
+  return (name) => shownOnce(name) && liveOnce(name);
+}
+
+export function cycleTwins(
+  shown: readonly Cycle[],
+  live: readonly Cycle[],
+): CycleTwin[] {
+  const byNameOnce = namedOnce(shown, live);
+  const byName = (cycle: Cycle) => byNameOnce(cycle.name);
   const unmatched = new Set(live.filter((cycle) => !byName(cycle)));
   const pairs = shown.map((cycle): CycleTwin => {
     const twin = byName(cycle)
