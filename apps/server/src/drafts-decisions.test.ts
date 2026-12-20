@@ -108,6 +108,25 @@ describe("approving and rejecting", () => {
     ).toBeUndefined();
   });
 
+  it("marks a draft planning a value for a later day for an Approver who doesn't see planned values", async () => {
+    // Given a rename, with Has reports from a later day
+    const partly = await livePerson({ startDate: "2020-01-01" });
+    await saved("PATCH", `/api/people/${partly.id}`, {
+      preferredName: unique("Fictional"),
+      isManager: true,
+      isManagerFrom: "2099-01-01",
+    });
+    const { cookie } = await test.signedIn([
+      "people:approve",
+      "people:view",
+      "personal:view",
+    ]);
+
+    // Then it is marked for another Approver, as approving it is refused
+    expect((await seen(cookie, partly.id))?.draft?.holdsUnseen).toBe(true);
+    expect((await approve([partly.id], cookie)).statusCode).toBe(403);
+  });
+
   it("lets only Approvers who see every value in the drafts approve or reject them", async () => {
     const person = await livePerson({ startDate: "2020-01-01" });
     await saved("PATCH", `/api/people/${person.id}`, { endDate: "2032-01-01" });

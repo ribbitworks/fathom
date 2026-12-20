@@ -236,6 +236,7 @@ function projectOut(
   makers: Makers,
   id: string,
   today: string,
+  mark: { holdsUnseen?: true },
 ): Project {
   const project = shownVersion(state, "project", id) as Recorded;
   const found = milestonesOf(state, id);
@@ -258,7 +259,7 @@ function projectOut(
       ),
     dates,
     ...(sameDates(dates, liveDates) ? {} : { liveDates }),
-    ...valuedOut(state, makers, "project", id),
+    ...valuedOut(state, makers, "project", id, mark),
   };
 }
 
@@ -292,6 +293,7 @@ function proposalOut(
   state: RecordsState,
   makers: Makers,
   id: string,
+  mark: { holdsUnseen?: true },
 ): Proposal {
   const proposal = shownVersion(state, "proposal", id) as Recorded;
   return {
@@ -309,7 +311,7 @@ function proposalOut(
         ? proposal.estimateHours
         : null,
     removalReasons: reasonsOf(proposal),
-    ...valuedOut(state, makers, "proposal", id),
+    ...valuedOut(state, makers, "proposal", id, mark),
   };
 }
 
@@ -575,12 +577,28 @@ export async function planOut(
       seenField(unseen, field) &&
       (byViewer || field !== "ownerId" || !ownerUnchanged.has(id)),
   );
+  // A draft giving or taking an owner the reader doesn't see is refused when decided, as
+  // checkRecordsAsked sets out, so an Approver is told another must decide it.
+  const ownerUnseen = new Set(
+    owners
+      .filter(
+        ({ live, published }) =>
+          live !== published &&
+          [live, published].some(
+            (owner) => owner !== null && hidden.has(owner),
+          ),
+      )
+      .map(({ id }) => id),
+  );
+  const approvesPlan = viewer.permissions.includes("plan:approve");
+  const ownedMarkOf = (id: string) =>
+    unseenMark(ownerUnseen.has(id) ? "part" : "all", approvesPlan);
   const staffed = staffedWork(shown);
   const projects = inOrder(shown, "project").map((id) =>
-    projectOut(shown, makers, id, today),
+    projectOut(shown, makers, id, today, ownedMarkOf(id)),
   );
   const proposals = inOrder(shown, "proposal").map((id) =>
-    proposalOut(shown, makers, id),
+    proposalOut(shown, makers, id, ownedMarkOf(id)),
   );
   const columnsOf = columnsOutOf(transaction, viewer, columns);
   return seenRecords(viewer, {

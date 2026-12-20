@@ -6,6 +6,7 @@
 import {
   type ClassAccess,
   type DataClasses,
+  decides,
   type FeatureTeam,
   type FeatureTeamDraft,
   hireCalled,
@@ -17,6 +18,7 @@ import {
   seesView,
   type TeamHire,
   type Tier,
+  unseenMark,
 } from "@fathom/shared";
 import { stableJson } from "./changes.ts";
 import {
@@ -210,6 +212,8 @@ export interface TeamSight {
   seesTier: (tier: Tier) => boolean;
   seen: (field: string) => boolean;
   shown: (personId: unknown) => personId is string;
+  // Whether the reader's role approves feature teams' drafts, so is told of one it can't approve.
+  approves?: boolean;
 }
 
 export function teamSight(
@@ -225,6 +229,7 @@ export function teamSight(
     seesTier: (tier) => seesClass(access.permissions, tier),
     seen: seesTeamField(access),
     shown: seenBy(everyone, seesPeople && !peopleAsTodayOn(access, day, today)),
+    approves: decides(access.permissions, { kind: "feature-team" }),
   };
 }
 
@@ -253,7 +258,7 @@ export interface TeamVersions {
 // not see the days changes take effect from are not told them. A draft holding someone who has not
 // started is judged as it was made, against the team today.
 export function draftAsSeen(
-  { everyone, seesPeople, seesDays, seen, shown }: TeamSight,
+  { everyone, seesPeople, seesDays, seen, shown, approves = false }: TeamSight,
   { before, teamToday, after, team }: TeamVersions,
   draft: Draft | undefined,
   maker: Maker | undefined,
@@ -306,11 +311,14 @@ export function draftAsSeen(
       ? { leadId: shown(version.leadId) ? version.leadId : null }
       : {}),
   });
-  // A rejected draft's reason covers all of it, so is shown only to those who see all of it.
-  const reasonShown = (rejected: Draft) =>
-    draftFields(before, rejected).every(seen) &&
+  const seesAllOf = (base: Recorded | undefined, one: Draft) =>
+    draftFields(base, one).every(seen) &&
     (seesPeople ||
-      !draftHoldsNotStarted(teamToday, drafted(teamToday, rejected), everyone));
+      !draftHoldsNotStarted(teamToday, drafted(teamToday, one), everyone));
+  // A rejected draft's reason covers all of it, so is shown only to those who see all of it.
+  const reasonShown = (rejected: Draft) => seesAllOf(before, rejected);
+  // The draft decided is the one submitted, judged as deciding it judges it, by the team today.
+  const decided = draft.unpublished === true ? draft.shared : draft;
   return {
     draft: {
       action: draft.action,
@@ -325,6 +333,10 @@ export function draftAsSeen(
       }),
       ...(leadDay === undefined ? {} : { leadDay }),
       ...(hireLeadDay === undefined ? {} : { hireLeadDay }),
+      ...unseenMark(
+        decided === undefined || seesAllOf(teamToday, decided) ? "all" : "part",
+        approves,
+      ),
       ...draftStanding(draft, maker, { reasonShown }),
       changedBy: fieldEditorsOf(maker, changed),
     },
