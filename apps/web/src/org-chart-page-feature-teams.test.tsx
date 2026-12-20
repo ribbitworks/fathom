@@ -6,6 +6,7 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
+import { fictionalUser } from "./test-support.tsx";
 import { featureTeamPanelId } from "./feature-team-panel.tsx";
 import {
   setUpEachTest,
@@ -368,6 +369,29 @@ describe("feature teams on the org chart", () => {
         within(details).getByRole("region", { name: "Feature teams" }),
       ).getByText("Leads").nextElementSibling?.textContent,
     ).toBe("None");
+  });
+
+  it("offers neither the teams nor a person's to a role that can't view feature teams", async () => {
+    // Given a role that views people but not feature teams, at an address asking for them
+    await openFeatureTeams({
+      signedInAs: () =>
+        Response.json({ ...fictionalUser, permissions: ["people:view"] }),
+      path: "/org-chart?teams=feature&open=FX-p4",
+    });
+
+    // Then the reporting chart shows, with no switch to feature teams
+    const details = await screen.findByRole("region", {
+      name: "Uma Fictional",
+    });
+    expect(
+      await screen.findByRole("link", { name: "Sasha Fictional" }),
+    ).toBeDefined();
+    expect(screen.queryByRole("radio", { name: "Feature teams" })).toBeNull();
+
+    // And the person's details have no Feature teams section
+    expect(
+      within(details).queryByRole("region", { name: "Feature teams" }),
+    ).toBeNull();
   });
 
   it("lists the teams a person leads, each after its square, linking to the team", async () => {

@@ -26,6 +26,7 @@ import {
   quay,
   openTeamPanel,
 } from "./test-org-chart-page.tsx";
+import { featureTeamPanelId } from "./feature-team-panel.tsx";
 import { refusal } from "./test-refusal.ts";
 import { chooseInTeamMenu, teamMenuItems } from "./test-feature-team-panel.tsx";
 
@@ -143,6 +144,37 @@ describe("feature teams on the org chart", () => {
       });
       expect(item.querySelector("[class*='dotPlace']")).toBeNull();
     });
+  });
+
+  it("closes New feature team as a team chosen from a card opens", async () => {
+    // Given New feature team's form open
+    const { history } = await openFeatureTeams({ signedInAs: editor });
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Feature teams" }),
+    );
+    await userEvent.click(
+      await screen.findByRole("menuitem", { name: "New feature team" }),
+    );
+    await screen.findByRole("region", { name: "New feature team" });
+
+    // When a team's name on its lead's card is chosen
+    await userEvent.click(
+      screen.getByRole("button", { name: "Fictional Lighthouse" }),
+    );
+
+    // Then the chosen team opens in place of the form
+    await waitFor(() => {
+      expect(
+        rowText(
+          document.getElementById(featureTeamPanelId) as HTMLElement,
+          "Name",
+        ),
+      ).toBe("Fictional Lighthouse");
+    });
+    expect(history.location.search).toContain("featureTeam=");
+    expect(
+      screen.queryByRole("region", { name: "New feature team" }),
+    ).toBeNull();
   });
 
   it("leaves focus where the person went while a team added is saved", async () => {
