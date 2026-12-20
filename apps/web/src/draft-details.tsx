@@ -555,21 +555,10 @@ export function draftLines(
     return [[{ strong: setsBack(draft) ? "Set back" : "Changed" }, ...makers]];
   }
   return changed.map(({ key, field, phrase }) => [
-    ...(phrase ?? (describers.get(key) ?? describeField)(field)),
+    ...(phrase ?? describeField(field)),
     ...by(() => changerOf(draft, key), ","),
   ]);
 }
-
-function describeFill(field: ChangedField): Phrase {
-  return field.newValue === null
-    ? [{ strong: "Filled" }]
-    : [{ strong: "Filled" }, " with ", { value: String(field.newValue) }];
-}
-
-// Fields a draft words in a way of their own, rather than as a change from one value to another.
-const describers = new Map<string, (field: ChangedField) => Phrase>([
-  ["filledBy", describeFill],
-]);
 
 // Why a draft can't be decided by this account, or yet, as its menu and its details say it.
 export const otherApproverWords = "Needs another approver";

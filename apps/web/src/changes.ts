@@ -40,7 +40,7 @@ import {
 } from "@fathom/shared";
 import { infiniteQueryOptions, keepPreviousData } from "@tanstack/react-query";
 import { getJson } from "./api.ts";
-import type { Phrase } from "./phrase.tsx";
+import { type Phrase, phraseText } from "./phrase.tsx";
 import { effortColumnUnits } from "./effort.ts";
 import { unitAmountWords } from "./table-view.ts";
 import { wordsOf } from "./day-formats.ts";
@@ -281,9 +281,17 @@ function filesChangedPhrase(
   ]);
 }
 
-// Fields whose names lead into their values, such as Filled by, so a value given reads straight
-// after the name.
-const namedBefore = new Set(["filledBy"]);
+// A planned hire's fill: the person filling it, named straight after Filled by, or the fill alone
+// where the reader isn't told who, and a fill taken back with who it named.
+function fillPhrase(before: string | null, after: string | null): Phrase {
+  if (after !== null) {
+    const was = before === null ? [] : [", was ", { value: before }];
+    return [{ strong: "Filled by" }, " ", { value: after }, ...was];
+  }
+  return before === null
+    ? [{ strong: "Filled" }]
+    : [{ strong: "Fill" }, " taken back, was ", { value: before }];
+}
 
 // What changed in one field of a record of the kind given, such as "Name from Sites to Locations"
 // or "Description filled in: Offices", with the field and its values marked. A value emptied says
@@ -308,13 +316,10 @@ export function describeField(change: ChangedField, kind?: string): Phrase {
   if (filesPhrase !== undefined) return filesPhrase;
   const before = valueText(change.field, change.oldValue);
   const after = valueText(change.field, change.newValue);
+  if (change.field === "filledBy") return fillPhrase(before, after);
   // A view's filters and sort are not shown, and nor is a value whose names are gone.
   if (before === null && after === null) return [name, " changed"];
-  if (before === null) {
-    return namedBefore.has(change.field)
-      ? [name, " ", { value: String(after) }]
-      : [name, " filled in: ", { value: String(after) }];
-  }
+  if (before === null) return [name, " filled in: ", { value: String(after) }];
   if (after === null) return [name, " emptied, was ", { value: before }];
   return [name, " from ", { value: before }, " to ", { value: after }];
 }
@@ -333,6 +338,10 @@ const isCredit = (part: Phrase[number]): boolean =>
 // Sites", without who made the change set back.
 export function setBackPhrase(phrase: Phrase): Phrase {
   const said = phrase.filter((part) => !isCredit(part));
+  const lead = phraseText(said.slice(0, 1));
+  if (lead === "Filled by")
+    return [{ strong: "Fill" }, " taken back, was ", ...said.slice(2, 3)];
+  if (lead === "Filled") return [{ strong: "Fill" }, " taken back"];
   if (said[1] === " from " && said[3] === " to ") {
     const [name, from, before, to, after, ...rest] = said;
     return [name, from, after, to, before, ...rest] as Phrase;
