@@ -42,15 +42,17 @@ export function formatDayRange(first: string, last: string): string {
 
 const momentDay = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" });
 
-const moment = new Intl.DateTimeFormat(undefined, {
-  dateStyle: "medium",
-  timeStyle: "short",
-});
+const momentTime = new Intl.DateTimeFormat(undefined, { timeStyle: "short" });
+
+// A day and a time joined in Fathom's own words, as browsers join them differently, some with "at".
+export const dayWithTime = (dayWords: string, timeWords: string): string =>
+  `${dayWords}, ${timeWords}`;
 
 // A moment, such as when something was saved, as people read it where they are, with its year and
 // time.
 export function formatMoment(value: string): string {
-  return moment.format(new Date(value));
+  const date = new Date(value);
+  return dayWithTime(momentDay.format(date), momentTime.format(date));
 }
 
 // The day a moment falls on where the reader is, as YYYY-MM-DD.
