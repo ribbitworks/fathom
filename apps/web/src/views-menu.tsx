@@ -297,7 +297,7 @@ function UnusableItem({
   );
 }
 
-// A page's choices, last in its Views menu.
+// Some of a page's choices, near the end of its Views menu.
 function ChoiceItems({
   choices,
   view,
@@ -588,7 +588,11 @@ function ViewsMenuItems(props: ViewsMenuProps) {
   const owns = saved !== undefined && current?.canChange === true;
   const actions = clears || saves || owns;
   const hiddenShown = laysOutColumns ? hidden : [];
-  const hides = hiddenShown.length > 0 || choices.length > 0;
+  // A choice showing records otherwise left out goes under Hidden; one keeping only some, such as
+  // Over, hides nothing, so it stands apart before it.
+  const shows = choices.filter(({ part }) => part.name === "Show");
+  const keeps = choices.filter(({ part }) => part.name !== "Show");
+  const hides = hiddenShown.length > 0 || shows.length > 0;
   return (
     <>
       {saved &&
@@ -696,7 +700,14 @@ function ViewsMenuItems(props: ViewsMenuProps) {
           </Menu.Item>
         </>
       )}
-      {hides && (listed || sections.length > 0 || actions) && <Menu.Divider />}
+      {keeps.length > 0 && (listed || sections.length > 0 || actions) && (
+        <Menu.Divider />
+      )}
+      <ChoiceItems choices={keeps} view={view} onView={onView} />
+      {hides &&
+        (listed || sections.length > 0 || actions || keeps.length > 0) && (
+          <Menu.Divider />
+        )}
       {hides && <Menu.Label>Hidden</Menu.Label>}
       {hiddenShown.length > 1 && (
         <Menu.Item
@@ -724,7 +735,7 @@ function ViewsMenuItems(props: ViewsMenuProps) {
           }}
         />
       ))}
-      <ChoiceItems choices={choices} view={view} onView={onView} />
+      <ChoiceItems choices={shows} view={view} onView={onView} />
     </>
   );
 }
