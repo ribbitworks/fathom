@@ -37,6 +37,7 @@ import {
   featureTeamColumnNames,
   releaseColumnNames,
   scheduleColumnNames,
+  changePartField,
 } from "@fathom/shared";
 import { infiniteQueryOptions, keepPreviousData } from "@tanstack/react-query";
 import { getJson } from "./api.ts";
@@ -159,9 +160,9 @@ export function fieldName(
   kind?: string,
 ): string {
   const columnName = column ?? "A removed column";
-  // A value in a column, or a month an allocation's change gives another percentage, is named by
-  // the column or the month.
-  if (field === "value" || field === "month") return columnName;
+  // A value in a column, or a line of a change split into several, such as a month an allocation's
+  // change gives another percentage, is named by its column.
+  if (field === "value" || field === changePartField) return columnName;
   if (field === "valueFrom") return `${columnName} since`;
   return (
     kindFieldNames.get(kind ?? "")?.get(field) ??

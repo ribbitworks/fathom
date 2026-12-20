@@ -158,6 +158,7 @@ export {
   changeHistorySchema,
   type ChangeKind,
   changeKindSchema,
+  changePartField,
   type ChangeValue,
   changeValueSchema,
   historySearchLength,

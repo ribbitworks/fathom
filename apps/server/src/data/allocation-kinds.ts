@@ -6,7 +6,7 @@
 import { allocations } from "@fathom/db";
 import {
   allocatedRefusal,
-  type AllocationMonths,
+  allocationMonthsSchema,
   capitalized,
   changedMonthsInWords,
   type ClassAccess,
@@ -56,6 +56,14 @@ const allocationsTo = (state: State, work: ReturnType<typeof workOf>) =>
 // Named by its feature or activity, as the Drafts page and refusals name records, and, in the
 // change history, by who it puts on which, such as "Alex Kim on Offline Sync", seen there only by
 // roles that get Allocations.
+// The months an allocation's change gives another percentage, with no side before where it has none.
+const changedMonths = (before: unknown, after: unknown) =>
+  changedMonthsInWords(
+    allocationMonthsSchema.nullish().parse(before),
+    allocationMonthsSchema.parse(after),
+    { month: monthInWords },
+  );
+
 export const allocationKind: RecordKind = {
   type: "allocation",
   table: allocations,
@@ -74,14 +82,21 @@ export const allocationKind: RecordKind = {
         : `${assignee} on ${work}`;
     },
   },
-  // Only a change shows its fields, and a change to an allocation always holds its months on both
-  // sides.
+  // A change to an allocation's months, a line for each month it gives another percentage.
   changeInLines: (field, oldValue, newValue) =>
     field === "months"
-      ? changedMonthsInWords(
-          oldValue as AllocationMonths | undefined,
-          newValue as AllocationMonths,
-          { month: monthInWords },
+      ? changedMonths(oldValue, newValue).map(({ month, before, after }) => ({
+          column: month,
+          oldValue: before,
+          newValue: after,
+        }))
+      : undefined,
+  // One side of a change to its months, where it is set beside another change, each month it
+  // changes as the percentage in force from it, such as 75% from Jan 2027.
+  valueInWords: (field, value, _name, other) =>
+    field === "months"
+      ? changedMonths(other, value).map(
+          ({ month, after }) => `${after} from ${month}`,
         )
       : undefined,
   subject: (state, id, access) => {

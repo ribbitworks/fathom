@@ -5,7 +5,11 @@
 // own.
 
 import { features, people, plannedHires } from "@fathom/db";
-import { type ChangeHistory, monthInWords } from "@fathom/shared";
+import {
+  type ChangeHistory,
+  changePartField,
+  monthInWords,
+} from "@fathom/shared";
 import { eq } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -338,7 +342,7 @@ describe("the change history", () => {
     expect(
       records.find(({ action }) => action === "changed")?.fields,
     ).toContainEqual({
-      field: "month",
+      field: changePartField,
       column: monthInWords(month(2)),
       oldValue: "0%",
       newValue: "25%",

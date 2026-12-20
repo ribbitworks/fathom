@@ -8,7 +8,6 @@ import {
   type ClassifiedView,
   type ColumnTable,
   holdsAny,
-  type MonthChange,
   type Permission,
   type RecordRef,
   type RecordType,
@@ -26,6 +25,14 @@ import {
 } from "./draft-records.ts";
 import type { KeyNumbers } from "./record-keys.ts";
 import type { ValueOwner } from "./values.ts";
+
+// A line of a change split into several: what it names, such as a month, and its value on each
+// side.
+export interface ChangeLine {
+  column: string;
+  oldValue: string;
+  newValue: string;
+}
 
 export interface RecordKind {
   type: RecordType;
@@ -94,7 +101,7 @@ export interface RecordKind {
     field: string,
     oldValue: unknown,
     newValue: unknown,
-  ) => readonly MonthChange[] | undefined;
+  ) => readonly ChangeLine[] | undefined;
   // The records a field's value names that valueInWords names, beyond the kind's links, by field:
   // their kind, and how the value holds them.
   idsInValue?: Readonly<

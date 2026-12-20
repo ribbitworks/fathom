@@ -272,6 +272,17 @@ describe("the Features page", () => {
       expect(screen.queryByText("316 hours, 316 hours")).toBeNull();
     });
 
+    it("reads both the hours shown and those kept when they differ in hours", async () => {
+      await open(
+        withEstimate(3.75),
+        {},
+        `/features?places=${encodeURIComponent(JSON.stringify({ estimateHours: 0 }))}`,
+      );
+      expect(
+        await screen.findByText("4 hours, 3.75 hours, rounded up"),
+      ).not.toBeNull();
+    });
+
     it("names one of a unit in the details as the amount is shown, rounded up", async () => {
       // Given 152 hours, 19 person-days, which reads 1 person-month to no decimal places
       await open(withEstimate(152), {}, `${inMonthsWhole}&open=${first.id}`);

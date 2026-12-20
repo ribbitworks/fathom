@@ -204,7 +204,7 @@ describe("a refusal of rows asked for together", () => {
 
   it.each([
     ["any other error", new Error("Refused")],
-    ["a refusal naming no row of several sent", new ApiError(400)],
+    ["a refusal naming no row of several sent", new ApiError(400, "Refused")],
   ])("leaves %s as it is", (_case, error) => {
     expect(() => refusedAmong([1, 3])(error)).toThrow(error);
   });

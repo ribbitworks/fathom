@@ -3,7 +3,7 @@
 // Tests for how the change history words changes: records' names and fields, choices' order, and
 // classes.
 
-import type { ChangedRecord } from "@fathom/shared";
+import { type ChangedRecord, changePartField } from "@fathom/shared";
 import { describe, expect, it } from "vitest";
 import {
   describeField,
@@ -203,7 +203,7 @@ describe("the plan's fields in the change history", () => {
       phraseText(
         describeField(
           {
-            field: "month",
+            field: changePartField,
             column: "Jan 2027",
             oldValue: "100%",
             newValue: "75%",

@@ -58,11 +58,16 @@ export const filesChangeSchema = z.object({
 
 export type FilesChange = z.infer<typeof filesChangeSchema>;
 
+// The field of a line a change is split into, such as a month an allocation's change gives another
+// percentage, named by its column.
+export const changePartField = "part";
+
 export const changedFieldSchema = z.object({
-  // The field as the history names it, such as "name" or "order", or "value" for a person's choices
-  // in a column.
+  // The field as the history names it, such as "name" or "order", "value" for a person's choices
+  // in a column, or changePartField for a line of a change split into several.
   field: z.string(),
-  // For a person's choices, the name of the column they are in.
+  // For a person's choices, the name of the column they are in; for a line of a change, what it
+  // names, such as Jan 2027.
   column: z.string().optional(),
   oldValue: changeValueSchema,
   newValue: changeValueSchema,

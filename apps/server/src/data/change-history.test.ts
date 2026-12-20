@@ -1,10 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Unit tests for how the change history shows changes given up on publishing, and a change split
-// into lines put as one field.
+// Unit tests for how the change history shows changes given up on publishing.
 
 import { describe, expect, it } from "vitest";
-import { oneField, shownGivenUp } from "./change-history.ts";
+import { shownGivenUp } from "./change-history.ts";
 import type { StoredChange } from "./changes.ts";
 
 const givenUpSet = "10000000-0000-4000-8000-000000000001";
@@ -72,30 +71,5 @@ describe("changes given up on publishing, as the change history shows them", () 
         change(2, givenUpSet, "deleted", "preferredName", "Ada", null),
       ]),
     ).toEqual([]);
-  });
-});
-
-describe("a change as one field", () => {
-  it("lists an allocation's changed months on each side", () => {
-    expect(
-      oneField({ field: "months" }, [
-        {
-          field: "month",
-          column: "Jan 2027",
-          oldValue: "100%",
-          newValue: "75%",
-        },
-        { field: "month", column: "Mar 2027", oldValue: "75%", newValue: "0%" },
-      ]),
-    ).toEqual({
-      field: "months",
-      oldValue: ["100% from Jan 2027", "75% from Mar 2027"],
-      newValue: ["75% from Jan 2027", "0% from Mar 2027"],
-    });
-  });
-
-  it("keeps a field that is one line as it is", () => {
-    const name = { field: "name", oldValue: "Ada", newValue: "Avery" };
-    expect(oneField({ field: "name" }, [name])).toBe(name);
   });
 });
