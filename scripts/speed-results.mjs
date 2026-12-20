@@ -8,6 +8,14 @@ export const budgets = { paint: 600, action: 100 };
 // How far past another a time must be to count, whichever is larger: 50 ms is past the runner's
 // chance and still less than a person notices. A budget is a fixed number, so it keeps its own 10 ms.
 const noticeable = { share: 0.05, ms: 50 };
+
+// Against the base, 50 ms is taken at the reference runner's speed, since a real slowdown reads longer
+// on a slower runner by its speed, so a slower runner allows as much more. A faster one allows no
+// less, since the runner's chance doesn't shrink with it.
+const noticeableAt = (speed) => ({
+  ...noticeable,
+  ms: noticeable.ms * Math.max(1, speed),
+});
 const budgetMargin = { share: 0.05, ms: 10 };
 
 const isPast = (time, limit, { share, ms }) =>
@@ -46,7 +54,7 @@ export function runnerSpeed(actions, reference) {
 // An action the base already takes over its budget on is held only to being no slower, so a change
 // isn't failed for what was slow before it. Its reference is shown, never failed on; Checks and CI says
 // why.
-export function judge({ name, budget, base, head }, expected) {
+export function judge({ name, budget, base, head }, expected, speed = 1) {
   const before = median(base);
   const after = median(head);
   return {
@@ -55,7 +63,7 @@ export function judge({ name, budget, base, head }, expected) {
     before,
     after,
     expected,
-    slower: isPast(after, before, noticeable),
+    slower: isPast(after, before, noticeableAt(speed)),
     aboveReference:
       expected !== undefined && isPast(after, expected, noticeable),
     overBudget: isPast(after, budget, budgetMargin) && before <= budget,
@@ -85,7 +93,7 @@ export function judgeTwice(
   const judgedWithReference = (action) => {
     const expected = expectedOf(action);
     return {
-      ...judge(action, expected),
+      ...judge(action, expected, speeds[kindOf(action)]),
       unreferenced: reference !== undefined && expected === undefined,
     };
   };
