@@ -13,7 +13,12 @@ import {
   webAddress,
 } from "@fathom/shared";
 import { getTaskListExtension } from "@mantine/tiptap";
-import { Mark, mergeAttributes, wrappingInputRule } from "@tiptap/core";
+import {
+  Extension,
+  Mark,
+  mergeAttributes,
+  wrappingInputRule,
+} from "@tiptap/core";
 import Bold from "@tiptap/extension-bold";
 import Code from "@tiptap/extension-code";
 import Document from "@tiptap/extension-document";
@@ -34,6 +39,7 @@ import Paragraph from "@tiptap/extension-paragraph";
 import Strike from "@tiptap/extension-strike";
 import TextNode from "@tiptap/extension-text";
 import { UndoRedo } from "@tiptap/extensions";
+import { Plugin } from "@tiptap/pm/state";
 import type { Options } from "rehype-sanitize";
 import { fathomLinkOf } from "./record-links.ts";
 
@@ -83,6 +89,43 @@ const NoteOrderedList = OrderedList.extend({
   },
 });
 
+// What stands between a pasted table's cells, which notes have no table to hold.
+export const pastedCellGap = " | ";
+
+// The blocks a pasted table's cell may hold, kept as their words in its row's line.
+const cellBlocks = "p, div, h1, h2, h3, h4, h5, h6";
+
+// A table pasted keeps each row as a line, its cells apart, where the editor would run every cell's
+// words together.
+export function pastedTablesAsLines(html: string): string {
+  const pasted = new DOMParser().parseFromString(html, "text/html");
+  const tables = [...pasted.body.querySelectorAll("table")];
+  if (tables.length === 0) return html;
+  for (const table of tables) {
+    const lines = [...table.rows].map((row) => {
+      const line = pasted.createElement("p");
+      [...row.cells].forEach((cell, place) => {
+        for (const block of [...cell.querySelectorAll(cellBlocks)].reverse()) {
+          const apart = block.nextSibling === null ? [] : [" "];
+          block.replaceWith(...block.childNodes, ...apart);
+        }
+        if (place > 0) line.append(pastedCellGap);
+        line.append(...cell.childNodes);
+      });
+      return line;
+    });
+    table.replaceWith(...lines);
+  }
+  return pasted.body.innerHTML;
+}
+
+const PastedTables = Extension.create({
+  name: "pastedTables",
+  addProseMirrorPlugins: () => [
+    new Plugin({ props: { transformPastedHTML: pastedTablesAsLines } }),
+  ],
+});
+
 // A list item holds paragraphs and lists, never headings.
 const itemContent =
   "paragraph (paragraph | bulletList | orderedList | taskList)*";
@@ -113,6 +156,7 @@ export const noteExtensions = [
   ListKeymap,
   UndoRedo,
   NoteColourMark,
+  PastedTables,
   Link.configure({
     openOnClick: false,
     autolink: true,
