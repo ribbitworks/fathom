@@ -144,8 +144,6 @@ export interface GridTimeline<Rec extends GridRecord> {
   addAll: ((records: readonly Rec[]) => ReactNode) | undefined;
 }
 
-// The row taken off last, put back by Cmd+Z or Ctrl+Z while that is still the latest change made on
-// the page and the timeline is as the removal left it, as the page's other changes are undone.
 // The rows on the timeline, as one string, to tell whether they have changed.
 const rowsOn = (view: View) => (view.onTimeline ?? []).join(" ");
 
@@ -193,13 +191,18 @@ export function useGridTimeline<Rec extends GridRecord, Change, Request>({
     withRecord(id, (record) => table.showDetails?.(record));
   });
   const hidden = useSteady(() => !shows);
+  // A removal's undo sets this table's view, so it goes with the table.
+  const withdrawRemoval = useRef<() => void>(undefined);
+  useEffect(() => () => withdrawRemoval.current?.(), []);
   const onRemove = useSteady((id: string) => {
     withRecord(id, (record) => {
       const off = viewWithoutRow(viewNow.current, record, table);
       // A row drawn is on the timeline, so it is always taken off.
       const removed = off.removed as RemovedRow;
       const left = rowsOn(off.view);
-      offerUndo(
+      // Put back by Cmd+Z or Ctrl+Z while the removal is the latest change and the timeline is as it
+      // left it.
+      withdrawRemoval.current = offerUndo(
         {
           change: changeMade(),
           // Since removed, the view may have changed otherwise, such as by Clear view or another saved
