@@ -109,6 +109,7 @@ export function PersonPanel({
   showHireDates = showDates,
   canEditHires = false,
   seesFeatureTeams = true,
+  hiresBeside = false,
   teams = "reporting",
   narrow,
   elsewhere,
@@ -150,6 +151,9 @@ export function PersonPanel({
   canEditHires?: boolean;
   // Whether the reader sees feature teams, listed in the person's details.
   seesFeatureTeams?: boolean;
+  // Whether the page beside lists planned hires as rows of their own, so a person's details leave
+  // out the planned hires reporting to them.
+  hiresBeside?: boolean;
   // Which teams the person is shown in: their reporting team, with its name and their direct
   // reports, or, beside the feature team chart, their feature teams alone.
   teams?: "reporting" | "feature-teams";
@@ -387,12 +391,12 @@ export function PersonPanel({
   const named = (one: Person) =>
     hasMadeName(one) ? <FilledIn inLink>{nameOf(one)}</FilledIn> : nameOf(one);
   // Today's reports, and those who have not started yet, by name; those who have left are not. A
-  // person's planned reports are on People, beside them; a planned manager's are its only reports.
+  // planned manager's planned hires are its only reports, so are listed wherever it shows.
   const day = shownOn ?? today();
   const reportsAmong = (among: readonly Person[]) =>
     among.filter(
       (one) =>
-        (isHire(person) || !isHire(one)) &&
+        (!hiresBeside || isHire(person) || !isHire(one)) &&
         one.manager?.id === person.id &&
         !leftBy(one, day),
     );

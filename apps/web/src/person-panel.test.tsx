@@ -629,6 +629,23 @@ describe("a person's details", () => {
     ).toBe("font-style: italic;");
   });
 
+  it("leaves out a person's planned hires on People, which lists them beside", async () => {
+    answers([
+      robin,
+      person("9", "Fictional Opening", {
+        kind: "planned-hire",
+        expected: "2027-03",
+        employeeId: "TBD-9",
+        manager: { id: "1", preferredName: "Robin Fictional" },
+      }),
+    ]);
+    renderApp("/people?open=E1");
+    await panel("Robin Fictional");
+    expect(
+      within(row("Direct reports")).queryByText("Fictional Opening"),
+    ).toBeNull();
+  });
+
   it("marks a live manager who has left on the live line under a drafted move", async () => {
     answers([
       robin,

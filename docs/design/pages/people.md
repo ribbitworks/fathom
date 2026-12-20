@@ -65,7 +65,7 @@ The date row sits above the table here and above the [Org chart](org-chart.md), 
 - **On another date:** On an earlier date, only managers can change on People and Reporting teams, for those who may change Past managers; on a later date, for those who may change Future reorganizations too, as a planned reorganization. On People, Position, Has reports and the columns that change over time change too, from the date shown: on an earlier date for those who may change Past values, on a later date, as a plan, for those who may change Planned values too. Reports to stays read only for someone whose line today starts after the date, its tip naming the first day it can change, such as Changes to manager cannot be made before May 6, 2025. Others see a later date read only. On Feature teams, leads change on a later date, or on an earlier one for those who may change Feature team dates.
   - Where nothing can change, it is read only: the chart has no Draft menu and shows teams or reporting lines as approved.
   - People lists those employed then, with no New person, New column or row menu.
-- **Planned hires:** Shown today and later. None show on earlier dates, since past plans are not kept.
+- **Planned hires:** Shown today and later. None show on earlier dates, since past plans are not kept. On a later date, they carry their drafts to readers who may change from it, as people do, so a hire being filled is marked; others see them as approved.
 - **Saved views:** A view may keep the date shown, as [Tables § A view's day](../../standards/ui-conventions/tables.md#tables) sets out.
   - One with no target date reads Planned, no target date, with Start empty, on every date, since the date shown's month would read as one someone set.
 - **What changes:** The date changes the rows and dated values, such as Reports to, Reporting team, Feature teams, Position, Has reports and the columns that change over time, never the columns shown.
@@ -81,7 +81,7 @@ Person details open beside People or the Org chart, as [Details Panels](../../st
 - **Sections, in order:**
   - Details: People's built-in columns, in People's order and with its labels, each where the kind of record has it
   - Columns: every added column People shows the reader
-  - Reporting: Team name, for someone with reports, the one place on People to rename their team, then Direct reports, including those yet to start, with Starts and the day. Beside the Org chart's feature teams, the panel has no Reporting section.
+  - Reporting: Team name, for someone with reports, the one place on People to rename their team, then Direct reports, including those yet to start, with Starts and the day. On People, a person's Direct reports leave out the planned hires reporting to them, which are rows beside the details; on the Org chart, they list them, as the card counts them. Beside the Org chart's feature teams, the panel has no Reporting section.
   - Feature teams, for a person, not a planned hire, for those who see them: Leads, each team after its colour's square, or None
   - Timeline, for a person, not a planned hire, for those who see start and end dates: the next day of changes after the day shown and the latest on or before it, then Show timeline
 - **Same as People:** The panel shows only what People shows the reader, and follows the Draft menu beside it. Personal details shown are recorded in the access history.
