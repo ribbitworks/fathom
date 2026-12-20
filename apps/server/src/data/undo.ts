@@ -50,7 +50,7 @@ import {
   type StoredChange,
   type Transaction,
 } from "./changes.ts";
-import { lockDrafts, setRejection } from "./drafts.ts";
+import { keepRejections, lockDrafts, setRejection } from "./drafts.ts";
 import { rejectedField } from "./draft-records.ts";
 import { columnAsSeenBy } from "./column-state.ts";
 import { editsDraft } from "./draft-editors.ts";
@@ -573,6 +573,18 @@ async function undoIn(
   ) {
     throw new ConflictError(changedSince);
   }
+  // A private change a discard took back keeps the rejection it came back with.
+  await keepRejections(
+    transaction,
+    actor.user.id,
+    rows.flatMap((row) =>
+      row.field === rejectedField &&
+      row.takesBackOwn === true &&
+      typeof row.oldValue === "string"
+        ? [{ ...row, reason: row.oldValue }]
+        : [],
+    ),
+  );
   await recordSensitiveChanges(transaction, actor.user.id, undoing);
   await recordHiringChanges(transaction, actor.user.id, undoing);
   await recordTeamDayChanges(transaction, actor.user.id, undoing);

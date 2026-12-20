@@ -8,6 +8,7 @@ import {
   daysHidden,
   type DiscardChange,
   discardRecordKey,
+  rejectionsTaken,
   shownInHistory,
   undoneParts,
   withOwnMarked,
@@ -366,6 +367,49 @@ describe("undoing a discard", () => {
       submitted: [row("startDate", false)],
       own: [own],
     });
+  });
+});
+
+describe("the rejections a discard records", () => {
+  const taking = (field: string, tier: string, takesBackOwn = true) => ({
+    ...made(field, "Ada"),
+    tier,
+    takesBackOwn,
+  });
+  const rejected = (reason: string | null) => [
+    { ...person, action: "changed", startedFrom: {}, reason },
+  ];
+
+  it("keep the reason of a rejected change it takes back, as its most sensitive change", () => {
+    expect(
+      rejectionsTaken(
+        [taking("preferredName", "general"), taking("startDate", "personal")],
+        rejected("Fictional reason"),
+      ),
+    ).toEqual([
+      {
+        ...taking("preferredName", "personal"),
+        field: "rejected",
+        oldValue: "Fictional reason",
+        newValue: null,
+        peopleDays: null,
+      },
+    ]);
+  });
+
+  it("keep none for a change never rejected, one it leaves, or one whose rejection it records", () => {
+    const name = taking("preferredName", "general");
+    expect([
+      rejectionsTaken([name], rejected(null)),
+      rejectionsTaken(
+        [taking("preferredName", "general", false)],
+        rejected("Fictional reason"),
+      ),
+      rejectionsTaken(
+        [name, { ...name, field: "rejected", takesBackOwn: false }],
+        rejected("Fictional reason"),
+      ),
+    ]).toEqual([[], [], []]);
   });
 });
 
