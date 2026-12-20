@@ -13,7 +13,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Alert, Button, Loader, Stack, Text } from "@mantine/core";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useRouter } from "@tanstack/react-router";
-import { type ReactNode, useState } from "react";
+import { type BaseSyntheticEvent, type ReactNode, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import {
   accountsQuery,
@@ -42,6 +42,7 @@ import {
   useFormChanged,
   useTellsChanged,
 } from "./discard-question.tsx";
+import { focusRefusedSoon } from "./focus.ts";
 import { GeneratedPassword } from "./generated-password.tsx";
 import { notifySuccess } from "./notices.tsx";
 import { rolesQuery } from "./roles.ts";
@@ -93,6 +94,11 @@ type Dialog =
 
 // The fields of an account's dialog the server may refuse, each refusal shown under its own.
 const accountFields = ["name", "email"] as const;
+
+// Puts focus in the first field a dialog refuses, in the order it shows them.
+const focusRefused = (_: unknown, event?: BaseSyntheticEvent) => {
+  if (event?.target instanceof HTMLFormElement) focusRefusedSoon(event.target);
+};
 
 // What a dialog reports: when it is done, with a notice for the page, when it is busy saving, and
 // when it opens another dialog in its place.
@@ -158,6 +164,8 @@ function CreateAccount({
   const teamMember = roles.find(({ key }) => key === "team-member")?.id;
   const form = useForm<AccountForm>({
     resolver: zodResolver(accountFormSchema),
+    // The first field refused in the dialog's order has focus, as focusRefusedSoon finds it.
+    shouldFocusError: false,
     defaultValues: {
       name: "",
       email: "",
@@ -184,7 +192,7 @@ function CreateAccount({
               });
             },
           });
-        })(event)
+        }, focusRefused)(event)
       }
     >
       <Stack>
@@ -236,6 +244,8 @@ function EditAccount({
 }) {
   const form = useForm<AccountForm>({
     resolver: zodResolver(accountFormSchema),
+    // The first field refused in the dialog's order has focus, as focusRefusedSoon finds it.
+    shouldFocusError: false,
     defaultValues: {
       name: account.name,
       email: account.email,
@@ -266,7 +276,7 @@ function EditAccount({
               onDone(`Saved the account for ${saved.name}.`);
             },
           });
-        })(event)
+        }, focusRefused)(event)
       }
     >
       <Stack>

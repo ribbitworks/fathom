@@ -33,14 +33,19 @@ function RoleBox({
   role,
   refused,
   inputRef,
+  marked,
 }: {
   role: RoleSummary;
   refused: boolean;
   inputRef: Ref<HTMLInputElement> | undefined;
+  // Marked as refused, as the first box of the roles' field when none is chosen, so focus goes to
+  // it with the field's other refused fields, in order.
+  marked: boolean;
 }) {
   return (
     <Checkbox
       ref={inputRef}
+      aria-invalid={marked}
       value={role.id}
       label={role.name}
       description={refused ? lastAccountManagerWords : role.description}
@@ -64,6 +69,7 @@ export function NameAndEmail({
         label="Name"
         maximum={accountLengths.name}
         error={nameProblem(errors.name, "Name needed")}
+        autoFocus
       />
       <EmailField
         refused={errors.email !== undefined}
@@ -116,8 +122,11 @@ export function RolesChoice({
                   key={role.id}
                   role={role}
                   refused={refused?.has(role.id) === true}
-                  // A refused Save focuses the field's ref: the first role that can be chosen.
+                  // A refused Save focuses the first role that can be chosen.
                   inputRef={role.id === firstChoosable ? field.ref : undefined}
+                  marked={
+                    role.id === firstChoosable && errors.roleIds !== undefined
+                  }
                 />
               ))}
               <Text size="sm" c="dimmed">
