@@ -224,8 +224,8 @@ export const readPeople = (
 // People's page: the rows today or on another day, with the columns as the page shows them and their
 // order, all as of one moment. On another day, those employed then, as their manager, team, and state
 // were then, with every planned hire not yet filled on a later day and none on an earlier one, since
-// past plans are not kept. Other days need the classes the Org chart's do, and show drafts only to
-// those who may make changes from the day, as the Org chart does.
+// past plans are not kept. Other days need the classes the Org chart's do, and show drafts, planned
+// hires' too, only to those who may make changes from the day, as the Org chart shows people's.
 export const readPeoplePage = (
   database: Database,
   actor: Actor,
@@ -615,11 +615,12 @@ async function readPeopleIn(
       byName.compare(a.preferredName, b.preferredName) ||
       a.id.localeCompare(b.id),
   );
-  // A later day shows the hires as approved, since nothing is changed then.
+  // A later day shows the hires with their drafts where it shows people's, to those who may make
+  // changes from it, and otherwise as approved.
   const hiring =
     on === undefined || on > today
       ? await readHiresIn(database, actor, day, {
-          approvedOnly: on !== undefined,
+          approvedOnly: !withDrafts,
           columns: allColumns,
         })
       : {

@@ -260,22 +260,30 @@ describe("People on a chosen day", () => {
     return id;
   }
 
-  it("lists planned hires as approved on a later day, without their drafts", async () => {
+  it("lists planned hires on a later day with their drafts to a reader who changes from it, and as approved to others", async () => {
     const live = await hire();
     const drafted = await hire({}, false);
+    const name = unique("Fictional Opening");
     const named = await test.request(
       cookie,
       "PATCH",
       `/api/planned-hires/${live}`,
-      { name: unique("Fictional Opening") },
+      { name },
     );
     expect(named.statusCode, named.body).toBe(200);
 
+    // The Workforce Administrator may change from the day, so sees the drafts, as people's
     const later = await peopleOn("2026-07-01");
+    expect(later.get(live)?.preferredName).toBe(name);
+    expect(later.get(live)?.draft).toBeDefined();
+    expect(later.has(drafted)).toBe(true);
 
-    expect(later.get(live)?.draft).toBeUndefined();
-    expect(later.get(live)?.preferredName).toBe("");
-    expect(later.has(drafted)).toBe(false);
+    // A reader who changes no one sees the day as approved
+    const reader = await test.signedIn("engineering-manager");
+    const approvedOnly = await peopleOn("2026-07-01", reader.cookie);
+    expect(approvedOnly.get(live)).toMatchObject({ preferredName: "" });
+    expect(approvedOnly.get(live)?.draft).toBeUndefined();
+    expect(approvedOnly.has(drafted)).toBe(false);
   });
 
   it("marks a planned hire with no date as undated, today and on a later day", async () => {
