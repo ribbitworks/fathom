@@ -12,7 +12,7 @@ import { pageHeadingId } from "./page-header.tsx";
 import { timelineNameSelector } from "./timeline-row-name.tsx";
 import { tipAttribute } from "./table-tips.tsx";
 import {
-  centred,
+  cellLayout,
   columnsOn,
   isEmpty,
   offered,
@@ -522,10 +522,7 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
                   frozenAt.className,
                 ].join(" ")}
                 style={frozenAt.style}
-                data-centred={centred(column) ? "" : undefined}
-                data-shaded={
-                  (row.record && column.shaded?.(row.record)) || undefined
-                }
+                {...cellLayout(column, row.record)}
                 {...{
                   [tipAttribute]:
                     readOnlyWhy ??
