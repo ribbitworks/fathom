@@ -249,6 +249,24 @@ describe("clearing a new row", () => {
     expect(screen.getAllByRole("row", { name: "New gadget" })).toHaveLength(1);
     expect(document.activeElement?.id).toMatch(/^cell-new-\d+-name$/);
   });
+  it("keeps a new row on a table without drafts unadded while its menu is open", async () => {
+    const add =
+      vi.fn<RecordActions<Gadget, GadgetChange, GadgetChange>["add"]>();
+    renderGadgets({ gadgets: [], given: actions({ add }), withDrafts: false });
+    act(() => {
+      document.getElementById("cell-new-0-name")?.focus();
+    });
+    await userEvent.keyboard("Widget{Tab}");
+    await userEvent.click(rowActions("new gadget"));
+    await userEvent.click(
+      await screen.findByRole("menuitem", { name: "Clear row" }),
+    );
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(add).not.toHaveBeenCalled();
+    expect(screen.queryByText("Widget")).toBeNull();
+  });
 });
 
 describe("the problems with a new record", () => {
