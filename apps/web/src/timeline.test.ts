@@ -320,6 +320,89 @@ describe("the timeline of release streams", () => {
       ]);
     });
 
+    it("names only the years, every year or every few, once half years' names don't fit", () => {
+      // "Jul" needs 30 pixels in 181 days, and "2000" 37 in a year, two or five.
+      expect(
+        [
+          0.48,
+          30 / 181,
+          0.165,
+          37 / 365,
+          0.1,
+          37 / 730,
+          0.05,
+          37 / 1825,
+          0.02,
+        ].map(axisScale),
+      ).toEqual([
+        "halves",
+        "halves",
+        "years",
+        "years",
+        "two years",
+        "two years",
+        "five years",
+        "five years",
+        "decades",
+      ]);
+    });
+
+    describe("over many years", () => {
+      const years = timelineFrame(
+        [{ first: "2015-03-10", last: "2027-12-05" }],
+        "2026-12-19",
+      );
+      const named = (scale: Parameters<typeof timelineAxis>[1]) => {
+        const { above, ticks } = timelineAxis(
+          years as NonNullable<typeof years>,
+          scale,
+        );
+        return {
+          above: above.map(({ label, day }) => `${label} ${day}`),
+          ticks: ticks.map(({ label, day }) => `${label} ${day}`),
+        };
+      };
+
+      it("names each year over its unnamed half years", () => {
+        const { above, ticks } = named("years");
+        expect(above.slice(0, 2)).toEqual([
+          "2015 2015-03-01",
+          "2016 2016-01-01",
+        ]);
+        expect(above).toHaveLength(13);
+        expect(ticks.slice(0, 3)).toEqual([
+          " 2015-03-01",
+          " 2015-07-01",
+          " 2016-01-01",
+        ]);
+      });
+
+      it("names every few years from the first, over unnamed years", () => {
+        expect(named("two years").above).toEqual([
+          "2015 2015-03-01",
+          "2016 2016-01-01",
+          "2018 2018-01-01",
+          "2020 2020-01-01",
+          "2022 2022-01-01",
+          "2024 2024-01-01",
+          "2026 2026-01-01",
+        ]);
+        expect(named("five years").above).toEqual([
+          "2015 2015-03-01",
+          "2020 2020-01-01",
+          "2025 2025-01-01",
+        ]);
+        expect(named("decades").above).toEqual([
+          "2015 2015-03-01",
+          "2020 2020-01-01",
+        ]);
+        expect(named("decades").ticks.slice(0, 2)).toEqual([
+          " 2015-03-01",
+          " 2016-01-01",
+        ]);
+      });
+    });
+
     it("shows half years under their years, starting with the part of the first", () => {
       expect(axis("halves")).toEqual({
         above: ["2026 0+31", "2027 31+365"],

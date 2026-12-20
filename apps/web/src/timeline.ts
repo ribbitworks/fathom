@@ -191,7 +191,18 @@ export function releaseLayer(
 
 // How finely the axis is cut, named by its ticks, each under the next larger period: half years
 // under years, quarters under half years, months under quarters, then weeks and days under months.
-export type AxisScale = "halves" | "quarters" | "months" | "weeks" | "days";
+// Past half years, the years are named alone, every year or every few, over unnamed lines.
+export type AxisScale =
+  YearsScale | "halves" | "quarters" | "months" | "weeks" | "days";
+
+type YearsScale = "years" | "two years" | "five years" | "decades";
+
+const yearsNamed = new Map<AxisScale, number>([
+  ["years", 1],
+  ["two years", 2],
+  ["five years", 5],
+  ["decades", 10],
+] satisfies [YearsScale, number][]);
 
 // The room a label's frame takes beside its words: an axis tick's 4px of padding each side and 1px
 // border, and a cycle block's 6px each side and 3px border, the widest of the blocks named inside.
@@ -208,20 +219,24 @@ export const labelWidth = (
 export const charactersWidth = (characters: number): number =>
   characters * characterWidth;
 
-// Each scale finer than half years, with its widest tick name and its shortest tick in days.
+// Each scale finer than decades, with its widest name and the shortest period it names in days.
 const scaleNeeds: readonly [AxisScale, string, number][] = [
   ["days", "Wed 30", 1],
   ["weeks", "30", 7],
   ["months", "Sep", 28],
   ["quarters", "Q1 27", 90],
+  ["halves", "Jul", 181],
+  ["years", "2000", 365],
+  ["two years", "2000", 2 * 365],
+  ["five years", "2000", 5 * 365],
 ];
 
-// The finest scale whose ticks' names all fit the pixels a day takes.
+// The finest scale whose names all fit the pixels a day takes.
 export const axisScale = (dayWidth: number): AxisScale =>
   scaleNeeds.find(
     ([, label, days]) =>
       dayWidth * days >= labelWidth(label, labelPadding.axis),
-  )?.[0] ?? "halves";
+  )?.[0] ?? "decades";
 
 export interface Tick extends Span {
   day: string;
@@ -254,6 +269,10 @@ const periodStart = (months: number, day: string) =>
 
 const nextPeriod = (months: number) => (day: string) =>
   addMonths(periodStart(months, day), months);
+
+// The first day of the next period of some years, counted from year 0, such as 2030 for 2025 to 2029.
+const nextYears = (years: number) => (day: string) =>
+  `${String((Math.floor(Number(day.slice(0, 4)) / years) + 1) * years).padStart(4, "0")}-01-01`;
 
 // A period of some months in words, such as "Jan to Jun 2027", or "Jan to Jun 27" under its year.
 const periodWords =
@@ -325,6 +344,13 @@ export function timelineAxis(
         withYear ? `${monthWords(day)} ${day.slice(0, 4)}` : monthWords(day),
     );
   const quarters = (shortYear: boolean) => quarterTicks(frame, shortYear);
+  const years = yearsNamed.get(scale);
+  if (years !== undefined) {
+    return {
+      above: cut(nextYears(years), (day) => day.slice(0, 4)),
+      ticks: cut(nextPeriod(years === 1 ? 6 : 12), () => ""),
+    };
+  }
   if (scale === "halves") {
     // Half years named with the year's last two digits, or by their first months when that is
     // too long.
