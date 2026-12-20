@@ -387,7 +387,7 @@ export function PeoplePage({
     setFilling((current) => current && { ...current, saving: true });
     save({
       // Readers who see Personal details are told who; the reload says for the rest.
-      next: withFill(hire, request),
+      next: withFill(hire, request, today()),
       save: () => fillHire(hire.id, request),
       failure: `Fathom could not fill ${noticeName(hire, lists.data as List[])}.`,
       onFailed: () => {

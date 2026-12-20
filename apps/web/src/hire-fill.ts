@@ -17,6 +17,7 @@ import { isHire, stateMeaning } from "./people-rows.ts";
 import { heldBack } from "./grid-drafts.ts";
 import { notYetLive } from "./draft-marks.ts";
 import type { PeopleData } from "./people.ts";
+import { withRequested } from "./person-change.ts";
 import type { FormUnits } from "./record-editing.tsx";
 import type { CellValue } from "./table-view.ts";
 
@@ -41,20 +42,44 @@ export const newFilling = (
   units,
 });
 
-// The people as they show while a fill saves: the hire marked filled, by the person chosen, if any.
+// The people as they show while a fill saves: the hire marked filled, by the person chosen, if any,
+// who takes the hire's position and moves to its manager, or the one chosen, as the server drafts it.
 export const withFill =
-  (hire: Pick<Person, "id">, request: HireFill) =>
-  (data: PeopleData): PeopleData => ({
-    ...data,
-    people: data.people.map((other) =>
-      other.id === hire.id
-        ? {
-            ...other,
-            filler: request.by === "existing person" ? request.personId : null,
-          }
-        : other,
-    ),
-  });
+  (
+    hire: Pick<Person, "id" | "positionId" | "manager">,
+    request: HireFill,
+    now: string,
+  ) =>
+  (data: PeopleData): PeopleData => {
+    const filler = request.by === "existing person" ? request.personId : null;
+    const managerId =
+      request.managerId === undefined
+        ? (hire.manager?.id ?? null)
+        : request.managerId;
+    return {
+      ...data,
+      people: data.people.map((other) => {
+        if (other.id === hire.id) return { ...other, filler };
+        if (other.id !== filler) return other;
+        return withRequested(
+          other,
+          {
+            ...(typeof hire.positionId === "string"
+              ? { positionId: hire.positionId }
+              : {}),
+            // Someone given no manager keeps the one they have.
+            ...(managerId === null ? {} : { managerId }),
+            ...(request.by === "existing person" &&
+            request.managerFrom !== undefined
+              ? { managerFrom: request.managerFrom }
+              : {}),
+          },
+          data.people,
+          now,
+        );
+      }),
+    };
+  };
 
 // Whether a person is the one a fill made or chose.
 export const filledBy =
