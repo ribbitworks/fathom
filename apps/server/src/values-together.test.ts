@@ -306,30 +306,41 @@ describe("a part of a choice the role can't see", () => {
       "personal:view",
       "personal:edit",
     ]);
-    await test.connection
-      .insert(dataClasses)
-      .values({ field: "plannedValues", dataClass: "personal" });
     const planned = "2099-01-01";
-    await change(other, person, {
-      positionId: otherTestPosition,
-      positionFrom: planned,
-    });
     const third = await thirdPosition();
-    await change(alice, person, { positionId: third, positionFrom: planned });
-    await publish(alice);
-    await decide("approval", { people: [person] });
-    await test.connection.delete(dataClasses);
+    try {
+      await test.connection
+        .insert(dataClasses)
+        .values({ field: "plannedValues", dataClass: "personal" });
+      await change(other, person, {
+        positionId: otherTestPosition,
+        positionFrom: planned,
+      });
+      await change(alice, person, {
+        positionId: third,
+        positionFrom: planned,
+      });
+      await publish(alice);
+      await decide("approval", { people: [person] });
+    } finally {
+      await test.connection.delete(dataClasses);
+    }
 
     // When they submit
     const response = await send(other, "POST", "/api/unpublished/publish");
 
-    // Then nothing names the Position approved, or its day
+    // Then the Position is given up, and nothing names the one approved, its day or who chose it
+    expect(response.statusCode, response.body).toBe(200);
+    expect(response.json()).toMatchObject({
+      givenUp: [{ field: "positionId" }],
+    });
     const [position] = await test.connection
       .select({ label: listItems.label })
       .from(listItems)
       .where(eq(listItems.id, third));
     expect(response.body).not.toContain(String(position?.label));
     expect(response.body).not.toContain(planned);
+    expect(response.body).not.toContain(alice.name);
   });
 });
 

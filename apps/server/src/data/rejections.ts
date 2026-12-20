@@ -167,8 +167,8 @@ export async function rejectDrafts(
       actor.dataClasses,
       privateBefore,
       await readGivenBack(transaction, rejecting),
+      beginOverGone,
     );
-    await beginOverGone(transaction, privateBefore);
     return gaveBack ?? rejected;
   });
 }

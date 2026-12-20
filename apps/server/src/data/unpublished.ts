@@ -342,8 +342,13 @@ export async function publishUnpublished(
     await markPublished(transaction, parted);
     await removeEmptyOrders(transaction, undefined);
     // A draft taken away leaves a record it added gone, and others' set-backs of it nothing to do.
-    await discardPrivateOfGone(transaction, actor.dataClasses, privateBefore);
-    await beginOverGone(transaction, privateBefore);
+    await discardPrivateOfGone(
+      transaction,
+      actor.dataClasses,
+      privateBefore,
+      undefined,
+      beginOverGone,
+    );
     return {
       total: kept.rows.length,
       ...counts,
