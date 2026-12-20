@@ -23,26 +23,6 @@ const InTableTips = createContext(false);
 
 const withTip = `[${tipAttribute}]`;
 
-// Whether a key was pressed since the pointer last was, so focus shows its tip only when keys moved
-// it, or moved it on, such as Enter down a table after a change. Focus the page sets as it opens,
-// such as on a panel's title opened from a link, or after a click, shows none.
-let keysSincePointer = false;
-const listen = { capture: true } as const;
-document.addEventListener(
-  "keydown",
-  () => {
-    keysSincePointer = true;
-  },
-  listen,
-);
-document.addEventListener(
-  "pointerdown",
-  () => {
-    keysSincePointer = false;
-  },
-  listen,
-);
-
 // Inside another, such as a timeline in its table, it leaves the tips to that one, so each shows once.
 export function TableTips({ children }: { children: ReactNode }) {
   return useContext(InTableTips) ? children : <OneTip>{children}</OneTip>;
@@ -91,7 +71,6 @@ function OneTip({ children }: { children: ReactNode }) {
       }}
       onMouseLeave={hideTip}
       onFocus={(event: FocusEvent<HTMLElement>) => {
-        if (!keysSincePointer) return;
         showTipOf(
           event.target.closest<HTMLElement>(withTip) ??
             event.target.querySelector<HTMLElement>(withTip),

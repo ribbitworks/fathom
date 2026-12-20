@@ -6,6 +6,7 @@
 
 import {
   cleanNote,
+  droppedLinkProblem,
   type Link,
   type NoteColour,
   noteColours,
@@ -358,6 +359,8 @@ const allViews: { value: View; label: string }[] = [
 export interface WritingKeys {
   onSubmit?: (() => void) | undefined;
   onEmptyEscape?: (() => void) | undefined;
+  // Told why the Markdown can't be left for another view, as it holds a link cleaning would drop.
+  onRefused?: ((problem: string) => void) | undefined;
 }
 
 const markdownId = (id: string) => `${id}-markdown`;
@@ -373,6 +376,7 @@ export function useNoteWriter({
   setup,
   onSubmit,
   onEmptyEscape,
+  onRefused,
   refused = false,
 }: {
   // Where focus goes in the editor.
@@ -444,11 +448,17 @@ export function useNoteWriter({
   }, [editor, id, setup.name, refused]);
   const current = (): string =>
     clean(view === "editor" ? docToNote(editor.getJSON()) : markdown);
-  // What is written, uncleaned in the Markdown view, so what cleaning would drop, such as a link to
-  // what isn't a web address, is refused there rather than dropped without a word.
-  const written = (): string => (view === "markdown" ? markdown : current());
-  // The note as it reads and the Markdown view both show the Markdown kept here.
+  // Why what the Markdown view holds can't be kept as written, as cleaning would drop a link.
+  const droppedLink = (): string | undefined =>
+    view === "markdown" ? droppedLinkProblem(markdown, noun) : undefined;
+  // The note as it reads and the Markdown view both show the Markdown kept here. The Markdown is
+  // left only once nothing in it would be dropped without a word.
   const switchTo = (next: View) => {
+    const dropped = droppedLink();
+    if (dropped !== undefined) {
+      onRefused?.(dropped);
+      return;
+    }
     const kept = current();
     if (next === "editor") {
       editor.commands.setContent(noteToDoc(kept));
@@ -593,7 +603,7 @@ export function useNoteWriter({
   return {
     writer,
     current,
-    written,
+    droppedLink,
     clear,
     // Turns a note being read to the editor, ready to type after its last words.
     write,

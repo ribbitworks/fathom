@@ -57,17 +57,19 @@ export function MessageForm({
 }) {
   const send = () => {
     if (sending) return;
-    const found = messageProblem(written());
+    const body = current();
+    const found = droppedLink() ?? messageProblem(body);
     onProblem(found);
-    if (found === undefined) onSend(current());
+    if (found === undefined) onSend(body);
     else focusForm(id);
   };
-  const { writer, current, written, changed, empty, view } = useNoteWriter({
+  const { writer, current, droppedLink, changed, empty, view } = useNoteWriter({
     id,
     note,
     setup,
     onSubmit: send,
     onEmptyEscape: onCancel,
+    onRefused: onProblem,
     refused: problem !== undefined,
   });
   // Message needed goes once words are typed, whether the form opened empty or was emptied. The
