@@ -14,6 +14,7 @@ import {
 } from "./drafts.ts";
 import { paletteColourSchema } from "./palette.ts";
 import { keyNumberSchema } from "./record-keys.ts";
+import { plainName } from "./text.ts";
 
 // The headings of a team's own columns that name one thing each.
 export const featureTeamColumnNames = {
@@ -23,7 +24,7 @@ export const featureTeamColumnNames = {
 
 export const featureTeamLengths = { name: 60 } as const;
 
-const name = z.string().trim().min(1).max(featureTeamLengths.name);
+const name = plainName(featureTeamLengths.name);
 
 const teamLiveSchema = z.object({
   name: z.string().optional(),

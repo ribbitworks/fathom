@@ -3,7 +3,7 @@
 // Tests for reporting teams on the Org chart page: their colours and names, changed from managers'
 // cards and the Teams panel as drafts.
 
-import type { OrgChartPerson } from "@fathom/shared";
+import { type OrgChartPerson, plainTextNeeded } from "@fathom/shared";
 import { screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
@@ -488,6 +488,38 @@ describe("the org chart", () => {
         screen.getByRole("button", { name: "Rename Fictional team" }),
       );
     });
+  });
+
+  it("refuses a name with a character that turns the words after it round, under the field, sending nothing", async () => {
+    const fetch = openAsEditor({});
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Rename Fictional team" }),
+    );
+    const field = await screen.findByRole("textbox", { name: "Team name" });
+    await userEvent.clear(field);
+    await userEvent.type(field, "Harbour \u202ECrew");
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect(await screen.findByText(plainTextNeeded)).toBeDefined();
+    expect(field.getAttribute("aria-invalid")).toBe("true");
+    await waitFor(() => {
+      expect(document.activeElement).toBe(field);
+    });
+    expect(fetch.mock.calls.some(([, init]) => init?.method === "PATCH")).toBe(
+      false,
+    );
+  });
+
+  it("takes a refused team name's refusal away once the name is typed again", async () => {
+    openAsEditor({});
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Rename Fictional team" }),
+    );
+    const field = await screen.findByRole("textbox", { name: "Team name" });
+    await userEvent.clear(field);
+    await userEvent.type(field, "Harbour \u202ECrew{Enter}");
+    expect(await screen.findByText(plainTextNeeded)).toBeDefined();
+    await userEvent.type(field, "s");
+    expect(screen.queryByText(plainTextNeeded)).toBeNull();
   });
 
   it("says so when a team's name cannot be changed", async () => {

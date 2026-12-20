@@ -35,7 +35,7 @@ A feature needs none of these links: one with no project or proposal is an idea 
 
 ### Project
 
-- **Fields:** a name, required and unique ignoring letter case. Optionally a Project ID, unique ignoring letter case when entered, an owner, who is a person, customers, and the proposals it links to.
+- **Fields:** a name, plain text, required and unique ignoring letter case. Optionally a Project ID, unique ignoring letter case when entered, an owner, who is a person, customers, and the proposals it links to.
 - **Dates:** from its milestones, never entered: its first and last milestone and its next customer delivery.
 - **Scope:** the features it needs, held in the project's draft whichever side they are edited from. Linking a feature is enough to show the project funds it. Time spent on the project that isn't a feature goes to one of its [activities](#activity), since people are allocated to features and activities, never to projects.
 - **Removing:** removes its milestones in the same draft. A project with activities can't be removed yet ([issue #207](https://github.com/ribbitworks/fathom/issues/207)).
@@ -43,7 +43,7 @@ A feature needs none of these links: one with no project or proposal is an idea 
 ### Activity
 
 - **What it is:** work a project or a release needs that isn't a product feature, such as data migration or release testing. It belongs to exactly one project or one release and ends with it. Nothing makes one: an activity named General is an ordinary one a team adds.
-- **Fields:** a [feature](#feature)'s fields, but none that say where a feature is committed: a name, required and unique within its project or release, ignoring letter case, since release work repeats in every release; a status, required, from the same built-in list as a feature's; optionally a priority, size, risk, Needed by, estimate, feature team, description and note, as a feature's are, and a start month; and a colour from the palette.
+- **Fields:** a [feature](#feature)'s fields, but none that say where a feature is committed: a name, plain text, required and unique within its project or release, ignoring letter case, since release work repeats in every release; a status, required, from the same built-in list as a feature's; optionally a priority, size, risk, Needed by, estimate, feature team, description and note, as a feature's are, and a start month; and a colour from the palette.
 - **Its own columns:** columns added to activities hold values of their own, never Features' columns.
 - **Start:** the month work starts, with no default, since an activity follows no cycle.
 - **End:** the end of its Needed by month, else its project's last milestone, else the end of its release's last cycle, by the one rule `activityEnd` in `packages/shared/src/activities.ts`, which Allocations and Team size both read.
@@ -58,7 +58,7 @@ A feature needs none of these links: one with no project or proposal is an idea 
 ### Proposal
 
 - **What it is:** work offered or requested that may become a project, such as a bid or a customer request. Projects link to proposals; a proposal is never made into a project, and nothing marks it Won.
-- **Fields:** a name, required and unique ignoring letter case, and a status, required, starting as the first status offered, Open to start. Optionally a Proposal ID, unique ignoring letter case when entered, a web link, an owner, who is a person, customers, picked directly from Customers, and an Effort, in hours as a feature's estimate is.
+- **Fields:** a name, plain text, required and unique ignoring letter case, and a status, required, starting as the first status offered, Open to start. Optionally a Proposal ID, unique ignoring letter case when entered, a web link, an owner, who is a person, customers, picked directly from Customers, and an Effort, in hours as a feature's estimate is.
 - **Effort:** the one typed, or else the total of its features' estimates, those with none left out; none when no feature has one. The total is worked out where it is shown, never kept.
 - **Status:** a choice of the built-in Proposal statuses, with no rules tied to them, so any status may follow any other.
 - **Scope:** the features it proposes, which count toward the forecast by their own status. Each change, from either side, is a draft of the proposal. It keeps the reason given for each feature removed from it while that feature is not in it.
@@ -67,7 +67,7 @@ A feature needs none of these links: one with no project or proposal is an idea 
 
 ### Feature
 
-- **Fields:** a name, required and unique ignoring letter case, and a status, required.
+- **Fields:** a name, plain text, required and unique ignoring letter case, and a status, required.
   - **Optional:** a description, plain text up to 200 characters, its Needed by month, customers likely to want it, a note, a target cycle, a start cycle, an estimate, a size, a priority, a risk, a feature team, a colour, and the projects and proposals that name it.
   - **Added columns:** its values in the columns added to Features are part of its draft. Kind, product, initiative, theme and complexity are columns users add.
 - **Status:** a choice of the built-in Statuses list, a list with meanings that activities share. Fathom acts on the meaning, while each organization names and divides its statuses its own way.
@@ -87,7 +87,7 @@ A feature needs none of these links: one with no project or proposal is an idea 
 
 ### Milestone
 
-- A dated point in one project or one feature, with a name, which says whether it is a customer delivery date. Milestones are kept in a table of their own.
+- A dated point in one project or one feature, with a name, plain text, which says whether it is a customer delivery date. Milestones are kept in a table of their own.
 - Other kinds of milestone are a column users add. A feature's milestones are not linked to its projects' milestones.
 - Only project milestones are built.
 
@@ -142,7 +142,7 @@ Percentages are whole.
 
 ### Customers and Products
 
-- **Customer:** a row of the built-in Customers table, with a name, required and unique, picked directly by projects, proposals, and features. Optionally a description, plain text up to 200 characters, and a note, formatted as a feature's is ([Notes](visual-design.md#components)).
+- **Customer:** a row of the built-in Customers table, with a name, plain text, required and unique, picked directly by projects, proposals, and features. Optionally a description, plain text up to 200 characters, and a note, formatted as a feature's is ([Notes](visual-design.md#components)).
 - **Product:** a built-in table with a name, required and unique. Features are part of products through a column users add. Not built yet.
 
 ## Release Entities
@@ -173,7 +173,7 @@ Percentages are whole.
 
 ### People
 
-- **Person:** An employee, current or former, with their preferred name, ID, and position, all required, start and end dates, both optional, whether they are flagged as a manager, values for the columns added to People, and their work email address if the link to user accounts proposed below is adopted.
+- **Person:** An employee, current or former, with their preferred name, plain text, ID, and position, all required, start and end dates, both optional, whether they are flagged as a manager, values for the columns added to People, and their work email address if the link to user accounts proposed below is adopted.
 - **Active:** from their start date until their end date passes, with no separate flag; a person with no start date counts as current. People who leave are kept, with their end date.
 - **ID:** the Employee ID the organization uses, free text up to 40 characters. No two rows of the ID column, people or planned hires, have the same one, ignoring letter case.
 - **Position:** a choice of the built-in Positions list, required for people and planned hires alike.
@@ -198,14 +198,14 @@ Percentages are whole.
   - **Dates:** a change takes effect from today unless an earlier date is given, such as for a change already made in the HR system, and approving it does not move that date. A line from a later day is a planned reorganization, Confidential in its draft and in the change history, drafted only by those who may change past managers and future reorganizations. A new employee's first line, from their start date, isn't one.
   - **People report to people:** a person's manager is never a planned hire.
 - **Team:** One manager's direct reports, shown on People as Reporting team. Its members follow from their reporting lines.
-  - **Name:** optional, up to 60 characters and unique ignoring letter case. It stays with the manager when reports move.
+  - **Name:** optional, plain text, up to 60 characters and unique ignoring letter case. It stays with the manager when reports move.
   - **Colour:** once its name is approved, an optional colour from the palette, held by name so the palette can change without a migration. The colour is set directly, never drafted.
   - **Known by its manager:** a team is known by its manager, and stored only once named, so a link to a team points to its manager.
 
 ### Feature Teams
 
 - **Feature team:** Links a set of features and activities to the people and planned hires who work on them. Membership is separate from reporting lines.
-  - **Name:** required, up to 60 characters and unique ignoring letter case, since one person may lead several teams and leads change.
+  - **Name:** plain text, required, up to 60 characters and unique ignoring letter case, since one person may lead several teams and leads change.
   - **Colour:** optional, from the palette, for the feature team chart. Its name and colour each keep one value, not dated.
   - **Disbanded:** from the first month with none of its members from then on, worked out from its membership and people's end dates, and not stored. A team that has never had a member has not disbanded, and one that disbanded comes back if someone is allocated to its work again.
 - **Feature team lead:** Records who leads a feature team, a person or a planned hire, or that no one does, from a given date, in force until the team's next record, so past and planned leads are kept.
@@ -228,7 +228,7 @@ Percentages are whole.
 ### Planned Hires
 
 - **Planned hire:** A role to be filled, kept as a record apart from people, so plans never mix with HR facts and are filled rather than converted. It is shown beside them as a row of the People table.
-  - **Fields:** an optional name, its requisition, or a temporary ID until it has one, a position, a state, and optionally a target date, its manager, whether it is flagged as a manager itself, and values for the columns it shares with people.
+  - **Fields:** an optional name, plain text, its requisition, or a temporary ID until it has one, a position, a state, and optionally a target date, its manager, whether it is flagged as a manager itself, and values for the columns it shares with people.
   - **ID:** its requisition, free text up to 40 characters, shares the ID column with people's Employee IDs. Until it has one, it has a temporary ID, TBD- and the next number, never reused. An ID typed in cannot start with TBD-, and clearing a requisition gives the hire a new temporary ID.
   - **Target date:** the day the new hire starts work. Its first month that can be allocated, its Expected month, is the month of its target date, or of its person's start date once filled; a hire with no target date is expected from the current month. A reader who doesn't see start dates is shown the month of its target date, filled or not.
   - **Manager:** a person or a planned hire flagged as a manager, a planned manager, whose team it joins, never both and never itself, and its managers never loop.

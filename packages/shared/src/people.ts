@@ -17,7 +17,7 @@ import { timelineChangeSchema } from "./timeline.ts";
 import { columnTableSchema } from "./column-tables.ts";
 import { draftActionSchema, draftShape, sharedDraftOf } from "./drafts.ts";
 import { hiddenRowsShape } from "./hidden-rows.ts";
-import { plainName } from "./text.ts";
+import { isPlainText, plainName, plainTextNeeded } from "./text.ts";
 import {
   changedColumnValues,
   requestedColumnValues,
@@ -353,11 +353,7 @@ export const recordIdSchema = z
     `An ID cannot start with ${temporaryIdPrefix}, which temporary IDs use`,
   );
 
-export const preferredNameSchema = z
-  .string()
-  .trim()
-  .min(1)
-  .max(personLengths.preferredName);
+export const preferredNameSchema = plainName(personLengths.preferredName);
 
 // A planned hire's name, any label that identifies it, or null for none.
 export const hireNameSchema = preferredNameSchema.nullable();
@@ -367,6 +363,7 @@ const teamName = z
   .string()
   .trim()
   .max(personLengths.teamName)
+  .refine(isPlainText, plainTextNeeded)
   .transform((name) => (name === "" ? null : name))
   .nullable();
 // A new manager, or null for none, from the date given, or from today, or the person's start date
