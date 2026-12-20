@@ -238,7 +238,7 @@ test("refuses the fill while a draft changes the hire's team, keeping what was e
   // Then a notification gives the reason, and the form keeps what was entered
   await expect(
     page.getByText(
-      "A draft of a feature team this planned hire leads, or one making it a lead, is waiting. Approve or discard it before filling the hire.",
+      "A waiting draft changes a feature team this planned hire leads or will lead. Approve or discard it before filling the hire.",
     ),
   ).toBeVisible();
   await expect(form.getByRole("textbox", { name: "Name" })).toHaveValue(

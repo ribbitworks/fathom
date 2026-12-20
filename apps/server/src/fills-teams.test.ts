@@ -47,7 +47,7 @@ afterAll(closeFeatureTeamTests);
 const start = "2026-09-01";
 
 const inDraftRefusal =
-  "A draft of a feature team this planned hire leads, or one making it a lead, is waiting. Approve or discard it before filling the hire.";
+  "A waiting draft changes a feature team this planned hire leads or will lead. Approve or discard it before filling the hire.";
 
 const endRefusal = async (id: string) => {
   const name = await nameOf(id);
