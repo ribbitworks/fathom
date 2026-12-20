@@ -136,6 +136,7 @@ describe("what shows a built-in detail", () => {
       "People on future dates",
       "Org chart on future dates",
       "People grouped by manager",
+      "Timelines' planned reporting lines",
     ]);
     expect(shownIn("managerHistory")).toContain("People's Reporting since");
   });
@@ -154,6 +155,18 @@ describe("what shows a built-in detail", () => {
       "People's Next change",
       "Timelines' planned Position, Has reports and column values",
     ]);
+  });
+
+  it("names the timelines that past managers, future reorganizations and feature team dates keep from view", () => {
+    expect(shownIn("managerHistory")).toContain(
+      "Timelines' past reporting lines",
+    );
+    expect(shownIn("futureReorganizations")).toContain(
+      "Timelines' planned reporting lines",
+    );
+    expect(shownIn("featureTeamDates")).toContain(
+      "Timelines' feature teams led",
+    );
   });
 
   it("names the discussions Person discussions' class keeps from view", () => {
