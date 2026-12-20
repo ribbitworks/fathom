@@ -399,6 +399,28 @@ describe("creating an account", () => {
     expect(within(dialog).getByText(emailNeeded)).toBeDefined();
   });
 
+  it("puts focus in Name, the first field refused, when nothing is typed", async () => {
+    serverAnswers({
+      "GET /api/session": manager,
+      "GET /api/roles": roleList,
+      "GET /api/accounts": accountList,
+    });
+    renderApp("/accounts");
+    await userEvent.click(
+      await screen.findByRole("button", { name: "New account" }),
+    );
+    const dialog = await screen.findByRole("dialog");
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "Create account" }),
+    );
+    expect(await within(dialog).findByText("Name needed")).toBeDefined();
+    await waitFor(() => {
+      expect(document.activeElement).toBe(
+        within(dialog).getByLabelText("Name"),
+      );
+    });
+  });
+
   it("starts on Name once the roles have come", async () => {
     let rolesCome: (answer: Response) => void = () => undefined;
     serverAnswers({
