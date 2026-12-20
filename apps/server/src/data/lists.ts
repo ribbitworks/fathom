@@ -96,6 +96,7 @@ import {
   readState,
   writeOrderDraft,
 } from "./list-state.ts";
+import { publishedUnder, withSetBack } from "./discard-parts.ts";
 
 export const noList = "There is no such list";
 export const noChoice = "There is no such choice";
@@ -443,8 +444,15 @@ export function discardingList(state: ListsState, id: string): Change[] {
   const draft = state.listDrafts.get(id) as Draft;
   const live = state.lists.get(id);
   const list = draftedList(state, id);
+  const action = actionTo(list, live);
   const made = [
-    ...asDraft(listChanges(id, actionTo(list, live), list, live)),
+    ...asDraft(
+      withSetBack(
+        (from) => listChanges(id, action, from, live),
+        list,
+        publishedUnder(live, draft),
+      ),
+    ),
     ...clearedRejection(id, allGeneral, live, draft, "list"),
   ];
   if (live !== undefined) return made;
@@ -468,8 +476,15 @@ export function discardingChoice(state: ListsState, id: string): Change[] {
   const draft = state.choiceDrafts.get(id) as Draft;
   const live = state.choices.get(id)?.record;
   const choice = draftedChoice(state, id);
+  const action = actionTo(choice, live);
   return [
-    ...asDraft(choiceChanges(id, actionTo(choice, live), choice, live)),
+    ...asDraft(
+      withSetBack(
+        (from) => choiceChanges(id, action, from, live),
+        choice,
+        publishedUnder(live, draft),
+      ),
+    ),
     ...clearedRejection(id, allGeneral, live, draft, "list-item"),
   ];
 }

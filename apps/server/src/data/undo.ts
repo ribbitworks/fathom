@@ -579,7 +579,7 @@ async function undoIn(
     actor.user.id,
     rows.flatMap((row) =>
       row.field === rejectedField &&
-      row.takesBackOwn === true &&
+      row.takesBackOwn &&
       typeof row.oldValue === "string"
         ? [{ ...row, reason: row.oldValue }]
         : [],
