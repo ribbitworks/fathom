@@ -392,7 +392,7 @@ Covered by [HIRE-07](#hire-07-a-feature-lead-sees-placeholders-only).
 
 ### HIRE-15: Filling a Planned Manager Moves Its Planned Hires
 
-Proved by automated tests in `apps/server/src/fills-filling.test.ts` and `apps/web/src/hire-fill-form.test.tsx`.
+Proved by automated tests in `apps/server/src/fills-filling.test.ts`, `apps/web/src/hire-fill.test.ts` and `apps/web/src/hire-fill-form.test.tsx`.
 
 ### HIRE-16: The Fill Form Reads Well, and Leaving It Asks First
 
