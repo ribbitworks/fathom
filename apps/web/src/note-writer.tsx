@@ -592,5 +592,6 @@ export function useNoteWriter({
     changed,
     empty,
     reading: view === "note" && clean(markdown) === original,
+    view,
   };
 }
