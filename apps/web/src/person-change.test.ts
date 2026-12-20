@@ -196,6 +196,51 @@ describe("a change shown before it is saved", () => {
     });
   });
 
+  it("draws in what a person's change means one thing with, such as State with End date", () => {
+    expect(
+      shown(live({ stateId: "hired", endDate: null }), {
+        endDate: "2026-03-01",
+      })?.draft,
+    ).toMatchObject({
+      changed: ["endDate", "stateId"],
+      live: { stateId: "hired" },
+    });
+  });
+
+  it("draws in nothing with a planned hire's change, whose fields go alone", () => {
+    const hire = live({ kind: "planned-hire", stateId: "open" });
+    expect(shown(hire, { stateId: "approved" })?.draft).toMatchObject({
+      changed: ["stateId"],
+    });
+  });
+
+  it("drafts a planned hire's new manager alone, by identifier", () => {
+    const hire = live({ kind: "planned-hire" });
+    expect(shown(hire, { managerId: "2" })?.draft).toMatchObject({
+      changed: ["managerId"],
+      live: { managerId: null },
+    });
+  });
+
+  it("is drafted again over the user's own private draft, keeping its values before", () => {
+    const own = {
+      action: "changed" as const,
+      changed: ["employeeId"],
+      live: { employeeId: "E1", values: {}, ...noColumnValues() },
+      state: "waiting" as const,
+      unpublished: true,
+      madeBy: null,
+      madeAt: null,
+    };
+    expect(
+      shown(live({ draft: own }), { managerId: "2" })?.draft,
+    ).toMatchObject({
+      changed: ["employeeId", "managerId", "managerFrom"],
+      live: { employeeId: "E1", managerId: null },
+      unpublished: true,
+    });
+  });
+
   it("waits for the server's draft where a planned hire's ID is cleared, as it is given a temporary one", () => {
     const hire = live({ kind: "planned-hire", employeeId: "TBD-7" });
     expect(shown(hire, { employeeId: "" })?.draft).toBeUndefined();
@@ -236,6 +281,14 @@ describe("a change of manager, as shown before it is saved", () => {
       fields: [],
       order: [],
     }).people[2];
+
+  it("is drafted at once, the manager and their day, with the values before them", () => {
+    expect(changedTo({ managerId: "2" })?.draft).toMatchObject({
+      changed: ["managerId", "managerFrom"],
+      live: { managerId: "4", managerFrom: "2024-05-01" },
+      unpublished: true,
+    });
+  });
 
   it("names a new manager at once, with the team they lead", () => {
     const row = changedTo({ managerId: "2", managerFrom: day });
