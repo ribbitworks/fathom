@@ -119,6 +119,22 @@ describe("People on a chosen day", () => {
     expect(shown?.draft?.live.managerId).toBe(first);
   });
 
+  it("marks only what a drafted line changes on the day: its manager, or its day", async () => {
+    const { report } = await draftedReport("2024-01-01");
+    const moved = await person({ isManager: false });
+    const manager = await person();
+    await changed(moved, { managerId: manager, managerFrom: "2024-01-01" });
+    await approved("people", [moved]);
+    await changed(moved, { managerFrom: "2024-04-01" });
+
+    const day = await peopleOn("2024-06-01");
+
+    expect([
+      day.get(report)?.draft?.changed.filter((field) => field.startsWith("manager")),
+      day.get(moved)?.draft?.changed.filter((field) => field.startsWith("manager")),
+    ]).toEqual([["managerId"], ["managerFrom"]]);
+  });
+
   it("leaves a line drafted from a later day out of an earlier one", async () => {
     const { first, report } = await draftedReport("2024-03-01");
 
