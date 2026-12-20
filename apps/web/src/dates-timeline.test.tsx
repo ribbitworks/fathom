@@ -276,8 +276,6 @@ describe("a diamond's tip", () => {
       .getByText(/^Start, /u)
       .closest("li") as HTMLElement;
     expect(start.tabIndex).toBe(0);
-    // Tab moves focus to it.
-    fireEvent.keyDown(document.body, { key: "Tab" });
     start.focus();
     expect(await screen.findByRole("tooltip")).toHaveProperty(
       "textContent",

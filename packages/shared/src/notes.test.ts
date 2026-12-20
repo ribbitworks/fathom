@@ -14,6 +14,7 @@ import {
   notePlainText,
   toggleCheckbox,
   noteProblem,
+  droppedLinkProblem,
 } from "./notes.ts";
 
 const teal = colourTag("teal");
@@ -126,6 +127,22 @@ describe("a note", () => {
       noteProblem("a".repeat(noteLength)),
       noteProblem("a".repeat(noteLength + 1)),
     ]).toEqual([undefined, "A note can be at most 10,000 characters."]);
+  });
+});
+
+describe("a link cleaning would drop", () => {
+  it("is refused, nested or not, where a link cleaning only rewrites isn't", () => {
+    expect([
+      droppedLinkProblem("[Help](javascript:alert(1))"),
+      droppedLinkProblem("**[Help](ftp://example.com)**", "message"),
+      droppedLinkProblem(
+        '[Wiki](wiki.example.test/lilian) https://example.com [Lists](lists.md "Title")',
+      ),
+    ]).toEqual([
+      "A note's links must be web addresses, starting with http or https, or Help pages, such as lists.md.",
+      "A message's links must be web addresses, starting with http or https, or Help pages, such as lists.md.",
+      undefined,
+    ]);
   });
 });
 

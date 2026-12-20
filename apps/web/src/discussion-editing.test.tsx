@@ -116,6 +116,21 @@ describe("the reader's own message", () => {
     expect(bodyOf(fetch, "PATCH", minePath)).toEqual([]);
   });
 
+  it("refuses a link its Markdown holds that cleaning would drop, sending nothing", async () => {
+    const fetch = answers();
+    await openSashas();
+    const editor = await editMine();
+    await userEvent.clear(editor);
+    await userEvent.paste("[Help](javascript:alert(1))");
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect(
+      await screen.findByText(
+        "A message's links must be web addresses, starting with http or https, or Help pages, such as lists.md.",
+      ),
+    ).toBeDefined();
+    expect(bodyOf(fetch, "PATCH", minePath)).toEqual([]);
+  });
+
   it("puts focus back in its Markdown once the server refuses it there", async () => {
     answers({ [`PATCH ${minePath}`]: () => refusal(409, "Fictional refusal") });
     await openSashas();

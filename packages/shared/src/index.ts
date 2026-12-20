@@ -268,6 +268,7 @@ export {
   noteFormatProblem,
   type NoteNoun,
   noteProblem,
+  droppedLinkProblem,
   parseNote,
   toggleCheckbox,
   markdownWords,
