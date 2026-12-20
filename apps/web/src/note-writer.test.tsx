@@ -17,7 +17,7 @@ import {
 import { userEvent } from "@testing-library/user-event";
 import { Editor } from "@tiptap/core";
 import { beforeAll, describe, expect, it, vi } from "vitest";
-import { noteExtensions } from "./note-format.ts";
+import { noteExtensions, pastedCellGap } from "./note-format.ts";
 import { docToNote } from "./note-markdown.ts";
 import {
   messageWriting,
@@ -380,6 +380,19 @@ describe("typing an address in the editor", () => {
 });
 
 describe("pasting into the editor", () => {
+  it("keeps each row of a pasted table as a line, its cells apart", () => {
+    const editor = new Editor({ extensions: noteExtensions, content: "" });
+    // The test's browser has no clipboard event, so a plain one stands in.
+    editor.view.pasteHTML(
+      "<table><thead><tr><th>Site</th><th>People</th></tr></thead><tbody><tr><td><p><b>North</b>mere</p><p>East</p></td><td>12</td></tr></tbody></table>",
+      new Event("paste") as ClipboardEvent,
+    );
+    expect(docToNote(editor.getJSON())).toBe(
+      `Site${pastedCellGap}People\n\n**North**mere East${pastedCellGap}12`,
+    );
+    editor.destroy();
+  });
+
   it("keeps only the formats notes allow", () => {
     const editor = new Editor({
       extensions: noteExtensions,
