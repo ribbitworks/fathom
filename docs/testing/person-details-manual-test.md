@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/person-panel*", "apps/web/src/person-change.ts", "apps/web/src/people-grid.tsx", "apps/web/src/org-chart-page.tsx", "apps/web/src/org-chart-cards.tsx", "apps/web/src/org-chart-canvas.tsx", "packages/seed/src/**", "packages/fixtures/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/people.md"]
-last_updated: "2026-12-17"
+last_updated: "2026-12-19"
 ---
 
 # Manual Test: Person Details
@@ -14,6 +14,7 @@ last_updated: "2026-12-17"
 Verifies a person's or planned hire's details in the side panel beside the org chart and People:
 
 - What it shows of them, and moving to another person.
+- Finding someone not yet started on the org chart.
 - Drafted values beside live ones and following the Draft menu.
 - The red **Left** box on someone who has left.
 - Opening and closing it with the mouse and the keyboard.
@@ -431,3 +432,28 @@ Covered by [DETAILS-02](#details-02-a-drafted-value-shows-beside-the-live-one).
 ### DETAILS-12: State Decides Whether a Person or a Planned Hire Is Added
 
 Proved by automated tests in `apps/web/src/people-page-adding-from-new.test.tsx`.
+
+### DETAILS-13: Someone Not Yet Started Is Found on the Org Chart
+
+**Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, the same as DETAILS-11.
+
+**Preconditions:** **People** page open from the left-hand menu, with the search box above the table cleared.
+
+- [ ] `AFF6` Search for `Chatura Abbott`.
+  - **Expected:** One row shows, 'Chatura Abbott'.
+  - **Notes:**
+
+- [ ] `2157` Select 'Chatura Abbott'.
+  - **Expected:**
+    - The details panel slides out on the right, headed 'Chatura Abbott'.
+    - **Start** reads a day after today.
+    - The link **Show on org chart** is under the position.
+  - **Notes:**
+
+- [ ] `63EE` Select **Show on org chart**.
+  - **Expected:**
+    - The **Org chart** page opens.
+    - The **Date** box shows the day **Start** read.
+    - The finder reads 'Chatura Abbott'.
+    - The card of 'Chatura Abbott' has a blue ring around it.
+  - **Notes:**

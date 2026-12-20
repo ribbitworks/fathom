@@ -77,7 +77,7 @@ The date row sits above the table here and above the [Org chart](org-chart.md), 
 
 Person details open beside People or the Org chart, as [Details Panels](../../standards/ui-conventions/pages-and-panels.md#details-panels) sets out.
 
-- **Heading:** The name, then the position and Show on org chart or Show in People. For someone who has left, each link turns on Show departed, so their card or row shows.
+- **Heading:** The name, then the position and Show on org chart or Show in People. For someone who has left, each link turns on Show departed, so their card or row shows. For someone not yet started, Show on org chart opens the chart on their start day, offered only to a role that may show later days.
 - **Sections, in order:**
   - Details: People's built-in columns, in People's order and with its labels, each where the kind of record has it
   - Columns: every added column People shows the reader
