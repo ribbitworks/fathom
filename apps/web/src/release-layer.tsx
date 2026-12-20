@@ -333,9 +333,10 @@ function ReleaseLanes({
   onOpen: OpenMark;
 }): ReactNode {
   // The stream's end line, named with its last day where asked: after the line, or before it where
-  // the timeline ends too soon after, so All still fits the whole timeline.
+  // the timeline ends too soon after, so All still fits the whole timeline. An end after the
+  // timeline's last day draws nothing, as a line there would widen the view past its days.
   const endLine = (named: boolean) => {
-    if (end === undefined) return false;
+    if (end === undefined || end.at > days) return false;
     const words = `Ends ${formatDay(end.day)}`;
     return (
       <li
