@@ -103,7 +103,7 @@ describe("A month's cell on People", () => {
     await grid();
     const cell = focusCell("p-casey", "2027-02");
     expect(cell.getAttribute(tipAttribute)).toBe(
-      "Past months can't be changed",
+      "Past months can't be changed.",
     );
     expect(cell.getAttribute("aria-readonly")).toBe("true");
     expect(cell.hasAttribute("data-shaded")).toBe(false);
@@ -719,7 +719,7 @@ describe("A month outside a work's span on Features", () => {
     const cell = focusCell("f-checkout", "2027-02");
     expect(cell.hasAttribute("data-shaded")).toBe(true);
     expect(cell.getAttribute(tipAttribute)).toBe(
-      "Past months can't be changed",
+      "Past months can't be changed.",
     );
     expect(cell.getAttribute("aria-readonly")).toBe("true");
     await noEditorIn("f-checkout", "2027-02");

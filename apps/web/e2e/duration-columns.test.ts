@@ -39,7 +39,7 @@ test("adds a Duration column in working days, refuses part of a unit, keeps a ba
 
   // Then it is refused under the row, its editor kept open with what was typed
   await expect(
-    page.getByText(`Type a whole number for ${name}, such as 2 wk`),
+    page.getByText(`Type a whole number for ${name}, such as 2 wk.`),
   ).toBeVisible();
   const editor = page.getByRole("textbox", { name });
   await expect(editor).toBeFocused();

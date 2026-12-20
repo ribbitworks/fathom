@@ -209,7 +209,7 @@ describe("a Files column on Features", () => {
     );
     expect(
       await within(sidePanel()).findByText(
-        "Choose an image, PDF or document for Attachments, not tool.exe",
+        "Choose an image, PDF or document for Attachments, not tool.exe.",
       ),
     ).toBeDefined();
     expect(sentTo(fetch)).not.toContain(`POST /api/files/${attachments.id}`);

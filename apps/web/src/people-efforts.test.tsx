@@ -113,9 +113,9 @@ describe("an Effort column", () => {
   });
 
   it.each([
-    ["-1", "Use 0 or more for Rework"],
-    ["1000000", "Use 999,999 or less for Rework"],
-    ["two", "Type a number for Rework, such as 1234.5"],
+    ["-1", "Use 0 or more for Rework."],
+    ["1000000", "Use 999,999 or less for Rework."],
+    ["two", "Type a number for Rework, such as 1234.5."],
   ])(
     "refuses %s in the column's words, sending nothing",
     async (typed, words) => {

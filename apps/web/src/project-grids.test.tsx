@@ -66,7 +66,7 @@ describe("the milestone table's columns", () => {
 describe("a date typed into a cell", () => {
   it("is refused when laying it out would drop a digit", () => {
     expect(cellKinds.date.problem(milestoneColumn("date"), "2026-101-08")).toBe(
-      "Type a date for Due, such as 2026-10-31",
+      "Type a date for Due, such as 2026-10-31.",
     );
   });
 
@@ -491,7 +491,7 @@ describe("a month cell", () => {
 
   it("says what to type for what is not a month", () => {
     expect(month.problem(column, "2027-13")).toBe(
-      "Type a month for Needed by, such as 2027-03",
+      "Type a month for Needed by, such as 2027-03.",
     );
   });
 

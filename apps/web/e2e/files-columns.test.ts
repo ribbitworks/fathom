@@ -157,7 +157,7 @@ test("adds none of the files chosen when one is too large, saying why", async ({
 
   // Then the row says why, and neither is added
   await expect(
-    panel.getByText(`Choose a file up to 10 MB for ${label}, not scan.pdf`),
+    panel.getByText(`Choose a file up to 10 MB for ${label}, not scan.pdf.`),
   ).toBeVisible();
   await expect(
     panel.getByRole("button", { name: survey.name, exact: true }),

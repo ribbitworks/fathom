@@ -195,7 +195,7 @@ export function managerLockedWords(id: string, from: ChangesFrom): string {
   const live = from.today.get(id);
   const first = live === undefined ? undefined : lineFirstDay(live);
   return first === undefined
-    ? "Changes to manager cannot be made on another date."
+    ? "Changes to manager can't be made on another date."
     : changesNotBefore("manager", formatDay(first));
 }
 

@@ -432,7 +432,7 @@ describe("the New column dialog", () => {
     );
     expect(await within(dialog).findByRole("alert")).toHaveProperty(
       "textContent",
-      "Start or Add needs to be a column",
+      "Start or Add needs to be a column.",
     );
     expect(bodyOf(fetch, "POST", "/api/people/columns")).toEqual([]);
   });

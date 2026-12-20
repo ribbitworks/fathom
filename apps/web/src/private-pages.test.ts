@@ -69,7 +69,7 @@ describe("pageNameProblem", () => {
 
   it("refuses another page's name, ignoring letter case", () => {
     expect(pageNameProblem("customer ASKS", named, "a", false)).toBe(
-      "Another page has that name",
+      "Another page has that name.",
     );
   });
 
@@ -79,7 +79,7 @@ describe("pageNameProblem", () => {
 
   it("refuses a name the server said was taken", () => {
     expect(pageNameProblem("Ideas", named, "a", true)).toBe(
-      "Another page has that name",
+      "Another page has that name.",
     );
   });
 });

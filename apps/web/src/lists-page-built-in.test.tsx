@@ -681,8 +681,8 @@ describe("the weights of feature sizes", () => {
     expect(entryWeight().getAttribute("aria-invalid")).toBe("true");
     for (const [typed, problem] of [
       ["abc", "Number needed, such as 1234.5"],
-      ["0", "Type a number from 0.01 to 9999.99"],
-      ["10000", "Type a number from 0.01 to 9999.99"],
+      ["0", "Type a number from 0.01 to 9999.99."],
+      ["10000", "Type a number from 0.01 to 9999.99."],
       ["1.234", "At most 2 digits after the point"],
     ] as const) {
       await userEvent.clear(entryWeight());

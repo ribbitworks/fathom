@@ -71,7 +71,7 @@ for (const { tab, row } of [
 
     // Then they are refused, the editor kept open with what was typed
     await expect(
-      page.getByText(`Type a number for ${name}, such as 1234.5`),
+      page.getByText(`Type a number for ${name}, such as 1234.5.`),
     ).toBeVisible();
     const editor = page.getByRole("textbox", { name });
     await expect(editor).toBeFocused();
@@ -105,7 +105,7 @@ test("refuses words in a number under New milestone's Columns, then keeps the nu
 
   // Then they are refused under the field, with focus in it and nothing sent
   await expect(
-    dialog.getByText(`Type a number for ${name}, such as 1234.5`),
+    dialog.getByText(`Type a number for ${name}, such as 1234.5.`),
   ).toBeVisible();
   await expect(cost).toBeFocused();
   expect(changes).toEqual([]);

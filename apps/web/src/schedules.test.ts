@@ -302,11 +302,11 @@ describe("a cycle's length refused", () => {
     ]).toEqual([
       "Length needed",
       "Length needed",
-      "Type a number from 1 to 24 months",
+      "Type a number from 1 to 24 months.",
     ]);
   });
 
   it("asks for a whole number when it has a fraction", () => {
-    expect(cycleLengthProblem(2.5, "weeks", 104)).toBe("Type a whole number");
+    expect(cycleLengthProblem(2.5, "weeks", 104)).toBe("Type a whole number.");
   });
 });

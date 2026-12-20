@@ -89,7 +89,7 @@ describe("a date column", () => {
     await userEvent.keyboard("20260230{Enter}");
     expect(
       await screen.findByText(
-        "Type a date for Last review, such as 2026-10-31",
+        "Type a date for Last review, such as 2026-10-31.",
       ),
     ).toBeDefined();
     expect(bodyOf(fetch, "PATCH", "/api/people/p2")).toEqual([]);

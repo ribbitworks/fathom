@@ -73,7 +73,7 @@ describe("a Record column", () => {
       value: ["p3"],
     });
     expect(cellKinds.record.pasted(linkColumn(), "Zed Fictional")).toEqual({
-      problem: "No Mentor called Zed Fictional",
+      problem: "No Mentor called Zed Fictional.",
     });
   });
 
@@ -174,13 +174,13 @@ describe("an Effort column", () => {
   it("refuses less than none, or more than the largest effort, in the unit shown", () => {
     const inDays = inUnit("person-days");
     expect(cellKinds.number.problem(inDays, "-1")).toBe(
-      "Use 0 or more for Rework",
+      "Use 0 or more for Rework.",
     );
     expect(cellKinds.number.problem(inDays, "125000")).toBe(
-      "Use 124,999.5 or less for Rework",
+      "Use 124,999.5 or less for Rework.",
     );
     expect(cellKinds.number.problem(inDays, "two")).toBe(
-      "Type a number for Rework, such as 1234.5",
+      "Type a number for Rework, such as 1234.5.",
     );
   });
 
@@ -255,7 +255,7 @@ describe("a Files column", () => {
       valueOf(["Plan.pdf", "Offer.pdf"]),
     );
     expect(cellKinds.files.pasted(column, "Plan.pdf")).toEqual({
-      problem: "Add files to Attachments in the details panel",
+      problem: "Add files to Attachments in the details panel.",
     });
     expect(cellKinds.files.change("f2", valueOf(["Plan.pdf"]))).toEqual({
       files: { f2: [fileNamed("Plan.pdf").id] },

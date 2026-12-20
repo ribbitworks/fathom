@@ -73,7 +73,7 @@ test("the stacked form names a taken name under Name, with focus in it, and adds
 }) => {
   // Given the New customer form, named as a customer already is
   const { form, name } = await newCustomerFromBid(page, "Marlow City Transit");
-  const reason = "Another customer has that name";
+  const reason = "Another customer has that name.";
 
   // When Add is selected, the server's refusal is under Name, not in a notification
   await form.getByRole("button", { name: "Add", exact: true }).click();
@@ -140,7 +140,7 @@ test("the page's own New proposal names a taken name under Name, with focus in i
   await form.getByRole("button", { name: "Add", exact: true }).click();
 
   // Then the form opens again with the server's refusal under Name, with focus in it
-  const reason = "Another proposal has that name";
+  const reason = "Another proposal has that name.";
   await expect(name).toHaveAccessibleDescription(new RegExp(reason));
   await expect(name).toHaveAttribute("aria-invalid", "true");
   await expect(name).toBeFocused();
@@ -207,7 +207,7 @@ test.describe("as the Engineering Operations Manager", () => {
       expect((await answered).status()).toBe(409);
 
       // Then the form opens again with the server's refusal under ID alone, with focus in it
-      const reason = "Someone already has that ID";
+      const reason = "Someone already has that ID.";
       await expect(id).toBeFocused();
       await expect(id).toBeInViewport({ ratio: 1 });
       await expect(id).toHaveAccessibleDescription(new RegExp(reason));

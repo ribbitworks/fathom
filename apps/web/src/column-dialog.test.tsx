@@ -97,7 +97,7 @@ describe("a saved column's dialog", () => {
       />
     ));
     const type = screen.getByRole("combobox", { name: "Type" });
-    const reason = screen.getByText("A column's type cannot change");
+    const reason = screen.getByText("A column's type can't change");
     expect(type).toHaveProperty("disabled", true);
     expect(type.getAttribute("aria-describedby")).toContain(reason.id);
     expect(

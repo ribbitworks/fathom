@@ -141,7 +141,7 @@ describe("the dialog ending a schedule", () => {
     await userEvent.type(box("Schedule ends"), "20261231");
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
     expect([
-      screen.getByText("The schedule can't end before its first cycle starts"),
+      screen.getByText("The schedule can't end before its first cycle starts."),
       bodiesOf(fetch),
     ]).toEqual([expect.anything(), []]);
   });

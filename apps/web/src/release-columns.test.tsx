@@ -332,7 +332,7 @@ describe("a column added to Releases", () => {
       within(dialog).getByRole("button", { name: "Make release" }),
     );
 
-    expect(await within(dialog).findByText("Choose a schedule")).toBeDefined();
+    expect(await within(dialog).findByText("Choose a schedule.")).toBeDefined();
     expect(within(dialog).getByText(/Theme/u, { selector: "p" })).toBeDefined();
     await waitFor(() => {
       expect(document.activeElement).toBe(

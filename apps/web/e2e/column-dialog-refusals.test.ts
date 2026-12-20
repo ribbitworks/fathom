@@ -32,7 +32,7 @@ test("shows a name the server refuses as taken under Name, which takes the focus
 }) => {
   // Given a new column whose name the server answers is taken
   const { dialog, name } = await refusedWith(page, {
-    error: "There is already a column with that name",
+    error: "Another column has that name.",
     worded: true,
     field: "name",
   });
@@ -41,7 +41,7 @@ test("shows a name the server refuses as taken under Name, which takes the focus
   await dialog.getByRole("button", { name: "Add column" }).click();
 
   // Then the reason shows under Name, which has the focus
-  await expect(dialog.getByText("Another column has that name")).toBeVisible();
+  await expect(dialog.getByText("Another column has that name.")).toBeVisible();
   await expect(name).toHaveAttribute("aria-invalid", "true");
   await expect(name).toBeFocused();
 });

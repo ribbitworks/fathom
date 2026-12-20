@@ -175,7 +175,7 @@ describe("changing a setting", () => {
       screen.getByRole<HTMLInputElement>("textbox", { name: "Default focus" })
         .value,
     ).toBe("0");
-    expect(screen.getByText("Use 1% to 100% for Default focus")).toBeDefined();
+    expect(screen.getByText("Use 1% to 100% for Default focus.")).toBeDefined();
     expect(bodyOf(fetch, "PATCH", path)).toEqual([]);
   });
 

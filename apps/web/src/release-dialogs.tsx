@@ -68,6 +68,8 @@ import { cycleLengthProblem, patternOn } from "./schedules.ts";
 import { wholeList } from "./theme.ts";
 import { formatDay, formatDayRange } from "./day-formats.ts";
 
+const chooseCycle = "Choose a cycle.";
+
 export interface Saving {
   onSaved: (saved: SavedStream) => void;
   onCancel: () => void;
@@ -283,7 +285,7 @@ export function PatternDialog({
     false,
     "",
     "Names needed",
-    "Names are too long",
+    "Names are too long.",
   );
   const namingOk = namingProblem === undefined;
   // The first three cycles from the day chosen, named as the stream will name them, counting the
@@ -331,7 +333,7 @@ export function PatternDialog({
             data={choices}
             value={startsOn}
             searchable
-            error={tried && !startOk ? "Choose a cycle" : undefined}
+            error={tried && !startOk ? chooseCycle : undefined}
             onOptionSubmit={setStartsOn}
           />
         )}
@@ -532,7 +534,7 @@ export function ReleaseDialog({
   // Without Ships on, a change of cycles that would ship the release before it starts says so here.
   const firstCycleProblem =
     firstCycle === ""
-      ? "Choose a cycle"
+      ? chooseCycle
       : asks("shipsOn")
         ? undefined
         : shipsProblem;
@@ -565,7 +567,7 @@ export function ReleaseDialog({
           value={streamId || null}
           searchable
           error={
-            tried && stream === undefined ? "Choose a schedule" : undefined
+            tried && stream === undefined ? "Choose a schedule." : undefined
           }
           onOptionSubmit={(value) => {
             // The cycles chosen are another schedule's once another is chosen.
@@ -608,7 +610,7 @@ export function ReleaseDialog({
             searchable
             error={
               tried && firstCycle !== "" && !consecutive
-                ? "Choose cycles no other release includes"
+                ? "Choose cycles no other release includes."
                 : undefined
             }
             onOptionSubmit={setLast}

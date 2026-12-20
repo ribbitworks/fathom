@@ -56,7 +56,7 @@ test("adds a date column, refuses a day that doesn't exist, then keeps a person'
 
   // Then it is refused under the row, its editor kept open with what was typed
   await expect(
-    page.getByText(`Type a date for ${name}, such as 2026-10-31`),
+    page.getByText(`Type a date for ${name}, such as 2026-10-31.`),
   ).toBeVisible();
   const editor = page.getByRole("textbox", { name });
   await expect(editor).toBeFocused();
@@ -124,7 +124,7 @@ test("refuses a day that doesn't exist typed fast with Enter in a date column's 
 
   // Then the day is refused under the row, its editor kept open with what was typed
   await expect(
-    page.getByText(`Type a date for ${name}, such as 2026-10-31`),
+    page.getByText(`Type a date for ${name}, such as 2026-10-31.`),
   ).toBeVisible();
   await expect(page.getByRole("textbox", { name })).toHaveValue("2026-02-30");
   expect(changes).toEqual([]);

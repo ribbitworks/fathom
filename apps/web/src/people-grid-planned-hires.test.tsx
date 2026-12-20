@@ -239,7 +239,7 @@ describe("planned hires beside people", () => {
     });
     await userEvent.keyboard("tbd-5{Enter}");
     expect(screen.getByRole("alert").textContent).toBe(
-      "An ID cannot start with TBD-, which temporary IDs use",
+      "An ID can't start with TBD-, which temporary IDs use.",
     );
   });
 

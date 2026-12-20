@@ -123,7 +123,7 @@ describe("Activities' table", () => {
     expect(
       table.recordProblem({ releaseId: [], projectId: [] }, () => []),
     ).toEqual({
-      message: "Choose a release or a project",
+      message: "Choose a release or a project.",
       column: "releaseId",
     });
   });
@@ -132,7 +132,7 @@ describe("Activities' table", () => {
 describe("what an activity belongs to", () => {
   it("refuses an activity added with neither, under Release", () => {
     expect(activityProblem({ releaseId: [], projectId: [] })).toEqual({
-      message: "Choose a release or a project",
+      message: "Choose a release or a project.",
       column: "releaseId",
     });
   });
@@ -141,14 +141,14 @@ describe("what an activity belongs to", () => {
     expect(
       activityProblem({ releaseId: [release], projectId: [project] }),
     ).toEqual({
-      message: "Choose a release or a project, not both",
+      message: "Choose a release or a project, not both.",
       column: "releaseId",
     });
   });
 
   it("reads a value never entered as none", () => {
     expect(activityProblem({})).toEqual({
-      message: "Choose a release or a project",
+      message: "Choose a release or a project.",
       column: "releaseId",
     });
   });
@@ -163,7 +163,7 @@ describe("what an activity belongs to", () => {
     expect(
       activityProblem({ releaseId: [], projectId: [] }, "projectId"),
     ).toEqual({
-      message: "Choose a release or a project",
+      message: "Choose a release or a project.",
       column: "projectId",
     });
   });

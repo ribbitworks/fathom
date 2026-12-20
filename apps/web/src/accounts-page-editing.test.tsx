@@ -428,7 +428,7 @@ describe("creating an account", () => {
       "GET /api/roles": roleList,
       "GET /api/accounts": accountList,
       "POST /api/accounts": () =>
-        refusal(409, "An account with this email address already exists"),
+        refusal(409, "An account with this email address already exists."),
     });
     renderApp("/accounts");
     await userEvent.click(
@@ -447,7 +447,7 @@ describe("creating an account", () => {
       within(dialog).getByRole("button", { name: "Create account" }),
     );
     expect((await within(dialog).findByRole("alert")).textContent).toBe(
-      "An account with this email address already exists",
+      "An account with this email address already exists.",
     );
     await userEvent.click(
       within(dialog).getByRole("button", { name: "Cancel" }),

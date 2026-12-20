@@ -199,7 +199,7 @@ describe("a feature's cycles out of order", () => {
         "startCycle",
       ),
     ).toEqual({
-      message: "Start cycle is after the Target cycle",
+      message: "Start cycle is after the Target cycle.",
       column: "startCycle",
     });
   });
@@ -212,7 +212,7 @@ describe("a feature's cycles out of order", () => {
         "targetCycle",
       ),
     ).toEqual({
-      message: "Target cycle is before the Start cycle",
+      message: "Target cycle is before the Start cycle.",
       column: "targetCycle",
     });
   });
@@ -225,7 +225,7 @@ describe("a feature's cycles out of order", () => {
         "targetCycle",
       ),
     ).toEqual({
-      message: "Choose a cycle of the feature's schedule",
+      message: "Choose a cycle of the feature's schedule.",
       column: "targetCycle",
     });
   });

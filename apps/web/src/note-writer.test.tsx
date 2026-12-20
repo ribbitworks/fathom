@@ -327,7 +327,7 @@ describe("a link in the editor", () => {
     await userEvent.type(field(form, "Address"), "javascript:alert(1){Enter}");
     expect(field(form, "Address").getAttribute("aria-invalid")).toBe("true");
     expect(
-      within(form).getByText(/or a Help page, such as lists\.md$/u),
+      within(form).getByText(/or a Help page, such as lists\.md\.$/u),
     ).toBeDefined();
     expect(screen.getByRole("form", { name: "Link" })).toBe(form);
   });

@@ -281,7 +281,7 @@ function FilterForm({
             {...(filter.atLeast !== undefined &&
             filter.atMost !== undefined &&
             filter.atMost < filter.atLeast
-              ? { problem: `Type ${decimal(filter.atLeast)} or more` }
+              ? { problem: `Type ${decimal(filter.atLeast)} or more.` }
               : {})}
             onChange={(atMost) => {
               onChange(withPart(filter, "atMost", atMost));

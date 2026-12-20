@@ -105,7 +105,7 @@ const inRange = (value: Typed, { minimum, maximum }: Range) =>
 // Needed when no number is typed, or else the range alone.
 const rangeProblem = (value: Typed, { minimum, maximum }: Range) =>
   typeof value === "number"
-    ? `Type a number from ${String(minimum)} to ${String(maximum)}`
+    ? `Type a number from ${String(minimum)} to ${String(maximum)}.`
     : "Number needed";
 
 // A whole number of characters in its range, refused under it when outside.

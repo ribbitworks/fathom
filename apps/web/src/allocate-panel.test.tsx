@@ -162,7 +162,7 @@ describe("allocationRequest", () => {
     expect(
       allocationRequest(allocated, works, { ...entered, to: "2027-01" }),
     ).toEqual({
-      problems: { to: "The last month can't be before the first month" },
+      problems: { to: "The last month can't be before the first month." },
     });
   });
 

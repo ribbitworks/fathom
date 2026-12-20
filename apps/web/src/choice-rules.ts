@@ -13,6 +13,7 @@ import {
   type Meaning,
   sameName,
   mostChoicesAtOnce,
+  tooLong,
 } from "@fathom/shared";
 import { staysLive } from "./draft-marks.ts";
 import { nameProblem, offered } from "./lists.ts";
@@ -92,7 +93,7 @@ export function pasteProblem(
     const problem =
       choiceNameProblem(list, choice.label) ??
       (choice.description.length > listLengths.description
-        ? "Description is too long"
+        ? tooLong("Description")
         : undefined) ??
       (seen.some((label) => sameName(label, choice.label))
         ? duplicateChoice

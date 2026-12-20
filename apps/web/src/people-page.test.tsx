@@ -327,9 +327,9 @@ describe("editing people", () => {
     [
       "employeeId",
       "{Control>}a{/Control}{Backspace}E2",
-      "Someone already has that ID",
+      "Someone already has that ID.",
     ],
-    ["preferredName", "x".repeat(101), "Name is too long"],
+    ["preferredName", "x".repeat(101), "Name is too long."],
   ])(
     "shows what is wrong with %s and keeps editing",
     async (key, keys, problem) => {
@@ -417,7 +417,7 @@ describe("editing people", () => {
     await userEvent.type(end, "{Enter}");
     expect(await screen.findByRole("alert")).toHaveProperty(
       "textContent",
-      "The end date cannot be before the start date.",
+      "The end date can't be before the start date.",
     );
     fireEvent.change(end, { target: { value: "2027-01-01" } });
     await userEvent.type(end, "{Enter}");
@@ -491,7 +491,8 @@ describe("editing people", () => {
 
   it("says when a change cannot be saved", async () => {
     await openPeople({
-      "PATCH /api/people/p1": () => refusal(409, "Someone already has that ID"),
+      "PATCH /api/people/p1": () =>
+        refusal(409, "Someone already has that ID."),
     });
     focusCell("p1", "employeeId");
     await userEvent.keyboard("{Enter}");
@@ -500,7 +501,7 @@ describe("editing people", () => {
       "0{Enter}",
     );
     expect(
-      await screen.findByText("Someone already has that ID"),
+      await screen.findByText("Someone already has that ID."),
     ).toBeDefined();
   });
 });

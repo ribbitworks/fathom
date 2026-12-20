@@ -272,7 +272,7 @@ describe("editing a link", () => {
     const { onDone, text } = edit();
     fireEvent.change(text, { target: { value: "x".repeat(201) } });
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
-    expect(screen.getByText("Text to show is too long")).toBeDefined();
+    expect(screen.getByText("Text to show is too long.")).toBeDefined();
     expect(onDone).not.toHaveBeenCalled();
   });
 

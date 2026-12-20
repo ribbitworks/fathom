@@ -79,7 +79,7 @@ test.describe("as the Engineering Director", () => {
     await expect(picker).toHaveAttribute("aria-invalid", "true");
     await expect(picker).toHaveValue("Data pipeline");
     await expect(
-      name.getByText("Another feature team has that name"),
+      name.getByText("Another feature team has that name."),
     ).toBeVisible();
     expect(await unpublishedKeys(page)).toEqual(noted());
 

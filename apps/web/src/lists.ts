@@ -23,6 +23,8 @@ import {
   type Tier,
   whyNoListChange,
   takenBack,
+  tooLong,
+  nameTaken,
 } from "@fathom/shared";
 import { queryOptions } from "@tanstack/react-query";
 import { z } from "zod";
@@ -211,9 +213,6 @@ export async function resubmitListDraft(
 export const offered = (choice: Choice) =>
   !choice.retired && !removedWhenApplied(choice);
 
-// What a name says when another of its kind, such as a view, already has it.
-export const nameTaken = (kind: string) => `Another ${kind} has that name`;
-
 // A name's problem, if any, saying so when another of its kind already has it.
 export const takenNameProblem = (
   kind: string,
@@ -231,10 +230,10 @@ export function nameProblem(
   taken: boolean,
   duplicate: string,
   needed = "Name needed",
-  tooLong = "Name is too long",
+  tooLongWords = tooLong("Name"),
 ): string | undefined {
   if (name.trim() === "") return needed;
-  if (name.trim().length > maximum) return tooLong;
+  if (name.trim().length > maximum) return tooLongWords;
   if (!isPlainText(name.trim())) return plainTextNeeded;
   return taken ? duplicate : undefined;
 }

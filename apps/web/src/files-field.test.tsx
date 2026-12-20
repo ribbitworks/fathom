@@ -169,11 +169,13 @@ describe("a record's files", () => {
   it("say so in a notification when a file can't be read", async () => {
     vi.stubGlobal(
       "fetch",
-      vi.fn(() => Promise.resolve(refusal(404, "This file has been deleted"))),
+      vi.fn(() => Promise.resolve(refusal(404, "This file has been deleted."))),
     );
     renderField();
     await userEvent.click(screen.getByRole("button", { name: survey.name }));
-    expect(await screen.findByText("This file has been deleted")).toBeDefined();
+    expect(
+      await screen.findByText("This file has been deleted."),
+    ).toBeDefined();
   });
 
   it("name the file that couldn't be read when the server gives no reason", async () => {
@@ -246,7 +248,7 @@ describe("adding files", () => {
       fileNamed("site-photos.pdf", fileLimits.bytes + 1),
     ]);
     expect(onRefused).toHaveBeenCalledWith(
-      "Choose a file up to 10 MB for Attachments, not site-photos.pdf",
+      "Choose a file up to 10 MB for Attachments, not site-photos.pdf.",
     );
     expect(fetch).not.toHaveBeenCalled();
     expect(onFiles).not.toHaveBeenCalled();
@@ -529,7 +531,7 @@ describe("the browser's checks of files chosen", () => {
         fileNamed("a.pdf"),
         fileNamed("b.pdf"),
       ]),
-    ).toBe("Attachments takes up to 10 files");
+    ).toBe("Attachments takes up to 10 files.");
     expect(
       choiceRefusal("Attachments", held, [fileNamed("a.pdf")]),
     ).toBeUndefined();
@@ -537,7 +539,7 @@ describe("the browser's checks of files chosen", () => {
 
   it("refuse a type a Files column doesn't take", () => {
     expect(choiceRefusal("Attachments", [], [fileNamed("tool.exe")])).toBe(
-      "Choose an image, PDF or document for Attachments, not tool.exe",
+      "Choose an image, PDF or document for Attachments, not tool.exe.",
     );
   });
 });

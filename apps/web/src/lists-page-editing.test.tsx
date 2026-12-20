@@ -146,18 +146,18 @@ describe("creating and editing lists", () => {
     expect(within(dialog).getByText("Name needed")).toBeDefined();
     await userEvent.type(within(dialog).getByLabelText("Name"), "skills");
     expect(
-      within(dialog).getByText("Another list has that name"),
+      within(dialog).getByText("Another list has that name."),
     ).toBeDefined();
     await userEvent.clear(within(dialog).getByLabelText("Name"));
     await userEvent.click(within(dialog).getByLabelText("Name"));
     await userEvent.paste("x".repeat(41));
-    expect(within(dialog).getByText("Name is too long")).toBeDefined();
+    expect(within(dialog).getByText("Name is too long.")).toBeDefined();
     expect(within(dialog).getByText("41/40")).toBeDefined();
     await userEvent.clear(within(dialog).getByLabelText("Name"));
     await userEvent.type(within(dialog).getByLabelText("Name"), "Fine");
     await userEvent.click(within(dialog).getByLabelText(/^Description/));
     await userEvent.paste("x".repeat(501));
-    expect(within(dialog).getByText("Description is too long")).toBeDefined();
+    expect(within(dialog).getByText("Description is too long.")).toBeDefined();
     await userEvent.click(
       within(dialog).getByRole("button", { name: "Create list" }),
     );
@@ -165,7 +165,7 @@ describe("creating and editing lists", () => {
   });
 
   it.each([
-    [409, "Another list has that name"],
+    [409, "Another list has that name."],
     [500, "Fathom could not save the list. Try again in a moment."],
   ])("shows the server's refusal %i", async (status, message) => {
     serverAnswers({

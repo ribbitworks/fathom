@@ -500,18 +500,18 @@ describe("why a manager can't change from the day shown", () => {
         "3",
         from([live({ startDate: "2020-01-01", managerFrom: "2025-05-06" })]),
       ),
-    ).toBe("Changes to manager cannot be made before May 6, 2025.");
+    ).toBe("Changes to manager can't be made before May 6, 2025.");
     expect(
       managerLockedWords(
         "3",
         from([live({ startDate: "2025-06-02", managerFrom: "2025-05-06" })]),
       ),
-    ).toBe("Changes to manager cannot be made before Jun 2, 2025.");
+    ).toBe("Changes to manager can't be made before Jun 2, 2025.");
   });
 
   it("names no day for someone with no line today", () => {
     expect(managerLockedWords("3", from([]))).toBe(
-      "Changes to manager cannot be made on another date.",
+      "Changes to manager can't be made on another date.",
     );
   });
 });

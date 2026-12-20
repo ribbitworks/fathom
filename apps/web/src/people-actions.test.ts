@@ -60,7 +60,11 @@ async function adding(requests: readonly RowRequest[]): Promise<unknown> {
 // One row refused, as the server names a refusal of the only row sent.
 const refusal = () =>
   Response.json(
-    { worded: true, error: "Someone already has that ID", field: "employeeId" },
+    {
+      worded: true,
+      error: "Someone already has that ID.",
+      field: "employeeId",
+    },
     { status: 409 },
   );
 
@@ -75,7 +79,7 @@ describe("adding people and planned hires together", () => {
     // Then the refusal names the person's row
     expect(failed).toBeInstanceOf(ApiError);
     expect((failed as ApiError).refusals).toEqual([
-      { row: 1, error: "Someone already has that ID", field: "employeeId" },
+      { row: 1, error: "Someone already has that ID.", field: "employeeId" },
     ]);
   });
 
@@ -89,7 +93,7 @@ describe("adding people and planned hires together", () => {
     // Then nothing is taken back, and the refusal names its row
     expect(fetch).toHaveBeenCalledOnce();
     expect((failed as ApiError).refusals).toEqual([
-      { row: 0, error: "Someone already has that ID", field: "employeeId" },
+      { row: 0, error: "Someone already has that ID.", field: "employeeId" },
     ]);
   });
 
@@ -110,7 +114,7 @@ describe("adding people and planned hires together", () => {
       true,
     );
     expect((failed as ApiError).refusals).toEqual([
-      { row: 1, error: "Someone already has that ID", field: "employeeId" },
+      { row: 1, error: "Someone already has that ID.", field: "employeeId" },
     ]);
   });
 });

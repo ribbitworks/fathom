@@ -85,8 +85,8 @@ export function cycleLengthProblem(
     return "Length needed";
   }
   return Number.isInteger(Number(length))
-    ? `Type a number from 1 to ${lengthWords(longest, unit)}`
-    : "Type a whole number";
+    ? `Type a number from 1 to ${lengthWords(longest, unit)}.`
+    : "Type a whole number.";
 }
 
 // How long a cycle lasts, such as 3 months, in the unit of the pattern that makes it where it fills
