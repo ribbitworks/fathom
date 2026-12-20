@@ -99,6 +99,9 @@ export interface ChartPerson extends OrgChartPerson {
   teamPart?: { draft: DraftLike; part: DraftedPart };
   // The draft naming the team otherwise, with the live name, drawn under it beside live.
   renamed?: { live: string | null; draft: OrgChartDraft };
+  // Live only, on the feature team chart: the team's draft changing its lead or removing it, which
+  // marks the team's name with Live's dot, as no draft marks the card then.
+  teamDraft?: DraftLike;
   // The team's approved name, which only a team with one can be coloured by, as the chart shows the
   // drafted one.
   approvedTeamName?: string | null;

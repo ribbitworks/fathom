@@ -424,7 +424,9 @@ export function featureTeamPeople(
     const renaming = asShown.renamed ? draft : undefined;
     const teamMarks: Partial<ChartPerson> = {
       ...(renaming === undefined
-        ? {}
+        ? show === "live" && draft !== undefined
+          ? { teamDraft: draft }
+          : {}
         : {
             renamed: {
               live: besideLive(show) ? liveName : null,
