@@ -6,6 +6,7 @@
 import {
   changeSetIdSchema,
   type Choice,
+  isPlainText,
   type ChoiceRequest,
   choiceSchema,
   type List,
@@ -14,6 +15,8 @@ import {
   listSchema,
   listsSchema,
   type Permission,
+  personLengths,
+  plainTextNeeded,
   planListGeneral,
   removedWhenApplied,
   savedSchema,
@@ -219,6 +222,12 @@ export const takenNameProblem = (
   maximum: number,
   taken: boolean,
 ) => nameProblem(name, maximum, taken, nameTaken(kind));
+
+// A column's name's problem, if any: plain text, as the server keeps it, then as any name is.
+export const columnNameProblem = (name: string, taken: boolean) =>
+  isPlainText(name.trim())
+    ? takenNameProblem("column", name, personLengths.column, taken)
+    : plainTextNeeded;
 
 export function nameProblem(
   name: string,

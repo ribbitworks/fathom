@@ -393,6 +393,18 @@ describe("pasting into the editor", () => {
     editor.destroy();
   });
 
+  it("keeps a row of a pasted table on its line when a cell holds a list or another table", () => {
+    const editor = new Editor({ extensions: noteExtensions, content: "" });
+    editor.view.pasteHTML(
+      "<table><tr><td><ul><li>North</li><li>East</li></ul></td><td><table><tr><td>A</td><td>B</td></tr></table></td></tr></table>",
+      new Event("paste") as ClipboardEvent,
+    );
+    expect(docToNote(editor.getJSON())).toBe(
+      `North East${pastedCellGap}A${pastedCellGap}B`,
+    );
+    editor.destroy();
+  });
+
   it("keeps only the formats notes allow", () => {
     const editor = new Editor({
       extensions: noteExtensions,

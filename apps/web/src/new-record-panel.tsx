@@ -24,11 +24,11 @@ import {
 import { columnsOn, onRow, readOnlyFor } from "./grid-columns.tsx";
 import { newRecordProblems } from "./grid-saving.ts";
 import type { Column, GridRecord, RecordTable } from "./record-table.ts";
-import { NewFormEnter, useAfterUpdate } from "./new-form-enter.ts";
+import { NewFormEnter } from "./new-form-enter.ts";
 import {
   FormActions,
-  type FormPress,
   useFocusKeptWhileSaving,
+  useFormPress,
 } from "./form-actions.tsx";
 import { SidePanelFrame, sidePanelScroll } from "./side-panel.tsx";
 import type { CellValue } from "./table-view.ts";
@@ -191,11 +191,8 @@ export function NewRecordPanel<Rec extends GridRecord, Change, Request>({
       },
     );
   };
-  const press = useAfterUpdate((chosen: FormPress) => {
-    if (chosen === "act") add();
-    else onCancel();
-  });
-  const form = useFocusKeptWhileSaving<HTMLDivElement>(saving);
+  const press = useFormPress(add, onCancel);
+  const keptFocus = useFocusKeptWhileSaving(saving);
   const body = (
     <DetailSections>
       {children}
@@ -221,7 +218,7 @@ export function NewRecordPanel<Rec extends GridRecord, Change, Request>({
           },
         }}
       >
-        <div ref={form} className={sidePanelScroll} inert={saving}>
+        <div {...keptFocus} className={sidePanelScroll} inert={saving}>
           {body}
         </div>
       </SidePanelFrame>
