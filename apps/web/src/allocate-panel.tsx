@@ -27,7 +27,7 @@ import type { Refusal } from "./api.ts";
 import { OptionWords } from "./choice-picker.tsx";
 import { composingWord } from "./composing.ts";
 import { MonthInput, monthNeeded, monthProblem } from "./day-input.tsx";
-import { focusSoon } from "./focus.ts";
+import { actOnceDrawn, focusSoon } from "./focus.ts";
 import { matchingGroups } from "./matching-options.ts";
 import { NewRecordPanel } from "./new-record-panel.tsx";
 import { Row, textRow } from "./record-detail-row.tsx";
@@ -259,13 +259,9 @@ function filteredWork(
   );
 }
 
-// The work to allocate to as read: the list once read, or still loading, or not read for a failure.
-// How many frames Enter waits for the list to be drawn.
-const framesToWait = 10;
-
 // Enter takes the match highlighted, or else the first, once the list is drawn, as a cell's picker
-// does. The list highlights its first match as it opens, though the Select's own Enter then finds
-// none, and none is highlighted before it's drawn, as straight after a paste.
+// does. The Select's own Enter is kept from it, as the Select forgets its highlight as its list
+// opens, and none is highlighted before the list is drawn, as straight after a paste.
 function firstMatchOnEnter(event: KeyboardEvent<HTMLInputElement>) {
   const listId = event.currentTarget.getAttribute("aria-controls");
   if (
@@ -276,25 +272,27 @@ function firstMatchOnEnter(event: KeyboardEvent<HTMLInputElement>) {
   )
     return;
   event.preventDefault();
-  let framesLeft = framesToWait;
-  const attempt = () => {
-    const options = [
-      ...document.querySelectorAll<HTMLElement>(
-        `#${CSS.escape(listId)} [data-combobox-option]:not([data-combobox-disabled])`,
-      ),
-    ];
-    const chosen =
-      options.find((option) => option.hasAttribute("data-combobox-selected")) ??
-      options[0];
-    if (chosen !== undefined) chosen.click();
-    else if (framesLeft > 0) {
-      framesLeft -= 1;
-      requestAnimationFrame(attempt);
-    }
-  };
-  attempt();
+  event.stopPropagation();
+  actOnceDrawn(
+    () => {
+      const options = [
+        ...document.querySelectorAll<HTMLElement>(
+          `#${CSS.escape(listId)} [data-combobox-option]:not([data-combobox-disabled])`,
+        ),
+      ];
+      return (
+        options.find((option) =>
+          option.hasAttribute("data-combobox-selected"),
+        ) ?? options[0]
+      );
+    },
+    (option) => {
+      option.click();
+    },
+  );
 }
 
+// The work to allocate to as read: the list once read, or still loading, or not read for a failure.
 export type WorkRead = readonly WorkOption[] | "loading" | "failed";
 
 export const workLoadProblem =
@@ -458,9 +456,7 @@ export function NewAllocationPanel({
                   searchable
                   // Once something is typed, the first match is chosen by Enter, as in every list.
                   selectFirstOptionOnChange
-                  onKeyDown={firstMatchOnEnter}
-                  // Enter's choice may be clicked by the Select too, which mustn't take it away again.
-                  allowDeselect={false}
+                  onKeyDownCapture={firstMatchOnEnter}
                   data={(["Features", "Activities"] as const).flatMap(
                     (group) => {
                       // Only each one's value and name, since an item's own group would read as a heading.
