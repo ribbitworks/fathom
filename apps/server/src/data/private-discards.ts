@@ -12,7 +12,8 @@ import {
   draftsRequestSchema,
 } from "@fathom/shared";
 import { type Actor } from "../access.ts";
-import { draftKeys } from "./draft-makers.ts";
+import { draftKeys, draftMakers, everything } from "./draft-makers.ts";
+import { madeByOthersOnly } from "./draft-standing.ts";
 import { NotFoundError } from "../errors.ts";
 import { type ChangeSetId } from "./changes.ts";
 import { lockDrafts } from "./drafts.ts";
@@ -79,26 +80,47 @@ export async function discardUnpublished(
   });
 }
 
-// Discards a record's draft as the discard given does; where that finds no draft, the actor's own
-// private change taking back the published draft, which rules see as none, is discarded instead, as
-// discarding it on the Drafts page does, putting that draft back with nothing to undo.
+// Whether the actor's private change stands over a published draft of the record that only others
+// made, which discarding their change leaves for its makers.
+async function overOthersOnly(
+  database: Database,
+  actor: Actor,
+  { kind, id }: { kind: DraftKind; id: string },
+): Promise<boolean> {
+  const maker = (
+    await draftMakers(database, kind, [id], everything, actor)
+  ).get(id);
+  return maker?.published !== undefined && madeByOthersOnly(maker);
+}
+
+// Discards a record's draft as the discard given does. The actor's own private change goes alone
+// where only others made the published draft beneath, which stays for them, unless the kind takes
+// the whole draft for that actor, and where the discard finds no draft, as for a private change
+// taking back the published draft, which rules see as none. Either is discarded as on the Drafts
+// page, with nothing to undo. A private change submitted meanwhile, making the actor one of the
+// draft's makers, leaves nothing private to discard, so the whole draft's discard decides.
 export async function discardWithTakingBack(
   database: Database,
   actor: Actor,
   draft: { kind: DraftKind; id: string },
   discard: () => Promise<ChangeSetId>,
+  { takesWhole }: { takesWhole?: () => Promise<boolean> } = {},
 ): Promise<ChangeSetId> {
+  const asked = () =>
+    draftsRequestSchema.parse(draftsAskedOf([draftKey(draft.kind, draft.id)]));
+  if (
+    (await overOthersOnly(database, actor, draft)) &&
+    !(await takesWhole?.()) &&
+    (await discardUnpublished(database, actor, asked())) > 0
+  ) {
+    return null;
+  }
   try {
     return await discard();
   } catch (error) {
     if (!(error instanceof NotFoundError)) throw error;
-    const asked = draftsAskedOf([draftKey(draft.kind, draft.id)]);
     try {
-      await discardUnpublished(
-        database,
-        actor,
-        draftsRequestSchema.parse(asked),
-      );
+      await discardUnpublished(database, actor, asked());
     } catch {
       // The actor has no private change of the record to discard, or may make none, so the record
       // has no draft of theirs at all.

@@ -204,6 +204,15 @@ export function draftedOn(
   });
 }
 
+// Whether a reader's discard of their private change over a team's draft takes that whole draft,
+// each maker's part going back to them, though only others made it. A role not told of later days
+// can't leave the draft as it sees it, so takes it all and no submitted work is lost; but a change
+// only setting the draft back, as such a role is shown it, is all it may discard.
+export const discardsWholeTeam = (
+  seesDays: boolean,
+  draft: Draft | undefined,
+): boolean => !seesDays && draft !== undefined && !takesBack(draft);
+
 // What a reader sees of feature teams on a day: whom of the people read, which of a team's fields,
 // and whether the days changes take effect from.
 export interface TeamSight {
@@ -345,6 +354,7 @@ export function draftAsSeen(
         valuesOf,
         maker,
         reasonShown,
+        discardsWhole: discardsWholeTeam(seesDays, draft),
       }),
       ...(leadDay === undefined ? {} : { leadDay }),
       ...(hireLeadDay === undefined ? {} : { hireLeadDay }),

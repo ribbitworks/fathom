@@ -121,10 +121,16 @@ describe("the change history of a later change to a team", () => {
       ];
       const name = unique("Fictional Feature Team");
       const team = await liveTeam({ name, leadId: leads.id });
-      await changed(team, { leadId: leading.id, from: later });
       const who = seesDays
         ? await test.signedIn("workforce-administrator")
         : proposer;
+      // A role told of later days discards only its private lead over a draft only others made, so
+      // the later lead is theirs; a Feature Lead's discard takes the editor's whole draft.
+      await changed(
+        team,
+        { leadId: leading.id, from: later },
+        seesDays ? who : editor,
+      );
       await ok(
         await change(team, { leadId: mine.id }, who, { publish: false }),
       );
@@ -140,7 +146,8 @@ describe("the change history of a later change to a team", () => {
       }
 
       // And undoing the discard puts back the later lead, still told to nobody else
-      await ok(await send(who, "POST", `/api/undo/${changeSetId}`));
+      const undo = `/api/undo/${changeSetId}`;
+      await ok(await send(who, "POST", undo, undefined, { publish: false }));
       for (const reader of [planner, proposer]) {
         expect(JSON.stringify(await historyOf(name, reader))).not.toContain(
           leading.preferredName,

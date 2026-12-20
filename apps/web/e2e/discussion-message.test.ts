@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // UI tests of writing a message in a record's discussion: an empty one refused, Esc keeping words
-// typed, Ctrl+Enter posting, a message kept through Back until discarded, and its buttons in view in a
-// short window.
+// typed, Ctrl+Enter posting, a message kept through Back until discarded, and its buttons in its panel
+// and in view in a short window, in the editor and the Markdown alike, with messages or none.
 
+import type { Locator } from "@playwright/test";
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
 import { openFeatureDiscussion } from "./test-discussions.ts";
@@ -81,30 +82,56 @@ test("keeps a message being written through Back, and closes the discussion once
   ).toBeVisible();
 });
 
-for (const newestFirst of [false, true]) {
-  for (const height of [800, 600]) {
-    test(`shows Post and Cancel whole as a message is started in a window ${String(height)} pixels tall, ${newestFirst ? "newest" : "oldest"} first`, async ({
-      page,
-    }) => {
-      // Given an account's order for its messages, answered here so the account keeps its own
-      await page.route("**/api/account-settings", async (route) => {
-        const response = await route.fetch();
-        const settings = (await response.json()) as object;
-        await route.fulfill({ response, json: { ...settings, newestFirst } });
-      });
-      await page.setViewportSize({ width: 1280, height });
-      const discussion = await openFeatureDiscussion(page, "Mobile Approvals");
+// Post and Cancel whole, in the panel as well as the window, which a page scrolled to them would be.
+async function expectButtonsWhole(discussion: Locator) {
+  const panel = await discussion.boundingBox();
+  for (const name of ["Post", "Cancel"]) {
+    const button = discussion.getByRole("button", { name });
+    await expect(button).toBeInViewport({ ratio: 1 });
+    const box = await button.boundingBox();
+    expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(
+      (panel?.y ?? 0) + (panel?.height ?? 0),
+    );
+  }
+}
 
-      await discussion.getByRole("button", { name: "Add message" }).click();
-
-      await expect(
-        discussion.getByRole("textbox", { name: "Message" }),
-      ).toBeFocused();
-      for (const name of ["Post", "Cancel"]) {
-        await expect(discussion.getByRole("button", { name })).toBeInViewport({
-          ratio: 1,
+for (const [feature, messages, hasMessages] of [
+  ["Mobile Approvals", "with messages", true],
+  ["Audit Export", "with none", false],
+] as const) {
+  for (const newestFirst of [false, true]) {
+    for (const height of [800, 600]) {
+      test(`shows Post and Cancel whole as a message is started, and in its Markdown, in a window ${String(height)} pixels tall, ${newestFirst ? "newest" : "oldest"} first, in a discussion ${messages}`, async ({
+        page,
+      }) => {
+        // Given an account's order for its messages, answered here so the account keeps its own
+        await page.route("**/api/account-settings", async (route) => {
+          const response = await route.fetch();
+          const settings = (await response.json()) as object;
+          await route.fulfill({ response, json: { ...settings, newestFirst } });
         });
-      }
-    });
+        await page.setViewportSize({ width: 1280, height });
+        const discussion = await openFeatureDiscussion(page, feature);
+        await expect(
+          hasMessages
+            ? discussion.getByRole("list", { name: "Messages" })
+            : discussion.getByText("No messages yet."),
+        ).toBeVisible();
+
+        await discussion.getByRole("button", { name: "Add message" }).click();
+
+        await expect(
+          discussion.getByRole("textbox", { name: "Message" }),
+        ).toBeFocused();
+        await expectButtonsWhole(discussion);
+
+        // And once the Markdown shows in place of the editor
+        await discussion.getByText("Markdown", { exact: true }).click();
+        await expect(
+          discussion.getByRole("textbox", { name: "Markdown" }),
+        ).toBeVisible();
+        await expectButtonsWhole(discussion);
+      });
+    }
   }
 }

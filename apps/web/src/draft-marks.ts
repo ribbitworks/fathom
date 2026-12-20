@@ -31,7 +31,7 @@ export type AddingDraft =
   | {
       action?: string | undefined;
       takesBack?: boolean | undefined;
-      shared?: { action: string } | undefined;
+      shared?: { action: string; othersOnly?: true | undefined } | undefined;
       unpublished?: boolean | undefined;
     }
   | undefined;
@@ -63,10 +63,11 @@ export const notYetLive = (draft: AddingDraft): boolean =>
 export const staysLive = (draft: AddingDraft): boolean =>
   !notYetLive(draft) && draft?.action !== "deleted";
 
-// Whether discarding a draft takes its record away: an addition, the user's own or a submitted one,
-// which a discard takes away for everyone at once.
+// Whether discarding a draft takes its record away: an addition, the user's own or a submitted one
+// they made part of, which a discard takes away for everyone at once.
 export const discardRemoves = (draft: AddingDraft): boolean =>
-  draft?.action === "created" || draft?.shared?.action === "created";
+  draft?.action === "created" ||
+  (draft?.shared?.action === "created" && draft.shared.othersOnly !== true);
 
 export const takenBackIn = (
   draft: Pick<DraftLike, "state"> | undefined,
@@ -135,6 +136,9 @@ export const draftTint = (
 
 const rejectedWord = "Rejected";
 
+// What a change to a record does, where nothing more names it.
+export const changedWord = "changed";
+
 // A menu's items for the user's own draft: submitting their private changes, and discarding them,
 // or a rejected draft.
 export const submitWords = "Submit for approval…";
@@ -142,12 +146,20 @@ export const submitWords = "Submit for approval…";
 // A draft as far as telling what discarding it takes away: whether it is the user's private change,
 // and the submitted draft it stands over, where the draft names one.
 export type DiscardedDraft =
-  { unpublished?: boolean | undefined; shared?: unknown } | undefined;
+  | {
+      unpublished?: boolean | undefined;
+      shared?:
+        | { action?: string | undefined; othersOnly?: true | undefined }
+        | undefined;
+    }
+  | undefined;
 
-// Whether discarding a draft takes away only the user's private change, with no submitted draft
-// under it, which a discard would take away for everyone at once too.
+// Whether discarding a draft takes away only the user's private change: with no submitted draft
+// under it, which a discard would take away for everyone at once too, or over one only others made,
+// which stays waiting.
 export const discardsPrivately = (draft: DiscardedDraft): boolean =>
-  draft?.unpublished === true && draft.shared === undefined;
+  draft?.unpublished === true &&
+  (draft.shared === undefined || draft.shared.othersOnly === true);
 
 export const discardWords = (draft: DiscardedDraft): string =>
   discardsPrivately(draft) ? "Discard private change" : "Discard draft…";
@@ -232,7 +244,7 @@ export function draftHeading(draft: DraftLike): string {
   // A private change says what it does, as the mark's tip does, a changed value included.
   if (takesBack(draft)) return takingBackWords(draft);
   if (draft.unpublished === true) {
-    return `Draft: ${changeWord(draft) ?? "changed"}`;
+    return `Draft: ${changeWord(draft) ?? changedWord}`;
   }
   return "Waiting for approval";
 }
@@ -380,6 +392,21 @@ export function partsMark(
   return counted.length > 0
     ? { action: "changed", state: "rejected" }
     : undefined;
+}
+
+// The mark of the drafts that change whether committed work is staffed: allocations' drafts, never
+// the record's own, so theirs mark it, and only where they change it. None where only live is shown.
+export function staffedMark(
+  record: {
+    staffed: boolean;
+    staffedLive: boolean;
+    staffedDrafts?: readonly DraftLike[] | undefined;
+  },
+  show: Show = "both",
+): DraftLike | undefined {
+  if (show === "live" || record.staffed === record.staffedLive)
+    return undefined;
+  return partsMark(record.staffedDrafts ?? [], show);
 }
 
 // A column's name inside a sentence: its first letter lower-cased for a name written as a phrase,

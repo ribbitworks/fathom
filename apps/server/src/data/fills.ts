@@ -44,7 +44,7 @@ import {
   type Recorded,
   type Viewer,
 } from "./draft-records.ts";
-import { givingNothingBack } from "./discard-give-back.ts";
+import { givingBackAllBut, type Withheld } from "./discard-give-back.ts";
 import { lockDrafts, draftsForRules, readPersonDrafts } from "./drafts.ts";
 import { refuseDiscardingOthers } from "./record-discards.ts";
 import { recordHiringChanges } from "./hire-fields.ts";
@@ -592,11 +592,18 @@ async function discardWithFill(
   if (fill !== undefined) requireFillRights(actor);
   await refuseDiscardingAsked(transaction, actor, asked);
   if (fill === undefined) return discardIn(transaction, actor, asked);
-  // The fill is taken out of each of its records, so no part of them goes back to anyone.
-  return givingNothingBack(() =>
+  // The fill is taken out of each of its records, so none of it goes back to anyone.
+  return givingBackAllBut(fillSets(fill), () =>
     discardFillPart(transaction, actor, asked, fill),
   );
 }
+
+const fillSets =
+  (fill: Fill): Withheld =>
+  (recordType, id) => {
+    if (recordType === "person") return fill.personFields;
+    return id === fill.hireId ? ["filledBy", "managerId"] : ["managerId"];
+  };
 
 async function discardFillPart(
   transaction: Transaction,
@@ -620,7 +627,7 @@ async function discardFillPart(
         transaction,
         actor,
         id,
-        id === fill.hireId ? ["filledBy", "managerId"] : ["managerId"],
+        fillSets(fill)("planned-hire", id),
         isSubmitted,
       )),
     );
@@ -638,7 +645,7 @@ async function discardFillPart(
             transaction,
             actor,
             id,
-            fill.personFields,
+            fillSets(fill)("person", id),
             isSubmitted,
           )),
     );

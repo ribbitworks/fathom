@@ -21,7 +21,7 @@ import { CopyLinkItem, isSaved } from "./record-key.tsx";
 import { AlsoUnder } from "./grid-groups.tsx";
 import { DraftedItem, MarkedItem, useDraftView } from "./status-mark.tsx";
 import { DraftedValue } from "./drafted-value.tsx";
-import { type DraftLike, recordMark } from "./draft-marks.ts";
+import { type DraftLike, recordMark, staffedMark } from "./draft-marks.ts";
 import type { OtherPlace } from "./row-groups.ts";
 import { formatMonth } from "./day-formats.ts";
 
@@ -107,6 +107,7 @@ export function FeatureCard({
       status?.meaning,
       show === "live" ? feature.staffedLive : feature.staffed,
     );
+  const staffedDraft = staffedMark(feature, show);
   const record = { kind: "feature" as const, keyNumber: feature.keyNumber };
   return (
     <CardMenu
@@ -212,11 +213,13 @@ export function FeatureCard({
           )}
           {notStaffed && (
             <Text component="span" size="xs" className={classes.line}>
-              <MarkedItem
-                tone="warning"
-                words="Not staffed"
-                spoken="it's planned or in progress, with nobody allocated to it"
-              />
+              <DraftedItem draft={staffedDraft}>
+                <MarkedItem
+                  tone="warning"
+                  words="Not staffed"
+                  spoken="it's planned or in progress, with nobody allocated to it"
+                />
+              </DraftedItem>
             </Text>
           )}
         </UnstyledButton>

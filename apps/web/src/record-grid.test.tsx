@@ -422,7 +422,7 @@ describe("what a table can ask of its columns and rows", () => {
     expect(shaded("B")).toBe(false);
   });
 
-  it("shades a Live row's cells as the record is live", () => {
+  it("shades the Live row's cells as the record is live", () => {
     renderTable(noted({ shaded: (one) => one.name === "Gadget a" }), [
       gadget("a", {
         name: "Renamed",

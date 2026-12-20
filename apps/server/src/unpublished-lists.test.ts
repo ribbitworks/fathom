@@ -260,14 +260,14 @@ describe("a list a column only drafted draws on", () => {
       name: hidden,
       listId: list.id,
     });
-    // Alice's renaming is counted once, by her name for it, and Bob's added column counts only for
-    // him.
+    // Alice's renaming is counted once, by its live name, as the list's Used by names it, and Bob's
+    // added column counts only for him.
     await refused(
       alice,
       "DELETE",
       `/api/lists/${list.id}`,
       undefined,
-      `This list can't be removed while a column uses it: ${named(renamed)}.`,
+      `This list can't be removed while a column uses it: ${named(live.name)}.`,
     );
     await refused(
       bob,
@@ -290,7 +290,7 @@ describe("a list a column only drafted draws on", () => {
       "PUT",
       `/api/lists/${list.id}/retired`,
       { retired: true },
-      `This list can't be retired while columns use it: ${named(others[0])}, ${named(renamed)}, ${named(others[1])}.`,
+      `This list can't be retired while columns use it: ${named(others[0])}, ${named(live.name)}, ${named(others[1])}.`,
     );
     await discard(alice);
     await discard(bob);

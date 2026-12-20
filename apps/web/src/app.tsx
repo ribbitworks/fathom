@@ -11,6 +11,7 @@ import { type RouterHistory, RouterProvider } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { cssVariables, theme as fathomTheme } from "./theme.ts";
 import { isSignedOut } from "./api.ts";
+import noticeClasses from "./notices.module.css";
 import { createAppRouter } from "./router.tsx";
 
 export function App({
@@ -53,7 +54,7 @@ export function App({
       cssVariablesResolver={cssVariables}
       defaultColorScheme="auto"
     >
-      <Notifications position="top-right" />
+      <Notifications position="top-right" className={noticeClasses.notices} />
       <QueryClientProvider client={queryClient}>
         <RouterProvider router={router} />
       </QueryClientProvider>

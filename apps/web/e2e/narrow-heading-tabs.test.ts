@@ -291,3 +291,29 @@ test("never announces or reaches by Tab the actions measured out of sight", asyn
     0,
   );
 });
+
+test.describe("with actions wrapping onto two lines", () => {
+  test.use({ storageState: signedInAs("engineeringOperationsManager") });
+
+  test("keeps the title level with the actions' first line", async ({
+    page,
+  }) => {
+    // Given People on a phone, where its actions take two lines
+    await page.setViewportSize({ width: 390, height: 800 });
+    await page.goto("/people");
+    const title = page.getByRole("heading", { level: 1, name: "People" });
+    await expect(title).toBeVisible();
+    await page.evaluate("document.fonts.ready");
+    const middle = async (found: Locator) => {
+      const { y, height } = await box("A part of the heading", found);
+      return Math.round(y + height / 2);
+    };
+
+    // Then the actions wrap, and the title's middle is the first line's
+    const exported = await middle(page.getByRole("button", { name: "Export" }));
+    expect(
+      await middle(page.getByRole("button", { name: "New person" })),
+    ).toBeGreaterThan(exported);
+    expect(await middle(title)).toBe(exported);
+  });
+});

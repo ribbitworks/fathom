@@ -80,6 +80,7 @@ type DetailColumn = Pick<
   | "emptyLabel"
   | "choiceColour"
   | "choiceFilledIn"
+  | "dataClass"
 > & { optional?: boolean };
 
 // A row of text that is no table's column, such as a form's field drawn as a row.
@@ -318,7 +319,8 @@ export function Row({
   // A warning about the value, after it, as its cell shows it, such as a manager's end date while
   // people would still report to them after it.
   warning?: { words: string; spoken?: string } | undefined;
-  // The class the value is kept in, where it isn't its record's, marked before its label.
+  // The class the value is kept in, where it isn't its record's or its column's, marked before its
+  // label.
   dataClass?: Tier | undefined;
   // A line in grey under the value, with a tip, such as what a typed value stands in place of, shown
   // only where there's no Live line, so the details never say it twice.
@@ -358,6 +360,10 @@ export function Row({
   const onClick = opensOnClick(start);
   const checkbox = editing !== undefined && editing.onStart === undefined;
   const scope = editing?.scope;
+  // Marked as its column's heading is, unless General.
+  const markedClass =
+    dataClass ??
+    (column.dataClass === "general" ? undefined : column.dataClass);
   const label =
     showOn === undefined ? (
       column.optional === true ? (
@@ -390,11 +396,11 @@ export function Row({
       onFocus={editing?.onNear}
     >
       <dt id={labelId(column, scope)} className={classes.label}>
-        {dataClass === undefined ? (
+        {markedClass === undefined ? (
           label
         ) : (
           <MarkRow>
-            <DraftedItem dataClass={dataClass}>{label}</DraftedItem>
+            <DraftedItem dataClass={markedClass}>{label}</DraftedItem>
           </MarkRow>
         )}
       </dt>

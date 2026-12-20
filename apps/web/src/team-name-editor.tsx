@@ -1,10 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Naming, renaming, or removing the name of a manager's team from their card on the org chart, for
-// those who can change people. A team's name is a person's detail, so the change is a draft, as on
-// People, and the chart shows it as a draft until it is approved.
+// The field naming a manager's team from their card on the org chart, its name a draft of the
+// manager.
 
-import { personLengths } from "@fathom/shared";
+import { isPlainText, personLengths, plainTextNeeded } from "@fathom/shared";
 import {
   Button,
   Group,
@@ -38,7 +37,9 @@ export function TeamNameEditor({
   const queryClient = useQueryClient();
   const [opened, setOpened] = useState(false);
   const [typed, setTyped] = useState(name ?? "");
+  const [refused, setRefused] = useState<string>();
   const buttonId = useId();
+  const fieldId = useId();
   const form = useRef<HTMLFormElement>(null);
   // Closes it with focus back on the team's name, unless the person has gone elsewhere meanwhile.
   const close = () => {
@@ -72,7 +73,10 @@ export function TeamNameEditor({
   });
   const save = () => {
     const wanted = typed.trim();
-    if (wanted === (name ?? "")) close();
+    if (!isPlainText(wanted)) {
+      setRefused(plainTextNeeded);
+      focusSoon(fieldId);
+    } else if (wanted === (name ?? "")) close();
     else {
       changeMade();
       change.mutate(wanted);
@@ -98,6 +102,7 @@ export function TeamNameEditor({
           }
           onClick={() => {
             setTyped(name ?? "");
+            setRefused(undefined);
             setOpened((open) => !open);
           }}
         >
@@ -116,17 +121,21 @@ export function TeamNameEditor({
         >
           <Stack gap="xs" w={240}>
             <ClearableInput
+              id={fieldId}
               placeholder="Team name"
               aria-label="Team name"
               value={typed}
               clearLabel="Clear the name"
               onClear={() => {
                 setTyped("");
+                setRefused(undefined);
               }}
+              error={refused}
               maxLength={personLengths.teamName}
               data-autofocus
               onChange={(event) => {
                 setTyped(event.currentTarget.value);
+                setRefused(undefined);
               }}
             />
             <Group justify="flex-end" gap="xs">

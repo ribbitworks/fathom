@@ -156,7 +156,7 @@ It applies the components and typeface chosen in [ADR 0004](../adr/0004-ui-compo
 
 - **Hiding columns:** As [Hiding columns](../standards/ui-conventions/tables.md#tables) sets out, for every column but the one naming each record. Focus moves to the heading that takes its place.
 - **Frozen columns:** Freeze to here keeps that column and those before it on the left while the rest scroll sideways. Which columns are frozen is part of the view.
-  - **Edge:** A thin line, with a soft shadow while scrolled sideways; a fade at either edge shows more columns that way.
+  - **Edge:** A thin line down the header and rows alike, with a soft shadow while scrolled sideways; a fade at either edge shows more columns that way.
   - **Limit:** Frozen columns take at most half the table's width.
   - **Default:** The first column is frozen; any other choice shows in the Views menu.
 - **Metrics:** A Metrics button, at the right end of the [bar](../standards/ui-conventions/tables.md#tables), opens the Metrics panel. Metrics in a column's menu opens it broken down by that column.
@@ -211,7 +211,7 @@ It applies the components and typeface chosen in [ADR 0004](../adr/0004-ui-compo
       - **Record:** The record's name, with what it belongs to where its name alone may not say, such as Harbourside in Sites, and a project's or proposal's ID first, after the draft's dot and the grey boxes.
       - **Record's grey boxes:** Waits on a rejected draft and Needs another approver, shown only to a role that could otherwise decide it.
         - **Unseen details:** Needs another approver also marks a draft of a list, a list's choice or its order whose class the role can't see, a person's draft holding details the role can't see, a project's or proposal's draft giving or taking an owner the role can't see, a feature team's draft holding a day the role can't see, or naming a lead who hasn't started to a role that can't see start and end dates, and the drafts of a fill holding details the role can't see, as [Domain Model](domain-model.md#planned-hires) sets out for approving one. Each stays off To decide, with neither Approve nor Reject, its details saying why.
-        - **Taken along:** it also marks a draft whose approval takes along one another approver must approve, such as a feature given a new choice made on Lists that the role can't approve, or filled in a column still drafted to be added that this account submitted a change to. It stays on To decide, since it can still be rejected.
+        - **Taken along:** it also marks a draft whose approval takes along one another approver must approve, such as a feature given a new choice made on Lists that the role can't approve, or filled in a column still drafted to be added that this account submitted a change to, or one marked for Unseen details, such as a project naming a proposal drafted to be added for an owner the role can't see, or an activity on a project drafted to be added for such an owner. It stays on To decide, since it can still be rejected, and Approve names the drafts another approver must approve.
       - **Change:** Added, Changed, Removed or Reordered, or Discarded for a private change discarding a submitted draft.
       - **State:** Waiting, Rejected or Private, shown from the start so it can be filtered by.
       - **What changes:** In the lighter form of [A change in words](../standards/ui-conventions/pages-and-panels.md#history), with the whole change in its tip, a phrase to a line. A Discarded entry names what the submitted draft changes, which goes with it.

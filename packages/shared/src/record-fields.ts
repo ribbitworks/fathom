@@ -15,6 +15,7 @@ export const recordShape = {
   draft: recordDraftSchema.optional(),
 };
 
+// Plain text too, which the server holds a name to only when it is given or changed.
 export const recordName = z.string().trim().min(1).max(recordNameLength);
 
 // Optional text, kept as typed without spaces around it, or null when empty.

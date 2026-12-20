@@ -89,7 +89,7 @@ Part of [UI Conventions](../ui-conventions.md): the top bar, the sidebar, the pa
   - **Example:** Engineering Manager's first message in Offline Sync's discussion mentions Team Member.
 - **Following a link:** A record named in a details panel links to its details, on its own page or tab, and the browser's back button goes back.
   - **Another page:** A link to a record on another page, such as Show in People on the Org chart, opens that page with the record's details open, not just a search for it. A project or proposal named in a feature's details on Features opens on Projects the same way, and Back returns to Features as it was.
-  - **On Releases:** Each link opens on its own tab: a release's details link its schedule and cycles; a cycle's, its release and schedule; a schedule's, its current cycle and next release. A schedule's details also offer Show its releases and Show its cycles, opening those tabs filtered to it.
+  - **On Releases:** Each link opens on its own tab: a release's details link its schedule and cycles; a cycle's, its release and schedule; a schedule's, its current cycle and next release. A schedule's details also offer Show releases and Show cycles, opening those tabs filtered to it.
   - **On the Drafts page:** A draft's details offer Show on and its record's page, such as Show on People, only for a role that opens that page. The link opens the record, with its details open where that page has them. Under Linked to, each change links to its own details beside the table.
     - **Named in words:** The drafts under Approved with it or Waiting on it are named in words, not as links, as a decision's dialog names them: a recorded exception.
   - **On the Data classes page:** A column's or list's details end in Show on People or Show on Lists, in the same way.
@@ -122,6 +122,7 @@ Part of [UI Conventions](../ui-conventions.md): the top bar, the sidebar, the pa
   - **Drawn by:** `EntryList`, `EntryRow`, `EntryDetails` and `WorthChecking` in `apps/web/src/history-entries.tsx`.
   - **Example:** The seeded rejections on the Change history page.
 - **A change in words:** Wherever a change is described (a record's menu, a draft's details on the Drafts page, the change history), the field is semibold and each value sits on a light ground, like a value in code.
+  - **A value given:** A value given where there was none reads Description filled in: Offices, except where the field's name leads into it, as a fill's Filled by Fictional Joiner does.
   - **Punctuation and short values:** A comma or semicolon straight after a value sits against it, and a short field's name or value, such as Week starts on or Mon, Tue, Wed, Thu, Fri, is never split over two lines.
   - **In a table's cell:** In a table's cell, such as the Drafts table's What changes, it is lighter: the field in medium weight and each value on a fainter ground, so a column of changes doesn't outweigh the rows' names. Cut short, it ends at the last value that fits whole, then an ellipsis, so no ground runs past the cut; its tip gives the whole change.
   - **Drawn by:** `PhraseText` and `PhraseList` in `apps/web/src/phrase.tsx`, with `PhraseList`'s `light` for the lighter form.
@@ -164,8 +165,8 @@ Part of [UI Conventions](../ui-conventions.md): the top bar, the sidebar, the pa
   - **Drawn by:** `RecordSection`, `Row`, `changeButton` and `RecordLink` in `apps/web/src/record-details.tsx`, with `useRecordEditing` in `apps/web/src/record-editing.tsx` for the pencils, which follow the input used last through `followLastInput` in `apps/web/src/last-input.ts`. Rows outside a side panel or dialog, as on Planning settings, sit in an element given `pencilsArea` from `apps/web/src/side-panel.tsx`, so one pencil shows there too; and `ValueField` there for a value typed in place, which a scope history's reason for a removal also uses.
   - **Example:** Any seeded person's details beside People.
 - **A draft's details:** A draft's details, beside the Drafts table, follow Person details. They show, in order:
-  1. **The top:** The draft's record after its dot, with any fact boxes, and its record's key under it, with the ⋯ of [A panel's menu](#details-panels) before the close ×.
-  1. **Under Details:** The table's columns, with What changes in its full form.
+  1. **The top:** The draft's record after its dot, whose tip says what the draft does, such as Draft: changed, with any fact boxes, and its record's key under it, with the ⋯ of [A panel's menu](#details-panels) before the close ×.
+  1. **Under Details:** The table's columns, each drawn as its cell is, such as Reason after the waiting dot, with What changes in its full form.
   1. **Under Approved with it, or Waiting on it once rejected:** The other drafts that deciding it takes along.
   1. **On Private, under Linked to:** The user's own changes it is submitted and discarded with.
   1. **Then Approve draft… and Reject draft…:** While the role may decide it now, or else a dimmed line saying why not, such as This draft is rejected until it's resubmitted.
@@ -189,6 +190,7 @@ Part of [UI Conventions](../ui-conventions.md): the top bar, the sidebar, the pa
     - **Undo:** Cmd or Ctrl+Z takes back an edit or a deletion, as it does any change.
   - **Writing:** Add message, outlined at the left of the panel's foot, opens the message editor in its place, with Cancel and Post under it; Post, or Cmd or Ctrl+Enter, posts. The editor then closes, with focus back on Add message. While a message posts, Cancel is turned off and the panel stays open.
     - **The editor's height:** The messages and the editor share the panel's height, the editor taking 60% at first, and scrolling in its share. The edge between them, described under Resizing a writer, gives either more.
+    - **With no messages:** The editor has the panel's height to itself, with no edge; a panel too short for it scrolls whole, keeping Cancel and Post in view.
   - **Refusals:** A refusal is in red under the editor, which is outlined in red. Message needed goes once words are typed.
   - **Esc:** With the editor closed, Esc closes the panel. In the editor with nothing typed, Esc closes the editor; with words typed, it does nothing.
   - **Read:** Opening the discussion marks it read up to the newest message shown, so the row's count turns plain at once.

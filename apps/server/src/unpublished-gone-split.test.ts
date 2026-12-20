@@ -93,13 +93,10 @@ async function benUndoesKaiAndMo(ben: User) {
   return { kai, mo, undone: undone.changeSetId };
 }
 
-// Alice's discard of the draft that added a record, published, which takes it away. Only someone who
-// changed a draft may discard it, so she renames the record first.
-async function discardingAdded(id: string) {
-  await rename(alice, id);
-  await publish(alice);
-  await saved(alice, "DELETE", `/api/people/${id}/draft`);
-  await publish(alice);
+// A record's addition approved, then its removal by Alice, which takes it away.
+async function removingAdded(id: string) {
+  expect((await decide("approval", { people: [id] })).statusCode).toBe(200);
+  await removing(id);
 }
 
 describe("the copy of a split change set", () => {
@@ -136,7 +133,7 @@ describe("the copy of a split change set", () => {
     const [lee = ""] = await livePeople(1);
     const { mo } = await benUndoesKaiAndMo(ben);
     const leeName = await rename(ben, lee);
-    await discardingAdded(mo);
+    await removingAdded(mo);
 
     // Then Lee's change is still listed first
     expect((await unpublished(ben)).map(({ subject }) => subject)[0]).toBe(
@@ -290,7 +287,7 @@ describe("a split change set", () => {
     // Given Ben's undo of his addition of Kai and Mo, and Mo gone
     const ben = await user([...editing]);
     const { mo, undone } = await benUndoesKaiAndMo(ben);
-    await discardingAdded(mo);
+    await removingAdded(mo);
 
     // When Ben undoes the original
     const response = await undo(ben, undone);

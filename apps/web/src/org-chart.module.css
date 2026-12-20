@@ -2,9 +2,12 @@
 
 /* The Org chart page: the chart filling the rest of the screen, and each person's card. */
 
-/* The window less the top bar, the heading, and the controls above the chart. */
+/* The page's height under its heading and the controls above the chart: both rows of the side
+   panel's layout, stretched, as the panels beside it are, since a chart has no height of its own for
+   the layout's first row to take. */
 .chart {
-  height: calc(100dvh - 210px);
+  grid-row: 1 / span 2;
+  align-self: stretch;
   min-height: 420px;
   overflow: hidden;
 }

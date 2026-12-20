@@ -5,6 +5,7 @@
 
 import { act, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
+import { plainTextNeeded } from "@fathom/shared";
 import { describe, expect, it, vi } from "vitest";
 import { newRecordProblems } from "./grid-saving.ts";
 import type { RecordActions } from "./record-table.ts";
@@ -51,6 +52,17 @@ describe("the empty row", () => {
 });
 
 describe("problems with a row", () => {
+  it("refuses a name with a character that turns the words after it round, saving nothing", async () => {
+    const update = vi.fn();
+    renderGadgets({ gadgets: [gadget("g1")], given: actions({ update }) });
+    act(() => {
+      document.getElementById("cell-g1-name")?.focus();
+    });
+    await userEvent.keyboard("Ab\u202Ecd{Tab}");
+    expect(screen.getByRole("alert").textContent).toBe(plainTextNeeded);
+    expect(update).not.toHaveBeenCalled();
+  });
+
   it("names a value its first column cannot take in that cell, and marks the editor", async () => {
     const update = vi.fn();
     renderGadgets({ gadgets: [gadget("g1")], given: actions({ update }) });

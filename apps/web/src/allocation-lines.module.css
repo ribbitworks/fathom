@@ -37,6 +37,12 @@
   white-space: nowrap;
 }
 
+/* A box after the name makes its line taller, so the percentage sits on the name's baseline rather
+   than at the top. */
+.line:has(> .boxed) {
+  align-items: baseline;
+}
+
 .name {
   overflow: hidden;
   text-overflow: ellipsis;

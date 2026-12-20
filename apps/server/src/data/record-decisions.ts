@@ -70,6 +70,7 @@ import {
 } from "./records.ts";
 import { drafting, kindChanges } from "./record-drafting.ts";
 import { usedByDrafts, usedTogether } from "./draft-use-refusals.ts";
+import { publishedUnder, withSetBack } from "./discard-parts.ts";
 
 // Discards the editor's draft of a record, so the record is as it is live, or, for one only drafted
 // to be added, gone, with the drafts bound to it and the drafts of the records only drafted to be
@@ -142,17 +143,16 @@ export async function discardRecordDraft(
     for (const ref of discarded) {
       const kind = kindOf(ref.type);
       const live = stateOf(state, ref.type).live.get(ref.id);
+      const draft = stateOf(state, ref.type).drafts.get(ref.id);
       made.push(
         ...asDraft(
-          kindChanges(kind, ref.id, versionOf(state, ref.type, ref.id), live),
+          withSetBack(
+            (from) => kindChanges(kind, ref.id, from, live),
+            versionOf(state, ref.type, ref.id),
+            publishedUnder(live, draft),
+          ),
         ),
-        ...clearedRejection(
-          ref.id,
-          allGeneral,
-          live,
-          stateOf(state, ref.type).drafts.get(ref.id),
-          ref.type,
-        ),
+        ...clearedRejection(ref.id, allGeneral, live, draft, ref.type),
       );
       await discardDrafts(transaction, maker.user.id, ref.type, [ref.id]);
     }

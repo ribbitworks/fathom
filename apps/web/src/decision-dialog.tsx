@@ -246,7 +246,7 @@ export function DecisionModal({
       returnFocus={returnFocus}
       busy={busy}
       title={
-        decision?.beyondRole || decision?.othersApprove
+        decision?.beyondRole || decision?.othersApprove || decision?.takesUnseen
           ? "Another approver needed"
           : decision?.waiting
             ? "Can't approve yet"
@@ -267,6 +267,13 @@ export function DecisionModal({
           onClose={onClose}
         />
       )}
+      {decision?.takesUnseen && (
+        <Undecided
+          why="Approving takes along these drafts, which hold details this role can't see, so another approver must approve them:"
+          names={decision.takesUnseen}
+          onClose={onClose}
+        />
+      )}
       {decision?.waiting && (
         <Stack gap="md">
           <Text fz="sm">{waitingSentence(draftTotal(decision.selection))}</Text>
@@ -278,6 +285,7 @@ export function DecisionModal({
       {decision &&
         !decision.waiting &&
         !decision.othersApprove &&
+        !decision.takesUnseen &&
         !decision.beyondRole && (
           <DecisionDialog
             asking={decision.asking}

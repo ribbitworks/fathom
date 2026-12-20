@@ -6,7 +6,7 @@
 import { changes, changeSets } from "@fathom/db";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, expect, it } from "vitest";
-import { generalReader } from "./test-app.ts";
+import { generalReader, rejectedInPlace } from "./test-app.ts";
 import {
   admin,
   approve,
@@ -125,9 +125,14 @@ it("hides a reason by its draft's choices though unpublished changes to them wer
 });
 
 it("hides a reason restored by undoing its draft's discard", async () => {
-  // Given a rejected draft, discarded, and the discard undone
+  // Given a draft rejected where it stands, discarded, and the discard undone. One given back to its
+  // maker comes back still private, which nobody else sees.
   const made = await drafted("Phi");
-  await rejected(made);
+  await rejectedInPlace(
+    test,
+    { type: "person", id: made.personId },
+    "Fictional reason: not the south",
+  );
   const discarded = await send("DELETE", `/api/people/${made.personId}/draft`);
   const undone = await send(
     "POST",

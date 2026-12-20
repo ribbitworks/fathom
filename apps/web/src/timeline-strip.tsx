@@ -179,7 +179,6 @@ export function TimelineStrip({
     <Group
       gap="xs"
       align="flex-start"
-      wrap="nowrap"
       mb="xs"
       className={timelineClasses.stripRow}
     >
@@ -188,62 +187,69 @@ export function TimelineStrip({
           {before}
         </Group>
       )}
-      <ActionIcon
-        variant="default"
-        size="input-xs"
-        aria-label={words.previous}
-        {...arrowOf(onPrevious)}
+      <Group
+        gap="xs"
+        align="flex-start"
+        wrap="nowrap"
+        className={timelineClasses.stripMoves}
       >
-        <Icon name="chevronLeft" />
-      </ActionIcon>
-      <div
-        ref={strip}
-        className={[timelineClasses.strip, tablePageClasses.scrollBars].join(
-          " ",
-        )}
-        role="toolbar"
-        aria-label={words.group}
-        onBlur={(event) => {
-          if (!event.currentTarget.contains(event.relatedTarget)) {
-            setFocusedKey(undefined);
-          }
-        }}
-      >
-        {periods.map((period, index) => {
-          const { key, onChoose, label, weight, inView, selected, current } =
-            period;
-          return (
-            <UnstyledButton
-              key={key}
-              className={timelineClasses.stripPeriod}
-              style={{ "--strip-weight": weight }}
-              tabIndex={index === tabStop ? 0 : -1}
-              data-in-view={inView || undefined}
-              data-selected={selected || undefined}
-              aria-current={current ? "date" : undefined}
-              aria-label={spokenLabel(period)}
-              onFocus={() => {
-                setFocusedKey(key);
-              }}
-              onKeyDown={(event) => {
-                move(event, index);
-              }}
-              onClick={onChoose}
-            >
-              <span aria-hidden>{label}</span>
-            </UnstyledButton>
-          );
-        })}
-      </div>
-      <ActionIcon
-        variant="default"
-        size="input-xs"
-        aria-label={words.next}
-        {...arrowOf(onNext)}
-      >
-        <Icon name="chevron" />
-      </ActionIcon>
-      <TodayButton onClick={onToday} />
+        <ActionIcon
+          variant="default"
+          size="input-xs"
+          aria-label={words.previous}
+          {...arrowOf(onPrevious)}
+        >
+          <Icon name="chevronLeft" />
+        </ActionIcon>
+        <div
+          ref={strip}
+          className={[timelineClasses.strip, tablePageClasses.scrollBars].join(
+            " ",
+          )}
+          role="toolbar"
+          aria-label={words.group}
+          onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget)) {
+              setFocusedKey(undefined);
+            }
+          }}
+        >
+          {periods.map((period, index) => {
+            const { key, onChoose, label, weight, inView, selected, current } =
+              period;
+            return (
+              <UnstyledButton
+                key={key}
+                className={timelineClasses.stripPeriod}
+                style={{ "--strip-weight": weight }}
+                tabIndex={index === tabStop ? 0 : -1}
+                data-in-view={inView || undefined}
+                data-selected={selected || undefined}
+                aria-current={current ? "date" : undefined}
+                aria-label={spokenLabel(period)}
+                onFocus={() => {
+                  setFocusedKey(key);
+                }}
+                onKeyDown={(event) => {
+                  move(event, index);
+                }}
+                onClick={onChoose}
+              >
+                <span aria-hidden>{label}</span>
+              </UnstyledButton>
+            );
+          })}
+        </div>
+        <ActionIcon
+          variant="default"
+          size="input-xs"
+          aria-label={words.next}
+          {...arrowOf(onNext)}
+        >
+          <Icon name="chevron" />
+        </ActionIcon>
+        <TodayButton onClick={onToday} />
+      </Group>
     </Group>
   );
 }

@@ -238,17 +238,19 @@
   overflow: hidden;
 }
 
-.stackEdgeFolded {
-  height: 0;
-  overflow: hidden;
-}
-
 /* The edge beside a panel arriving or leaving opens or closes with it. */
 .stackEdge {
   flex: none;
   display: flex;
   flex-direction: column;
   height: var(--mantine-spacing-md);
+}
+
+/* After the edge's own height, which it would otherwise keep, leaving its gap over the panel
+   maximized. */
+.stackEdgeFolded {
+  height: 0;
+  overflow: hidden;
 }
 
 .stackEdgeMoving,
@@ -417,8 +419,9 @@
   border-top: 1px solid var(--mantine-color-default-border);
 }
 
-/* A panel too short for its foot and its title scrolls whole, rather than spill over the next. */
-.frameShared {
+/* A panel too short for its foot and its title scrolls whole, rather than spill over the next or
+   past the window's bottom. */
+.frameFooted {
   overflow-y: auto;
 }
 

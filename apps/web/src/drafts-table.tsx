@@ -82,6 +82,11 @@ const typeNames: Record<DraftKind, string> = {
 export const areaOf = (decided: Decided): string =>
   capitalized(areaWords(decided));
 
+// Whether a draft's row changes its record, rather than adding, removing, reordering, discarding or
+// setting back.
+export const changesRecord = (row: Pick<DraftRow, "change">): boolean =>
+  row.change === changeNames.changed;
+
 const changeNames = {
   created: "Added",
   changed: "Changed",

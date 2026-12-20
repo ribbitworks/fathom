@@ -118,8 +118,8 @@ describe("a stream's panel", () => {
       "#SCHEDULE-1, copy link or key",
       "Fictional One",
       "Open Discussion",
-      "Show its releases",
-      "Show its cycles",
+      "Show releases",
+      "Show cycles",
     ]);
   });
 

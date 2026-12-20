@@ -4,8 +4,16 @@
 // discard puts back for everyone and what it puts back as private.
 
 import type { PeopleDays } from "@fathom/db";
-import type { Tier } from "@fathom/shared";
-import { holdsWholeDraft, same } from "./draft-records.ts";
+import { mostSensitive, type Tier } from "@fathom/shared";
+import { storedTier } from "../access.ts";
+import {
+  type Draft,
+  drafted,
+  holdsWholeDraft,
+  type Recorded,
+  rejectedField,
+  same,
+} from "./draft-records.ts";
 import { daysIn, recordType as teamType } from "./feature-team-records.ts";
 
 // A maker's private change to a record as the discard found it: what it does, and the fields it
@@ -173,6 +181,71 @@ export function daysHidden<Change extends DiscardChange & { tier: string }>(
         ];
       });
   });
+}
+
+// A rejection's reason is recorded with what it was given back with, so undoing the discard gives
+// the change back rejected, and is told to those who see all of that.
+export function rejectionsTaken<
+  Change extends DiscardChange & { tier: string },
+>(
+  marked: readonly Change[],
+  own: readonly (OwnChange & { reason: string | null })[],
+): (Change & { takesBackOwn: boolean })[] {
+  return own.flatMap(({ reason, ...change }) => {
+    const key = discardRecordKey(change);
+    const ofRecord = marked.filter(
+      (one) => one.takesBackOwn === true && discardRecordKey(one) === key,
+    );
+    const [first] = ofRecord;
+    if (
+      reason === null ||
+      first === undefined ||
+      marked.some(
+        (one) => one.field === rejectedField && discardRecordKey(one) === key,
+      )
+    ) {
+      return [];
+    }
+    return [
+      {
+        ...first,
+        action: "changed" as const,
+        field: rejectedField,
+        tier: mostSensitive(ofRecord.map(({ tier }) => storedTier(tier))),
+        oldValue: reason,
+        newValue: null,
+        peopleDays: null,
+        takesBackOwn: true,
+      },
+    ];
+  });
+}
+
+// The record as the published draft under the viewer's private change makes it, if there is one.
+export const publishedUnder = (
+  live: Recorded | undefined,
+  draft: Draft | undefined,
+): Recorded | undefined =>
+  draft?.shared === undefined ? undefined : drafted(live, draft.shared);
+
+// A published value the private change set back shows no change from the version its maker sees, so
+// it is recorded from that value too, for undoing the discard to put it back.
+export function withSetBack<
+  Made extends Pick<DiscardChange, "field" | "oldValue" | "newValue">,
+>(
+  changesFrom: (from: Recorded | undefined) => Made[],
+  shown: Recorded | undefined,
+  published: Recorded | undefined,
+): Made[] {
+  const made = changesFrom(shown);
+  if (shown === undefined || published === undefined) return made;
+  const fields = new Set(made.map(({ field }) => field));
+  return [
+    ...made,
+    ...changesFrom({ ...shown, ...published })
+      .filter(({ field }) => !fields.has(field))
+      .map((change) => ({ ...change, oldValue: change.newValue })),
+  ];
 }
 
 // What undoing a discard puts back: for everyone, at once, the submitted draft it took away, and

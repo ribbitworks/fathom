@@ -94,7 +94,14 @@ export function discardAtOnce(
     const givingBack: ((submitted: Transaction) => Promise<void>)[] = [];
     const discarded = new Set<string>();
     const changeSetId = await findingGiveBack(
-      async (reader, discarder, recordType, ids, liveOf, untold) => {
+      async (
+        reader,
+        discarder,
+        recordType,
+        ids,
+        liveOf,
+        { untold, withheld },
+      ) => {
         for (const recordId of ids) {
           discarded.add(changeKey({ recordType, recordId }));
         }
@@ -108,6 +115,7 @@ export function discardAtOnce(
             evenWithNoPart: untold !== undefined,
           }),
           untold,
+          withheld,
         );
         const going = parts.filter(
           await seenBy(parts, untold === undefined ? "draft" : "part"),

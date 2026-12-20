@@ -13,6 +13,24 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* A count whose words change as its month does, kept as wide as the widest of them, each drawn
+   unseen and unspoken in the same place. */
+.steadyCount {
+  display: inline-grid;
+}
+
+.steadyCount > * {
+  grid-area: 1 / 1;
+}
+
+.steadyRoom {
+  visibility: hidden;
+}
+
+.steadyRoom::before {
+  content: attr(data-room) / "";
+}
+
 /* A table cell kept on one line, so a wider column beside it wraps instead. */
 .unwrapped {
   white-space: nowrap;

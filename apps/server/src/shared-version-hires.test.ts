@@ -58,6 +58,7 @@ describe("a private change to a planned hire over a published draft", () => {
       madeAs: expect.any(String) as unknown,
       madeAt: expect.any(String) as unknown,
       editors: [expect.any(String)],
+      othersOnly: true,
     });
     await send(approver, "POST", "/api/unpublished/discard");
   });

@@ -42,7 +42,10 @@ import * as hireReads from "./hire-reads.ts";
 import * as fills from "./fills.ts";
 import { discardWithTakingBack } from "./private-discards.ts";
 import * as featureTeamData from "./feature-teams.ts";
-import { readFeatureTeams } from "./feature-team-reads.ts";
+import {
+  discardTakesWholeTeam,
+  readFeatureTeams,
+} from "./feature-team-reads.ts";
 import { teamViewsOf } from "./feature-team-sight.ts";
 import { readTeamMonths } from "./team-months.ts";
 import { recordPersonalView } from "./history.ts";
@@ -51,6 +54,7 @@ import { readTimeZone, readToday } from "./settings.ts";
 import { seenPeople, seenPeopleColumns, seenPeoplePage } from "./page-reads.ts";
 import type { PeopleRead } from "./people-table-reads.ts";
 import { columnEditor } from "./column-state.ts";
+import { discardColumn } from "./column-access.ts";
 import { discardAtOnce } from "./discard-at-once.ts";
 
 export interface PeopleAccess {
@@ -193,8 +197,15 @@ export function createFeatureTeamAccess(database: Database): FeatureTeamAccess {
     delete: async (actor, id) =>
       featureTeamData.deleteFeatureTeam(database, actor, id),
     discardDraft: async (actor, id) =>
-      discardAtOnce(database, actor, (transactor) =>
-        featureTeamData.discardFeatureTeamDraft(transactor, actor, id),
+      discardWithTakingBack(
+        database,
+        actor,
+        { kind: "feature-team", id },
+        () =>
+          discardAtOnce(database, actor, (transactor) =>
+            featureTeamData.discardFeatureTeamDraft(transactor, actor, id),
+          ),
+        { takesWhole: () => discardTakesWholeTeam(database, actor, id) },
       ),
     resubmitDraft: async (actor, id) =>
       featureTeamData.resubmitFeatureTeamDraft(database, actor, id),
@@ -450,12 +461,8 @@ export function createPeopleAccess(database: Database): PeopleAccess {
       columnEditor(actor, "people");
       return columnDrafts.deleteField(database, actor, id);
     },
-    discardColumnDraft: async (actor, id) => {
-      const maker = columnEditor(actor, "people");
-      return discardAtOnce(database, maker, (transactor) =>
-        columnDrafts.discardColumnDraft(transactor, maker, { id }),
-      );
-    },
+    discardColumnDraft: async (actor, id) =>
+      discardColumn(database, columnEditor(actor, "people"), { id }),
     resubmitColumnDraft: async (actor, id) =>
       columnDrafts.resubmitColumnDraft(
         database,

@@ -24,7 +24,10 @@ export type GiveBackFinder = (
   recordType: DraftKind,
   ids: readonly string[],
   liveOf: (id: string) => Recorded | undefined,
-  untold?: Untold,
+  given: {
+    untold?: Untold | undefined;
+    withheld?: ((id: string) => readonly string[]) | undefined;
+  },
 ) => Promise<void>;
 
 // Set only while a discard at once is made, so this module needs nothing the kinds' discards use.
@@ -35,10 +38,17 @@ export const findingGiveBack = <Result>(
   discard: () => Promise<Result>,
 ): Promise<Result> => finding.run(finder, discard);
 
-// Makes a discard that gives nothing back, even within a discard at once.
-export const givingNothingBack = <Result>(
+// The fields of each record that a discard gives back to nobody.
+export type Withheld = (recordType: DraftKind, id: string) => readonly string[];
+
+const withholding = new AsyncLocalStorage<Withheld>();
+
+// Makes a discard that gives back none of the fields given, by record, such as a fill's, which only
+// make sense together, while every other maker's other changes go back as any discard gives them.
+export const givingBackAllBut = <Result>(
+  withheld: Withheld,
   discard: () => Promise<Result>,
-): Promise<Result> => finding.exit(discard);
+): Promise<Result> => withholding.run(withheld, discard);
 
 // Within a discard at once, hands over the other makers' parts of the published drafts of the
 // records of one kind given. Called before the discard changes anything, so it reads the drafts as
@@ -51,12 +61,9 @@ export async function othersGivenBackIn(
   liveOf: (id: string) => Recorded | undefined,
   untold?: Untold,
 ): Promise<void> {
-  await finding.getStore()?.(
-    transaction,
-    actor,
-    recordType,
-    ids,
-    liveOf,
+  const withheld = withholding.getStore();
+  await finding.getStore()?.(transaction, actor, recordType, ids, liveOf, {
     untold,
-  );
+    withheld: withheld && ((id) => withheld(recordType, id)),
+  });
 }

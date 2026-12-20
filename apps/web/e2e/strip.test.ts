@@ -183,3 +183,36 @@ test("a strip's arrows and Today are level with its quarters, with its scroll ba
   for (const off of [...narrow.offMiddle, ...wide.offMiddle])
     expect(off).toBeLessThan(0.6);
 });
+
+test("a board's strip goes under its own buttons where they leave it no room", async ({
+  page,
+}) => {
+  // Given the Features board on a phone, its Columns and Card buttons before the strip
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto("/features");
+  await page
+    .getByRole("radiogroup", { name: "What the page shows" })
+    .getByText("Board", { exact: true })
+    .click();
+  const strip = page.getByRole("toolbar", { name: "Quarters" });
+  await expect(strip).toBeVisible();
+
+  // Then the strip shows a whole quarter, and the buttons their whole names
+  const room = await page.evaluate<{
+    strip: number;
+    quarter: number;
+    buttonCut: boolean;
+  }>(`(() => {
+    const strip = document.querySelector('[role="toolbar"][aria-label="Quarters"]');
+    const row = strip.parentElement.parentElement;
+    return {
+      strip: strip.clientWidth,
+      quarter: strip.querySelector("button").scrollWidth,
+      buttonCut: [...row.querySelectorAll(".mantine-Button-label")]
+        .filter((span) => !strip.contains(span))
+        .some((span) => span.scrollWidth > span.clientWidth),
+    };
+  })()`);
+  expect(room.strip).toBeGreaterThanOrEqual(room.quarter);
+  expect(room.buttonCut).toBe(false);
+});

@@ -164,6 +164,7 @@ describe("drafts of people, until published", () => {
       madeAs: expect.any(String) as unknown,
       madeAt: expect.any(String) as unknown,
       editors: [alice.name],
+      othersOnly: true,
     });
     expect(mine?.live.values[siteColumn.id]).not.toEqual([north.id]);
     for (const other of [alice, approver]) {

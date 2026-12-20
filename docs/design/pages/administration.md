@@ -62,9 +62,9 @@ The Administration pages hold accounts, roles, data classes, lists, the planning
 - **Export:** As [Exporting](../../standards/ui-conventions/tables.md#exporting) sets out. What holds each class is configuration, General whatever the class, so nothing asks first.
 - **An item's menu:** Its row's ⋯ offers Show details, Copy link for a column or list, then **Change class…**, as [Changing a class](../../standards/ui-conventions/drafts-and-values.md#access) sets out. **Change class…** is turned off, with why under it, for a class the role can't see, and absent on columns that take their list's class.
 - **Details:** A [side panel](../../standards/ui-conventions/pages-and-panels.md#details-panels), read only, with a column's or list's key under its name, and Details, the table's columns. About lists what it names one to a line. Under them, **Change class…** as a button, as in the ⋯, turned off, with its reason under it, where the ⋯'s is, and left out where the ⋯ has none; then a column's or list's details end in Show on People or Show on Lists, opening it there, for a role that opens that page. Its ⋯ holds the row's menu less Show details.
-- **Class dialog:** Names the classes, with no description under them.
+- **Class dialog:** Names the classes, each after its symbol, with no description under them.
 - **In the access history:** A move reads such as "Engineering Director changed Start date's class: from Personal to General".
-- **Class names elsewhere:** Lines Fathom writes put the class's symbol before Personal and Confidential; typed words show as typed.
+- **Class names elsewhere:** Lines Fathom writes put the class's symbol before its name, General's open eye included, as [A class's mark](../../standards/ui-conventions/drafts-and-values.md#access) sets out; typed words show as typed.
 - **The export question:** Titled such as Export Confidential and Personal data?, then This file holds, and each class, its name semibold in its own colour, with its columns in semibold, such as Confidential data (Salary), then Export and Cancel.
   - Once confirmed and a place to save is chosen, the access history records the table and those columns, then the file is written. Cancelling writes nothing.
 

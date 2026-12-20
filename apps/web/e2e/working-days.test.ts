@@ -63,3 +63,34 @@ test("keeps the days on one line in a narrow window", async ({ page }) => {
   expect(tops).toHaveLength(7);
   expect(new Set(tops).size).toBe(1);
 });
+
+test("draws the whole focus ring of a day, inside the days' box", async ({
+  page,
+}) => {
+  // Given the working days open
+  const days = await openDays(page);
+
+  // When the Right arrow moves focus to Tuesday
+  await page.keyboard.press("ArrowRight");
+  await expect(days.getByRole("button", { name: "Tuesday" })).toBeFocused();
+
+  // Then the ring, its offset and width outside the day, is inside the box, which clips what it holds
+  const room = await page.evaluate<{
+    ring: number;
+    above: number;
+    below: number;
+  }>(`(() => {
+    const day = document.activeElement;
+    const box = day.parentElement;
+    const style = getComputedStyle(day);
+    const inside = box.getBoundingClientRect();
+    const drawn = day.getBoundingClientRect();
+    return {
+      ring: parseFloat(style.outlineOffset) + parseFloat(style.outlineWidth),
+      above: drawn.top - inside.top - box.clientTop,
+      below: inside.bottom - box.clientTop - drawn.bottom,
+    };
+  })()`);
+  expect(room.above).toBeGreaterThanOrEqual(room.ring);
+  expect(room.below).toBeGreaterThanOrEqual(room.ring);
+});

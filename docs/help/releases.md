@@ -52,7 +52,7 @@ A record's panel names the records it's tied to, each as a link that opens it on
 
 - A release's panel links its **Schedule** and each of its **Cycles**.
 - A cycle's panel links its **Release** and its **Schedule**.
-- A schedule's panel links its **Current cycle** and **Next release**. Under its cycles, **Show its releases** and **Show its cycles** open those tabs, showing only that schedule's.
+- A schedule's panel links its **Current cycle** and **Next release**. Under its cycles, **Show releases** and **Show cycles** open those tabs, showing only that schedule's.
 
 The **Features** row lists the features one to a line, each a link to it on **Features**. After the first five, select **Show all** under them to see the rest. **Show on Features** opens **Features** showing only those features, and **Show on the Board** opens the **Features** board at their cycle.
 

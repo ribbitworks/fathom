@@ -47,7 +47,7 @@ The Org chart draws the organization as cards, by reporting teams or by feature 
 
 ## Teams
 
-- **Colour and name:** For those who change people, a team's dot opens its colours and its name opens a field. A name is a draft.
+- **Colour and name:** For those who change people, a team's dot opens its colours and its name opens a field. A name is a draft. One holding a hidden character is refused under the field as Plain text needed, without hidden characters, before anything is sent.
 - **Colour:** From the palette releases use, once the team's name is approved. It is how the chart is drawn, not a detail of anyone, so it is no draft: it saves at once for everyone, is undone from its notification, and isn't in the change history.
   - A renamed team keeps its colour; one whose name is removed loses it.
 - **Teams panel:** Lists every manager's team, named ones first.
@@ -65,7 +65,7 @@ The views follow [The three Draft views](../../standards/ui-conventions/drafts-a
 ## Planned Hires
 
 - **Who is drawn:** Every hire not yet filled, for every reader, and each filled one whose person hasn't started, for readers who don't see Personal details. On Feature teams, a filled hire stays on the teams its allocations put it on until its person starts, for readers who don't see Personal details, as [Feature Teams](#feature-teams) sets out.
-- **Card:** A placeholder with a grey dashed edge, after the people under its manager, named as its People row is, opening its details as [A planned hire's card](#cards) sets out. One with no name of its own goes by its position and ID, in grey italics, so it has no line for its position, unless a draft changes it. Where the name doesn't fit, the position is cut short, never the ID.
+- **Card:** A placeholder with a grey dashed edge, after the people under its manager, named as its People row is, opening its details as [A planned hire's card](#cards) sets out. One with no name of its own goes by its position and ID, in grey italics, so it has no line for its position, unless a draft changes it. Where the name doesn't fit, the position is cut short, never the ID, with the whole name in a tip while it is cut.
 - **Status:** A grey Planned, expected box with its month, never the day, except for a filled hire on Feature teams, as [Feature Teams](#feature-teams) sets out.
 - **A hire whose manager hasn't started:** Drawn at the top until the manager starts, since the chart draws today.
 - **A planned manager:** Heads their planned hires, a team that can be shown alone, but isn't in Teams until filled.

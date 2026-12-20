@@ -43,19 +43,54 @@ export interface Decision {
   // The drafts the approval would apply holding a change this user submitted, named, when their role
   // does not let them approve their own: another approver must approve them, so nothing is approved.
   othersApprove?: string[];
+  // The drafts the approval would take along holding details this user's role can't see, named:
+  // another approver must decide them, so nothing is approved.
+  takesUnseen?: string[];
   // The drafts the decision covers whose areas this user's role does not approve, named: another
   // approver must decide them, so nothing is decided.
   beyondRole?: string[];
 }
 
+// A draft's marks that another approver must decide it.
+interface ApproverMarks {
+  needsOtherApprover?: boolean | undefined;
+  holdsUnseen?: true | undefined;
+}
+
 // The drafts in a selection holding a change this user submitted, which they may not approve themselves.
-function needingOthers(
+const needingOthers = (
   selection: DraftSelection,
   lists: readonly List[],
   columns?: Columns,
+) =>
+  flaggedDrafts(
+    selection,
+    lists,
+    columns,
+    (draft) => draft?.needsOtherApprover === true,
+  );
+
+// The drafts in a selection holding details this user's role can't see, which another approver must
+// decide; a draft taking one along is left for another approver too, though the role may reject it.
+const holdingUnseen = (
+  selection: DraftSelection,
+  lists: readonly List[],
+  columns?: Columns,
+) =>
+  flaggedDrafts(
+    selection,
+    lists,
+    columns,
+    (draft) => draft?.holdsUnseen === true,
+  );
+
+// The drafts in a selection, of every kind, whose draft carries the mark given.
+function flaggedDrafts(
+  selection: DraftSelection,
+  lists: readonly List[],
+  columns: Columns | undefined,
+  flagged: (draft?: ApproverMarks) => boolean,
 ): DraftSelection {
-  const flagged = (draft?: { needsOtherApprover?: boolean | undefined }) =>
-    draft?.needsOtherApprover === true;
   const people = columns?.people ?? [];
   return {
     ...noDrafts(),
@@ -188,8 +223,8 @@ const decidedByOf = (lists: readonly List[], columns?: Columns) => ({
 });
 
 // The drafts in the selection another approver must approve: those whose kind the user's role does
-// not approve, those the user changed and may not approve themselves, and those taking either along,
-// which can't be approved without them.
+// not approve, those the user changed and may not approve themselves, those taking either along,
+// which can't be approved without them, and those taking along details the role can't see.
 function othersToApprove(
   selection: DraftSelection,
   approves: readonly DecidedKind[],
@@ -201,7 +236,8 @@ function othersToApprove(
       const whole = takenAlong(one, lists, columns);
       return (
         draftTotal(beyondRole(whole, approves, decidedByOf(lists, columns))) +
-          draftTotal(needingOthers(whole, lists, columns)) >
+          draftTotal(needingOthers(whole, lists, columns)) +
+          draftTotal(holdingUnseen(whole, lists, columns)) >
         0
       );
     })
@@ -271,6 +307,10 @@ export function decisionFor(
   const mine = needingOthers(selection, lists, columns);
   if (draftTotal(mine) > 0) {
     return { asking, selection, named: [], othersApprove: names(mine) };
+  }
+  const unseen = holdingUnseen(selection, lists, columns);
+  if (draftTotal(unseen) > 0) {
+    return { asking, selection, named: [], takesUnseen: names(unseen) };
   }
   return {
     asking,

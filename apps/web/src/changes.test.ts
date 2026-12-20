@@ -371,6 +371,30 @@ describe("a value filled in or emptied in the change history", () => {
     ]);
   });
 
+  it("names who fills a planned hire straight after Filled by", () => {
+    expect(
+      describeField({
+        field: "filledBy",
+        oldValue: null,
+        newValue: "Fictional Joiner",
+      }),
+    ).toEqual([{ strong: "Filled by" }, " ", { value: "Fictional Joiner" }]);
+  });
+
+  it.each([
+    [
+      "Fictional Joiner",
+      "Fictional Starter",
+      "Filled by Fictional Starter, was Fictional Joiner",
+    ],
+    ["Fictional Joiner", null, "Fill taken back, was Fictional Joiner"],
+    [null, null, "Filled"],
+  ])("words a fill from %s to %s as %s", (oldValue, newValue, words) => {
+    expect(
+      phraseText(describeField({ field: "filledBy", oldValue, newValue })),
+    ).toBe(words);
+  });
+
   it("says a value emptied was emptied, with what it held", () => {
     expect(
       describeField({ field: "description", oldValue: "Where", newValue: "" }),
@@ -385,6 +409,13 @@ describe("a value filled in or emptied in the change history", () => {
 describe("a change as setting it back makes it", () => {
   const back = (change: Parameters<typeof describeField>[0]) =>
     phraseText(setBackPhrase(describeField(change)));
+
+  it.each([
+    ["Fictional Joiner", "Fill taken back, was Fictional Joiner"],
+    [null, "Fill taken back"],
+  ])("sets back a fill by %s as %s", (newValue, words) => {
+    expect(back({ field: "filledBy", oldValue: null, newValue })).toBe(words);
+  });
 
   it.each([
     ["Offices", "Sites", "Description from Sites to Offices"],

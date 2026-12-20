@@ -172,6 +172,10 @@ export const theme = createTheme({
     Input: Input.extend({
       classNames: { input: inputClasses.input },
     }),
+    // A field is needed unless its label says "(optional)", so no needed field is starred.
+    InputWrapper: Input.Wrapper.extend({
+      defaultProps: { withAsterisk: false },
+    }),
     Checkbox: Checkbox.extend({
       classNames: {
         root: checkboxClasses.root,
@@ -237,6 +241,8 @@ export const fillHireChars = 6;
 // columns after it get the room.
 export const widestNameChars = 24;
 
+export const focusRoomProperty = "--fathom-focus-room";
+
 // Panels use Mantine's body colour; the canvas behind them is Fathom's own. The sidebar stays deep
 // water in both modes. Dimmed text is darker than Mantine's default in light mode, so it stays
 // readable on white.
@@ -270,7 +276,7 @@ export const cssVariables: CSSVariablesResolver = (mantine) => ({
     "--fathom-fill-hire-room": `${String(fillHireChars)}ch`,
     "--fathom-widest-name": `${String(widestNameChars)}ch`,
     // Room for a focus ring, which Mantine draws 2px out with a 2px outline, inside an edge that clips.
-    "--fathom-focus-room": "4px",
+    [focusRoomProperty]: "4px",
     "--fathom-selected-bar-width": "3px",
     // A selected row's bar on a dark surface, where the filled shade is too dark to see.
     "--fathom-selected-bar-on-dark": "var(--mantine-color-sea-4)",

@@ -307,7 +307,7 @@ export function SidePanelFrame({
         tabIndex={-1}
         className={joined(
           narrow ? classes.frameNarrow : classes.frame,
-          shared && classes.frameShared,
+          foot !== undefined && classes.frameFooted,
           focusClasses.readFirst,
         )}
         aria-labelledby={titleId}

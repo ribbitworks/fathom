@@ -5,9 +5,15 @@
 // layer.
 
 import type { Transactor } from "@fathom/db";
-import { type ClassAccess, type RecordType } from "@fathom/shared";
+import {
+  type ClassAccess,
+  isPlainText,
+  plainTextNeeded,
+  type RecordType,
+} from "@fathom/shared";
 import type { Actor } from "../access.ts";
 import {
+  BadRequestError,
   ConflictError,
   NotFoundError,
   refuseRows,
@@ -181,6 +187,16 @@ export async function saveRecordDraft(
   ]);
 }
 
+// A name is held to plain text only when given or changed, so a record kept with one from before
+// can still have its other details changed.
+const namedPlainly = (
+  record: Recorded | undefined,
+  before: Recorded | undefined,
+): boolean =>
+  typeof record?.name !== "string" ||
+  record.name === before?.name ||
+  isPlainText(record.name);
+
 // The records wanted that break a rule, each judged against the others as they will all be, by its
 // place among them.
 export function rowMisfits(
@@ -193,14 +209,17 @@ export function rowMisfits(
     after = withVersion(after, type, id, record);
   }
   return wanted.flatMap(({ type, id, record }, row) => {
-    const misfit = misfitOf(
-      kindOf(type),
-      after,
-      id,
-      record,
-      (versionOf(state, type, id) ?? record) as Recorded,
-      maker,
-    );
+    const before = versionOf(state, type, id);
+    const misfit: RequestError | undefined = namedPlainly(record, before)
+      ? misfitOf(
+          kindOf(type),
+          after,
+          id,
+          record,
+          (before ?? record) as Recorded,
+          maker,
+        )
+      : new BadRequestError(plainTextNeeded, "name");
     return misfit === undefined ? [] : [{ row, error: misfit }];
   });
 }

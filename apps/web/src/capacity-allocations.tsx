@@ -518,14 +518,13 @@ export function CapacityAllocations({
     });
     // The draft as the grid shows it, by the Draft menu, and the months it gives, with the live
     // months beside them.
-    const { draft } = viewedDraft(shown.draft, view.show);
-    const months =
-      draft === undefined
-        ? shown.months
-        : draft.action === "deleted"
-          ? {}
-          : draft.months;
+    const { draft, live: waits } = viewedDraft(shown.draft, view.show);
+    const draftedMonths = (drafted: NonNullable<typeof shown.draft>) =>
+      drafted.action === "deleted" ? {} : drafted.months;
+    const months = draft === undefined ? shown.months : draftedMonths(draft);
     const live = draft && shown.months;
+    // Under Live only, the runs a waiting draft changes keep its mark, Live's dot, as their cells do.
+    const marking = waits ? shown.draft : draft;
     const changing = changeRun(allocationRuns(months), currentMonth);
     const details: SidePanel = {
       key: allocationDetailsId,
@@ -548,7 +547,10 @@ export function CapacityAllocations({
                 months={months}
                 live={live}
                 before={monthsBefore(shown)}
-                draft={draft}
+                draft={marking}
+                drafted={
+                  marking === undefined ? undefined : draftedMonths(marking)
+                }
                 narrow={narrow}
                 onChange={() => {
                   leaving(() => {

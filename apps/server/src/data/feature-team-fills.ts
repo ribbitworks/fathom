@@ -45,7 +45,7 @@ import {
 } from "./feature-team-rules.ts";
 import { teamChanges } from "./feature-teams.ts";
 
-export const inTeamDraftRefusal = `A draft of a feature team this planned hire leads, or one making it a lead, is waiting. ${beforeFilling(1)}`;
+export const inTeamDraftRefusal = `A waiting draft changes a feature team this planned hire leads or will lead. ${beforeFilling(1)}`;
 const laterLeadRefusal = "This planned hire can't be filled yet.";
 
 // A team's lead record, naming a person, a planned hire, or no lead.
