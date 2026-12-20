@@ -53,6 +53,7 @@ import {
 } from "./month-strip.ts";
 import type { GridRow, MonthRow } from "./team-months.tsx";
 import type { GridExportAccess } from "./month-grid-export.ts";
+import { pageClasses } from "./page-styles.ts";
 import { quarterWords, stillChosen, TimelineStrip } from "./timeline-strip.tsx";
 
 // What a page gives the grid it shows.
@@ -242,16 +243,21 @@ export function MonthGrid<Rec extends GridRow>({
           },
     [table, exported, counting],
   );
+  const months = useMemo(
+    () => monthsBetween(range.from, range.to),
+    [range.from, range.to],
+  );
   const count = useCallback(
     (rows: readonly Rec[], shown?: readonly Rec[]) => (
       <CountInView
         rows={rows}
         shown={shown}
         month={countedMonth}
+        months={months}
         counting={counting}
       />
     ),
-    [countedMonth, counting],
+    [countedMonth, months, counting],
   );
   // Kept the same, as is the strip above, so the table needn't be drawn again whenever the page is,
   // as when a panel opens beside it.
@@ -364,19 +370,43 @@ export function monthGridCount<Rec>(
   );
 }
 
+// The count for the month counted, kept as wide as the widest month's, drawn hidden in the same
+// place, so moving to a month with a shorter count never moves what comes after it, such as the
+// table, up a line.
 function CountInView<Rec>({
   rows,
   shown,
   month,
+  months,
   counting,
 }: {
   rows: readonly Rec[];
   shown?: readonly Rec[] | undefined;
   month: ValueStore<string, string>;
+  months: readonly string[];
   counting: GridCounting<Rec>;
 }) {
   const counted = useSyncExternalStore(month.subscribe, month.get);
-  return monthGridCount(counted, rows, shown, counting);
+  const everyCount = useMemo(
+    () => [
+      ...new Set(
+        months.map((one) => monthGridCount(one, rows, shown, counting)),
+      ),
+    ],
+    [months, rows, shown, counting],
+  );
+  return (
+    <span className={pageClasses.steadyCount}>
+      {everyCount.map((words) => (
+        <span
+          key={words}
+          className={pageClasses.steadyRoom}
+          data-room={words}
+        />
+      ))}
+      <span>{monthGridCount(counted, rows, shown, counting)}</span>
+    </span>
+  );
 }
 
 // Where each month's column is in the table, from its heading.
