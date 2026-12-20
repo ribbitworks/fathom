@@ -330,6 +330,21 @@ describe("clearing a new row", () => {
     return add;
   };
 
+  it("keeps a new row on a table without drafts unadded once its menu closes with Esc, back on its cell", async () => {
+    // Given a new row filled in where values save at once, with its menu open from the keys
+    const add = await filledWithoutDrafts();
+    await userEvent.keyboard("{Escape}{Shift>}{F10}{/Shift}");
+    await screen.findByRole("menu");
+
+    // When Esc closes the menu
+    await userEvent.keyboard("{Escape}");
+    await settled();
+
+    // Then focus is back in the row, and nothing is added
+    expect(document.activeElement?.closest("td")?.id).toMatch(/^cell-new-0-/);
+    expect(add).not.toHaveBeenCalled();
+  });
+
   it("keeps a new row on a table without drafts unadded while its menu is open, so Clear row takes it away", async () => {
     // Given a new row filled in where values save at once
     const add = await filledWithoutDrafts();
