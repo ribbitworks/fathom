@@ -229,6 +229,22 @@ describe("each person's managers", () => {
     expect(rowOf(made)?.manager?.id).toBe(manager);
   });
 
+  it("names no manager in a month before the first line of someone started by then", () => {
+    const made = grid(
+      {
+        rows: [personRow(member), personRow(manager)],
+        lines: new Map([
+          [member, [{ managerId: manager, fromDate: "2025-03-01" }]],
+        ]),
+      },
+      ["2025-02", "2025-03"],
+    );
+    expect(rowOf(made)?.managers).toEqual({
+      "2025-02": null,
+      "2025-03": { id: manager, name: "Fictional b2" },
+    });
+  });
+
   it("names whom someone reported to each month, for readers who group by manager", () => {
     const made = grid({ rows, lines }, ["2025-02", "2025-03"]);
     expect(rowOf(made)?.managers).toEqual({
