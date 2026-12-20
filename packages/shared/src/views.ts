@@ -12,6 +12,7 @@ import {
   timelineLimit,
   timelineRef,
 } from "./timeline-rows.ts";
+import { plainName } from "./text.ts";
 
 export const viewLengths = { name: 80 } as const;
 
@@ -446,7 +447,7 @@ export const listedViewSchema = z.union([savedViewSchema, unusableViewSchema]);
 
 export type ListedView = z.infer<typeof listedViewSchema>;
 
-const viewName = z.string().trim().min(1).max(viewLengths.name);
+const viewName = plainName(viewLengths.name);
 
 export const savedViewRequestSchema = z.object({
   name: viewName,

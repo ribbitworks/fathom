@@ -2,6 +2,7 @@
 
 // UI tests of a dialog refusing Save: focus goes into the field the reason is under.
 
+import { plainTextNeeded } from "@fathom/shared";
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
 import { changesSent } from "./test-requests.ts";
@@ -24,6 +25,30 @@ test("puts focus in Name when a new list is created without one, saving nothing"
 
   // Then the reason shows under Name, which has the focus
   await expect(dialog.getByText("Name needed")).toBeVisible();
+  await expect(name).toHaveAttribute("aria-invalid", "true");
+  await expect(name).toBeFocused();
+
+  // And the dialog stays open, with nothing sent to be saved
+  await expect(dialog).toBeVisible();
+  expect(changes).toEqual([]);
+});
+
+test("puts focus in Name when a new list's name holds a hidden character, saving nothing", async ({
+  page,
+}) => {
+  // Given the Engineering Director on Lists, with the New list dialog open
+  await page.goto("/lists");
+  const changes = changesSent(page);
+  await page.getByRole("button", { name: "New list" }).click();
+  const dialog = page.getByRole("dialog", { name: "New list" });
+  const name = dialog.getByRole("textbox", { name: "Name" });
+
+  // When the list is created with a name holding a character that turns the words after it round
+  await name.fill("Fictional\u202Eetad");
+  await dialog.getByRole("button", { name: "Create list" }).click();
+
+  // Then the reason shows under Name, which has the focus
+  await expect(dialog.getByText(plainTextNeeded)).toBeVisible();
   await expect(name).toHaveAttribute("aria-invalid", "true");
   await expect(name).toBeFocused();
 

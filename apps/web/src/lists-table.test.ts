@@ -4,7 +4,7 @@
 // problems a name typed in a row has, what a list's menu says its choices' drafts change, and
 // grouping by kind.
 
-import type { Choice, List } from "@fathom/shared";
+import { type Choice, type List, plainTextNeeded } from "@fathom/shared";
 import { describe, expect, it } from "vitest";
 import {
   listColumnOrder,
@@ -333,6 +333,11 @@ describe("the table of lists", () => {
   it.each([
     ["no problem in a name of its own", "Sites", undefined],
     ["a blank name", "  ", { message: "Name needed", column: "name" }],
+    [
+      "a name that isn't plain text",
+      "Sites\u202E",
+      { message: plainTextNeeded, column: "name" },
+    ],
     [
       "another list's name, in any case and spacing",
       " locations ",

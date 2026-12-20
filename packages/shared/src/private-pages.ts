@@ -21,6 +21,7 @@ import {
   fieldTypeSchema,
   linkedTableSchema,
 } from "./people.ts";
+import { plainName } from "./text.ts";
 
 export const privatePageLengths = { name: 60 } as const;
 
@@ -77,7 +78,7 @@ export const mayReadPrivatePage = (
 // Changing a page needs no more than reading it, until pages are shared to be viewed.
 export const mayEditPrivatePage = mayReadPrivatePage;
 
-const pageName = z.string().trim().min(1).max(privatePageLengths.name);
+const pageName = plainName(privatePageLengths.name);
 
 // A page's column, as its maker sees it.
 export const privateColumnSchema = z.object({
