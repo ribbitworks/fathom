@@ -14,6 +14,7 @@ import {
   type FieldType,
   fieldTypeSchema,
   columnNameField,
+  isPlainText,
   newListNameField,
   type LinkedTable,
   linkedTablePolicies,
@@ -21,6 +22,7 @@ import {
   type List,
   listLengths,
   personLengths,
+  plainTextNeeded,
   removedWhenApplied,
   type Tier,
   sameName,
@@ -307,12 +309,14 @@ export function ColumnDialog({
     saving.error.status === conflict &&
     saving.error.field === columnNameField;
   const nameRefused = refusedAsTaken && sameName(sentName, name);
-  const problem = nameProblem(
-    name,
-    personLengths.column,
-    taken || nameRefused,
-    nameTaken("column"),
-  );
+  const problem = isPlainText(name)
+    ? nameProblem(
+        name,
+        personLengths.column,
+        taken || nameRefused,
+        nameTaken("column"),
+      )
+    : plainTextNeeded;
   const shownProblem = tried || name !== "" ? problem : undefined;
   // Retired lists, and lists drafted to be removed unless the removal was rejected, are not offered,
   // except the one the column already draws on. A list only drafted to be added is offered, and is

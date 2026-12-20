@@ -19,6 +19,7 @@ import {
 } from "./people.ts";
 import { largestEffortHours } from "./effort.ts";
 import { listLengths, mostChoicesAtOnce } from "./lists.ts";
+import { plainTextNeeded } from "./text.ts";
 
 const messages = (result: { error?: { issues: { message: string }[] } }) =>
   result.error?.issues.map((issue) => issue.message) ?? [];
@@ -40,6 +41,18 @@ describe("fieldRequestSchema", () => {
       multiple: false,
       required: false,
     });
+  });
+
+  it("refuses a name holding a character that turns the words after it round", () => {
+    expect(
+      messages(
+        fieldRequestSchema.safeParse({
+          name: "Due\u202Eetad",
+          type: "text",
+          visibility: "general",
+        }),
+      ),
+    ).toEqual([plainTextNeeded]);
   });
 
   it("asks a Duration column for its unit, and refuses one on any other type", () => {
