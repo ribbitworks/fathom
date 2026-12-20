@@ -8,11 +8,13 @@ import {
   type Field,
   type List,
   type Person,
+  type RecordRef,
   decidedKinds,
 } from "@fathom/shared";
 import { describe, expect, it } from "vitest";
 import { decisionFor } from "./draft-decisions.ts";
 import { type Columns, noDrafts } from "./drafts.ts";
+import { recordNode } from "./record-drafts.ts";
 import {
   addedChoice as added,
   bothLists as lists,
@@ -486,5 +488,99 @@ describe("approving all the drafts waiting", () => {
         columns,
       ),
     ).toMatchObject({ othersApprove: ["Fictional p1"] });
+  });
+});
+
+describe("drafts taking along one holding details the role can't see", () => {
+  const draftOf = (
+    type: "project" | "proposal" | "activity",
+    id: string,
+    marks: {
+      uses?: { type: "proposal" | "project"; id: string }[];
+      holdsUnseen?: true;
+    },
+  ) =>
+    recordNode(
+      type,
+      {
+        id,
+        draft: {
+          ...waiting,
+          action: marks.holdsUnseen ? "created" : "changed",
+          changed: ["name"],
+          live: {},
+          uses: marks.uses ?? [],
+          ...(marks.holdsUnseen ? { holdsUnseen: true as const } : {}),
+        },
+      },
+      `the ${type} ${id}`,
+    );
+  // A proposal drafted to be added holding what the role can't see, a project naming it, an activity
+  // on that project, and a project naming none.
+  const columns: Columns = {
+    fields: [],
+    records: [
+      draftOf("proposal", "Bid", { holdsUnseen: true }),
+      draftOf("project", "Harbour", {
+        uses: [{ type: "proposal", id: "Bid" }],
+      }),
+      draftOf("activity", "Survey", {
+        uses: [{ type: "project", id: "Harbour" }],
+      }),
+      draftOf("project", "Ferry", {}),
+    ],
+  };
+  const chosen = (...refs: [RecordRef["type"], string][]) => ({
+    ...noDrafts(),
+    records: refs.map(([type, id]) => ({ type, id })),
+  });
+
+  it.each([
+    ["project", "Harbour"],
+    ["activity", "Survey"],
+  ] as const)(
+    "names the %s, approving none, when it is approved alone",
+    (type, id) => {
+      const decision = decisionFor(
+        "approve",
+        chosen([type, id]),
+        decidedKinds,
+        lists,
+        columns,
+      );
+      expect([decision.named, decision.takesUnseen]).toEqual([
+        [],
+        ["adding the proposal Bid"],
+      ]);
+    },
+  );
+
+  it("skips one, approving all, and approves the rest", () => {
+    const decision = decisionFor(
+      "approve",
+      chosen(["project", "Harbour"], ["project", "Ferry"]),
+      decidedKinds,
+      lists,
+      columns,
+      true,
+    );
+    expect([decision.named, decision.othersLeft]).toEqual([
+      ["the project Ferry"],
+      ["the project Harbour"],
+    ]);
+  });
+
+  it("rejects one as any other draft", () => {
+    const decision = decisionFor(
+      "reject",
+      chosen(["project", "Harbour"]),
+      decidedKinds,
+      lists,
+      columns,
+    );
+    expect([decision.named, decision.takesUnseen]).toEqual([
+      ["the project Harbour"],
+      undefined,
+    ]);
   });
 });

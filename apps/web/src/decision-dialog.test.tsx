@@ -115,6 +115,22 @@ describe("the dialog before approving", () => {
     ).toBeDefined();
   });
 
+  it("names the drafts taken along holding details the role can't see, approving none", async () => {
+    showDecision({
+      asking: "approve",
+      selection: { ...noDrafts(), people: fictional(2) },
+      named: [],
+      takesUnseen: ["Fictional 2"],
+    });
+    const dialog = await screen.findByRole("dialog", {
+      name: "Another approver needed",
+    });
+    expect(dialog.textContent).toContain(
+      "Approving takes along these drafts, which hold details this role can't see, so another approver must approve them:Fictional 2",
+    );
+    expect(screen.queryByRole("button", { name: "Approve" })).toBeNull();
+  });
+
   it("names five drafts with no count after them, and nothing left for another approver", async () => {
     showDecision(approving(fictional(5), []));
     const dialog = await screen.findByRole("dialog", {
