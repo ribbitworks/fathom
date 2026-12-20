@@ -339,8 +339,8 @@ export function createProjectAccess(database: Database): ProjectAccess {
     readScopeHistory: async (actor, type, id) => {
       requirePermission(actor, "plan:view");
       return actor.permissions.includes("features:view")
-        ? readScopeHistory(database, type, id)
-        : { changes: [] };
+        ? readScopeHistory(database, type, id, actor.user.id)
+        : { changes: [], drafted: [] };
     },
     changeRemovalReason: async (actor, featureId, proposalId, request) =>
       edited(

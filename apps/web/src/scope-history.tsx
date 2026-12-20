@@ -10,6 +10,7 @@ import {
   type Project,
   projectLengths,
   type Proposal,
+  type ScopeHistory as ScopeHistoryData,
   type Show,
   draftRemoves,
 } from "@fathom/shared";
@@ -51,9 +52,13 @@ const rowWords = ({ added, at }: ScopeRow): string => {
   return at === null ? what : `${what} ${formatMomentDay(at)}`;
 };
 
-// The features a record's draft gives it and removes from it, each a row dated when the draft last
-// changed, with the reason given for a removal from a proposal.
-function draftedRows(record: Scoped): ScopeRow[] {
+// The features a record's draft gives it and removes from it, each a row dated when it was last
+// drafted, as its approved row will be, or else when the draft last changed, with the reason given
+// for a removal from a proposal.
+function draftedRows(
+  record: Scoped,
+  drafted: ScopeHistoryData["drafted"],
+): ScopeRow[] {
   const { draft } = record;
   if (draft === undefined) return [];
   const live = livePlanRecords([record]).at(0)?.featureIds ?? [];
@@ -62,7 +67,10 @@ function draftedRows(record: Scoped): ScopeRow[] {
     name: null,
     added,
     draft,
-    at: draft.madeAt,
+    at:
+      drafted.find(
+        (each) => each.featureId === featureId && each.added === added,
+      )?.at ?? draft.madeAt,
     reason: added ? null : reasonFor(record, featureId),
   });
   return [
@@ -119,7 +127,7 @@ export function ScopeHistory({
   };
   const approved = history.data?.changes;
   const rows: ScopeRow[] = [
-    ...(show === "live" ? [] : draftedRows(record)),
+    ...(show === "live" ? [] : draftedRows(record, history.data?.drafted ?? [])),
     ...(approved ?? []),
   ];
   const changeable = onChangeReason !== undefined && !draftRemoves(record);

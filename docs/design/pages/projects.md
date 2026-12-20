@@ -69,6 +69,7 @@ Projects holds the plan's projects, proposals, customers and milestones, each on
 - **Where:** at the end of a project's and a proposal's panel, as [History](../../standards/ui-conventions/pages-and-panels.md#history) sets out.
 - **Who sees it:** roles that see features, since it lists them; the server gives any other role none.
 - **A row:** the feature, Added or Removed with the day drafted, and a proposal removal's reason.
+- **The day drafted:** the day that feature's own change was last drafted for others to see, or saved privately by the reader, so other changes in the same draft don't move it, and it stays the same once approved.
 - **Never undone:** a row is never struck through or removed.
 - **Reason:** nothing asks for one on removal; a drafted removal has a pencil to add it in place.
 
