@@ -200,3 +200,26 @@ test("keeps the account's menu whole on a phone, cutting the place short beside 
   await account.click();
   await expect(page.getByRole("menu")).toBeVisible();
 });
+
+test("draws the whole of the page's name on a phone, the tails of its letters included", async ({
+  page,
+}) => {
+  // Given People on a phone, where the place's parts may be cut short
+  await openPeopleAt(page, 390);
+
+  // When the page's name, the last of the place's parts, and its text are measured
+  const heights = await page.evaluate<{ drawn: number; text: number }>(`(() => {
+    const name = [...document.querySelectorAll("header *")].filter(
+      (element) => element.childElementCount === 0 && element.textContent === "People",
+    ).at(-1);
+    const text = document.createRange();
+    text.selectNodeContents(name);
+    return {
+      drawn: name.getBoundingClientRect().height,
+      text: text.getBoundingClientRect().height,
+    };
+  })()`);
+
+  // Then the name, which clips what it holds, is as tall as its text
+  expect(heights.drawn).toBeGreaterThanOrEqual(heights.text);
+});
