@@ -165,8 +165,8 @@ Part of [UI Conventions](../ui-conventions.md): the top bar, the sidebar, the pa
   - **Drawn by:** `RecordSection`, `Row`, `changeButton` and `RecordLink` in `apps/web/src/record-details.tsx`, with `useRecordEditing` in `apps/web/src/record-editing.tsx` for the pencils, which follow the input used last through `followLastInput` in `apps/web/src/last-input.ts`. Rows outside a side panel or dialog, as on Planning settings, sit in an element given `pencilsArea` from `apps/web/src/side-panel.tsx`, so one pencil shows there too; and `ValueField` there for a value typed in place, which a scope history's reason for a removal also uses.
   - **Example:** Any seeded person's details beside People.
 - **A draft's details:** A draft's details, beside the Drafts table, follow Person details. They show, in order:
-  1. **The top:** The draft's record after its dot, with any fact boxes, and its record's key under it, with the ⋯ of [A panel's menu](#details-panels) before the close ×.
-  1. **Under Details:** The table's columns, with What changes in its full form.
+  1. **The top:** The draft's record after its dot, whose tip says what the draft does, such as Draft: changed, with any fact boxes, and its record's key under it, with the ⋯ of [A panel's menu](#details-panels) before the close ×.
+  1. **Under Details:** The table's columns, each drawn as its cell is, such as Reason after the waiting dot, with What changes in its full form.
   1. **Under Approved with it, or Waiting on it once rejected:** The other drafts that deciding it takes along.
   1. **On Private, under Linked to:** The user's own changes it is submitted and discarded with.
   1. **Then Approve draft… and Reject draft…:** While the role may decide it now, or else a dimmed line saying why not, such as This draft is rejected until it's resubmitted.

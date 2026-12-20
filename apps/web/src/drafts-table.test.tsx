@@ -17,6 +17,7 @@ import { noDrafts } from "./drafts.ts";
 import { otherApproverWords, waitingWords } from "./draft-details.tsx";
 import {
   areaOf,
+  changesRecord,
   draftColumns,
   draftRows,
   draftsTable,
@@ -106,6 +107,24 @@ describe("a draft's row", () => {
     );
     expect(row?.change).toBe("Discarded");
     expect(row?.draft.takesBack).toBe(true);
+  });
+
+  it("counts as changing its record only for a plain change, never a discard, set-back, reorder or addition", () => {
+    const rows = draftRows(
+      [
+        entry("changed"),
+        entry("discards", { unpublished: true, takesBack: true }),
+        entry("sets-back", {
+          unpublished: true,
+          takesBack: true,
+          setsBack: true,
+        }),
+        entry("reorders", { action: undefined }),
+        entry("adds", { action: "created" }),
+      ],
+      reading,
+    );
+    expect(rows.map(changesRecord)).toEqual([true, false, false, false, false]);
   });
 
   it("says a private change setting a published draft's values back sets it back, with who it waits for", () => {
