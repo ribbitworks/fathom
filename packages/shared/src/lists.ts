@@ -9,6 +9,7 @@ import { draftActionSchema, draftShape, sharedDraftOf } from "./drafts.ts";
 import { numberProblem, numberProblemWords } from "./numbers.ts";
 import { keyNumberSchema } from "./record-keys.ts";
 import { plainName } from "./text.ts";
+import { nameTaken } from "./refusal-words.ts";
 
 export const listLengths = {
   name: 40,
@@ -178,7 +179,7 @@ export const weighs = (builtIn: BuiltInList | null | undefined) =>
 export const weightLimits = { most: 9999.99, places: 2 } as const;
 
 // Shown under the weight's own field, so it names no field.
-const weightRange = `Type a number from ${String(10 ** -weightLimits.places)} to ${String(weightLimits.most)}`;
+const weightRange = `Type a number from ${String(10 ** -weightLimits.places)} to ${String(weightLimits.most)}.`;
 
 export const weightSchema = z
   .number()
@@ -308,7 +309,7 @@ export const choiceRequestSchema = z.object({
 export type ChoiceRequest = z.infer<typeof choiceRequestSchema>;
 
 // Why a list can't take a name: another list has it.
-export const duplicateList = "There is already a list with that name";
+export const duplicateList = nameTaken("list");
 
 // The most choices added at once, such as by pasting.
 export const mostChoicesAtOnce = 1000;

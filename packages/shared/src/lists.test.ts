@@ -86,8 +86,8 @@ describe("weights", () => {
     ).toEqual([
       "Weight needed",
       "Number needed, such as 1234.5",
-      "Type a number from 0.01 to 9999.99",
-      "Type a number from 0.01 to 9999.99",
+      "Type a number from 0.01 to 9999.99.",
+      "Type a number from 0.01 to 9999.99.",
       "At most 2 digits after the point",
       undefined,
     ]);

@@ -9,7 +9,7 @@ import { z } from "zod";
 // From year 0001, since PostgreSQL, which keeps every day, has no year 0000.
 export const daySchema = z.iso
   .date()
-  .refine((day) => !day.startsWith("0000"), "Use a year from 0001");
+  .refine((day) => !day.startsWith("0000"), "Use a year from 0001.");
 
 export const monthSchema = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/);
 

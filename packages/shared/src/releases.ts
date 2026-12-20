@@ -44,7 +44,7 @@ export const planSubjects = {
 export const unseenRelease = unseenKeyKinds.release;
 
 export const shipsBeforeStart =
-  "A release cannot ship before its first cycle starts";
+  "A release can't ship before its first cycle starts.";
 
 const day = daySchema;
 
@@ -171,7 +171,7 @@ export const cyclePatternRequestSchema = z
   })
   .refine(
     ({ length, unit }) => length <= longestCycleIn(unit),
-    "A cycle can be at most two years long",
+    "A cycle can be at most two years long.",
   );
 
 export type CyclePatternRequest = z.infer<typeof cyclePatternRequestSchema>;
@@ -186,7 +186,7 @@ export const releaseRequestSchema = z
   })
   .refine(
     ({ firstCycle, lastCycle }) => lastCycle >= firstCycle,
-    "A release's last cycle cannot come before its first",
+    "A release's last cycle can't come before its first.",
   )
   .refine(
     ({ firstCycle, shipsOn }) => shipsOn === null || shipsOn >= firstCycle,

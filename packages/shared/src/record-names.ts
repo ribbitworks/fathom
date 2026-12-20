@@ -29,7 +29,7 @@ export const namedRecordsRequestSchema = z.object({
         }),
     )
     .max(mostNamedKeys, {
-      error: `Ask for at most ${String(mostNamedKeys)} keys at once`,
+      error: `Ask for at most ${String(mostNamedKeys)} keys at once.`,
     }),
 });
 

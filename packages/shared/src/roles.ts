@@ -13,6 +13,7 @@ import {
 import { type Account, accountName } from "./accounts.ts";
 import { keyNumberSchema } from "./record-keys.ts";
 import { isPlainText, plainTextNeeded } from "./text.ts";
+import { tooLong } from "./refusal-words.ts";
 
 export const roleLengths = { description: 500 } as const;
 
@@ -31,7 +32,7 @@ export const roleRequestSchema = z.object({
   description: z
     .string()
     .overwrite((text) => text.replace(/\s+/gu, " ").trim())
-    .max(roleLengths.description, "Description is too long")
+    .max(roleLengths.description, tooLong("Description"))
     .refine(isPlainText, plainTextNeeded),
   permissions: grantedSchema,
 });

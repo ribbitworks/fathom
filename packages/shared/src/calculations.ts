@@ -147,27 +147,27 @@ export function calculationProblem(
   const { start } = calculation;
   // A team size or end date always works from an Effort column.
   if (type === "calculated_team_size") {
-    if (!("end" in calculation)) return "Choose an end";
-    return "effort" in calculation ? undefined : "Choose an Effort column";
+    if (!("end" in calculation)) return "Choose an end.";
+    return "effort" in calculation ? undefined : "Choose an Effort column.";
   }
   if (type === "calculated_end_date") {
-    return "team" in calculation ? undefined : "Choose a team size";
+    return "team" in calculation ? undefined : "Choose a team size.";
   }
   if (type === "calculated_date") {
-    if (!("add" in calculation)) return "Choose what to add";
+    if (!("add" in calculation)) return "Choose what to add.";
     const { add } = calculation;
     return isColumn(start) || isColumn(add) || isToday(start)
       ? undefined
-      : "Start or Add needs to be a column";
+      : "Start or Add needs to be a column.";
   }
   if (!("end" in calculation) || "effort" in calculation) {
-    return "Choose an end";
+    return "Choose an end.";
   }
   const { end } = calculation;
   const withColumn = isColumn(start) || isColumn(end);
   return withColumn || isToday(start) !== isToday(end)
     ? undefined
-    : "Start or End needs to be a column";
+    : "Start or End needs to be a column.";
 }
 
 // The columns a calculation uses, start first, People's own dates and a plan's own columns among

@@ -315,14 +315,14 @@ describe("the order of a feature's start and target cycles", () => {
     expect(cycleOrderProblem({ start, target }, "start")).toBe(
       startAfterTarget,
     );
-    expect(startAfterTarget).toBe("Start cycle is after the Target cycle");
+    expect(startAfterTarget).toBe("Start cycle is after the Target cycle.");
   });
 
   it("refuses a target cycle before the start cycle, under Target cycle", () => {
     expect(cycleOrderProblem({ start, target }, "target")).toBe(
       targetBeforeStart,
     );
-    expect(targetBeforeStart).toBe("Target cycle is before the Start cycle");
+    expect(targetBeforeStart).toBe("Target cycle is before the Start cycle.");
   });
 
   it.each([

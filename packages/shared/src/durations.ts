@@ -160,15 +160,15 @@ export function durationRefusalWords(
 ): string {
   switch (refusal) {
     case "amount":
-      return `Type an amount for ${label}, such as 2 wk`;
+      return `Type an amount for ${label}, such as 2 wk.`;
     case "oneUnit":
-      return `Type one unit for ${label}, such as 3 mo`;
+      return `Type one unit for ${label}, such as 3 mo.`;
     case "whole":
-      return `Type a whole number for ${label}, such as 2 wk`;
+      return `Type a whole number for ${label}, such as 2 wk.`;
     case "tooLong":
-      return `Use −9,999 to 9,999 for ${label}`;
+      return `Use −9,999 to 9,999 for ${label}.`;
     case "unit":
-      return `Type d, wd, wk or mo for ${label}, such as 2 wk`;
+      return `Type d, wd, wk or mo for ${label}, such as 2 wk.`;
   }
 }
 

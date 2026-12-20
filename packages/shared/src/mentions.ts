@@ -37,14 +37,14 @@ export function mentionsIn(markdown: string): string[] {
   return [...found];
 }
 
-export const tooManyMentions = `Use at most ${String(mentionLimits.message)} mentions in a message`;
+export const tooManyMentions = `Use at most ${String(mentionLimits.message)} mentions in a message.`;
 
 // Refusals naming the record as the writer sees it.
 export const mentionOutsider = (recordName: string): string =>
-  `Mention someone who sees ${recordName}`;
+  `Mention someone who sees ${recordName}.`;
 
 export const publishBeforeMentioning = (recordName: string): string =>
-  `Submit ${recordName} before mentioning anyone`;
+  `Submit ${recordName} before mentioning anyone.`;
 
 const accountIdSchema = z.string().regex(accountIdPattern);
 

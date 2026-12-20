@@ -13,19 +13,19 @@ import {
 describe("a change dated outside its days", () => {
   it("names what can't change and the first day it can", () => {
     expect(changesNotBefore("manager", "May 6, 2025")).toBe(
-      "Changes to manager cannot be made before May 6, 2025.",
+      "Changes to manager can't be made before May 6, 2025.",
     );
   });
 
   it("names a person's start date", () => {
     expect(notBeforeStart("Jan 15, 2026")).toBe(
-      "Changes to this person cannot be made before Jan 15, 2026, their start date.",
+      "Changes to this person can't be made before Jan 15, 2026, their start date.",
     );
   });
 
   it("names a person's end date", () => {
     expect(notAfterEnd("Aug 31, 2026")).toBe(
-      "Changes to this person cannot be made after Aug 31, 2026, their end date.",
+      "Changes to this person can't be made after Aug 31, 2026, their end date.",
     );
   });
 

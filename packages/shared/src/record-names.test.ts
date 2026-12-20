@@ -28,7 +28,7 @@ describe("asking records' names", () => {
     const keys = Array.from({ length: mostNamedKeys }, () => "FEATURE-1");
     expect(messages(keys)).toEqual([]);
     expect(messages([...keys, "FEATURE-1"])).toEqual([
-      `Ask for at most ${String(mostNamedKeys)} keys at once`,
+      `Ask for at most ${String(mostNamedKeys)} keys at once.`,
     ]);
   });
 

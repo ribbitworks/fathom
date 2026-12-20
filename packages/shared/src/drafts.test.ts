@@ -60,7 +60,7 @@ describe("draftsRequestSchema", () => {
     );
   });
 
-  const tooFewOrMany = `Choose from 1 to ${String(draftsAtOnce)} drafts`;
+  const tooFewOrMany = `Choose from 1 to ${String(draftsAtOnce)} drafts.`;
   const ids = (count: number) =>
     Array.from({ length: count }, () => randomUUID());
 
@@ -120,7 +120,7 @@ describe("rejectionRequestSchema", () => {
   it("needs drafts", () => {
     expect(
       message(rejectionRequestSchema.safeParse({ reason: "Not now" })),
-    ).toBe(`Choose from 1 to ${String(draftsAtOnce)} drafts`);
+    ).toBe(`Choose from 1 to ${String(draftsAtOnce)} drafts.`);
   });
 });
 

@@ -5,6 +5,7 @@
 import { z } from "zod";
 import { helpLinkOfPath, isHelpLink, isMarkdownFile } from "./help-links.ts";
 import { isPlainText, plainTextNeeded } from "./text.ts";
+import { tooLong } from "./refusal-words.ts";
 
 export const linkLengths = { address: 2000, text: 200 } as const;
 
@@ -102,7 +103,9 @@ export function webAddress(address: string): string | null {
 
 export const webAddressSample = "https://example.com";
 
-export const addressProblem = `Type a web address starting with http:// or https://, such as ${webAddressSample}`;
+const addressWords = `Type a web address starting with http:// or https://, such as ${webAddressSample}`;
+
+export const addressProblem = `${addressWords}.`;
 
 // The address a note keeps for a link: a web address in the form webAddress gives it back, or a
 // link to a Help page by its file name, given so or as Fathom's own address for the page, such as
@@ -125,7 +128,7 @@ const linkPlaces: Record<
   column: { kept: webAddress, problem: addressProblem },
   note: {
     kept: noteAddress,
-    problem: `${addressProblem}, or a Help page, such as lists.md`,
+    problem: `${addressWords}, or a Help page, such as lists.md.`,
   },
 };
 
@@ -156,10 +159,10 @@ export function linkProblems(
   // eslint-disable-next-line security/detect-object-injection
   else if (kept === null) problems.address = linkPlaces[place].problem;
   else if (kept.length > linkLengths.address) {
-    problems.address = "Address is too long";
+    problems.address = tooLong("Address");
   }
   if (text.length > linkLengths.text) {
-    problems.text = "Text to show is too long";
+    problems.text = tooLong("Text to show");
   } else if (!isPlainText(text)) {
     problems.text = plainTextNeeded;
   }

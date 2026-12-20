@@ -117,7 +117,7 @@ describe("calculationProblem", () => {
       "a fixed day plus a fixed length",
       "calculated_date",
       { start: { day: "2027-05-31" }, add: fixedLength },
-      "Start or Add needs to be a column",
+      "Start or Add needs to be a column.",
     ],
     [
       "today to a fixed day",
@@ -141,25 +141,25 @@ describe("calculationProblem", () => {
       "today to today",
       "calculated_duration",
       { start: { today: true }, end: { today: true } },
-      "Start or End needs to be a column",
+      "Start or End needs to be a column.",
     ],
     [
       "two fixed days",
       "calculated_duration",
       { start: { day: "2027-01-01" }, end: { day: "2027-12-31" } },
-      "Start or End needs to be a column",
+      "Start or End needs to be a column.",
     ],
     [
       "an End for a calculated date",
       "calculated_date",
       { start: { column: award }, end: { column: delivery } },
-      "Choose what to add",
+      "Choose what to add.",
     ],
     [
       "an Add for a calculated duration",
       "calculated_duration",
       { start: { column: award }, add: fixedLength },
-      "Choose an end",
+      "Choose an end.",
     ],
   ])("for %s", (_name, type, calculation, problem) => {
     expect(calculationProblem(type, calculation)).toBe(problem);

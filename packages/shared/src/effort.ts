@@ -49,7 +49,7 @@ export const effortConversionNames = {
   daysPerMonth: "Working days a month",
 } as const satisfies Record<keyof typeof effortConversionLimits, string>;
 
-const wholeDays = (name: string) => `Use whole days for ${name}`;
+const wholeDays = (name: string) => `Use whole days for ${name}.`;
 
 export const effortConversionsSchema = z.object({
   hoursPerDay: z
@@ -61,7 +61,7 @@ export const effortConversionsSchema = z.object({
       error: outOfRange(effortConversionNames.hoursPerDay, hoursPerDay),
     })
     .refine((value) => Number.isInteger(value * hourSteps), {
-      error: `Use whole or half hours for ${effortConversionNames.hoursPerDay}`,
+      error: `Use whole or half hours for ${effortConversionNames.hoursPerDay}.`,
     }),
   // Worked out from the working days, never typed, so it has no words for a refusal.
   daysPerWeek: z.number().int().min(daysPerWeek.least).max(daysPerWeek.most),
