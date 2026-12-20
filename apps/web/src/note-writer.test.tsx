@@ -15,7 +15,7 @@ import {
   within,
 } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
-import { Editor } from "@tiptap/core";
+import { Editor, type TiptapEditorHTMLElement } from "@tiptap/core";
 import { useLayoutEffect } from "react";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { noteExtensions, pastedCellGap } from "./note-format.ts";
@@ -425,8 +425,8 @@ describe("a note being written", () => {
   // typist or a busy browser may.
   function WritesAtOnce() {
     useLayoutEffect(() => {
-      const box = document.getElementById("early") as
-        (HTMLElement & { editor?: Editor }) | null;
+      const box: TiptapEditorHTMLElement | null =
+        document.getElementById("early");
       box?.editor?.commands.insertContent("Fictional words");
     }, []);
     return null;
@@ -460,6 +460,6 @@ describe("a note being written", () => {
     // Then the note is changed
     const box = await screen.findByRole("textbox", { name: "Note" });
     expect(box.textContent).toBe("Fictional words");
-    expect(screen.queryByText("Changed")).not.toBeNull();
+    screen.getByText("Changed");
   });
 });

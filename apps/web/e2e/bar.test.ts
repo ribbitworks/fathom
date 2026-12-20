@@ -105,7 +105,7 @@ test("gives a long table the whole height under the bar, level with a panel's fo
 test("moves the Board's strip under its buttons beside a panel, every button kept whole", async ({
   page,
 }) => {
-  // Given the Board in a window just wide enough for a panel beside it
+  // Given the Board in a window just wide enough for a panel beside it, its strip beside its buttons
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/features?mode=board");
   const controls = ["Columns: Months", "Card", "Today"].map((name) =>
@@ -115,25 +115,32 @@ test("moves the Board's strip under its buttons beside a panel, every button kep
     Promise.all(
       controls.map(async (control) => (await control.boundingBox())?.width),
     );
-  await expect(page.getByRole("button", { name: "Today" })).toBeVisible();
-  const before = await widths();
   const strip = page.getByRole("toolbar", { name: "Quarters" });
-  const columns = controls[0];
+  const columns = page.getByRole("button", {
+    name: "Columns: Months",
+    exact: true,
+  });
+  await expect(strip).toBeVisible();
+  await expect(columns).toBeVisible();
+  const below = async () => {
+    const [stripBox, columnsBox] = await Promise.all([
+      strip.boundingBox(),
+      columns.boundingBox(),
+    ]);
+    return (
+      stripBox !== null &&
+      columnsBox !== null &&
+      stripBox.y >= columnsBox.y + columnsBox.height
+    );
+  };
+  expect(await below()).toBe(false);
+  const before = await widths();
 
   // When Metrics opens
   await page.getByRole("button", { name: "Metrics", exact: true }).click();
   await expect(page.getByRole("region", { name: "Metrics" })).toBeVisible();
 
   // Then the strip goes under the buttons, and every button keeps its width
-  const below = async () => {
-    const [stripBox, columnsBox] = await Promise.all([
-      strip.boundingBox(),
-      columns?.boundingBox(),
-    ]);
-    return (
-      (stripBox?.y ?? 0) >= (columnsBox?.y ?? 0) + (columnsBox?.height ?? 0)
-    );
-  };
   await expect.poll(below).toBe(true);
   expect(await widths()).toEqual(before);
 });
