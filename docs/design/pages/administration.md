@@ -4,7 +4,7 @@ category: "Design"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/design/visual-design.md", "docs/standards/ui-conventions.md"]
-last_updated: "2026-12-16"
+last_updated: "2026-12-20"
 ---
 
 # Fathom: Administration Pages
@@ -23,7 +23,8 @@ The Administration pages hold accounts, roles, data classes, lists, the planning
 - **An account's menu:** Its row's ⋯ and right-click menu offer Show details and Copy link to everyone who sees accounts, then, only for those who may edit administration, **Edit…**, **Reset password…** (not on the user's own account) and **Deactivate…** or **Reactivate…**. Deactivate… is turned off with why under it where the server would refuse it.
 - **Details:** A [side panel](../../standards/ui-conventions/pages-and-panels.md#details-panels), read only, drawn as Roles' and Data classes' are: the account's key under its name, with "This account" after the user's own, and Details, the table's columns. Its ⋯ holds the row's menu less Show details, and the same actions show as buttons at its foot, as [Buttons at its foot](../../standards/ui-conventions/pages-and-panels.md#details-panels) sets out. Once a dialog closes, focus goes back to where it opened: the row's Name cell, the panel's ⋯ or the button.
 - **Edit dialog:** Every role is a tick box with its description. Once several are ticked, radio buttons choose the default.
-- **A name taken:** A name another account has, deactivated or not and whatever its letter case, is refused under Name, with focus in it, in the New account, Edit and Change name dialogs alike.
+- **A name taken:** A name another account has, deactivated or not and whatever its letter case, is refused under Name, with focus in it, in the New account, Edit and Change name dialogs alike. An email address another account has is refused the same way, under Email address.
+- **Focus on a refusal:** New account opens with focus in Name. A refused Create account or Save puts focus on the first refused field in the dialog's order, or on the first role that can be ticked when none is.
 - **Refused changes:** Turned off, with a dimmed line saying why, such as removing the last role able to manage accounts, or deactivating the last account able to: "No other account can manage accounts." Under a role's tick box, the line takes the place of the role's description, so it reads as why the box is greyed.
 - **New accounts:** They start on Team Member, and no password is asked.
 - **Leaving a role or account dialog:** With anything changed, Cancel, Esc, the × or a click outside asks first, such as Discard the new role? with Keep adding, as [Leaving Unsaved Work](../../standards/ui-conventions/entering-and-saving.md#leaving-unsaved-work) sets out.
@@ -39,6 +40,7 @@ The Administration pages hold accounts, roles, data classes, lists, the planning
 - **View dialog:** **View…** opens the grid read only beside its summary, with **Close**.
 - **New role:** The page's main action, only for those who may edit roles, which [Edit Administration](../../product/roles.md#safeguards-for-administrators) grants.
 - **Descriptions:** Shown under the role's name wherever a role is chosen.
+- **A name taken:** A name another role has is refused under Name, with focus in it, in the New role and Edit dialogs; a refused Create role or Save puts focus on the first refused field in the dialog's order.
 - **Grid:** View, Approve and Edit columns over the areas, then General, Personal and Confidential under a Data classification heading, without Approve boxes. No lines under it explain greyed ticks.
   - **Classify data**, **Approve own drafts** and **Make private pages** are boxes of their own below.
   - A tick that comes with another is greyed; a box that needs another is unticked and greyed until that one is ticked.

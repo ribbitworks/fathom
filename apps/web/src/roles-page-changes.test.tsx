@@ -93,7 +93,7 @@ describe("creating a role", () => {
     );
   });
 
-  it("asks for a name and a short enough description", async () => {
+  it("asks for a name and a short enough description, with focus in Name, the first refused", async () => {
     const fetch = serverAnswers({
       "GET /api/session": roleEditor,
       "GET /api/roles": roleList,
@@ -107,6 +107,11 @@ describe("creating a role", () => {
     );
     expect(await within(dialog).findByText("Name needed")).toBeDefined();
     expect(within(dialog).getByText("Description is too long.")).toBeDefined();
+    await waitFor(() => {
+      expect(document.activeElement).toBe(
+        within(dialog).getByLabelText("Name"),
+      );
+    });
     expect(fetch).not.toHaveBeenCalledWith(
       "/api/roles",
       expect.objectContaining({ method: "POST" }),
