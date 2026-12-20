@@ -134,14 +134,14 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 - [ ] `532D` Press Delete.
   - **Expected:**
-    - "Choose a release or a project" shows in red under 'Operator training'.
+    - "Choose a release or a project." shows in red under 'Operator training'.
     - No new dot marks the row.
   - **Notes:**
 
 - [ ] `0372` Press Esc.
   - **Expected:**
     - **Release** reads 'Platform: Harbor 1' after a hollow violet dot.
-    - "Choose a release or a project" no longer shows.
+    - "Choose a release or a project." no longer shows.
   - **Notes:**
 
 **Afterwards:** Discard the Private Changes.

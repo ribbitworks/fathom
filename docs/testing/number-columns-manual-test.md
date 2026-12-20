@@ -72,7 +72,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
   - **Expected:**
     - The cell stays open.
     - It is outlined in red.
-    - "Type a number for Score, such as 1234.5" shows in red under the row, in its first cell.
+    - "Type a number for Score, such as 1234.5." shows in red under the row, in its first cell.
   - **Notes:**
 
 - [ ] `4BE1` Press Esc.

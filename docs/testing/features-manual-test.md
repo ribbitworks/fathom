@@ -508,14 +508,14 @@ Proved by automated tests in `apps/web/src/projects-page-planning-colours.test.t
 
 - [ ] `8870` In the table, choose the cycle before the **Start cycle** of 'Offline Sync' in its **Target cycle** cell's list.
   - **Expected:**
-    - "Target cycle is before the Start cycle" shows in red under 'Offline Sync'.
+    - "Target cycle is before the Start cycle." shows in red under 'Offline Sync'.
     - No hollow violet dot marks the row.
   - **Notes:**
 
 - [ ] `3F68` Press Esc.
   - **Expected:**
     - The **Target cycle** cell of 'Offline Sync' names Platform's current cycle again.
-    - "Target cycle is before the Start cycle" no longer shows.
+    - "Target cycle is before the Start cycle." no longer shows.
   - **Notes:**
 
 ### FEAT-37: A Feature's Team Size Shows to Those Who See the Planning Settings

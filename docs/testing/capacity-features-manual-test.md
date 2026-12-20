@@ -210,7 +210,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `2E96` In a row whose cell in the current month lists people, and whose cell in the month before isn't grey, point at the cell in the month before.
   - **Expected:**
     - The cell isn't grey.
-    - Its tip reads "Past months can't be changed".
+    - Its tip reads "Past months can't be changed."
   - **Notes:**
 
 - [ ] `5B94` Select the current month's cell, and press Enter.
