@@ -16,6 +16,7 @@ import {
   isDay,
 } from "@fathom/shared";
 import { Button, SegmentedControl, Stack, Text } from "@mantine/core";
+import { useState } from "react";
 import {
   FormActions,
   useFocusKeptWhileSaving,
@@ -33,6 +34,7 @@ import {
   type HireFilling,
   managerChange,
   newPersonId,
+  reportsTo,
   type TeamTakenOn,
   teamsTakenOn,
   underPlannedManager,
@@ -41,7 +43,6 @@ import {
 import type { Column } from "./people-grid.tsx";
 import { byLabel, chosen } from "./people-reporting.tsx";
 import {
-  isHire,
   positionLabel,
   rowName,
   type RowChange,
@@ -164,7 +165,7 @@ export function HireFillAction({
 
 export function HireFillForm({
   hire,
-  people,
+  people: shownNow,
   lists,
   columns,
   filling,
@@ -192,6 +193,11 @@ export function HireFillForm({
   const day = today();
   const isNew = filling.by === "new person";
   const saving = filling.saving === true;
+  // While the fill saves, People already shows it made, with its person and reports moved, so the
+  // form keeps the people it was filled from.
+  const [filledFrom, setFilledFrom] = useState(shownNow);
+  if (!saving && filledFrom !== shownNow) setFilledFrom(shownNow);
+  const people = saving ? filledFrom : shownNow;
   const { inUnits, onUnit } = unitEntry(filling.units, (units) => {
     onFilling((current) => ({ ...current, units }));
   });
@@ -288,9 +294,8 @@ export function HireFillForm({
             emptyLabel: "",
           },
         ];
-  // Filling a planned manager moves its planned hires to whoever fills it.
   const reports = people
-    .filter((one) => isHire(one) && one.manager?.id === hire.id)
+    .filter(reportsTo(hire))
     .map((one) => rowName(one, lists));
   const fields = isNew
     ? [
