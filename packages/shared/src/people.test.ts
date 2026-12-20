@@ -72,7 +72,7 @@ describe("fieldRequestSchema", () => {
           visibility: "general",
         }),
       ),
-    ).toEqual(["Choose a unit"]);
+    ).toEqual(["Choose a unit."]);
     expect(
       messages(
         fieldRequestSchema.safeParse({
@@ -82,7 +82,7 @@ describe("fieldRequestSchema", () => {
           unit: "wk",
         }),
       ),
-    ).toEqual(["Only a Duration column has a unit"]);
+    ).toEqual(["Only a Duration column has a unit."]);
   });
 
   it("asks a calculated column for a calculation that can change, and no other column for one", () => {
@@ -95,13 +95,13 @@ describe("fieldRequestSchema", () => {
           calculation,
         }),
       );
-    expect(ask("calculated_date")).toEqual(["Choose a start"]);
+    expect(ask("calculated_date")).toEqual(["Choose a start."]);
     expect(
       ask("calculated_date", {
         start: { day: "2027-05-31" },
         add: { length: { amount: 10, unit: "wd" } },
       }),
-    ).toEqual(["Start or Add needs to be a column"]);
+    ).toEqual(["Start or Add needs to be a column."]);
     expect(
       ask("calculated_duration", {
         start: { today: true },
@@ -110,7 +110,7 @@ describe("fieldRequestSchema", () => {
     ).toEqual([]);
     expect(
       ask("date", { start: { today: true }, end: { day: "2027-12-31" } }),
-    ).toEqual(["Only a calculated column has a start"]);
+    ).toEqual(["Only a calculated column has a start."]);
   });
 
   it("asks a lookup for the Record column it follows and the column it shows, and no other column for them", () => {
@@ -125,14 +125,14 @@ describe("fieldRequestSchema", () => {
       );
     const lookupVia = "8a1c3e52-6f0b-4c1d-9a7e-1b2c3d4e5f60";
     expect(ask("lookup", {})).toEqual([
-      "Choose a Record column",
-      "Choose a column to show",
+      "Choose a Record column.",
+      "Choose a column to show.",
     ]);
     expect(ask("lookup", { lookupVia, lookupShows: "preferredName" })).toEqual(
       [],
     );
     expect(ask("text", { lookupShows: "preferredName" })).toEqual([
-      "Only a lookup column follows a Record column",
+      "Only a lookup column uses a Record column.",
     ]);
   });
 
@@ -148,13 +148,13 @@ describe("fieldRequestSchema", () => {
         }),
       );
     expect(ask("text")).toEqual([]);
-    expect(ask("note")).toEqual(["This type can't change over time"]);
-    expect(ask("files")).toEqual(["This type can't change over time"]);
+    expect(ask("note")).toEqual(["This type can't change over time."]);
+    expect(ask("files")).toEqual(["This type can't change over time."]);
   });
 
   it("asks a choice column for a list, or a new one, not both", () => {
     expect(messages(fieldRequestSchema.safeParse({ name: "Site" }))).toEqual([
-      "Choose a list",
+      "Choose a list.",
     ]);
     expect(
       messages(
@@ -164,7 +164,7 @@ describe("fieldRequestSchema", () => {
           newList: { name: "Sites", choices: [{ label: "Harbourside" }] },
         }),
       ),
-    ).toEqual(["Choose a list or a new one, not both"]);
+    ).toEqual(["Choose a list or a new one, not both."]);
   });
 
   it("takes a new list with its choices, each once, whatever its case", () => {
@@ -196,7 +196,7 @@ describe("fieldRequestSchema", () => {
           },
         }),
       ),
-    ).toEqual(["A choice is in the list twice"]);
+    ).toEqual(["A choice is in the list twice."]);
     expect(
       fieldRequestSchema.safeParse({
         name: "Tier",
@@ -225,7 +225,7 @@ describe("fieldRequestSchema", () => {
           listId: randomUUID(),
         }),
       ),
-    ).toEqual(["A web link column has no list"]);
+    ).toEqual(["A web link column has no list."]);
   });
 
   it("refuses a web link column without a visibility, with a new list, or with several links", () => {
@@ -239,9 +239,9 @@ describe("fieldRequestSchema", () => {
         }),
       ),
     ).toEqual([
-      "Choose a visibility",
-      "A web link column has no list",
-      "A web link column holds one link",
+      "Choose a visibility.",
+      "A web link column has no list.",
+      "A web link column holds one link.",
     ]);
   });
 
@@ -256,9 +256,9 @@ describe("fieldRequestSchema", () => {
         }),
       ),
     ).toEqual([
-      "Choose a visibility",
-      "A number column has no list",
-      "A number column holds one number",
+      "Choose a visibility.",
+      "A number column has no list.",
+      "A number column holds one number.",
     ]);
   });
 
@@ -283,9 +283,9 @@ describe("fieldRequestSchema", () => {
         }),
       ),
     ).toEqual([
-      "Choose a visibility",
-      "A note column has no list",
-      "A note column holds one note",
+      "Choose a visibility.",
+      "A note column has no list.",
+      "A note column holds one note.",
     ]);
   });
 });
@@ -313,10 +313,10 @@ describe("checkbox columns", () => {
         }),
       ),
     ).toEqual([
-      "Choose a visibility",
-      "A checkbox column has no list",
-      "A checkbox column holds one box",
-      "A checkbox column can't be required",
+      "Choose a visibility.",
+      "A checkbox column has no list.",
+      "A checkbox column holds one box.",
+      "A checkbox column can't be required.",
     ]);
   });
 
@@ -333,7 +333,7 @@ describe("checkbox columns", () => {
     ).toBe(false);
   });
 
-  it("are, with the calculated types and lookups, which are worked out, the types that can't be required", () => {
+  it("are, with the calculated types and lookups, which are worked out, the types that can't be required.", () => {
     expect(
       fieldTypeSchema.options.filter((type) => !canBeRequired(type)),
     ).toEqual([
@@ -377,9 +377,9 @@ describe("files columns", () => {
       ),
     ).toEqual([
       "Only a Record column links to a table.",
-      "Choose a visibility",
-      "A files column has no list",
-      "A files column can't be required",
+      "Choose a visibility.",
+      "A files column has no list.",
+      "A files column can't be required.",
     ]);
   });
 });
@@ -407,9 +407,9 @@ describe("date columns", () => {
         }),
       ),
     ).toEqual([
-      "Choose a visibility",
-      "A date column has no list",
-      "A date column holds one date",
+      "Choose a visibility.",
+      "A date column has no list.",
+      "A date column holds one date.",
     ]);
   });
 
@@ -456,9 +456,9 @@ describe("effort columns", () => {
         }),
       ),
     ).toEqual([
-      "Choose a visibility",
-      "An effort column has no list",
-      "An effort column holds one amount",
+      "Choose a visibility.",
+      "An effort column has no list.",
+      "An effort column holds one amount.",
     ]);
   });
 
@@ -503,9 +503,9 @@ describe("link columns", () => {
         }),
       ),
     ).toEqual([
-      "Choose a visibility",
-      "A link column has no list",
-      "Choose a table",
+      "Choose a visibility.",
+      "A link column has no list.",
+      "Choose a table.",
     ]);
     expect(
       fieldRequestSchema.safeParse({

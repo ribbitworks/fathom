@@ -41,7 +41,7 @@ const wholePercentage = (
 ) =>
   z
     .number()
-    .int({ error: `Use whole percentages for ${name}` })
+    .int({ error: `Use whole percentages for ${name}.` })
     .min(least, { error: outOfRange(name, { least, most }, percent) })
     .max(most, { error: outOfRange(name, { least, most }, percent) });
 

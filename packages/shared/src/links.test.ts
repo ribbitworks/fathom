@@ -141,7 +141,8 @@ describe("a link's problems", () => {
 
   it("explain an address a note refuses", () => {
     expect(linkProblems({ address: "lists", text: "" }, "note")).toEqual({
-      address: `${addressProblem}, or a Help page, such as lists.md`,
+      address:
+        "Type a web address starting with http:// or https://, such as https://example.com, or a Help page, such as lists.md.",
     });
   });
 
@@ -149,7 +150,7 @@ describe("a link's problems", () => {
     expect(
       linkProblems({ address: `${web}/${"x".repeat(2000)}`, text: "" }),
     ).toEqual({
-      address: "Address is too long",
+      address: "Address is too long.",
     });
   });
 
@@ -157,13 +158,13 @@ describe("a link's problems", () => {
     const typed = `example.test/${"x".repeat(1987)}`;
     expect(typed).toHaveLength(2000);
     expect(linkProblems({ address: typed, text: "" })).toEqual({
-      address: "Address is too long",
+      address: "Address is too long.",
     });
   });
 
   it("name the text as too long", () => {
     expect(linkProblems({ address: web, text: "x".repeat(201) })).toEqual({
-      text: "Text to show is too long",
+      text: "Text to show is too long.",
     });
   });
 

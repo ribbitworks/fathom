@@ -47,13 +47,13 @@ describe("what an activity belongs to", () => {
 
   it("refuses neither", () => {
     expect(activityOwnerProblem({ releaseId: null, projectId: null })).toBe(
-      "Choose a release or a project",
+      "Choose a release or a project.",
     );
   });
 
   it("refuses both", () => {
     expect(activityOwnerProblem({ releaseId, projectId })).toBe(
-      "Choose a release or a project, not both",
+      "Choose a release or a project, not both.",
     );
   });
 

@@ -185,42 +185,42 @@ describe("checking an upload", () => {
   const called = "Fictional Attachments";
 
   it.each([
-    ["no name", undefined, 9, `Choose a file with a name for ${called}`],
+    ["no name", undefined, 9, `Choose a file with a name for ${called}.`],
     [
       "a name empty once tidied",
       "folder/\u202e ",
       9,
-      `Choose a file with a name for ${called}`,
+      `Choose a file with a name for ${called}.`,
     ],
     [
       "a name over 200 characters",
       `${"f".repeat(197)}.pdf`,
       9,
-      `Choose a file with a shorter name for ${called}`,
+      `Choose a file with a shorter name for ${called}.`,
     ],
     [
       "an ending not allowed",
       "tool.exe",
       9,
-      `Choose an image, PDF or document for ${called}, not tool.exe`,
+      `Choose an image, PDF or document for ${called}, not tool.exe.`,
     ],
     [
       "no declared size",
       "notes.pdf",
       undefined,
-      `Choose a file with something in it for ${called}, not notes.pdf`,
+      `Choose a file with something in it for ${called}, not notes.pdf.`,
     ],
     [
       "an empty file",
       "notes.txt",
       0,
-      `Choose a file with something in it for ${called}, not notes.txt`,
+      `Choose a file with something in it for ${called}, not notes.txt.`,
     ],
     [
       "a file over 10 MB",
       "site-survey.pdf",
       fileLimits.bytes + 1,
-      `Choose a file up to 10 MB for ${called}, not site-survey.pdf`,
+      `Choose a file up to 10 MB for ${called}, not site-survey.pdf.`,
     ],
   ])("refuses %s", (_case, name, size, refusal) => {
     expect(checkedUpload(called, name, size)).toEqual({ refusal });
@@ -234,7 +234,7 @@ describe("checking an upload", () => {
   });
 
   it("names how many files a cell takes", () => {
-    expect(tooManyFiles(called)).toBe(`${called} takes up to 10 files`);
+    expect(tooManyFiles(called)).toBe(`${called} takes up to 10 files.`);
   });
 });
 

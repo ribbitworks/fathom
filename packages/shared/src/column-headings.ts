@@ -197,5 +197,5 @@ export function privateHeadingProblem(name: string): string | undefined {
   const heading = builtInHeadingOf("private", name);
   return heading === undefined
     ? undefined
-    : `No column can be called ${heading}`;
+    : `No column can be called ${heading}.`;
 }

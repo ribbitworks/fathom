@@ -65,7 +65,7 @@ describe("privateColumnRequestSchema", () => {
           newList: { name: "Moods", choices: [{ label: "Calm" }] },
         }),
       ),
-    ).toEqual(["Choose a list from Lists"]);
+    ).toEqual(["Choose a list from Lists."]);
   });
 
   it("takes a Record column naming the table it links to", () => {
@@ -100,7 +100,7 @@ describe("privateColumnRequestSchema", () => {
           dated: true,
         }),
       ),
-    ).toEqual(["A page's columns can't change over time"]);
+    ).toEqual(["A page's columns can't change over time."]);
   });
 
   const effort = { column: randomUUID() };
@@ -176,7 +176,7 @@ describe("privatePageRequestSchema", () => {
       messages(
         privatePageRequestSchema.safeParse({ name: "Empty", columns: [] }),
       ),
-    ).toEqual(["Add a column to name each row"]);
+    ).toEqual(["Add a column to name each row."]);
   });
 
   it("takes a text column first, to name each row", () => {
@@ -205,7 +205,7 @@ describe("privatePageRequestSchema", () => {
           columns: [{ name: "Note", type: "note", visibility: "general" }],
         }),
       ),
-    ).toEqual(["The first column names each row, so choose another type"]);
+    ).toEqual(["The first column names each row, so choose another type."]);
   });
 
   it("refuses requiring a column after the first", () => {
@@ -219,7 +219,7 @@ describe("privatePageRequestSchema", () => {
           ],
         }),
       ),
-    ).toEqual(["Only the first column is required"]);
+    ).toEqual(["Only the first column is required."]);
   });
 
   it("refuses a lookup in a new page, which has no Record column yet", () => {
@@ -238,7 +238,7 @@ describe("privatePageRequestSchema", () => {
           ],
         }),
       ),
-    ).toEqual(["Add lookups once the page is made"]);
+    ).toEqual(["Add lookups once the page is made."]);
   });
 
   it("refuses two columns of one name, ignoring letter case", () => {
@@ -249,7 +249,7 @@ describe("privatePageRequestSchema", () => {
           columns: [numberColumn("Count"), numberColumn("count")],
         }),
       ),
-    ).toEqual(["Give each column its own name"]);
+    ).toEqual(["Give each column its own name."]);
   });
 
   it.each([
@@ -265,7 +265,7 @@ describe("privatePageRequestSchema", () => {
             columns: [numberColumn("Count"), numberColumn(name)],
           }),
         ),
-      ).toEqual([`No column can be called ${heading}`]);
+      ).toEqual([`No column can be called ${heading}.`]);
     },
   );
 });

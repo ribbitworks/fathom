@@ -280,7 +280,7 @@ const fewEnough = (asked: Asked) => {
     asked.records.length;
   return total > 0 && total <= draftsAtOnce;
 };
-const fewEnoughMessage = `Choose from 1 to ${String(draftsAtOnce)} drafts`;
+const fewEnoughMessage = `Choose from 1 to ${String(draftsAtOnce)} drafts.`;
 
 export const draftsRequestSchema = draftsAsked.refine(
   fewEnough,

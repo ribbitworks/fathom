@@ -42,28 +42,28 @@ describe("planningSettingsSchema", () => {
     [
       "a week starting on no day of the week",
       { weekStartsOn: 7 },
-      "Choose a day of the week for Week starts on",
+      "Choose a day of the week for Week starts on.",
     ],
     [
       "part of a percent of focus",
       { focusPercent: 80.5 },
-      "Use whole percentages for Default focus",
+      "Use whole percentages for Default focus.",
     ],
-    ["no focus", { focusPercent: 0 }, "Use 1% to 100% for Default focus"],
+    ["no focus", { focusPercent: 0 }, "Use 1% to 100% for Default focus."],
     [
       "too much focus",
       { focusPercent: 101 },
-      "Use 1% to 100% for Default focus",
+      "Use 1% to 100% for Default focus.",
     ],
     [
       "a buffer below nothing",
       { bufferPercent: -1 },
-      "Use 0% to 100% for Default buffer",
+      "Use 0% to 100% for Default buffer.",
     ],
     [
       "too large a buffer",
       { bufferPercent: 101 },
-      "Use 0% to 100% for Default buffer",
+      "Use 0% to 100% for Default buffer.",
     ],
   ])("refuses %s", (_case, change, message) => {
     const result = planningSettingsSchema.safeParse({

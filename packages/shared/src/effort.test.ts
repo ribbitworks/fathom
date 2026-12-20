@@ -169,24 +169,24 @@ describe("effortConversionsSchema", () => {
     [
       "hours not whole or half",
       { hoursPerDay: 7.25 },
-      "Use whole or half hours for Hours a day",
+      "Use whole or half hours for Hours a day.",
     ],
-    ["too few hours", { hoursPerDay: 0 }, "Use 0.5 to 24 for Hours a day"],
-    ["too many hours", { hoursPerDay: 24.5 }, "Use 0.5 to 24 for Hours a day"],
+    ["too few hours", { hoursPerDay: 0 }, "Use 0.5 to 24 for Hours a day."],
+    ["too many hours", { hoursPerDay: 24.5 }, "Use 0.5 to 24 for Hours a day."],
     [
       "part of a day in a month",
       { daysPerMonth: 21.5 },
-      "Use whole days for Working days a month",
+      "Use whole days for Working days a month.",
     ],
     [
       "too few days in a month",
       { daysPerMonth: 0 },
-      "Use 1 to 31 for Working days a month",
+      "Use 1 to 31 for Working days a month.",
     ],
     [
       "too many days in a month",
       { daysPerMonth: 32 },
-      "Use 1 to 31 for Working days a month",
+      "Use 1 to 31 for Working days a month.",
     ],
   ])("refuses %s", (_case, change, message) => {
     const result = effortConversionsSchema.safeParse({
