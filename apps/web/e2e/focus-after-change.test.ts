@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// UI tests of where focus goes once a discard takes away the control that asked: the choice beside
-// an added one, or the title of a list's or feature team's panel; and after a team is added or
-// renamed on the Org chart. Each test leaves no change behind.
+// UI tests of where focus goes after a discard: the choice beside an added one, or the title of a
+// list's panel, where the control that asked went with the draft, or a feature team's ⋯, which stays;
+// and after a team is added or renamed on the Org chart. Each test leaves no change behind.
 
 import type { Locator, Page } from "@playwright/test";
 import { draftKey, draftsAskedOf } from "@fathom/shared";
@@ -148,14 +148,19 @@ for (const submitted of [false, true]) {
     }
   });
 
-  test(`focuses a feature team's title once its ${which} draft is discarded`, async ({
+  test(`keeps focus on a feature team's ⋯ once its ${which} draft is discarded`, async ({
     page,
   }) => {
     // Given a feature team renamed
     const { teams } = (await send(page, "GET", "/api/feature-teams")).body as {
       teams: { id: string; name: string; draft?: unknown }[];
     };
-    const team = teams.find((one) => one.draft === undefined);
+    // Not the teams the test of opening details chooses, so a failure here leaves them as seeded.
+    const team = teams.find(
+      (one) =>
+        one.draft === undefined &&
+        !["Identity", "Data pipeline"].includes(one.name),
+    );
     if (team === undefined) throw new Error("Every feature team has a draft");
     const name = `${team.name} ${Date.now().toString(36)}`;
     await ok(send(page, "PATCH", `/api/feature-teams/${team.id}`, { name }));
@@ -167,16 +172,25 @@ for (const submitted of [false, true]) {
         .click();
       await page.getByRole("menuitem", { name }).click();
 
-      // When its draft is discarded from its details
-      const button = page
+      // When its draft is discarded from its details' ⋯
+      await page
         .getByRole("region", { name })
-        .getByRole("button", { name: /^Discard/u });
-      await discard(page, button, submitted);
+        .getByRole("button", { name: `Actions for ${name}` })
+        .click();
+      await discard(
+        page,
+        page.getByRole("menuitem", { name: /^Discard/u }),
+        submitted,
+      );
 
-      // Then the button goes, and focus stays in the team's details
-      await expect(button).toHaveCount(0);
+      // Then the team takes its name back, and focus is on the ⋯ that asked, which stays
       await expect(
         page.getByRole("heading", { name: team.name, exact: true }),
+      ).toBeVisible();
+      await expect(
+        page
+          .getByRole("region", { name: team.name })
+          .getByRole("button", { name: `Actions for ${team.name}` }),
       ).toBeFocused();
     } finally {
       await send(page, "DELETE", `/api/feature-teams/${team.id}/draft`);
