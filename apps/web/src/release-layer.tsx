@@ -341,7 +341,11 @@ function ReleaseLanes({
       <li
         className={[
           timelineClasses.timelineStreamEnd,
-          fits(words, px.of(days - end.at), endLabelGap)
+          (
+            named
+              ? fits(words, px.of(days - end.at), endLabelGap)
+              : end.at < days
+          )
             ? undefined
             : timelineClasses.timelineStreamEndBefore,
         ].join(" ")}
