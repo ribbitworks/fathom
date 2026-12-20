@@ -14,11 +14,18 @@
   );
 }
 
+/* Each line and the total's room is whole pixels, so a row with several lines is too: Safari places a
+   frozen cell of a row with part of a pixel apart from the rest of the row, and the next row's
+   frozen cell then covers the line under it. */
 .lines {
   display: flex;
   flex-direction: column;
   font-size: var(--mantine-font-size-xs);
   line-height: var(--mantine-line-height);
+  line-height: round(
+    calc(var(--mantine-font-size-xs) * var(--mantine-line-height)),
+    1px
+  );
 }
 
 /* On the name's baseline, since a box after the name makes the line taller than its words. */
@@ -77,8 +84,8 @@
 
 /* The month's total, or its status, set apart from the features as the sum of them. */
 .total {
-  margin-top: calc(var(--mantine-spacing-xs) / 3);
-  padding-top: calc(var(--mantine-spacing-xs) / 3);
+  margin-top: round(calc(var(--mantine-spacing-xs) / 3), 1px);
+  padding-top: round(calc(var(--mantine-spacing-xs) / 3), 1px);
   font-weight: 600;
   border-top: 1px solid var(--fathom-sum-line);
 }
