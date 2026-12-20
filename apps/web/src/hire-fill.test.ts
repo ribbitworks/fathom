@@ -209,28 +209,51 @@ describe("the people while a fill saves", () => {
     });
   });
 
-  it("moves them to the manager chosen, from the day chosen, or leaves their own given none", () => {
+  it("moves them to the manager chosen, from the day chosen", () => {
     const chosen = filled({
+      by: "existing person",
+      personId: "p1",
+      managerId: "m1",
+      managerFrom: "2026-12-01",
+    })[3];
+
+    expect(chosen).toMatchObject({
+      manager: { id: "m1" },
+      managerFrom: "2026-12-01",
+    });
+  });
+
+  it("keeps their line given no manager, or the one they report to, whatever the day", () => {
+    const none = filled({
+      by: "existing person",
+      personId: "p1",
+      managerId: null,
+    })[3];
+    const same = filled({
       by: "existing person",
       personId: "p1",
       managerId: "m2",
       managerFrom: "2026-12-01",
     })[3];
-    const kept = filled({
-      by: "existing person",
-      personId: "p1",
-      managerId: null,
-    })[3];
 
-    expect(chosen).toMatchObject({
-      manager: { id: "m2" },
-      managerFrom: "2026-12-01",
-    });
-    expect(kept).toMatchObject({
-      positionId: "p2",
-      manager: { id: "m2" },
-      managerFrom: "2025-01-01",
-    });
+    expect([none, same]).toMatchObject([
+      { positionId: "p2", manager: { id: "m2" }, managerFrom: "2025-01-01" },
+      { positionId: "p2", manager: { id: "m2" }, managerFrom: "2025-01-01" },
+    ]);
+  });
+
+  it("gives them reports for a planned manager", () => {
+    const people = withFill(
+      { ...open, isManager: true },
+      { by: "existing person", personId: "p1" },
+      day,
+    )({
+      people: [lead, other, open, filler],
+      fields: [],
+      order: [],
+    }).people;
+
+    expect(people[3]?.isManager).toBe(true);
   });
 
   it("leaves the person's manager and position for a hire with neither", () => {

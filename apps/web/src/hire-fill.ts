@@ -46,7 +46,7 @@ export const newFilling = (
 // who takes the hire's position and moves to its manager, or the one chosen, as the server drafts it.
 export const withFill =
   (
-    hire: Pick<Person, "id" | "positionId" | "manager">,
+    hire: Pick<Person, "id" | "positionId" | "manager" | "isManager">,
     request: HireFill,
     now: string,
   ) =>
@@ -61,18 +61,22 @@ export const withFill =
       people: data.people.map((other) => {
         if (other.id === hire.id) return { ...other, filler };
         if (other.id !== filler) return other;
+        // Someone given no manager, or already reporting to the one given, keeps the line they have.
+        const moves =
+          managerId !== null && managerId !== (other.manager?.id ?? null);
         return withRequested(
           other,
           {
             ...(typeof hire.positionId === "string"
               ? { positionId: hire.positionId }
               : {}),
-            // Someone given no manager keeps the one they have.
-            ...(managerId === null ? {} : { managerId }),
-            ...(request.by === "existing person" &&
+            ...(moves ? { managerId } : {}),
+            ...(moves &&
+            request.by === "existing person" &&
             request.managerFrom !== undefined
               ? { managerFrom: request.managerFrom }
               : {}),
+            ...(hire.isManager === true ? { isManager: true } : {}),
           },
           data.people,
           now,
