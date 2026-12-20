@@ -143,4 +143,33 @@ test.describe("an account named as another", () => {
       email,
     );
   });
+
+  test("puts the refusal of another account's email address under Email address, with focus in it", async ({
+    page,
+  }) => {
+    // Given New account, with another account's email address
+    await page.goto("/accounts");
+    await page.getByRole("button", { name: "New account" }).click();
+    const dialog = page.getByRole("dialog", { name: "New account" });
+    const name = `Fictional Namesake ${String(Date.now())}`;
+    await dialog.getByRole("textbox", { name: "Name" }).fill(name);
+    const email = dialog.getByRole("textbox", { name: "Email address" });
+    await email.fill("product.manager@fathom.test");
+
+    // When the account is created
+    await dialog.getByRole("button", { name: "Create account" }).click();
+
+    // Then the reason shows under Email address, which has the focus, and the dialog stays open
+    await expect(
+      dialog.getByText("An account with this email address already exists."),
+    ).toBeVisible();
+    await expect(email).toHaveAttribute("aria-invalid", "true");
+    await expect(email).toBeFocused();
+
+    // And no account was made
+    const listed = (await (await page.request.get("/api/accounts")).json()) as {
+      accounts: { name: string }[];
+    };
+    expect(listed.accounts.map((account) => account.name)).not.toContain(name);
+  });
 });
