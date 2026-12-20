@@ -203,11 +203,12 @@ export function WithSidePanel({
                 vertical: true,
                 label: `Resize ${namesOf(panels)}`,
                 controls: panels.map(({ id }) => id).join(" "),
-                value: width,
+                // The width drawn, which the room may hold below the width kept.
+                value: shownWidth,
                 least: panelWidths.least,
                 onStep: (step) => {
                   // Moving the edge left widens the panel.
-                  resize(width - step * panelWidths.step);
+                  resize(shownWidth - step * panelWidths.step);
                 },
               }}
               className={classes.resizer}

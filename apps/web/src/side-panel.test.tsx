@@ -10,7 +10,7 @@ import { MantineProvider } from "@mantine/core";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import type { ReactNode } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { stackShares } from "./height-share-edge.tsx";
 import {
   motionLasts,
@@ -327,6 +327,14 @@ describe("stacked panels", () => {
 describe("the panels' kept size", () => {
   const widthEdge = () =>
     screen.getByRole("separator", { name: "Resize above" });
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+  // The panels' layout, measured as this many pixels wide.
+  const layoutWide = (width: number) =>
+    vi
+      .spyOn(HTMLElement.prototype, "getBoundingClientRect")
+      .mockReturnValue(DOMRect.fromRect({ width }));
 
   it.each([
     ["not a number", "wide", panelWidths.start],
@@ -336,10 +344,30 @@ describe("the panels' kept size", () => {
     (_, kept, width) => {
       localStorage.clear();
       localStorage.setItem("fathom-test-panel-width", JSON.stringify(kept));
+      layoutWide(1600);
       render(layout([one("Above", "above")]));
       expect(widthEdge().getAttribute("aria-valuenow")).toBe(String(width));
     },
   );
+
+  it("is drawn, reported and stepped from as the room holds it, where the width kept is wider", async () => {
+    // Given a width kept wider than a layout 800 pixels wide leaves the panel
+    localStorage.clear();
+    localStorage.setItem("fathom-test-panel-width", JSON.stringify(640));
+    layoutWide(800);
+    render(layout([one("Above", "above")]));
+    const drawnWidth = 800 - panelWidths.least;
+    expect(widthEdge().getAttribute("aria-valuenow")).toBe(String(drawnWidth));
+
+    // When the edge is moved one step right
+    widthEdge().focus();
+    await userEvent.keyboard("{ArrowRight}");
+
+    // Then the panel narrows a step from the width drawn
+    expect(widthEdge().getAttribute("aria-valuenow")).toBe(
+      String(drawnWidth - panelWidths.step),
+    );
+  });
 
   it("keeps only the heights that are weights above none", () => {
     expect(keptHeights("tall")).toEqual({});
