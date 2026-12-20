@@ -632,11 +632,13 @@ export function chartViewSearch(search: ChartSearch) {
 
 export const chartChoiceKeys = ["teams", "departed", "team", "levels"] as const;
 
-// The chart's choices that leave people out of it, so a link finding a person opens without them.
+// The chart's choices that leave people out of it, so a link finding a person opens without them:
+// its teams, and its day, on which they may not be employed.
 export const chartNarrowingKeys = [
   "teams",
   "team",
-] as const satisfies readonly (typeof chartChoiceKeys)[number][];
+  "day",
+] as const satisfies readonly ((typeof chartChoiceKeys)[number] | "day")[];
 
 // A chart view as the address keeps it.
 export function chartAddressOf(

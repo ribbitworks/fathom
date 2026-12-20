@@ -55,8 +55,8 @@ export interface Shown {
   applied: string | undefined;
   mode?: string | undefined;
   day?: string | undefined;
-  // The page's choices that narrow what it lists, such as a tab or one team, which a link naming an
-  // item must not have laid over it, so the item is listed.
+  // The page's choices that narrow what it lists, such as a tab, one team or a day, which a link
+  // naming an item must not have laid over it, so the item is listed.
   narrowing?: readonly string[];
 }
 
@@ -113,12 +113,13 @@ export function lastViewAddress(
   }
   const { choices, ...definition } = last.definition;
   const narrowing = new Set(namesItem ? shown.narrowing : []);
-  const kept = Object.entries(choices ?? {}).filter(
-    ([key]) => !narrowing.has(key),
-  );
-  const narrowed = kept.length < Object.keys(choices ?? {}).length;
+  const keptOf = (parts: object) =>
+    Object.entries(parts).filter(([key]) => !narrowing.has(key));
+  const kept = [...keptOf(definition), ...keptOf(choices ?? {})];
+  const narrowed =
+    kept.length <
+    Object.keys(definition).length + Object.keys(choices ?? {}).length;
   const address = {
-    ...definition,
     ...Object.fromEntries(kept),
     ...(last.view === undefined || narrowed ? {} : { view: last.view }),
     ...(last.mode === undefined ? {} : { mode: last.mode }),

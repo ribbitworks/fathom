@@ -18,6 +18,7 @@ import {
   type Shown,
   useLastView,
 } from "./last-views.ts";
+import { chartNarrowingKeys } from "./org-chart.ts";
 import { emptyView, type View } from "./table-view.ts";
 import { bodyOf, serverAnswers, timesAsked } from "./test-support.tsx";
 
@@ -143,7 +144,7 @@ describe("the address a link naming an item opens on", () => {
     table: "org-chart",
     view: emptyView,
     applied: undefined,
-    narrowing: ["team", "teams"],
+    narrowing: chartNarrowingKeys,
   };
 
   it("leaves out the tab last shown on Drafts, keeping the rest of the view", () => {
@@ -172,6 +173,29 @@ describe("the address a link naming an item opens on", () => {
       table: "org-chart",
       address: { levels: "2" },
     });
+  });
+
+  it("opens the org chart on today where it last showed another day", () => {
+    const last: LastView = {
+      table: "org-chart",
+      definition: { day: "2027-06-01", choices: { levels: "2" } },
+    };
+    expect([
+      lastViewAddress(chartShown, last, true),
+      lastViewAddress(chartShown, last),
+    ]).toEqual([
+      { table: "org-chart", address: { levels: "2" } },
+      { table: "org-chart", address: { day: "2027-06-01", levels: "2" } },
+    ]);
+  });
+
+  it("leaves out a saved view that kept another day on the org chart", () => {
+    const last: LastView = {
+      table: "org-chart",
+      definition: { day: "2027-06-01" },
+      view: savedId,
+    };
+    expect(lastViewAddress(chartShown, last, true)).toBeUndefined();
   });
 
   it("leaves out a saved view that held what would narrow it", () => {
