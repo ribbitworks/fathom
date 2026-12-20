@@ -466,6 +466,37 @@ describe("An allocation's details", () => {
     });
   });
 
+  it("says an allocation only a rejected draft adds has no months under Live only, with no dot", async () => {
+    const addedRejected: Allocations = {
+      ...allocations,
+      allocations: [
+        {
+          ...(allocations.allocations[0] as Allocations["allocations"][number]),
+          months: {},
+          draft: {
+            ...waiting,
+            state: "rejected",
+            action: "created",
+            months: { "2027-03": 25 },
+          },
+        },
+      ],
+    };
+    open(allocates, { answer: addedRejected });
+    await fromMenu("Casey Fictional", "Checkout");
+    await userEvent.click(
+      screen.getByRole("button", { name: "Draft: Drafts & Live" }),
+    );
+    await userEvent.click(
+      await screen.findByRole("menuitem", { name: "Live only" }),
+    );
+    const panel = await screen.findByRole("region", {
+      name: "Casey Fictional: Checkout",
+    });
+    const none = within(panel).getByText("None");
+    expect(none.parentElement?.querySelector("[data-tip]")).toBeNull();
+  });
+
   it("refuses New allocation of work Casey already has at that share", async () => {
     // Given New allocation from Casey's menu, from March
     open();
