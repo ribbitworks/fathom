@@ -42,6 +42,8 @@ export interface DraftRow extends GridRecord {
   record: string;
   change: string;
   changes: string;
+  // The whole change, a phrase to a line, as the cell's tip gives it; undefined for none.
+  changesTip: string | undefined;
   type: string;
   area: string;
   madeBy: string;
@@ -129,6 +131,7 @@ export function draftRows(
 ): DraftRow[] {
   return entries.map((one) => {
     const waiting = one.unpublished ? held.get(one.key) : undefined;
+    const phrases = one.details.map(phraseText);
     return {
       id: one.key,
       draft: {
@@ -154,7 +157,8 @@ export function draftRows(
             : one.action === undefined
               ? changeNames.reordered
               : changeNames[one.action],
-      changes: one.details.map(phraseText).join("; "),
+      changes: phrases.join("; "),
+      changesTip: phrases.length === 0 ? undefined : phrases.join("\n"),
       type: typeNames[one.kind],
       area: areaOf(one.decided),
       madeBy: one.who,
@@ -220,6 +224,7 @@ export function draftColumns(
       ...column("changes", "text"),
       content: ({ entry }) => <PhraseList phrases={entry.details} light />,
       trailingChars: ({ entry }) => lightPhrasesChars(entry.details),
+      tip: ({ changesTip }) => changesTip,
     },
     column(
       "type",
