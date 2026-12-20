@@ -157,6 +157,7 @@ async function checkEmail(
   if (existing && existing.user.id !== ownerId) {
     throw new ConflictError(
       "An account with this email address already exists.",
+      "email",
     );
   }
   return normalized;

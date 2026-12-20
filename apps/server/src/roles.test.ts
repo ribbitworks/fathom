@@ -229,6 +229,7 @@ describe("creating a role", () => {
     expect(response.json()).toEqual({
       worded: true,
       error: "Another role has that name.",
+      field: "name",
     });
   });
 
@@ -253,6 +254,7 @@ describe("creating a role", () => {
       expect(response.json()).toEqual({
         worded: true,
         error: "Another role has that name.",
+        field: "name",
       });
     } finally {
       client.release();

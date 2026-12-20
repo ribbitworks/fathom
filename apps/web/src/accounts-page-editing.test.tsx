@@ -428,7 +428,9 @@ describe("creating an account", () => {
       "GET /api/roles": roleList,
       "GET /api/accounts": accountList,
       "POST /api/accounts": () =>
-        refusal(409, "An account with this email address already exists."),
+        refusal(409, "An account with this email address already exists.", {
+          field: "email",
+        }),
     });
     renderApp("/accounts");
     await userEvent.click(
@@ -446,9 +448,14 @@ describe("creating an account", () => {
     await userEvent.click(
       within(dialog).getByRole("button", { name: "Create account" }),
     );
-    expect((await within(dialog).findByRole("alert")).textContent).toBe(
-      "An account with this email address already exists.",
-    );
+    const email = within(dialog).getByLabelText("Email address");
+    expect(
+      await within(dialog).findByText(
+        "An account with this email address already exists.",
+      ),
+    ).toBeDefined();
+    expect(email.getAttribute("aria-invalid")).toBe("true");
+    expect(document.activeElement).toBe(email);
     await userEvent.click(
       within(dialog).getByRole("button", { name: "Cancel" }),
     );
