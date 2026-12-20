@@ -38,6 +38,8 @@ export const closesOnBlankClick =
 export interface ScreenPoint {
   x: number;
   y: number;
+  // The height of an element the point starts, so a menu turned up for want of room below clears it.
+  height?: number;
 }
 
 export const noPoint: ScreenPoint = { x: 0, y: 0 };
@@ -47,10 +49,10 @@ export const clickedPoint = (event: MouseEvent): ScreenPoint => ({
   y: event.clientY,
 });
 
-// Below an element's start, where a menu opened from its keys or its button goes.
-export const pointBelow = (element: Element): ScreenPoint => {
-  const { left, bottom } = element.getBoundingClientRect();
-  return { x: left, y: bottom };
+// An element's start and height, where a menu opened from its keys or its button goes, below it.
+export const boxOf = (element: Element): ScreenPoint => {
+  const { left, top, height } = element.getBoundingClientRect();
+  return { x: left, y: top, height };
 };
 
 // A menu beside a point on the screen, such as where a row or card was right-clicked. It stays
@@ -80,7 +82,7 @@ export function MenuAtPoint({
         <span
           aria-hidden="true"
           className={classes.pointAnchor}
-          style={{ left: at.x, top: at.y }}
+          style={{ left: at.x, top: at.y, height: at.height ?? 0 }}
         />
       </Menu.Target>
       <Menu.Dropdown onClick={closesOnBlankClick(onClose)}>

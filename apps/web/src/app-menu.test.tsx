@@ -6,8 +6,8 @@
 import { MantineProvider, Menu, TextInput } from "@mantine/core";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
-import { AppMenu } from "./app-menu.tsx";
+import { describe, expect, it, vi } from "vitest";
+import { AppMenu, MenuAtPoint, boxOf } from "./app-menu.tsx";
 import { testTheme } from "./test-support.tsx";
 
 describe("a menu", () => {
@@ -50,5 +50,26 @@ describe("a menu", () => {
     );
     await userEvent.click(await screen.findByText("Fictional title"));
     expect(screen.getByRole("menu")).toBeDefined();
+  });
+
+  it("opens from an element's keys anchored to its whole box, so a menu turned up clears it", async () => {
+    const cell = document.createElement("div");
+    vi.spyOn(cell, "getBoundingClientRect").mockReturnValue(
+      new DOMRect(40, 400, 120, 30),
+    );
+    render(
+      <MantineProvider theme={testTheme}>
+        <MenuAtPoint at={boxOf(cell)} opened onClose={() => undefined}>
+          <Menu.Item>Fictional item</Menu.Item>
+        </MenuAtPoint>
+      </MantineProvider>,
+    );
+    await screen.findByRole("menu");
+    const anchor = document.querySelector<HTMLElement>(
+      "[aria-hidden='true'][style]",
+    );
+    expect(anchor?.style.left).toBe("40px");
+    expect(anchor?.style.top).toBe("400px");
+    expect(anchor?.style.height).toBe("30px");
   });
 });

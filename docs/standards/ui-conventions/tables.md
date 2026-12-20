@@ -4,7 +4,7 @@ category: "Standards"
 audience: "Contributors"
 applies_to: ["apps/web/**", "docs/testing/**"]
 dependencies: ["docs/standards/ui-conventions.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-19"
+last_updated: "2026-12-20"
 ---
 
 # Tables, Addresses and Search
@@ -62,7 +62,7 @@ Part of [UI Conventions](../ui-conventions.md): tables, their views and grouping
 - **A row's controls:** A row's ⋯, at its end, opens its menu, as a right-click on the row does.
   - **Always shown:** The ⋯ shows on every row that has a menu, pointed at or not.
   - **No symbols in a table's cells:** No details button, no pencil, and no ⋯ beside the name. One click and two open and edit, as [One click and two](#tables) sets out.
-  - **Right-click and keyboard:** A right-click anywhere on the row opens the same menu beside the pointer, except in a cell being typed in, which keeps the browser's own. Shift+F10 and the menu key open it from the keyboard, under the cell with focus, so it opens inside the window however far the ⋯ is.
+  - **Right-click and keyboard:** A right-click anywhere on the row opens the same menu beside the pointer, except in a cell being typed in, which keeps the browser's own. Shift+F10 and the menu key open it from the keyboard, under the cell with focus, or above it where the window has no room below, so it opens inside the window however far the ⋯ is and never covers the cell.
   - **The menu:** A record's menu holds, in this order:
     - **Links:** Open and the column's name, such as Open Spec, for each Web link column holding a link. A column Fathom names keeps the menu's sentence case, such as Open link; a name someone typed stays as typed.
     - **The record:** Show details, where it has details, with its shortcut beside it, and Copy link, where it has a key.
