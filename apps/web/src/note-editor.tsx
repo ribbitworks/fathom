@@ -213,12 +213,9 @@ export function notePreview(note: string): string {
 // How many characters wide a note's column is, until its width is set.
 export const noteCellChars = 15;
 
-// A note's words on one line, as a cell previews it, cut short at the cell's width.
+// A note's words on one line, as a cell previews it, cut short at the cell's width as any value is,
+// so a draft's dot stays on its line.
 export function NoteCell({ note }: { note: string }) {
   const words = notePreview(note);
-  return words === "" ? null : (
-    <Text span inherit display="block" truncate="end" title={words}>
-      {words}
-    </Text>
-  );
+  return words === "" ? null : <span title={words}>{words}</span>;
 }
