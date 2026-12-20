@@ -56,8 +56,8 @@ describe("the empty row", () => {
       gadgets: [gadget("g1")],
       table: {
         ...gadgetTable(),
-        columnsFor: (...given) =>
-          gadgetColumns(...given).map((column) =>
+        columnsFor: (fields, lists, order) =>
+          gadgetColumns(fields, lists, order).map((column) =>
             column.key === colour.id
               ? { ...column, newRowValue: () => ["c1"] }
               : column,
