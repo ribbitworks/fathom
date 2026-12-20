@@ -42,7 +42,10 @@ import * as hireReads from "./hire-reads.ts";
 import * as fills from "./fills.ts";
 import { discardWithTakingBack } from "./private-discards.ts";
 import * as featureTeamData from "./feature-teams.ts";
-import { readFeatureTeams } from "./feature-team-reads.ts";
+import {
+  discardTakesWholeTeam,
+  readFeatureTeams,
+} from "./feature-team-reads.ts";
 import { teamViewsOf } from "./feature-team-sight.ts";
 import { readTeamMonths } from "./team-months.ts";
 import { recordPersonalView } from "./history.ts";
@@ -194,10 +197,15 @@ export function createFeatureTeamAccess(database: Database): FeatureTeamAccess {
     delete: async (actor, id) =>
       featureTeamData.deleteFeatureTeam(database, actor, id),
     discardDraft: async (actor, id) =>
-      discardWithTakingBack(database, actor, { kind: "feature-team", id }, () =>
-        discardAtOnce(database, actor, (transactor) =>
-          featureTeamData.discardFeatureTeamDraft(transactor, actor, id),
-        ),
+      discardWithTakingBack(
+        database,
+        actor,
+        { kind: "feature-team", id },
+        () =>
+          discardAtOnce(database, actor, (transactor) =>
+            featureTeamData.discardFeatureTeamDraft(transactor, actor, id),
+          ),
+        { takesWhole: () => discardTakesWholeTeam(database, actor, id) },
       ),
     resubmitDraft: async (actor, id) =>
       featureTeamData.resubmitFeatureTeamDraft(database, actor, id),

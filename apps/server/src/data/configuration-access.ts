@@ -14,8 +14,7 @@ import type {
 import { type Actor, requirePermission } from "../access.ts";
 import {
   discardListDraft,
-  draftTypeOf,
-  recordIdOf,
+  listDraftRef,
   resubmitListDraft,
 } from "./list-draft-decisions.ts";
 import { discardWithTakingBack } from "./private-discards.ts";
@@ -103,19 +102,17 @@ export function createListAccess(database: Database): ListAccess {
     deleteChoice: async (actor, listId, id) =>
       lists.deleteChoice(database, editor(actor), listId, id),
     discardDraft: async (actor, target) => {
+      const maker = editor(actor);
       const choiceId = target.kind === "choice" ? target.choiceId : undefined;
       return discardWithTakingBack(
         database,
-        editor(actor),
-        {
-          kind: draftTypeOf(target.kind),
-          id: recordIdOf(target.kind, target.listId, choiceId),
-        },
+        maker,
+        listDraftRef(target.kind, target.listId, choiceId),
         () =>
-          discardAtOnce(database, editor(actor), (transactor) =>
+          discardAtOnce(database, maker, (transactor) =>
             discardListDraft(
               transactor,
-              editor(actor),
+              maker,
               target.kind,
               target.listId,
               choiceId,

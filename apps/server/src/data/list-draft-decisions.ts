@@ -83,8 +83,7 @@ export async function discardListDraft(
   return drafting(database, maker.user.id, async (transaction, state) => {
     draftOf(state, kind, listId, choiceId);
     refuseUnseenList(maker, state, listId);
-    const recordType = draftTypeOf(kind);
-    const id = recordIdOf(kind, listId, choiceId);
+    const { kind: recordType, id } = listDraftRef(kind, listId, choiceId);
     await refuseDiscardingOthers(transaction, maker, recordType, id);
     if (kind === "list" && !state.lists.has(listId)) {
       await refuseIfUsed(transaction, listId, "discarded", maker.user.id);
@@ -130,8 +129,7 @@ export async function resubmitListDraft(
     const draft = draftOf(state, kind, listId, choiceId);
     refuseUnseenList(maker, state, listId);
     requireRejected(draft);
-    const recordType = draftTypeOf(kind);
-    const id = recordIdOf(kind, listId, choiceId);
+    const { kind: recordType, id } = listDraftRef(kind, listId, choiceId);
     await setRejection(transaction, recordType, [id], {
       state: "waiting",
       reason: null,
@@ -145,11 +143,21 @@ export async function resubmitListDraft(
   });
 }
 
-export const recordIdOf = (
+const recordIdOf = (
   kind: ListDraftKind,
   listId: string,
   choiceId?: string,
 ): string => (kind === "choice" ? (choiceId as string) : listId);
+
+// The draft a list, one of its choices or its order has, by its kind and record.
+export const listDraftRef = (
+  kind: ListDraftKind,
+  listId: string,
+  choiceId?: string,
+): { kind: ListDraftType; id: string } => ({
+  kind: draftTypeOf(kind),
+  id: recordIdOf(kind, listId, choiceId),
+});
 
 export const draftTypeOf = (kind: ListDraftKind): ListDraftType => {
   if (kind === "list") return "list";

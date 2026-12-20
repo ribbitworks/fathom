@@ -4,8 +4,6 @@
 // beneath a private change, and the rule for who may discard a draft that every kind starts from.
 // Part of the data access layer.
 
-import { type ClassAccess, type DraftKind, seesField } from "@fathom/shared";
-
 import type { Maker } from "./draft-makers.ts";
 import {
   type Draft,
@@ -14,17 +12,10 @@ import {
   touchedIn,
 } from "./draft-records.ts";
 
-// Whether a discard of the user's private change over a published draft only others made takes that
-// whole draft, each maker's part going back to them, rather than the private change alone: a role
-// not told of a team's later days can't leave the draft as they see it, so no submitted work is lost.
-export const discardsWhole = (kind: DraftKind, access: ClassAccess): boolean =>
-  kind === "feature-team" && !seesField(access, "featureTeamDates");
-
-// Whether discarding the user's private change leaves the published draft beneath to its makers.
-export const leftToOthers = (
-  maker: Maker | undefined,
-  { whole = false }: { whole?: boolean } = {},
-): boolean => !whole && maker?.published?.changedByUser === false;
+// Whether the user made no part of the published draft beneath their private change, so that
+// discarding their change leaves it for its makers. Their own changes count whatever their class.
+export const madeByOthersOnly = (maker: Maker | undefined): boolean =>
+  maker?.published?.changedByUser !== true;
 
 const discardRefusal = "Only someone who changed this draft can discard it.";
 
@@ -94,7 +85,7 @@ export function sharedVersion<Values>(
     editorsIn = (fields) => (editors) => editorsOf(editors, fields, keyOf),
     maker,
     reasonShown = () => true,
-    discardedWhole = false,
+    discardsWhole = false,
   }: {
     before: Recorded | undefined;
     // The fields the drafts given change, by the kind's own rule, as stored.
@@ -109,7 +100,8 @@ export function sharedVersion<Values>(
     ) => Record<string, string | null>;
     maker: Maker | undefined;
     reasonShown?: (judged: Draft) => boolean;
-    discardedWhole?: boolean;
+    // Whether a discard of the private change takes the whole draft, though only others made it.
+    discardsWhole?: boolean;
   },
 ): {
   shared?: {
@@ -134,7 +126,7 @@ export function sharedVersion<Values>(
       changed: fields.map(keyOf),
       changedBy: editorsIn(fields)(maker?.sharedFieldEditors),
       ...makersNamed(maker?.published),
-      ...(leftToOthers(maker, { whole: discardedWhole })
+      ...(!discardsWhole && madeByOthersOnly(maker)
         ? { othersOnly: true as const }
         : {}),
       ...(shared.state === "rejected" &&

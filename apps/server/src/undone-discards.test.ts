@@ -354,6 +354,33 @@ describe("undoing the discard of a submitted draft with its own maker's private 
   );
 });
 
+describe("undoing the discard of a submitted removal", () => {
+  it.each(
+    kinds.filter(
+      ([kind]) => kind !== "a list's order" && kind !== "the planning settings",
+    ),
+  )("puts the removal of %s back, waiting", async (_, draft) => {
+    // Given the maker's removal, submitted, discarded by them
+    const { discard, approval, removal } = await draft();
+    await ok(await send(other, "POST", "/api/drafts/approval", approval));
+    const { url, type, id } = removal as NonNullable<Drafted["removal"]>;
+    await ok(await send(maker, "DELETE", url));
+    const { changeSetId } = await ok<{ changeSetId: string }>(
+      await send(maker, "DELETE", discard),
+    );
+
+    // When they undo the discard
+    await ok(await send(maker, "POST", `/api/undo/${changeSetId}`));
+
+    // Then the removal waits again
+    const [waiting] = await test.connection
+      .select({ action: drafts.action, state: drafts.state })
+      .from(drafts)
+      .where(and(eq(drafts.recordType, type), eq(drafts.recordId, id)));
+    expect(waiting).toEqual({ action: "deleted", state: "waiting" });
+  });
+});
+
 describe("discarding a private change under another's submitted removal", () => {
   it.each(
     kinds.filter(

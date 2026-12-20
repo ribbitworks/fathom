@@ -13,6 +13,7 @@ import {
   bob,
   closeUnpublishedTests,
   decide,
+  discard,
   liveList,
   livePeople,
   personalColumn,
@@ -264,6 +265,9 @@ describe("undoing the discard of a private change setting a submitted value back
       const submitted = await record.byAlice();
       await publish(alice);
       const own = await record.setBack(alice);
+      expect(await record.read(alice)).not.toHaveProperty(
+        "draft.shared.othersOnly",
+      );
       const { changeSetId } = await saved(alice, "DELETE", record.draftUrl);
       expect(await record.read(bob)).not.toHaveProperty("draft");
 
@@ -281,6 +285,8 @@ describe("undoing the discard of a private change setting a submitted value back
         ...own,
         draft: { unpublished: true },
       });
+      await discard(alice);
+      await saved(alice, "DELETE", record.draftUrl);
     },
   );
 });
@@ -294,6 +300,9 @@ describe("discarding a private change over a draft only others made", () => {
       const submitted = await record.byAlice();
       await publish(alice);
       await record.setBack(bob);
+      expect(await record.read(bob)).toMatchObject({
+        draft: { shared: { othersOnly: true } },
+      });
 
       // When Bob discards his change
       const { changeSetId } = await saved(bob, "DELETE", record.draftUrl);
@@ -307,6 +316,7 @@ describe("discarding a private change over a draft only others made", () => {
         });
         expect(await record.read(who)).not.toHaveProperty("draft.unpublished");
       }
+      await saved(alice, "DELETE", record.draftUrl);
     },
   );
 });

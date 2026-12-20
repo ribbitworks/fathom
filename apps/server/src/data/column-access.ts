@@ -24,7 +24,7 @@ export interface ColumnAccess {
   resubmitDraft(actor: Actor, id: string): Promise<ChangeSetId>;
 }
 
-// Discards a column's draft as its editor, as a record's draft is discarded.
+// People columns are discarded through the people access too, so both tables share this.
 export const discardColumn = async (
   database: Database,
   editor: Actor,

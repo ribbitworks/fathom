@@ -31,7 +31,7 @@ export type AddingDraft =
   | {
       action?: string | undefined;
       takesBack?: boolean | undefined;
-      shared?: { action: string } | undefined;
+      shared?: { action: string; othersOnly?: true | undefined } | undefined;
       unpublished?: boolean | undefined;
     }
   | undefined;
@@ -63,10 +63,11 @@ export const notYetLive = (draft: AddingDraft): boolean =>
 export const staysLive = (draft: AddingDraft): boolean =>
   !notYetLive(draft) && draft?.action !== "deleted";
 
-// Whether discarding a draft takes its record away: an addition, the user's own or a submitted one,
-// which a discard takes away for everyone at once.
+// Whether discarding a draft takes its record away: an addition, the user's own or a submitted one
+// they made part of, which a discard takes away for everyone at once.
 export const discardRemoves = (draft: AddingDraft): boolean =>
-  draft?.action === "created" || draft?.shared?.action === "created";
+  draft?.action === "created" ||
+  (draft?.shared?.action === "created" && draft.shared.othersOnly !== true);
 
 export const takenBackIn = (
   draft: Pick<DraftLike, "state"> | undefined,
@@ -142,20 +143,20 @@ export const submitWords = "Submit for approval…";
 // A draft as far as telling what discarding it takes away: whether it is the user's private change,
 // and the submitted draft it stands over, where the draft names one.
 export type DiscardedDraft =
-  { unpublished?: boolean | undefined; shared?: unknown } | undefined;
-
-const madeByOthers = (shared: unknown): boolean =>
-  typeof shared === "object" &&
-  shared !== null &&
-  "othersOnly" in shared &&
-  shared.othersOnly === true;
+  | {
+      unpublished?: boolean | undefined;
+      shared?:
+        | { action?: string | undefined; othersOnly?: true | undefined }
+        | undefined;
+    }
+  | undefined;
 
 // Whether discarding a draft takes away only the user's private change: with no submitted draft
 // under it, which a discard would take away for everyone at once too, or over one only others made,
 // which stays waiting.
 export const discardsPrivately = (draft: DiscardedDraft): boolean =>
   draft?.unpublished === true &&
-  (draft.shared === undefined || madeByOthers(draft.shared));
+  (draft.shared === undefined || draft.shared.othersOnly === true);
 
 export const discardWords = (draft: DiscardedDraft): string =>
   discardsPrivately(draft) ? "Discard private change" : "Discard draft…";

@@ -62,7 +62,7 @@ export interface GridDraft extends DraftLike, Credited {
   discardable?: boolean | undefined;
   // For the account's own private change over a published draft, that draft as everyone else sees
   // it: what it does, its state and reason, the fields the change changes as it holds them, shaped
-  // as the live ones, with their keys, and who made it.
+  // as the live ones, with their keys, who made it, and whether only others did.
   shared?:
     | {
         action: "created" | "changed" | "deleted";
@@ -75,6 +75,7 @@ export interface GridDraft extends DraftLike, Credited {
         madeAs?: Credited["madeAs"];
         madeAt?: string | null | undefined;
         editors?: Credited["editors"];
+        othersOnly?: true | undefined;
       }
     | undefined;
 }

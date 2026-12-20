@@ -34,7 +34,6 @@ import {
 } from "./draft-records.ts";
 import { type Maker } from "./draft-makers.ts";
 import {
-  discardsWhole,
   draftStanding,
   fieldEditorsOf,
   sharedFieldsOf,
@@ -205,13 +204,21 @@ export function draftedOn(
   });
 }
 
+// Whether a reader's discard of their private change over a team's draft takes that whole draft,
+// each maker's part going back to them, though only others made it. A role not told of later days
+// can't leave the draft as it sees it, so takes it all and no submitted work is lost; but a change
+// only setting the draft back, as such a role is shown it, is all it may discard.
+export const discardsWholeTeam = (
+  seesDays: boolean,
+  draft: Draft | undefined,
+): boolean => !seesDays && draft !== undefined && !takesBack(draft);
+
 // What a reader sees of feature teams on a day: whom of the people read, which of a team's fields,
 // and whether the days changes take effect from.
 export interface TeamSight {
   everyone: Everyone;
   seesPeople: boolean;
   seesDays: boolean;
-  discardsWhole: boolean;
   seesTier: (tier: Tier) => boolean;
   seen: (field: string) => boolean;
   shown: (personId: unknown) => personId is string;
@@ -229,7 +236,6 @@ export function teamSight(
     everyone,
     seesPeople,
     seesDays: seesField(access, "featureTeamDates"),
-    discardsWhole: discardsWhole("feature-team", access),
     seesTier: (tier) => seesClass(access.permissions, tier),
     seen: seesTeamField(access),
     shown: seenBy(everyone, seesPeople && !peopleAsTodayOn(access, day, today)),
@@ -278,15 +284,7 @@ export const seesWholeDraft = (
 // not see the days changes take effect from are not told them. A draft holding someone who has not
 // started is judged as it was made, against the team today.
 export function draftAsSeen(
-  {
-    everyone,
-    seesPeople,
-    seesDays,
-    discardsWhole: discardedWhole,
-    seen,
-    shown,
-    approves,
-  }: TeamSight,
+  { everyone, seesPeople, seesDays, seen, shown, approves }: TeamSight,
   { before, teamToday, after, team }: TeamVersions,
   draft: Draft | undefined,
   maker: Maker | undefined,
@@ -356,9 +354,7 @@ export function draftAsSeen(
         valuesOf,
         maker,
         reasonShown,
-        // Only setting the draft back, the change is all a discard by a role not told of later days
-        // takes, as it can't take what it isn't shown.
-        discardedWhole: discardedWhole && !takesBack(draft),
+        discardsWhole: discardsWholeTeam(seesDays, draft),
       }),
       ...(leadDay === undefined ? {} : { leadDay }),
       ...(hireLeadDay === undefined ? {} : { hireLeadDay }),

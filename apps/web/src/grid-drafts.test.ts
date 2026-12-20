@@ -626,6 +626,16 @@ describe("a record whose waiting addition the user's private discard takes back"
     ).toBe(true);
     expect(discardRemoves({ action: "changed" })).toBe(false);
   });
+
+  it("stays once a private change over an addition only others made is discarded", () => {
+    expect(
+      discardRemoves({
+        action: "changed",
+        unpublished: true,
+        shared: { action: "created", othersOnly: true },
+      }),
+    ).toBe(false);
+  });
 });
 
 describe("a column as it marks a record's cell", () => {
