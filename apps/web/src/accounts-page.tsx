@@ -13,15 +13,13 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Alert, Button, Loader, Stack, Text } from "@mantine/core";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useRouter } from "@tanstack/react-router";
-import { type BaseSyntheticEvent, type ReactNode, useState } from "react";
+import { type ReactNode, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import {
   accountsQuery,
   refusedChanges,
   createAccount,
-  footFailure,
   inListedOrder,
-  refuseFieldsIn,
   resetPassword,
   setActive,
   updateAccount,
@@ -42,7 +40,11 @@ import {
   useFormChanged,
   useTellsChanged,
 } from "./discard-question.tsx";
-import { focusRefusedSoon } from "./focus.ts";
+import {
+  fieldRefusals,
+  focusFirstRefused,
+  focusInOrder,
+} from "./field-refusals.ts";
 import { GeneratedPassword } from "./generated-password.tsx";
 import { notifySuccess } from "./notices.tsx";
 import { rolesQuery } from "./roles.ts";
@@ -94,11 +96,6 @@ type Dialog =
 
 // The fields of an account's dialog the server may refuse, each refusal shown under its own.
 const accountFields = ["name", "email"] as const;
-
-// Puts focus in the first field a dialog refuses, in the order it shows them.
-const focusRefused = (_: unknown, event?: BaseSyntheticEvent) => {
-  if (event?.target instanceof HTMLFormElement) focusRefusedSoon(event.target);
-};
 
 // What a dialog reports: when it is done, with a notice for the page, when it is busy saving, and
 // when it opens another dialog in its place.
@@ -164,8 +161,7 @@ function CreateAccount({
   const teamMember = roles.find(({ key }) => key === "team-member")?.id;
   const form = useForm<AccountForm>({
     resolver: zodResolver(accountFormSchema),
-    // The first field refused in the dialog's order has focus, as focusRefusedSoon finds it.
-    shouldFocusError: false,
+    ...focusInOrder,
     defaultValues: {
       name: "",
       email: "",
@@ -174,6 +170,7 @@ function CreateAccount({
     },
   });
   useTellsChanged(form.formState.isDirty, onChanged);
+  const refusals = fieldRefusals(accountFields, form.setError);
   const creating = useAccountChange(createAccount, onBusy);
   return (
     <form
@@ -181,7 +178,7 @@ function CreateAccount({
       onSubmit={(event) =>
         void form.handleSubmit((values) => {
           creating.mutate(values, {
-            onError: refuseFieldsIn(accountFields, form.setError),
+            onError: refusals.refuse,
             onSuccess: ({ account, password }) => {
               onOpen({
                 kind: "generated",
@@ -192,14 +189,14 @@ function CreateAccount({
               });
             },
           });
-        }, focusRefused)(event)
+        }, focusFirstRefused)(event)
       }
     >
       <Stack>
         <NameAndEmail form={form} />
         <RolesChoice form={form} roles={roles} />
         <DialogActions
-          error={footFailure(creating.error, accountFields)}
+          error={refusals.footFailure(creating.error)}
           pending={creating.isPending}
           label="Create account"
           onCancel={onCancel}
@@ -244,8 +241,7 @@ function EditAccount({
 }) {
   const form = useForm<AccountForm>({
     resolver: zodResolver(accountFormSchema),
-    // The first field refused in the dialog's order has focus, as focusRefusedSoon finds it.
-    shouldFocusError: false,
+    ...focusInOrder,
     defaultValues: {
       name: account.name,
       email: account.email,
@@ -257,6 +253,7 @@ function EditAccount({
     },
   });
   useTellsChanged(form.formState.isDirty, onChanged);
+  const refusals = fieldRefusals(accountFields, form.setError);
   const picked = useWatch({ control: form.control, name: "roleIds" });
   const refused = refusedChanges(account, picked, accounts, roles);
   const refreshOwn = useOwnAccountRefresh();
@@ -271,19 +268,19 @@ function EditAccount({
       onSubmit={(event) =>
         void form.handleSubmit((values) => {
           saving.mutate(values, {
-            onError: refuseFieldsIn(accountFields, form.setError),
+            onError: refusals.refuse,
             onSuccess: (saved) => {
               onDone(`Saved the account for ${saved.name}.`);
             },
           });
-        }, focusRefused)(event)
+        }, focusFirstRefused)(event)
       }
     >
       <Stack>
         <NameAndEmail form={form} />
         <RolesChoice form={form} roles={roles} refused={refused.roleIds} />
         <DialogActions
-          error={footFailure(saving.error, accountFields)}
+          error={refusals.footFailure(saving.error)}
           pending={saving.isPending}
           label="Save"
           onCancel={onCancel}

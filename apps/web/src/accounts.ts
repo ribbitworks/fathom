@@ -19,9 +19,8 @@ import {
   type PasswordChangeRequest,
 } from "@fathom/shared";
 import { queryOptions } from "@tanstack/react-query";
-import type { ErrorOption } from "react-hook-form";
 import { z } from "zod";
-import { getJson, refusalOf, sendJson, sendJsonFor } from "./api.ts";
+import { getJson, sendJson, sendJsonFor } from "./api.ts";
 
 export const accountsQuery = queryOptions({
   queryKey: ["accounts"],
@@ -136,35 +135,3 @@ export function refusedChanges(
       account.active && !staysManageable(changed({ active: false }), roles),
   };
 }
-
-// Puts the server's refusal of one of a dialog's fields, such as a name or an email address another
-// account has, under that field, with focus in it, rather than at the dialog's foot, where it would
-// read as about the whole record.
-export const refuseFieldsIn =
-  <Field extends string>(
-    fields: readonly Field[],
-    setError: (
-      name: Field,
-      error: ErrorOption,
-      options: { shouldFocus: boolean },
-    ) => void,
-  ) =>
-  (error: Error) => {
-    const refusal = refusalOf(error);
-    const field = fields.find((one) => one === refusal?.field);
-    if (refusal === undefined || field === undefined) return;
-    setError(
-      field,
-      { type: "server", message: refusal.reason },
-      { shouldFocus: true },
-    );
-  };
-
-// A failure for a dialog's foot: any but a refusal of one of its fields, which shows under it.
-export const footFailure = (
-  error: Error | null,
-  fields: readonly string[],
-): Error | null =>
-  error !== null && fields.includes(refusalOf(error)?.field ?? "")
-    ? null
-    : error;
