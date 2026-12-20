@@ -79,6 +79,14 @@ export function focusSoon(...ids: string[]): void {
   soon(firstOf(ids), focus);
 }
 
+// Acts on an element once drawn, such as an option of a list drawn a moment after its field.
+export function actOnceDrawn(
+  find: () => HTMLElement | undefined,
+  act: (element: HTMLElement) => void,
+): void {
+  soon(find, act);
+}
+
 // Puts focus on the element with the ID once drawn, or else, if it never is, on the one found
 // otherwise.
 export function focusIdSoon(

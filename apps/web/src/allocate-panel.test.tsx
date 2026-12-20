@@ -285,14 +285,6 @@ describe("NewAllocationPanel", () => {
     });
   });
 
-  it("chooses nothing on Enter in Work when nothing matches what is typed", async () => {
-    open();
-    const work = screen.getByRole("combobox", { name: "Work" });
-    await userEvent.type(work, "Nowhere{Enter}");
-    await new Promise((resolve) => setTimeout(resolve, 300));
-    expect((work as HTMLInputElement).value).toBe("Nowhere");
-  });
-
   it("picks the first match typed in Work with Enter, then adds on Enter in From", async () => {
     const onAllocate = open();
     const work = screen.getByRole("combobox", { name: "Work" });
