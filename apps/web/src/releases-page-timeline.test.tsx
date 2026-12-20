@@ -558,14 +558,14 @@ describe("the timeline", () => {
   const tierOf = (timeline: HTMLElement, label: string) =>
     within(timeline).getAllByText(label)[0]?.parentElement as HTMLElement;
 
-  it("marks weeks by their Mondays at Week, with their days as marks", async () => {
+  it("marks weeks by their Mondays at Week, naming each month's first, with their days as marks", async () => {
     localStorage.setItem(zoomKey, '"week"');
     const timeline = await showTimeline([fictionalStream()], "2027-02-15");
-    const weeks = tierOf(timeline, "Feb 15");
+    const weeks = tierOf(timeline, "Feb 1");
     expect(weeks.style.backgroundImage).toContain("repeating-linear-gradient");
     expect(
       [...weeks.children].slice(0, 3).map(({ textContent }) => textContent),
-    ).toEqual(["", "Jan 4", "Jan 11"]);
+    ).toEqual(["", "Jan 4", "11"]);
   });
 
   it("names each day at Days, when the view has room", async () => {

@@ -287,10 +287,14 @@ describe("the timeline of release streams", () => {
 
   describe("its axis", () => {
     const layout = releasesOnlyTimeline([stream, minors], "2027-02-15");
-    const axis = (scale: Parameters<typeof timelineAxis>[1]) => {
+    const axis = (
+      scale: Parameters<typeof timelineAxis>[1],
+      dayWidth = Infinity,
+    ) => {
       const { above, ticks } = timelineAxis(
         layout as NonNullable<typeof layout>,
         scale,
+        dayWidth,
       );
       const words = (cut: typeof ticks) =>
         cut.map(({ label, short, at, days }) =>
@@ -356,6 +360,7 @@ describe("the timeline of release streams", () => {
         const { above, ticks } = timelineAxis(
           years as NonNullable<typeof years>,
           scale,
+          Infinity,
         );
         return {
           above: above.map(({ label, day }) => `${label} ${day}`),
@@ -441,16 +446,37 @@ describe("the timeline of release streams", () => {
       expect(ticks).toHaveLength(13);
     });
 
-    it("shows weeks by their Mondays under their months", () => {
+    it("shows weeks by their Mondays under their months, naming the month on its first week", () => {
       const { above, ticks } = axis("weeks");
       expect(above.slice(0, 2)).toEqual(["Dec 2026 0+31", "Jan 2027 31+31"]);
       // 2026-12-01 is a Tuesday, so the first week is cut short and left unnamed.
-      expect(ticks.slice(0, 3)).toEqual([
+      expect(ticks.slice(0, 6)).toEqual([
         " 0+6 1",
         "Dec 7 6+7 7",
-        "Dec 14 13+7 14",
+        "14 13+7 14",
+        "21 20+7 21",
+        "28 27+7 28",
+        "Jan 4 34+7 4",
       ]);
-      expect(ticks.at(-1)).toBe("Dec 27 391+5 27");
+      expect(ticks.at(-1)).toBe("27 391+5 27");
+    });
+
+    it("names no week's month unless every month's first week has room for it", () => {
+      // "Dec 7" needs 44 pixels, and "Jan 4" too: in 7 days, 6.3 pixels a day.
+      expect(axis("weeks", 6.3).ticks.slice(1, 6)).toEqual([
+        "Dec 7 6+7 7",
+        "14 13+7 14",
+        "21 20+7 21",
+        "28 27+7 28",
+        "Jan 4 34+7 4",
+      ]);
+      expect(axis("weeks", 6.2).ticks.slice(1, 6)).toEqual([
+        "7 6+7 7",
+        "14 13+7 14",
+        "21 20+7 21",
+        "28 27+7 28",
+        "4 34+7 4",
+      ]);
     });
 
     it("shows days with their weekdays under their months", () => {

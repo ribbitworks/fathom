@@ -522,7 +522,10 @@ function Tracks({
   px: Px;
   today: string;
 }) {
-  const axis = useMemo(() => timelineAxis(frame, scale), [frame, scale]);
+  const axis = useMemo(
+    () => timelineAxis(frame, scale, px.day),
+    [frame, scale, px.day],
+  );
   // Weeks show their days as short marks along the bottom, when far enough apart to see, below the
   // weeks' full lines and spaced by the unrounded day so they never drift beside them.
   const dayMarks =
