@@ -607,6 +607,41 @@ describe("the table of schedules", () => {
     ]);
   });
 
+  it("words a schedule's retirement, which no column shows", () => {
+    const row = rowOf(
+      fictionalStream({
+        retired: true,
+        draft: recordDraft({ changed: ["retired"], live: { retired: false } }),
+      }),
+    );
+    expect(
+      table()
+        .draftFields(row, row.draft as NonNullable<typeof row.draft>, [], [])
+        .map(({ key, field }) => [key, field.oldValue, field.newValue]),
+    ).toEqual([["retired", false, true]]);
+  });
+
+  it("leaves out the next release where its draft changes its colour alone", () => {
+    const row = rowOf(
+      fictionalStream({
+        releases: [
+          fictionalRelease({
+            colour: "grape",
+            draft: recordDraft({ changed: ["colour"], live: { colour: null } }),
+          }),
+        ],
+      }),
+    );
+    expect(
+      table().draftFields(
+        row,
+        row.draft as NonNullable<typeof row.draft>,
+        [],
+        [],
+      ),
+    ).toEqual([]);
+  });
+
   it("groups schedules by whether they are retired, as they are live, or else ended", () => {
     const [status] = table().groupings ?? [];
     const groupOf = (stream: ReleaseStream) =>

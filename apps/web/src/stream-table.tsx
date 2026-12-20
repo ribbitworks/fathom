@@ -11,6 +11,7 @@ import {
   type Show,
   scheduleColumnNames,
 } from "@fathom/shared";
+import { configDraftFields } from "./draft-details.tsx";
 import {
   creditedBy,
   decidable,
@@ -443,8 +444,15 @@ export function streamTable({
         show,
         day,
       ),
-    draftFields: (row, draft) =>
-      draftFieldsOf(describedColumns(row), row, draft),
+    // A schedule's retirement, which no column shows, is worded as a list's is.
+    draftFields: (row, draft) => [
+      ...(row.stream.draft === undefined
+        ? []
+        : configDraftFields(row.stream.draft, row.stream).filter(
+            ({ key }) => key === "retired",
+          )),
+      ...draftFieldsOf(describedColumns(row), row, draft),
+    ],
     drafts,
     decidable: (row) => drafts([row.id]).records.length > 0,
   };

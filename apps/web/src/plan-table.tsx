@@ -32,7 +32,7 @@ import {
 } from "./added-columns.ts";
 import { type CellChange, cellKinds } from "./cell-kinds.tsx";
 import type { DraftField } from "./draft-details.tsx";
-import { noDrafts } from "./drafts.ts";
+import { noDrafts, sameValue } from "./drafts.ts";
 import { choice, offered } from "./lists.ts";
 import {
   isPlanned,
@@ -248,7 +248,8 @@ export const savedKind = "saved";
 
 // What a record's draft changes, field by field, with each value as the table shows it, the value
 // before in the column's own words where it has them, such as a release renamed, which keeps its
-// identifier.
+// identifier. A field whose value and words are the same either way, such as the next release where
+// its colour alone changed, says nothing, so is left out.
 export function draftFieldsOf<Rec extends GridRecord, Change>(
   columns: readonly Column<Rec, Change>[],
   record: Rec,
@@ -268,7 +269,10 @@ export function draftFieldsOf<Rec extends GridRecord, Change>(
         newValue: words(column, after),
         ...column.changeMark?.(record, draft),
       };
-      return [{ key: column.key, field }];
+      return sameValue(before, after) &&
+        sameValue(field.oldValue, field.newValue)
+        ? []
+        : [{ key: column.key, field }];
     });
 }
 
