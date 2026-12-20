@@ -58,18 +58,17 @@ describe("a note's preview", () => {
     ]).toEqual(["One two", 200, "…"]);
   });
 
-  it("is cut short at its cell's width, however wide the column is set", () => {
+  it("is plain words with the whole preview in its tip, cut short by its cell as any value is", () => {
     render(
       <MantineProvider theme={testTheme}>
         <NoteCell note={"word ".repeat(60)} />
       </MantineProvider>,
     );
     const words = screen.getByTitle(notePreview("word ".repeat(60)));
-    expect([
-      getComputedStyle(words).display,
-      words.style.maxWidth,
-      words.getAttribute("data-truncate"),
-    ]).toEqual(["block", "", "end"]);
+    expect([words.tagName, getComputedStyle(words).display]).toEqual([
+      "SPAN",
+      "inline",
+    ]);
   });
 });
 
