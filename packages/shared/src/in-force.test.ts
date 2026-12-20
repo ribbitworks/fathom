@@ -7,6 +7,7 @@ import {
   byKey,
   bySubject,
   currentRecordOn,
+  currentFromStartOn,
   inForceOn,
   inForceOrLater,
 } from "./in-force.ts";
@@ -62,5 +63,20 @@ describe("records in force", () => {
   it("takes the first record as current before any has started", () => {
     expect(currentRecordOn([first, second], "2025-06-01")).toBe(first);
     expect(currentRecordOn([first, second], "2026-04-01")).toBe(second);
+  });
+
+  it("gives a subject's first record before it starts, and none once started before the first", () => {
+    expect(
+      currentFromStartOn([first, second], "2025-06-01", "2026-01-01"),
+    ).toBe(first);
+    expect(
+      currentFromStartOn([first, second], "2025-06-01", "2025-03-03"),
+    ).toBeUndefined();
+    expect(
+      currentFromStartOn([first, second], "2025-06-01", null),
+    ).toBeUndefined();
+    expect(
+      currentFromStartOn([first, second], "2026-04-01", "2025-03-03"),
+    ).toBe(second);
   });
 });

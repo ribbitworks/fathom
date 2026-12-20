@@ -12,7 +12,7 @@ import {
   seesView,
   type TeamMonths,
   bySubject,
-  currentRecordOn,
+  currentFromStartOn,
   inForceOn,
   seesEmployment,
   type WorkedOutMembership,
@@ -210,9 +210,10 @@ export function teamMonthsFrom(
       ? months.some((month) => employedIn(person, month))
       : currentOn(person, today),
   );
-  const managerOn = (personId: string, day: string) => {
+  const managerOn = (person: Employment & { id: string }, day: string) => {
     const managerId =
-      currentRecordOn(lines.get(personId) ?? [], day)?.managerId ?? null;
+      currentFromStartOn(lines.get(person.id) ?? [], day, person.startDate)
+        ?.managerId ?? null;
     // A reporting line always names a person who exists.
     return managerId === null
       ? null
@@ -237,7 +238,7 @@ export function teamMonthsFrom(
     return {
       id: person.id,
       preferredName: person.preferredName,
-      manager: managerOn(person.id, today),
+      manager: managerOn(person, today),
       // Later months' managers are future reorganizations, so only those who group by manager get
       // each month's.
       ...(byManager
@@ -245,7 +246,7 @@ export function teamMonthsFrom(
             managers: Object.fromEntries(
               months.map((month) => [
                 month,
-                managerOn(person.id, dayReadingMonth(month, today)),
+                managerOn(person, dayReadingMonth(month, today)),
               ]),
             ),
           }

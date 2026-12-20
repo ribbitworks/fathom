@@ -66,7 +66,12 @@ export async function readLive(
       row.id,
       {
         ...recorded(row, values.get(row.id) ?? new Map()),
-        ...reportingOf(lines.get(row.id), teams.get(row.id), today),
+        ...reportingOf(
+          lines.get(row.id),
+          teams.get(row.id),
+          today,
+          row.startDate,
+        ),
       },
     ]),
   );

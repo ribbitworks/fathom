@@ -8,6 +8,7 @@ import {
   builtInColumnNames,
   bySubject,
   changesNotBefore,
+  currentFromStartOn,
   currentRecordOn,
   dayInWords,
   defaultLineFrom,
@@ -106,8 +107,9 @@ export function reportingOf(
   lines: readonly LineRow[] | undefined,
   team: Team | undefined,
   today: string,
+  startDate: string | null,
 ): Recorded {
-  const line = currentRecordOn(lines ?? [], today);
+  const line = currentFromStartOn(lines ?? [], today, startDate);
   return {
     ...(line === undefined
       ? {}
@@ -133,6 +135,7 @@ function replacedLine<Row extends Line>(
 ): Row | undefined {
   const sameDay = lines.find(({ fromDate }) => fromDate === from);
   if (sameDay !== undefined) return sameDay;
+  // A planned first line is current here, as checkLine takes it.
   const current = currentRecordOn(lines, today);
   // A line only moves to a later day while it hasn't started itself, as a new employee's first does.
   return current?.managerId === managerId &&
@@ -175,6 +178,7 @@ export function draftedLine(
   fields: Recorded,
   today: string,
 ): Line | undefined {
+  // A planned first line is current here, as checkLine takes it.
   const current = currentRecordOn(lines, today);
   const fromDate = text(fields.managerFrom) ?? current?.fromDate ?? null;
   if (fromDate === null) return undefined;
@@ -425,6 +429,8 @@ export async function checkLine(
   const start = text(person.startDate);
   const from = text(person.managerFrom);
   const managerId = text(person.managerId);
+  // A planned first line is the one a draft changes, though no manager shows before it, so no draft
+  // puts a line before a reorganization already planned.
   const current = currentRecordOn(lines, today);
   const unchanged =
     from === null ||
