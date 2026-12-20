@@ -209,6 +209,7 @@ describe("a lookup's change", () => {
 describe("a lookup's change in the history", () => {
   const facts = (): Facts => ({
     names: new Map([[ids.note, "Desk"]]),
+    approvedNames: new Map(),
     lists: new Map(),
     pages: new Map(),
     visibilities: new Map(),
