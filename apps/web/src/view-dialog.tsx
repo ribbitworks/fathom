@@ -170,7 +170,7 @@ export function ViewDialog({
           <Text fz="sm" c="red" role="alert">
             <Problem
               error={saving.error}
-              fallback="Fathom could not save the view. Try again in a moment."
+              fallback="Fathom could not save the view."
             />
           </Text>
         )}

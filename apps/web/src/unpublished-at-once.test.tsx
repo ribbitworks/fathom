@@ -150,7 +150,9 @@ describe("Private, once Submit is selected", () => {
     await vi.advanceTimersByTimeAsync(11_000);
     vi.useRealTimers();
     expect(
-      await screen.findByText("Fathom could not submit the changes."),
+      await screen.findByText(
+        "Fathom could not submit the changes. Try again in a moment.",
+      ),
     ).toBeDefined();
     expect(
       await screen.findByRole("link", { name: "Private (2)" }),
@@ -168,7 +170,9 @@ describe("Private, once Submit is selected", () => {
       { timeout: 2000 },
     );
     expect(
-      screen.queryByText("Fathom could not submit the changes."),
+      screen.queryByText(
+        "Fathom could not submit the changes. Try again in a moment.",
+      ),
     ).toBeNull();
     list([]);
     expect(

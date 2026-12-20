@@ -506,8 +506,7 @@ export const exportRecordOf = (
 
 // What a failed export says in its question when the server gives no reason, since a failure may
 // come from recording it, from the browser's Save dialog, or from writing the file.
-export const failedExport =
-  "Fathom could not export the file. Try again in a moment.";
+export const failedExport = "Fathom could not export the file.";
 
 // Why an export holding Personal or Confidential data from a table the server can't record one of
 // fails.

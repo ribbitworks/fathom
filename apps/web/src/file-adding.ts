@@ -69,12 +69,12 @@ export async function addFiles(
   } catch (error) {
     const fallback =
       given.length === 1
-        ? `${sending} couldn't be added. Try again.`
-        : `${sending} couldn't be sent, so no file was added. Try again.`;
+        ? `${sending} couldn't be added.`
+        : `${sending} couldn't be sent, so no file was added.`;
     const reason = describeProblem(error, fallback);
     return {
       refusal:
-        given.length === 1 || reason === fallback
+        given.length === 1 || reason.startsWith(fallback)
           ? reason
           : `${reason.replace(/\.$/u, "")}. No file was added.`,
     };

@@ -459,7 +459,9 @@ describe("editing choices", () => {
     await userEvent.keyboard("{Enter}");
     await userEvent.type(await screen.findByLabelText("name"), " Lab{Enter}");
     expect(
-      await screen.findByText("Fathom could not save Northmere Lab."),
+      await screen.findByText(
+        "Fathom could not save Northmere Lab. Try again in a moment.",
+      ),
     ).toBeDefined();
     expect(await screen.findByText("Northmere")).toBeDefined();
   });
@@ -556,7 +558,7 @@ describe("ordering choices", () => {
   });
 
   it.each([
-    [500, "Fathom could not move Northmere."],
+    [500, "Fathom could not move Northmere. Try again in a moment."],
     [404, "Someone else has removed this. The lists have been refreshed."],
   ])(
     "puts a choice back and says why when the server answers %i",

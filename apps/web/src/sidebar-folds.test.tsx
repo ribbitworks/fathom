@@ -245,7 +245,7 @@ describe("a section's heading", () => {
     expect(link("Help pages")?.getAttribute("aria-current")).toBe("page");
     expect(
       screen.queryByText(
-        "Fathom could not save which sidebar sections are open.",
+        "Fathom could not save which sidebar sections are open. Try again in a moment.",
       ),
     ).toBeNull();
   });
@@ -329,7 +329,7 @@ describe("a section's heading", () => {
       expect(plan.getAttribute("aria-expanded")).toBe("true");
     });
     expect((await screen.findByRole("alert")).textContent).toContain(
-      "Fathom could not save which sidebar sections are open.",
+      "Fathom could not save which sidebar sections are open. Try again in a moment.",
     );
   });
 
@@ -355,7 +355,7 @@ describe("a section's heading", () => {
 
     // Then the heading is open again, as last kept, though the folds can't be read again
     await screen.findByText(
-      "Fathom could not save which sidebar sections are open.",
+      "Fathom could not save which sidebar sections are open. Try again in a moment.",
     );
     await waitFor(() => {
       expect(reads).toBe(2);
@@ -433,7 +433,7 @@ describe("a section's heading", () => {
     expect(plan.getAttribute("aria-expanded")).toBe("false");
     expect(
       screen.queryByText(
-        "Fathom could not save which sidebar sections are open.",
+        "Fathom could not save which sidebar sections are open. Try again in a moment.",
       ),
     ).toBeNull();
   });

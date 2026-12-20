@@ -95,7 +95,7 @@ export function useFileDownload() {
       },
       onError: (error) => {
         notifyFailure(
-          describeProblem(error, `${file.name} couldn't be opened. Try again.`),
+          describeProblem(error, `${file.name} couldn't be opened.`),
         );
       },
     })

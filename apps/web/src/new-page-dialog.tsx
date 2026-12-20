@@ -491,7 +491,7 @@ function NewPageSteps({
           <Text fz="sm" c="red" role="alert">
             <Problem
               error={making.error}
-              fallback="Fathom could not make the page. Try again in a moment."
+              fallback="Fathom could not make the page."
             />
           </Text>
         )}

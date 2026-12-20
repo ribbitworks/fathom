@@ -186,7 +186,9 @@ describe("a record's files", () => {
     renderField();
     await userEvent.click(screen.getByRole("button", { name: survey.name }));
     expect(
-      await screen.findByText(`${survey.name} couldn't be opened. Try again.`),
+      await screen.findByText(
+        `${survey.name} couldn't be opened. Try again in a moment.`,
+      ),
     ).toBeDefined();
   });
 
@@ -307,7 +309,7 @@ describe("adding files", () => {
     await userEvent.upload(chooser(), [fileNamed("plan.pdf")]);
     await vi.waitFor(() => {
       expect(onRefused).toHaveBeenCalledWith(
-        "plan.pdf couldn't be added. Try again.",
+        "plan.pdf couldn't be added. Try again in a moment.",
       );
     });
   });
@@ -328,7 +330,7 @@ describe("adding files", () => {
     ]);
     await vi.waitFor(() => {
       expect(onRefused).toHaveBeenCalledWith(
-        "crane.png couldn't be sent, so no file was added. Try again.",
+        "crane.png couldn't be sent, so no file was added. Try again in a moment.",
       );
     });
     expect(onFiles).not.toHaveBeenCalled();

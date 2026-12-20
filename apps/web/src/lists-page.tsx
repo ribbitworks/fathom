@@ -293,7 +293,7 @@ export function ListsPage({
       save({
         next: (current) => current,
         save: async () => (await addChoices(list.id, requests)).changeSetId,
-        failure: "Fathom could not add the choices. Try again in a moment.",
+        failure: "Fathom could not add the choices.",
         onFailed,
         onSaved: (changeSetId, before) => {
           undoable(changeSetId, before, entryNameId);

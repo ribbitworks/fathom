@@ -31,8 +31,7 @@ import { changesOf } from "./saves-settled.ts";
 import { unpublishedQuery } from "./unpublished-read.ts";
 import { savedSchema, type RowsTouched } from "@fathom/shared";
 
-export const undoFailure =
-  "Fathom could not undo the change. Try again in a moment.";
+export const undoFailure = "Fathom could not undo the change.";
 
 // Asks the server to undo a change set, and returns the change set that undid it.
 export async function undoChange(changeSetId: string): Promise<string | null> {

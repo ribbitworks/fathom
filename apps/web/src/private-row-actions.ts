@@ -95,7 +95,7 @@ export function privateRowActions({
           onAdded(ids);
           return answer;
         },
-        failure: `Fathom could not add ${allOf(adding.map(nameOf))}. Try again in a moment.`,
+        failure: `Fathom could not add ${allOf(adding.map(nameOf))}.`,
         onFailed,
         onRefused,
         onSaved: (changeSetId, before) => {

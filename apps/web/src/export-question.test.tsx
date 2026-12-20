@@ -74,7 +74,9 @@ describe("ExportQuestion", () => {
     await userEvent.click(
       await screen.findByRole("button", { name: "Export" }),
     );
-    expect((await screen.findByRole("alert")).textContent).toBe(failedExport);
+    expect((await screen.findByRole("alert")).textContent).toBe(
+      `${failedExport} Reload the page, then try again.`,
+    );
   });
 
   it("exports nothing when Cancel is chosen", async () => {

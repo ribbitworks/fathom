@@ -348,7 +348,7 @@ describe("publishing over a value someone else changed since", () => {
       within(dialog).getByRole("button", { name: "Submit 2 changes" }),
     );
     expect((await within(dialog).findByRole("alert")).textContent).toBe(
-      "Fathom could not submit the changes.",
+      "Fathom could not submit the changes. Try again in a moment.",
     );
   });
 
@@ -362,7 +362,9 @@ describe("publishing over a value someone else changed since", () => {
       "POST /api/unpublished/publish": refused({ conflicts: [clash] }),
     });
     expect(
-      await screen.findByText("Fathom could not submit the changes."),
+      await screen.findByText(
+        "Fathom could not submit the changes. Try again in a moment.",
+      ),
     ).toBeDefined();
     expect(screen.queryByRole("dialog")).toBeNull();
   });

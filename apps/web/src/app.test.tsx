@@ -436,7 +436,7 @@ describe("when something goes wrong", () => {
       "plainly when it gives none",
       "Bad Request",
       false,
-      "Fathom could not open this page.",
+      "Fathom could not open this page. Reload the page, then try again.",
     ],
   ])(
     "puts a refusal while a page opens %s",

@@ -83,7 +83,7 @@ describe("retrying failed requests", () => {
 });
 
 describe("putting failures plainly", () => {
-  const fallback = "Fathom could not make this change. Try again in a moment.";
+  const fallback = "Fathom could not make this change.";
 
   it.each<[string, Error, string]>([
     [
@@ -91,18 +91,31 @@ describe("putting failures plainly", () => {
       new ApiError(409, "Already exists"),
       "Already exists",
     ],
-    ["a refusal without a message", new ApiError(400), fallback],
+    [
+      "a refusal without a message",
+      new ApiError(400),
+      `${fallback} Reload the page, then try again.`,
+    ],
     [
       "a server error, whatever it says",
       new ApiError(500, "Internal Server Error"),
-      fallback,
+      `${fallback} Try again in a moment.`,
     ],
     [
       "a lost connection",
       new NoAnswerError(new TypeError("Failed to fetch")),
-      fallback,
+      `${fallback} Try again in a moment.`,
     ],
-    ["a fault in the page", new TypeError("x is undefined"), fallback],
+    [
+      "a fault in the page",
+      new TypeError("x is undefined"),
+      `${fallback} Reload the page, then try again.`,
+    ],
+    [
+      "an ended session",
+      new ApiError(401),
+      `${fallback} Sign in again, then try again.`,
+    ],
     ["a missing permission", new ApiError(403), notAllowedMessage],
     [
       "the server's own words for a missing permission",
