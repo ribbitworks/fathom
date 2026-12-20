@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // UI tests of the bar above a table and the panels under it: what stays in place, how tall the table
-// is, which controls narrow, which panel Esc closes, and when a heading's arrow shows.
+// is, where the Board's strip goes, which panel Esc closes, and when a heading's arrow shows.
 
 import type { Locator } from "@playwright/test";
 import { expect, test } from "./test-fixtures.ts";
@@ -102,13 +102,13 @@ test("gives a long table the whole height under the bar, level with a panel's fo
   expect(await foot(frame)).toBeCloseTo(panelFoot, 0);
 });
 
-test("cuts short only the Board's Columns button beside a panel", async ({
+test("moves the Board's strip under its buttons beside a panel, every button kept whole", async ({
   page,
 }) => {
   // Given the Board in a window just wide enough for a panel beside it
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/features?mode=board");
-  const controls = ["Card", "Today"].map((name) =>
+  const controls = ["Columns: Months", "Card", "Today"].map((name) =>
     page.getByRole("button", { name, exact: true }),
   );
   const widths = () =>
@@ -117,21 +117,25 @@ test("cuts short only the Board's Columns button beside a panel", async ({
     );
   await expect(page.getByRole("button", { name: "Today" })).toBeVisible();
   const before = await widths();
+  const strip = page.getByRole("toolbar", { name: "Quarters" });
+  const columns = controls[0];
 
-  const columns = page.getByRole("button", { name: "Columns: Months" });
-  const columnsBefore = await columns.boundingBox();
-
-  // When Metrics opens, Then Columns narrows, and the others keep their width
+  // When Metrics opens
   await page.getByRole("button", { name: "Metrics", exact: true }).click();
   await expect(page.getByRole("region", { name: "Metrics" })).toBeVisible();
-  expect((await columns.boundingBox())?.width).toBeLessThan(
-    columnsBefore?.width ?? 0,
-  );
-  expect(await widths()).toEqual(before);
 
-  // When Columns is pointed at, Then a tip gives its words whole
-  await columns.hover();
-  await expect(page.getByRole("tooltip")).toHaveText("Columns: Months");
+  // Then the strip goes under the buttons, and every button keeps its width
+  const below = async () => {
+    const [stripBox, columnsBox] = await Promise.all([
+      strip.boundingBox(),
+      columns?.boundingBox(),
+    ]);
+    return (
+      (stripBox?.y ?? 0) >= (columnsBox?.y ?? 0) + (columnsBox?.height ?? 0)
+    );
+  };
+  await expect.poll(below).toBe(true);
+  expect(await widths()).toEqual(before);
 });
 
 test("shows a heading's arrow while it is pointed at or focused, moving nothing", async ({
