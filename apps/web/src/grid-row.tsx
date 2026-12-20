@@ -34,7 +34,7 @@ import {
 } from "./grid-drafts.ts";
 import { GroupLabel, NamedWithOthers } from "./grid-groups.tsx";
 import { cellIdOf, type Row, rowEndPlace } from "./grid-places.ts";
-import { cellPressed } from "./cell-press.ts";
+import { cellPressedAt } from "./cell-press.ts";
 import type { PanelGrid } from "./grid-panels.tsx";
 import { listClasses, recordTableClasses } from "./page-styles.ts";
 import { draftTintClass } from "./draft-tints.ts";
@@ -171,8 +171,7 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
     | "shownAt"
     | "standInAt"
     | "emptyNewRow"
-    | "submitNewRows"
-    | "latestNewRows"
+    | "leaveNewRow"
     | "onPaste"
     | "hasRowMenu"
     | "rowMenuItems"
@@ -235,8 +234,7 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
     shownAt,
     standInAt,
     emptyNewRow,
-    submitNewRows,
-    latestNewRows,
+    leaveNewRow,
     onPaste,
     hasRowMenu,
     rowMenuItems,
@@ -411,22 +409,11 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
           onContextMenu={(event) => {
             onRowContextMenu(event, row);
           }}
-          // Where records have no drafts, a new row filled in is added once focus leaves it, by Tab past
-          // its end, another row or anything else on the page, as every value there saves at once. It
-          // waits for the cell being left to put its value in the row first.
           {...(!withDrafts && row.newRow
             ? {
                 onBlur: (event: FocusEvent<HTMLTableRowElement>) => {
                   if (event.currentTarget.contains(event.relatedTarget)) return;
-                  // The row's own menu opens in a portal, outside the row, while the row is still in use.
-                  if (
-                    event.relatedTarget instanceof Element &&
-                    event.relatedTarget.closest('[role="menu"]')
-                  )
-                    return;
-                  setTimeout(() => {
-                    submitNewRows(latestNewRows.current);
-                  }, 0);
+                  leaveNewRow(key);
                 },
               }
             : {})}
@@ -708,13 +695,7 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
               ].join(" ")}
               // Saving an edit as the ⋯ is pressed can move the rows before the release.
               onMouseDownCapture={(event) => {
-                if (event.currentTarget.contains(event.target as Node)) {
-                  cellPressed(
-                    event.nativeEvent,
-                    event.currentTarget,
-                    rowEndPlace(key),
-                  );
-                }
+                cellPressedAt(event, rowEndPlace(key));
               }}
             >
               {hasRowMenu(row) &&

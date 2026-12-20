@@ -65,8 +65,8 @@ export interface Place {
 
 export const cellIdOf = (place: Place) => `cell-${place.row}-${place.column}`;
 
-// The cell at a row's end holding its ⋯, apart from every column, whose keys are single words.
-export const rowEndPlace = (row: string): Place => ({ row, column: "row end" });
+// The cell at a row's end holding its ⋯.
+export const rowEndPlace = (row: string): Place => ({ row, column: "rowEnd" });
 
 // The cell an element is in, or is.
 export const cellAround = (element: Element) =>

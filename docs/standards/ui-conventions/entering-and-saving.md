@@ -4,7 +4,7 @@ category: "Standards"
 audience: "Contributors"
 applies_to: ["apps/web/**", "docs/testing/**"]
 dependencies: ["docs/standards/ui-conventions.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-19"
+last_updated: "2026-12-20"
 ---
 
 # Entering and Saving Data
@@ -115,7 +115,8 @@ Part of [UI Conventions](../ui-conventions.md): fields, choices, entering data f
   - **While it's filled in:** A row being filled in has the hollow violet dot in its slot, with no tint, as the private change it will be. The dot's tip and spoken words say New, not saved yet, and what is wrong so far or which required columns are still empty; what is wrong also shows in red after the first value.
   - **Tab:** Tab and Shift+Tab go on to the next cell the role can give a value to, skipping cells it can't change, worked-out ones, such as Release on Features or Team on People, and cells that open a form beside the table. A cell typed in opens for typing; a checkbox or a note takes focus without opening, so Tab never leaves the row for a side panel. On a table with drafts, Tab past the last such cell stays on it, and Enter adds the row.
   - **Enter:** Opens the cell, as in any row, and Enter in the cell's editor adds the row. In a cell with nothing to open, such as a checkbox, Enter adds the row.
-  - **On a table without drafts:** No tint. The row is added on Enter, on Tab from the last cell Tab goes to, or when focus leaves the row, since there is no draft to keep it in.
+  - **On a table without drafts:** No tint. The row is added on Enter, on Tab from the last cell Tab goes to, or when focus leaves the row, since there is no draft to keep it in. The row's menu leaves it in use: the row is added once focus goes elsewhere from the menu, and Clear row takes it away unadded.
+  - **A cell passed through unchanged:** A starting value, such as a State a new row starts on, shows only once something is typed in the row. Opening such a cell, such as its list, and leaving it or Tabbing on unchanged puts nothing in the empty row.
   - **Changing kind:** Where a value makes the row another kind of record, such as a State making a person a planned hire on People, the values that kind doesn't have are cleared, and what is wrong so far says which, in the New form's words, such as A planned hire has no End, so it was cleared, until another value is given. Where the row can't then be added, the words stay before why, such as A planned hire has no End, so it was cleared. Position needed.
   - **Refused by the server:** The server checks each new row's values and names every row whose values it refuses, adding none: every row is checked, so rows refused for different reasons, such as one missing a value and another with an ID someone has, are named at once, and people sharing an ID or a team name are each named. Each shows its reason in red under its row, the first where it has several, with its cell marked where the reason names one, and focus goes to the first. A refusal naming no row shows under the first row sent. Where rows are sent in turn, such as a private page's, or people before planned hires, the first refused is named, and those added before it are taken back. Putting a row right clears its reason, and Enter then moves focus to the next row refused, sending the rows again once none is.
   - **Clear row:** The row's menu, also opened with Shift+F10, offers Clear row, which takes the row and what it holds away.

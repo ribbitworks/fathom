@@ -242,17 +242,14 @@ export function gridEditing<Rec extends GridRecord, Change, Request>(
         ? openedWith.value
         : given;
     const { row, column } = at(cell);
-    // Leaving an empty row's cell as it opened, such as a list looked at, puts nothing in the row.
-    if (
-      how === "leave" &&
-      row.newRow &&
+    // A starting value only shows once something is typed in the row, so a cell passed through
+    // unchanged, as a list looked at, would start a row nobody filled in.
+    const untouched =
+      how !== "enter" &&
+      row.newRow !== undefined &&
       emptyNewRow(row.newRow) &&
-      sameValue(value, valueAt(row, column))
-    ) {
-      setEditing(undefined);
-      return;
-    }
-    if (!save(cell, value)) {
+      sameValue(value, valueAt(row, column));
+    if (!untouched && !save(cell, value)) {
       // Only a record's value is refused, since a new row keeps what is typed until it is added.
       if (how === "leave") {
         setEditing(undefined);
@@ -263,8 +260,9 @@ export function gridEditing<Rec extends GridRecord, Change, Request>(
     // Where records have no drafts, Tab past a new row's last cell adds it, as Enter does, since
     // every value there saves at once.
     const addsRow =
-      how === "enter" ||
-      (how === "next" && !withDrafts && tabStop(cell, 1) === undefined);
+      !untouched &&
+      (how === "enter" ||
+        (how === "next" && !withDrafts && tabStop(cell, 1) === undefined));
     if (addsRow && row.newRow) {
       setEditing(undefined);
       submitNewRows(

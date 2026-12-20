@@ -4,6 +4,7 @@
 // as leaving a cell being edited saves it and adds its live row, and a click can change the page, so
 // both clicks of two are the first one's, wherever the browser says they landed.
 
+import type { MouseEvent as ReactMouseEvent } from "react";
 import { cellIdOf, type Place } from "./grid-places.ts";
 
 // How far the pointer may move in a press that is still a click, in pixels.
@@ -105,6 +106,15 @@ export function followPresses(): () => void {
     document.removeEventListener("contextmenu", forget, capture);
     forget();
   };
+}
+
+// A press on a cell, as React gives it. What a cell draws elsewhere, such as its menu, is pressed
+// through it, and is not the cell's.
+export function cellPressedAt(event: ReactMouseEvent, place: Place): void {
+  const { currentTarget, nativeEvent } = event;
+  if (currentTarget.contains(event.target as Node)) {
+    cellPressed(nativeEvent, currentTarget, place);
+  }
 }
 
 // A second press lands focus on a cell that moved under the pointer, so only the first one's may take
