@@ -424,6 +424,12 @@ export function useNoteWriter({
         return true;
       });
     },
+    // Heard from the editor's making, so words written before the page has finished drawing count.
+    onUpdate: ({ editor: updated }) => {
+      const now = clean(docToNote(updated.getJSON()));
+      setEdited(now !== original);
+      setBlank(now === "");
+    },
   });
   useEffect(() => {
     editor.setOptions({
@@ -442,17 +448,6 @@ export function useNoteWriter({
     } else setMarkdown(kept);
     setView(next);
   };
-  useEffect(() => {
-    const update = () => {
-      const now = clean(docToNote(editor.getJSON()));
-      setEdited(now !== original);
-      setBlank(now === "");
-    };
-    editor.on("update", update);
-    return () => {
-      editor.off("update", update);
-    };
-  }, [editor, original, clean]);
   const changed = view === "editor" ? edited : clean(markdown) !== original;
   const empty = view === "editor" ? blank : clean(markdown) === "";
   const focusesEditor = useRef(false);
