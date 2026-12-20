@@ -148,6 +148,25 @@ describe("the Cycles tab's rows", () => {
       );
     });
 
+    it("names the release as it is live and as its draft renames it, in the menu", () => {
+      const row = rowOf(changedBoth());
+      const table = cycleTable({
+        streams: [changedBoth()],
+        rows: [row],
+        day: "2027-01-15",
+        onOpen: () => undefined,
+        approves: both,
+      });
+      const named = table
+        .draftFields(row, row.draft as NonNullable<CycleRow["draft"]>, [], [])
+        .find(({ key }) => key === "release");
+      expect(named?.field).toMatchObject({
+        field: "Release",
+        oldValue: "Fictional One",
+        newValue: "Harbour",
+      });
+    });
+
     it("decides both drafts for a role approving both", () => {
       expect(decided(changedBoth(), both)).toEqual({
         records: [pattern, release],

@@ -246,7 +246,9 @@ export function keptMilestonesReason(
 export const newKind = "new";
 export const savedKind = "saved";
 
-// What a record's draft changes, field by field, with each value as the table shows it.
+// What a record's draft changes, field by field, with each value as the table shows it, the value
+// before in the column's own words where it has them, such as a release renamed, which keeps its
+// identifier.
 export function draftFieldsOf<Rec extends GridRecord, Change>(
   columns: readonly Column<Rec, Change>[],
   record: Rec,
@@ -257,15 +259,17 @@ export function draftFieldsOf<Rec extends GridRecord, Change>(
     cellKinds[column.kind].inDetail(column, value);
   return columns
     .filter(({ key }) => draft.changed.includes(key))
-    .map((column) => ({
-      key: column.key,
-      field: {
+    .flatMap((column) => {
+      const before = column.live(draft);
+      const after = column.value(record);
+      const field = {
         field: column.label,
-        oldValue: words(column, column.live(draft)),
-        newValue: words(column, column.value(record)),
+        oldValue: column.liveWords?.(record) ?? words(column, before),
+        newValue: words(column, after),
         ...column.changeMark?.(record, draft),
-      },
-    }));
+      };
+      return [{ key: column.key, field }];
+    });
 }
 
 // What an export of each kind's table is recorded as, so its added columns' classes are checked.

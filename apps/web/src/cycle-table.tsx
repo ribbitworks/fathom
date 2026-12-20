@@ -482,8 +482,11 @@ export function cycleColumns(
     repeated(inSchedule(row)) > 1
       ? `${withSchedule(row.stream, row.name)}, ${formatDay(row.startsOn)}`
       : listed(row.stream, row);
+  // Each release by the name its first record gives it, so a record names it before its live copy.
   const releaseNames = new Map(
-    records.map((row) => [row.release, row.releaseName]),
+    records
+      .map((row): [string, string] => [row.release, row.releaseName])
+      .reverse(),
   );
   const releases = releaseListNames(streams);
   return [
@@ -524,6 +527,7 @@ export function cycleColumns(
       colour: releaseColourOf,
       // A release renamed keeps its identifier, so each row names its own.
       content: ({ releaseName }) => releaseName,
+      liveWords: ({ draft }) => draft?.live.releaseName,
     },
     ...(planned === undefined
       ? []
