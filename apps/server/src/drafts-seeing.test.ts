@@ -331,7 +331,7 @@ describe("changing drafts", () => {
     });
   });
 
-  it("refuses an Employee ID someone has, live or in a draft, or that two people asked for share", async () => {
+  it("refuses an Employee ID someone has, live or in a draft, or that two people asked for share, naming both", async () => {
     const employeeId = unique("E-Taken");
     const holder = await livePerson({ employeeId });
     await saved("PATCH", `/api/people/${holder.id}`, {
@@ -371,10 +371,21 @@ describe("changing drafts", () => {
         people,
       });
       expect(response.statusCode).toBe(409);
-      expect(response.json()).toEqual({
-        worded: true,
+      const refused = {
         error: "Someone already has that ID",
         field: "employeeId",
+      };
+      expect(response.json()).toEqual({
+        worded: true,
+        ...refused,
+        ...(people.length === 1
+          ? {}
+          : {
+              refusals: [
+                { row: 0, ...refused },
+                { row: 1, ...refused },
+              ],
+            }),
       });
     }
     // A person may keep, or go back to, their own.

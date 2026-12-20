@@ -7,7 +7,7 @@ import type { Database } from "@fathom/db";
 import { activityOwnerProblem, type ActivityRequest } from "@fathom/shared";
 import type { Actor } from "../access.ts";
 import { BadRequestError } from "../errors.ts";
-import type { Saved, Transaction } from "./changes.ts";
+import type { Saved } from "./changes.ts";
 import type { Recorded } from "./draft-records.ts";
 import {
   planningReads,
