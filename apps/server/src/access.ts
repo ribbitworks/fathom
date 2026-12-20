@@ -153,6 +153,11 @@ export const seesSensitivity = (
   sensitivity: Sensitivity,
 ): boolean => accessOf(sensitivity).sees(actor);
 
+// People's Start shows planned hires' target dates, part of the hiring plan, to a reader who sees the
+// plan but not people's start dates, so it keeps its place for them too.
+export const seesHiresStart = (actor: Actor, key: string): boolean =>
+  key === "startDate" && seesSensitivity(actor, "hiring-plan");
+
 // Refuses changing a built-in detail to an actor who cannot see and change its class.
 export function requireFieldEdit(actor: Actor, field: ClassifiedField): void {
   if (!changesField(actor, field)) throw new ForbiddenError();
