@@ -159,7 +159,9 @@ export function fieldName(
   kind?: string,
 ): string {
   const columnName = column ?? "A removed column";
-  if (field === "value") return columnName;
+  // A value in a column, or a month an allocation's change gives another percentage, is named by
+  // the column or the month.
+  if (field === "value" || field === "month") return columnName;
   if (field === "valueFrom") return `${columnName} since`;
   return (
     kindFieldNames.get(kind ?? "")?.get(field) ??

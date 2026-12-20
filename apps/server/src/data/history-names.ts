@@ -111,6 +111,13 @@ const planKindOf = new Map<string, RecordKind>(
   recordKinds.map((kind) => [kind.type, kind]),
 );
 
+// The lines a change reads as in the history where its kind splits it, such as an allocation's
+// changed months.
+export const changeInLines = (row: StoredChange) =>
+  planKindOf
+    .get(row.recordType)
+    ?.changeInLines?.(row.field, row.oldValue, row.newValue);
+
 // A field of a record named by the records its addition named, which names one of them.
 const namesPart = (row: { recordType: string; field: string }) =>
   planKindOf.get(row.recordType)?.historyName?.fields.includes(row.field) ===

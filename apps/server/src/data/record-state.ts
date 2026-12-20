@@ -8,6 +8,7 @@ import {
   type ClassifiedView,
   type ColumnTable,
   holdsAny,
+  type MonthChange,
   type Permission,
   type RecordRef,
   type RecordType,
@@ -87,6 +88,13 @@ export interface RecordKind {
     name: (id: string) => string | undefined,
     other: unknown,
   ) => string[] | undefined;
+  // The lines a change to a field reads as in the history, for a field whose values one line would
+  // repeat, such as an allocation's months, each changed month on a line of its own.
+  changeInLines?: (
+    field: string,
+    oldValue: unknown,
+    newValue: unknown,
+  ) => readonly MonthChange[] | undefined;
   // The records a field's value names that valueInWords names, beyond the kind's links, by field:
   // their kind, and how the value holds them.
   idsInValue?: Readonly<

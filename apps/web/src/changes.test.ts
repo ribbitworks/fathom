@@ -198,6 +198,22 @@ describe("the plan's records in the change history", () => {
 });
 
 describe("the plan's fields in the change history", () => {
+  it("names a month an allocation's change gives another percentage once", () => {
+    expect(
+      phraseText(
+        describeField(
+          {
+            field: "month",
+            column: "Jan 2027",
+            oldValue: "100%",
+            newValue: "75%",
+          },
+          "allocation",
+        ),
+      ),
+    ).toBe("Jan 2027 from 100% to 75%");
+  });
+
   it("names them as their columns are", () => {
     expect(
       describeField({

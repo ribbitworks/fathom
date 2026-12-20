@@ -54,6 +54,7 @@ import { columnsWithAdded } from "./added-columns.ts";
 import { linkedIdsOf } from "./column-types.ts";
 import {
   belonging,
+  changeInLines,
   type HistoryReader,
   nameByParts,
   nameLookupsShown,
@@ -131,14 +132,15 @@ function valueNamer(
   };
 }
 
-// What a change changed, as the history shows it; none for an added or deleted record, which is
-// named alone, or a field the history doesn't show.
-function changedField(
+// What a change changed, as the history shows it: a line for each part its kind splits it into,
+// such as a month an allocation's change gives another percentage; none for an added or deleted
+// record, which is named alone, or a field the history doesn't show.
+function changedFields(
   row: StoredChange,
   name: (id: string) => string | undefined,
   valueName: (id: string) => string | undefined,
   cycleName: CycleNamer,
-): ChangedField | undefined {
+): ChangedField[] {
   // A message's words are shown whether it was posted, edited or deleted.
   if (
     (row.action !== "changed" && row.recordType !== "message") ||
@@ -146,11 +148,20 @@ function changedField(
     (row.field === rejectedField && row.newValue === null) ||
     belonging.get(row.recordType) === row.field
   ) {
-    return undefined;
+    return [];
+  }
+  const lines = changeInLines(row);
+  if (lines !== undefined) {
+    return lines.map(({ month, before, after }) => ({
+      field: "month",
+      column: month,
+      oldValue: before,
+      newValue: after,
+    }));
   }
   const columnId = columnOfField(row.field);
   const column = columnId === null ? undefined : name(columnId);
-  return {
+  const field: ChangedField = {
     field:
       columnId === null
         ? row.field
@@ -165,6 +176,23 @@ function changedField(
       cycleName(row, "newValue") ??
       shown(row, row.newValue, valueName, row.oldValue),
     ...filesMark(row),
+  };
+  return [field];
+}
+
+// A change as one field, for a place that sets one change beside another: its lines, where its kind
+// splits it, as the field's values on each side, such as 75% from Jan 2027.
+export function oneField(
+  row: Pick<StoredChange, "field">,
+  fields: readonly ChangedField[],
+): ChangedField | undefined {
+  if (!fields.some(({ field }) => field === "month")) return fields[0];
+  const side = (value: (line: ChangedField) => ChangedField["oldValue"]) =>
+    fields.map((line) => `${String(value(line))} from ${String(line.column)}`);
+  return {
+    field: row.field,
+    oldValue: side(({ oldValue }) => oldValue),
+    newValue: side(({ newValue }) => newValue),
   };
 }
 
@@ -198,8 +226,7 @@ function recordsOf(
       fields: [],
     };
     records.set(key, record);
-    const field = changedField(row, name, valueName, cycles);
-    if (field !== undefined) record.fields.push(field);
+    record.fields.push(...changedFields(row, name, valueName, cycles));
   }
   return [...records.values()];
 }
@@ -447,7 +474,10 @@ export async function shownChanges(
       .filter(([, row]) => visible.has(row))
       .map(([change, row]) => {
         const { name, valueName } = namers(row);
-        return [change, changedField(row, name, valueName, cycles)];
+        return [
+          change,
+          oneField(row, changedFields(row, name, valueName, cycles)),
+        ];
       }),
   );
 }

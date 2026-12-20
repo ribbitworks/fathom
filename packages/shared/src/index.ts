@@ -249,6 +249,7 @@ export {
 export { byName, capitalized, isPlainText, plainTextNeeded } from "./text.ts";
 export {
   changedMonthsInWords,
+  type MonthChange,
   type ValueKind,
   type ValueWording,
   valueInWords,

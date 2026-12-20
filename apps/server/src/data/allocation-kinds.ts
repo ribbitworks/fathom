@@ -76,11 +76,11 @@ export const allocationKind: RecordKind = {
   },
   // Only a change shows its fields, and a change to an allocation always holds its months on both
   // sides.
-  valueInWords: (field, value, _name, other) =>
+  changeInLines: (field, oldValue, newValue) =>
     field === "months"
       ? changedMonthsInWords(
-          value as AllocationMonths,
-          other as AllocationMonths | undefined,
+          oldValue as AllocationMonths | undefined,
+          newValue as AllocationMonths,
           { month: monthInWords },
         )
       : undefined,
