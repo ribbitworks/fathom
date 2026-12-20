@@ -751,7 +751,7 @@ describe("the timeline", () => {
     });
   });
 
-  it("is left out while no stream has cycles", async () => {
+  it("is left out with its room while no stream has cycles", async () => {
     serverAnswers({
       "GET /api/session": signedIn,
       "GET /api/release-streams": streamsAnswer([
@@ -761,5 +761,6 @@ describe("the timeline", () => {
     renderApp("/releases?tab=schedules");
     await streamsGrid();
     expect(screen.queryByRole("region", { name: "Timeline" })).toBeNull();
+    expect(document.querySelector("[class*='releasesTimeline']")).toBeNull();
   });
 });

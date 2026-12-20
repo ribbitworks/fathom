@@ -59,13 +59,15 @@ export function ReleasesTabTable<Rec extends GridRecord>({
   // Opens the record a mark on the timeline stands for.
   onOpenMark: (record: LayerRecord) => void;
 }) {
+  const everySpan = releaseLayerRange(everyStream);
   return (
     <TableTips>
       <RecordGrid
         {...grid}
         underBar={reason}
         above={
-          empty
+          // Without a cycle the timeline draws nothing, and its box would leave a gap above the table.
+          empty || everySpan === undefined
             ? undefined
             : (shown) => (
                 <div className={timelineClasses.releasesTimeline}>
@@ -76,7 +78,7 @@ export function ReleasesTabTable<Rec extends GridRecord>({
                     layerForm={layerForm}
                     onOpen={onOpenMark}
                     today={day}
-                    spanWhileEmpty={releaseLayerRange(everyStream)}
+                    spanWhileEmpty={everySpan}
                   />
                 </div>
               )
