@@ -304,6 +304,31 @@ describe("a change of Position from another day", () => {
     expect((await on(undefined, id))?.positionId).toBe(otherTestPosition);
   });
 
+  it("names its day in the draft only to a role that sees past values", async () => {
+    // Given a Position drafted from an earlier day, beside a new name
+    const id = await person();
+    await change(id, {
+      positionId: otherTestPosition,
+      positionFrom: earlier,
+      preferredName: "Fictional Renamed",
+    });
+
+    // Then a role that sees past values is told the day it takes effect
+    expect((await on(undefined, id))?.draft?.takesEffect).toEqual({
+      positionId: earlier,
+    });
+
+    // And one that doesn't is told of neither the change nor its day
+    const reader = await test.signedIn(
+      personalReader.filter((permission) => permission !== "personal:view"),
+    );
+    const shown = (await test.request(reader.cookie, "GET", "/api/people"))
+      .json<{ people: Person[] }>()
+      .people.find((one) => one.id === id);
+    expect(shown?.draft?.changed).toEqual(["preferredName"]);
+    expect(shown?.draft?.takesEffect).toBeUndefined();
+  });
+
   it("is refused a day without its change, before the start, or to a role that may not plan", async () => {
     const id = await person();
     const alone = await change(id, { positionFrom: later });
