@@ -49,6 +49,7 @@ export function Chart({
   show,
   search,
   onSearch,
+  onFeatureTeam,
   teamsList,
   fixedDay,
   controlsPlace,
@@ -77,6 +78,8 @@ export function Chart({
   search: ChartSearch;
   // Goes to another address, then does what is given once any note being written is given up.
   onSearch: (search: ChartSearch, replace: boolean, then?: () => void) => void;
+  // Opens a feature team, as the page's list of them does.
+  onFeatureTeam: (id: string) => void;
 }) {
   const flow = useReactFlow();
   const colorScheme = useComputedColorScheme("light");
@@ -214,10 +217,7 @@ export function Chart({
               teamId === undefined || person.teamName === null
                 ? undefined
                 : () => {
-                    onSearch(
-                      { ...search, person: undefined, featureTeam: teamId },
-                      false,
-                    );
+                    onFeatureTeam(teamId);
                   },
             onTeam:
               teamId !== undefined ||
@@ -266,6 +266,7 @@ export function Chart({
       editsTeams,
       search,
       onSearch,
+      onFeatureTeam,
       show,
     ],
   );

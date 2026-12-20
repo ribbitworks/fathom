@@ -144,7 +144,7 @@ export function OrgChartPage({
 }: {
   featureTeamEdits?: FeatureTeamEdits;
   canShareViews?: boolean;
-  // Whether a person's timeline links to their feature teams.
+  // Whether the role sees feature teams: their chart, and a person's in their details and timeline.
   seesFeatureTeams?: boolean;
   search: ChartSearch;
   // What the role sees, which decides the discussions it reads.
@@ -163,7 +163,7 @@ export function OrgChartPage({
   futureDates?: boolean;
   onSearch: (search: ChartSearch, replace: boolean) => void;
 }) {
-  const featureView = search.teams === "feature";
+  const featureView = seesFeatureTeams && search.teams === "feature";
   const { day, peopleDay } = chartDays(
     search.day,
     {
@@ -379,31 +379,33 @@ export function OrgChartPage({
             <PageHeader
               title="Org chart"
               beside={
-                <ModeSwitch
-                  label="Teams drawn"
-                  modes={chartModes}
-                  mode={featureView ? "feature-teams" : "reporting"}
-                  onMode={(mode) => {
-                    // The person found, or whose details are open, stays found, so the chart starts at
-                    // them.
-                    go(
-                      {
-                        show: search.show,
-                        open: search.open,
-                        person: search.person ?? search.open,
-                        timeline: search.timeline,
-                        day: search.day,
-                        levels: search.levels,
-                        departed: search.departed,
-                        view: search.view,
-                        ...(mode === "feature-teams"
-                          ? { teams: "feature" as const }
-                          : {}),
-                      },
-                      false,
-                    );
-                  }}
-                />
+                seesFeatureTeams && (
+                  <ModeSwitch
+                    label="Teams drawn"
+                    modes={chartModes}
+                    mode={featureView ? "feature-teams" : "reporting"}
+                    onMode={(mode) => {
+                      // The person found, or whose details are open, stays found, so the chart
+                      // starts at them.
+                      go(
+                        {
+                          show: search.show,
+                          open: search.open,
+                          person: search.person ?? search.open,
+                          timeline: search.timeline,
+                          day: search.day,
+                          levels: search.levels,
+                          departed: search.departed,
+                          view: search.view,
+                          ...(mode === "feature-teams"
+                            ? { teams: "feature" as const }
+                            : {}),
+                        },
+                        false,
+                      );
+                    }}
+                  />
+                )
               }
               action={
                 lead !== undefined && (
@@ -490,6 +492,7 @@ export function OrgChartPage({
                               show={show}
                               showDates={showDates}
                               showReportingSince={seesPeopleOverTime(access)}
+                              seesFeatureTeams={seesFeatureTeams}
                               narrow={narrow}
                               elsewhere={(person) => (
                                 <Anchor
@@ -606,6 +609,7 @@ export function OrgChartPage({
                     fixedDay={fixedDay}
                     search={search}
                     onSearch={go}
+                    onFeatureTeam={openTeam}
                     controlsPlace={controlsPlace}
                     views={
                       <ViewsMenu
