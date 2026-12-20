@@ -79,6 +79,7 @@ import {
   requireHiringEdit,
   unfilled,
 } from "./hire-checks.ts";
+import { publishedUnder, withSetBack } from "./discard-parts.ts";
 
 // A new temporary number, never used before.
 async function nextTemporaryNumber(transaction: Transaction): Promise<number> {
@@ -538,7 +539,13 @@ export async function discardHireDraftIn(
   const action = actionTo(hire, before);
   const tierOf = await readHireTier(transaction);
   const made = [
-    ...asDraft(hireChanges(id, action, hire, before, tierOf)),
+    ...asDraft(
+      withSetBack(
+        (from) => hireChanges(id, action, from, before, tierOf),
+        hire,
+        publishedUnder(before, draft),
+      ),
+    ),
     ...clearedRejection(id, rejectionTier(tierOf), before, draft, recordType),
   ];
   requireHireEdits(actor, made);

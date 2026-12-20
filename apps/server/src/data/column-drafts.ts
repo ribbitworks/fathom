@@ -99,6 +99,7 @@ import {
 } from "./column-state.ts";
 import { seesLinksTo } from "./column-types.ts";
 import { usedByDrafts } from "./draft-use-refusals.ts";
+import { publishedUnder, withSetBack } from "./discard-parts.ts";
 
 const drafting = <Result>(
   database: Transactor,
@@ -559,12 +560,17 @@ function discardingField(state: ColumnsState, id: string): Change[] {
   const action = actionTo(field, live);
   return [
     ...asDraft(
-      fieldChanges(
-        id,
-        action,
-        field && columnRow(id, field),
-        live && columnRow(id, live),
-        columnChangeTier(state, [field, live]),
+      withSetBack(
+        (from) =>
+          fieldChanges(
+            id,
+            action,
+            from && columnRow(id, from),
+            live && columnRow(id, live),
+            columnChangeTier(state, [from, live]),
+          ),
+        field,
+        publishedUnder(live, draft),
       ),
     ),
     ...clearedRejection(id, draftClassOf(state, id), live, draft, "field"),

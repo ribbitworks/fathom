@@ -34,6 +34,7 @@ import {
   writePersonDraft,
 } from "./drafts.ts";
 import { othersGivenBackIn } from "./discard-give-back.ts";
+import { publishedUnder, withSetBack } from "./discard-parts.ts";
 import {
   actionTo,
   asDraft,
@@ -573,7 +574,13 @@ export async function discardPersonDraftIn(
   }
   const action = actionTo(person, before);
   const made = [
-    ...asDraft(personChanges(columns, id, action, person, before)),
+    ...asDraft(
+      withSetBack(
+        (from) => personChanges(columns, id, action, from, before),
+        person,
+        publishedUnder(before, draft),
+      ),
+    ),
     ...clearedRejection(id, draftTiers(columns, before, draft), before, draft),
   ];
   requireEdits(actor, made);
