@@ -69,6 +69,9 @@ import { linkedPeopleOf } from "./column-types.ts";
 import { linkingTableOf } from "./linked-people.ts";
 import { type HiddenReader, hiddenReader } from "./listed-people.ts";
 import { readLive } from "./people-reads.ts";
+import { datedDayFieldsIn, refuseDraftedDays } from "./dated-changes.ts";
+import { currentDaysOf } from "./dated-values.ts";
+import { text } from "./reporting.ts";
 
 interface Checking {
   transaction: Transaction;
@@ -305,6 +308,21 @@ async function checkPerson(checking: Checking, row: Row): Promise<void> {
     had,
     checking.hidden,
   );
+  const today = await checking.today();
+  if (before !== undefined && datedDayFieldsIn(after).length > 0) {
+    refuseDraftedDays(
+      actor,
+      before,
+      after,
+      {
+        start: text(after.startDate),
+        end: text(after.endDate),
+        columns,
+        current: (await currentDaysOf(transaction, [id], today)).get(id),
+      },
+      today,
+    );
+  }
   await checkPersonChange({
     transaction,
     actor,
@@ -313,7 +331,7 @@ async function checkPerson(checking: Checking, row: Row): Promise<void> {
     live,
     person: before,
     after,
-    today: await checking.today(),
+    today,
   });
 }
 
