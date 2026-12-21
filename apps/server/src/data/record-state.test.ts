@@ -159,10 +159,7 @@ describe("a value taken", () => {
 
     it("says it stays taken until that draft is approved, where the draft moves it away", () => {
       const state = held(
-        draft(
-          "changed",
-          pattern({ streamId: stream, startsOn: "2027-04-01" }),
-        ),
+        draft("changed", pattern({ streamId: stream, startsOn: "2027-04-01" })),
       );
       expect(takenValue(patternKind, state, wanted, "q")?.message).toBe(
         "This schedule's cycles change on that day until the draft changing them is approved.",

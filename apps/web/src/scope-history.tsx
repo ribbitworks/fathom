@@ -126,7 +126,9 @@ export function ScopeHistory({
   };
   const approved = history.data?.changes;
   const rows: ScopeRow[] = [
-    ...(show === "live" ? [] : draftedRows(record, history.data?.drafted ?? [])),
+    ...(show === "live"
+      ? []
+      : draftedRows(record, history.data?.drafted ?? [])),
     ...(approved ?? []),
   ];
   const changeable = onChangeReason !== undefined && !draftRemoves(record);
