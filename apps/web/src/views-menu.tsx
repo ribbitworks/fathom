@@ -11,7 +11,7 @@ import {
   type UnusableView,
   type ViewScope,
 } from "@fathom/shared";
-import { Fragment, type ReactNode, useRef, useState } from "react";
+import { Fragment, type ReactNode, useId, useRef, useState } from "react";
 import { type ShownPageFilter } from "./filter-pills.tsx";
 import { focusOnceGone } from "./focus.ts";
 import { tableCellOrHeading } from "./grid-row.tsx";
@@ -35,6 +35,7 @@ import {
   DropButton,
   MenuChoices,
   MenuToggle,
+  ReasonedItem,
   Tick,
 } from "./app-menu.tsx";
 import { ChangedWords } from "./status-mark.tsx";
@@ -363,6 +364,8 @@ interface ViewsMenuProps {
   timelineItems?: ReactNode;
 }
 
+const unchangedReason = "The view has no changes.";
+
 // What the view has that the menu offers something for: whether it sets anything, whether saving it
 // keeps anything, and the timeline's own items.
 function offeredFor(
@@ -474,8 +477,12 @@ function ViewsMenuItems(props: ViewsMenuProps) {
     timelineItems,
   } = props;
   const [opened] = useState(view);
-  const { empty, savable, listed, addsToTimeline } = offeredFor(opened, props);
-  const { shownAs, current, timeChanged, changed } = startedFrom(opened, props);
+  const { listed, addsToTimeline } = offeredFor(opened, props);
+  // The actions under Manage views follow the view as it is now, turning on where they are, so a
+  // tick that changes the view moves nothing under the pointer.
+  const { empty, savable } = offeredFor(view, props);
+  const { shownAs, current, timeChanged, changed } = startedFrom(view, props);
+  const unchangedId = useId();
   const views = saved?.views ?? [];
   const unusable = saved?.unusable ?? [];
   // Each level of the sort, in order, with its column; a column the table does not have is left
@@ -586,7 +593,14 @@ function ViewsMenuItems(props: ViewsMenuProps) {
   const clears = !empty || current !== undefined || timeChanged;
   const saves = saved !== undefined && savable;
   const owns = saved !== undefined && current?.canChange === true;
-  const actions = clears || saves || owns;
+  // Why an action is greyed, in a hidden line and its tip rather than a line under it, which would
+  // go as it turns on, moving what is below.
+  const unchanged = {
+    describedBy: unchangedId,
+    title: unchangedReason,
+  };
+  const greyed =
+    !clears || (saved !== undefined && !saves) || (owns && !changed);
   const hiddenShown = laysOutColumns ? hidden : [];
   // A choice showing records otherwise left out goes under Hidden; one keeping only some, such as
   // Over, hides nothing, so it stands apart before it.
@@ -643,11 +657,17 @@ function ViewsMenuItems(props: ViewsMenuProps) {
           {section.items}
         </Fragment>
       ))}
-      {actions && (listed || sections.length > 0) && <Menu.Divider />}
-      {actions && <Menu.Label>Manage views</Menu.Label>}
-      {clears && <Menu.Item onClick={onClear}>Clear view</Menu.Item>}
-      {saves && (
-        <Menu.Item
+      {(listed || sections.length > 0) && <Menu.Divider />}
+      <Menu.Label>Manage views</Menu.Label>
+      {greyed && (
+        <VisuallyHidden id={unchangedId}>{unchangedReason}</VisuallyHidden>
+      )}
+      <ReasonedItem {...(clears ? { onClick: onClear } : unchanged)}>
+        Clear view
+      </ReasonedItem>
+      {saved !== undefined && (
+        <ReasonedItem
+          {...(saves ? {} : unchanged)}
           onClick={() => {
             saved.onSave(
               view,
@@ -661,19 +681,18 @@ function ViewsMenuItems(props: ViewsMenuProps) {
           }}
         >
           {current === undefined ? "Save view…" : "Save as new view…"}
-        </Menu.Item>
+        </ReasonedItem>
       )}
       {owns && (
         <>
-          {changed && (
-            <Menu.Item
-              onClick={() => {
-                saved.onUpdate(current, view);
-              }}
-            >
-              Update view
-            </Menu.Item>
-          )}
+          <ReasonedItem
+            {...(changed ? {} : unchanged)}
+            onClick={() => {
+              saved.onUpdate(current, view);
+            }}
+          >
+            Update view
+          </ReasonedItem>
           <Menu.Item
             onClick={() => {
               saved.onRename(current);
@@ -700,14 +719,9 @@ function ViewsMenuItems(props: ViewsMenuProps) {
           </Menu.Item>
         </>
       )}
-      {keeps.length > 0 && (listed || sections.length > 0 || actions) && (
-        <Menu.Divider />
-      )}
+      {keeps.length > 0 && <Menu.Divider />}
       <ChoiceItems choices={keeps} view={view} onView={onView} />
-      {hides &&
-        (listed || sections.length > 0 || actions || keeps.length > 0) && (
-          <Menu.Divider />
-        )}
+      {hides && <Menu.Divider />}
       {hides && <Menu.Label>Hidden</Menu.Label>}
       {hiddenShown.length > 1 && (
         <Menu.Item
