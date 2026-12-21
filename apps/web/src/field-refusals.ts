@@ -8,9 +8,15 @@ import type { ErrorOption } from "react-hook-form";
 import { refusalOf } from "./api.ts";
 import { focusRefusedSoon } from "./focus.ts";
 
+// The dialog open, which holds the fields refused.
+const openDialog = () =>
+  document.querySelector<HTMLElement>('[role="dialog"]') ?? document.body;
+
 // For the fields of a dialog the server may refuse, such as a name or an email address another
 // account has: the save's refusal handler, which puts a refusal of one under it with focus in it, as
-// at the foot it would read as about the whole record, and the dialog's foot failure, any other.
+// at the foot it would read as about the whole record, and the dialog's foot failure, any other. The
+// refusal comes while the save is still running, when a dialog such as a role's has its fields
+// turned off, so focus waits for the field to be turned on again.
 export function fieldRefusals<Field extends string>(
   fields: readonly Field[],
   setError: (
@@ -33,8 +39,9 @@ export function fieldRefusals<Field extends string>(
       setError(
         refused.field,
         { type: "server", message: refused.reason },
-        { shouldFocus: true },
+        { shouldFocus: false },
       );
+      focusRefusedSoon(openDialog());
     },
     footFailure: (error: Error | null): Error | null =>
       error !== null && refusedField(error) !== undefined ? null : error,
