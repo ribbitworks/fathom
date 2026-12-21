@@ -172,6 +172,10 @@ export const theme = createTheme({
       defaultProps: {
         middlewares: heldToWindow,
         withInitialFocusPlaceholder: false,
+        // A menu with no item to focus yet, such as one whose items come once read, has focus on
+        // itself, so it carries Mantine's mark, as the placeholder did, for Esc to close it alone
+        // rather than the panel or dialog around it too.
+        attributes: { dropdown: { "data-mantine-stop-propagation": "true" } },
       },
     }),
     Input: Input.extend({

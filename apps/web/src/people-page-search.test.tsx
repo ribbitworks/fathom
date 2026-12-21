@@ -270,7 +270,7 @@ describe("searching and sorting", () => {
     viewsButton().focus();
     await userEvent.keyboard("{Enter}");
     const menu = await screen.findByRole("menu", { name: /^Views/ });
-    await userEvent.keyboard("{ArrowDown}");
+    // The menu opens with focus on its first item.
     await waitFor(() => {
       expect(
         within(menu).getByRole("menuitem", {
