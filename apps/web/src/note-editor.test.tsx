@@ -8,6 +8,7 @@ import { MantineProvider } from "@mantine/core";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
+import { type TiptapEditorHTMLElement } from "@tiptap/core";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { NoteCell, NotePanel, notePreview } from "./note-editor.tsx";
 import { testTheme } from "./test-support.tsx";
@@ -296,6 +297,30 @@ describe("the note panel", () => {
         await screen.findByRole("button", { name: "Discard" }),
       );
       expect(onClose).toHaveBeenCalledOnce();
+    },
+  );
+
+  it.each(["Cancel", "Close note"])(
+    "asks before %s drops words written a moment before, not yet drawn",
+    async (leaving) => {
+      // Given an empty note's editor
+      const { onClose } = sheet("");
+      await screen.findByRole("textbox", { name: "Note" });
+      const box: TiptapEditorHTMLElement | null =
+        document.getElementById("note");
+      const button = screen.getByRole("button", { name: leaving });
+
+      // When words are written and the button pressed before the panel is drawn again
+      act(() => {
+        box?.editor?.commands.insertContent("Fictional words");
+        button.click();
+      });
+
+      // Then it asks, and closes nothing
+      expect(
+        await screen.findByRole("button", { name: "Keep writing" }),
+      ).toBeDefined();
+      expect(onClose).not.toHaveBeenCalled();
     },
   );
 

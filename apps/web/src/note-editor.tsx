@@ -39,11 +39,12 @@ function NoteEditorPanel({
   onCancel: () => void;
 }) {
   const [problem, setProblem] = useState<string>();
-  const { writer, current, clear, changed, reading, write } = useNoteWriter({
-    id,
-    note,
-    setup: noteWriting,
-  });
+  const { writer, current, clear, changed, changedNow, reading, write } =
+    useNoteWriter({
+      id,
+      note,
+      setup: noteWriting,
+    });
   const startWriting = useEffectEvent(write);
   useEffect(() => {
     if (writes) startWriting();
@@ -67,7 +68,7 @@ function NoteEditorPanel({
   // The rows may move while the question is open, so it closes the note as the page has it then.
   const cancel = useSteady(onCancel);
   const leave = () => {
-    question.ask(changed ? noteQuestion : undefined, cancel);
+    question.ask(changedNow() ? noteQuestion : undefined, cancel);
   };
   return (
     <SidePanelFrame
