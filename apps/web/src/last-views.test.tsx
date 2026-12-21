@@ -396,19 +396,23 @@ describe("keeping a page's view", () => {
     expect(bodyOf(fetch, "PUT", path)).toEqual([kept]);
   });
 
-  it("keeps a change made just before the page is reloaded, sent to outlive the page", async () => {
+  // A view changed, not yet kept, then the page left, as for a reload.
+  const changedThenLeft = async () => {
     const fetch = serverAnswers({
       [`GET ${every}`]: () => Response.json({}),
       [`PUT ${path}`]: keepsIt,
     });
-    // Given a view changed, not yet kept
     const { rerender } = await keep(new QueryClient(), peopleShown());
     rerender({ shown: peopleShown({ view: sorted }) });
-
-    // When the page is left for a reload
     act(() => {
       window.dispatchEvent(new PageTransitionEvent("pagehide"));
     });
+    return fetch;
+  };
+
+  it("keeps a change made just before the page is reloaded, sent to outlive the page", async () => {
+    // Given a view changed, when the page is left for a reload
+    const fetch = await changedThenLeft();
     await act(async () => {
       await Promise.resolve();
     });
@@ -420,16 +424,8 @@ describe("keeping a page's view", () => {
   });
 
   it("keeps a view sent as the page was left only once, when the page comes back from the browser's cache", async () => {
-    const fetch = serverAnswers({
-      [`GET ${every}`]: () => Response.json({}),
-      [`PUT ${path}`]: keepsIt,
-    });
     // Given a view changed, then sent as the page was left
-    const { rerender } = await keep(new QueryClient(), peopleShown());
-    rerender({ shown: peopleShown({ view: sorted }) });
-    act(() => {
-      window.dispatchEvent(new PageTransitionEvent("pagehide"));
-    });
+    const fetch = await changedThenLeft();
 
     // When the page, kept whole by the browser, runs on past the wait
     await act(async () => {
