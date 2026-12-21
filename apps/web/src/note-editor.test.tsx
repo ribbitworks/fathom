@@ -309,6 +309,7 @@ describe("the note panel", () => {
       const box: TiptapEditorHTMLElement | null =
         document.getElementById("note");
       const button = screen.getByRole("button", { name: leaving });
+      expect(box?.editor).toBeDefined();
 
       // When words are written and the button pressed before the panel is drawn again
       act(() => {
@@ -323,6 +324,20 @@ describe("the note panel", () => {
       expect(onClose).not.toHaveBeenCalled();
     },
   );
+
+  it("closes on Cancel without asking for a note the editor writes another way, left as it was", async () => {
+    // Given a note the editor writes another way, opened in the editor
+    const { onClose } = await editing("**[Bold link](https://example.com/)**");
+
+    // When it's cancelled untouched
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+
+    // Then it closes without asking
+    await waitFor(() => {
+      expect(onClose).toHaveBeenCalled();
+    });
+    expect(screen.queryByRole("button", { name: "Keep writing" })).toBeNull();
+  });
 
   it("closes on Cancel", async () => {
     const { onClose } = sheet("");
