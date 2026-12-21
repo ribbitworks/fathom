@@ -409,6 +409,12 @@ export function useNoteWriter({
   // Whether the editor holds a note different from the one opened, kept as it is typed, which does
   // not draw the page again.
   const [edited, setEdited] = useState(false);
+  // The same, for a button pressed before a change typed a moment before is drawn.
+  const editedNow = useRef(false);
+  const markEdited = (now: boolean) => {
+    editedNow.current = now;
+    setEdited(now);
+  };
   // Whether the editor holds nothing, kept as it is typed, as whether it is edited is.
   const [blank, setBlank] = useState(original === "");
   const editor = useEditor({
@@ -427,7 +433,7 @@ export function useNoteWriter({
     // Heard from the editor's making, so words written before the page has finished drawing count.
     onUpdate: ({ editor: updated }) => {
       const now = clean(docToNote(updated.getJSON()));
-      setEdited(now !== original);
+      markEdited(now !== original);
       setBlank(now === "");
     },
   });
@@ -443,14 +449,15 @@ export function useNoteWriter({
     const kept = current();
     if (next === "editor") {
       editor.commands.setContent(noteToDoc(kept));
-      setEdited(kept !== original);
+      markEdited(kept !== original);
       setBlank(kept === "");
     } else setMarkdown(kept);
     setView(next);
   };
   const changed = view === "editor" ? edited : clean(markdown) !== original;
-  // Read from the editor as it is asked, since a change typed a moment before isn't drawn yet.
-  const changedNow = (): boolean => current() !== original;
+  // Whether the note is changed as it is asked, which `changed` gives only once drawn.
+  const changedNow = (): boolean =>
+    view === "editor" ? editedNow.current : clean(markdown) !== original;
   const empty = view === "editor" ? blank : clean(markdown) === "";
   const focusesEditor = useRef(false);
   const write = () => {
