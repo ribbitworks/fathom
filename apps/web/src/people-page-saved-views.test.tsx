@@ -51,6 +51,7 @@ describe("saved views", () => {
     await openAt("/people");
     expect(await viewsMenuLayout()).toEqual([
       "Manage views",
+      "Clear view",
       "Save view…",
       "—",
       "Hidden",
@@ -122,6 +123,7 @@ describe("saved views", () => {
       "Manage views",
       "Clear view",
       "Save as new view…",
+      "Update view",
       "Rename…",
       "Delete view",
       "—",
@@ -209,6 +211,7 @@ describe("saved views", () => {
       "Theirs",
       "—",
       "Manage views",
+      "Clear view",
       "Save view…",
       "—",
       "Hidden",
@@ -223,6 +226,7 @@ describe("saved views", () => {
       "Theirs",
       "—",
       "Manage views",
+      "Clear view",
       "Save view…",
       "—",
       "Hidden",
@@ -249,6 +253,7 @@ describe("saved views", () => {
         "Theirs",
         "—",
         "Manage views",
+        "Clear view",
         "Save view…",
         "—",
         "Hidden",
@@ -659,6 +664,7 @@ describe("saved views", () => {
     expect(items.map((item) => item.textContent)).toEqual([
       "Harbour",
       "Theirs",
+      "Clear view",
       "Save view…",
       "Show Key",
     ]);
