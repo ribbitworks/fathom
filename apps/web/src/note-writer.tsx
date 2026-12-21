@@ -449,6 +449,8 @@ export function useNoteWriter({
     setView(next);
   };
   const changed = view === "editor" ? edited : clean(markdown) !== original;
+  // Read from the editor as it is asked, since a change typed a moment before isn't drawn yet.
+  const changedNow = (): boolean => current() !== original;
   const empty = view === "editor" ? blank : clean(markdown) === "";
   const focusesEditor = useRef(false);
   const write = () => {
@@ -585,6 +587,7 @@ export function useNoteWriter({
     // Turns a note being read to the editor, ready to type after its last words.
     write,
     changed,
+    changedNow,
     empty,
     reading: view === "note" && clean(markdown) === original,
     view,
