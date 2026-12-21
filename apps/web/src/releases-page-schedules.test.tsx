@@ -466,7 +466,7 @@ describe("the Schedules table", () => {
     });
   });
 
-  it("offers only the hidden Key column in its Views menu while it would hold nothing else", async () => {
+  it("offers the hidden Key column in its Views menu, with the view's actions greyed, while it would hold nothing else", async () => {
     serverAnswers({
       "GET /api/session": signedIn,
       "GET /api/release-streams": streamsAnswer([fictionalStream()]),
@@ -478,7 +478,7 @@ describe("the Schedules table", () => {
       (await screen.findAllByRole("menuitem")).map(
         ({ textContent }) => textContent,
       ),
-    ).toEqual(["Show Key"]);
+    ).toEqual(["Clear view", "Save view…", "Show Key"]);
   });
 
   it("offers hiding retired streams again while they show, though none is retired any more", async () => {

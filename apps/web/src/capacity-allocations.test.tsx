@@ -251,6 +251,7 @@ describe("Capacity's Allocations", () => {
 
       expect(await viewsMenuLayout()).toEqual([
         "Manage views",
+        "Clear view",
         "Save view…",
         "—",
         "Over (1)",

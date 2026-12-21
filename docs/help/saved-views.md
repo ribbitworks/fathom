@@ -89,7 +89,7 @@ You're done when the **Views** menu shows the date beside the view's name.
 1. Apply the view.
 1. Change the table.
 1. Select **Views**.
-1. Select **Update view**. It shows once the table has changed.
+1. Select **Update view**. It's greyed until the table has changed, and turns on as soon as it does, with the menu still open.
 
 To rename the view, select **Rename…** in the same menu. To delete it, select **Delete view**.
 
