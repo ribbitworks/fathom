@@ -217,7 +217,13 @@ describe("a project's and proposal's scope history", () => {
     const { project } = await liveLinks();
     const feature = await added("features", (plan) => plan.features);
     await approve([{ type: "feature", id: feature.id }]);
-    await changeNamers(feature.id, { projectIds: [project.id] });
+    await test.request(
+      planner.cookie,
+      "PUT",
+      `/api/features/${feature.id}/projects-and-proposals`,
+      { projectIds: [project.id] },
+      { publish: false },
+    );
     const addition = { featureId: feature.id, added: true };
     // Then only its maker sees when it was drafted
     expect(

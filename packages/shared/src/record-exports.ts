@@ -107,6 +107,7 @@ export {
   removalReasonsIn,
   type ScopeChange,
   scopeChangeSchema,
+  type ScopeDrafted,
   type ScopeHistory,
   scopeHistorySchema,
   withRemovalReason,
