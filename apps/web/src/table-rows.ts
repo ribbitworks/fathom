@@ -383,7 +383,7 @@ export function useSteadyOrder<Row>(
     const headings = headingsOf?.(row) ?? [];
     const under = (depth: number) =>
       keptHeadings.findLastIndex((each) =>
-        headings.slice(0, depth).every((key, at) => each[at] === key),
+        headings.slice(0, depth).every((key, at) => each.at(at) === key),
       );
     const depth = headings.findLastIndex((_, at) => under(at + 1) !== -1);
     if (depth === -1) {

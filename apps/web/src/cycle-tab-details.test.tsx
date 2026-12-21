@@ -177,12 +177,12 @@ describe("changing a cycle's Duration from its details", () => {
 
     // Then 27.3 stays in its place, under its schedule's one heading
     await waitFor(() => {
-      expect(rowTexts().some((text) => text?.includes("Jun 1, 2027"))).toBe(
+      expect(rowTexts().some((text) => text.includes("Jun 1, 2027"))).toBe(
         true,
       );
     });
     expect(
-      rowTexts().filter((text) => text?.startsWith("Fictional ")),
+      rowTexts().filter((text) => text.startsWith("Fictional ")),
     ).toEqual(["Fictional Majors4 cycles", "Fictional Minors4 cycles"]);
   });
 
