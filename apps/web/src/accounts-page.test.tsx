@@ -224,9 +224,10 @@ describe("the list of accounts", () => {
       expect(document.activeElement).toBe(first);
     });
     expect(
-      document.getElementById(String(first?.getAttribute("aria-describedby")))
-        ?.textContent,
-    ).toBe("Choose a role.");
+      String(first?.getAttribute("aria-describedby"))
+        .split(" ")
+        .map((id) => document.getElementById(id)?.textContent),
+    ).toContain("Choose a role.");
     expect(fetch).not.toHaveBeenCalledWith(
       "/api/accounts/10000000-0000-4000-8000-000000000002",
       expect.anything(),
