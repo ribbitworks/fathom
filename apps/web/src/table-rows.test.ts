@@ -528,7 +528,7 @@ describe("rows keeping their place", () => {
           (r) => r.id,
           mine,
           undefined,
-          (r) => r.name.charAt(0),
+          (r) => [r.name.charAt(0)],
         ),
       );
     const { result, rerender } = renderHook(
@@ -548,6 +548,40 @@ describe("rows keeping their place", () => {
     });
     // Then theirs goes at the end of its group, the user's after every group, then one in a group
     // not shown
+    expect(result.current).toEqual(["a", "c", "b", "d", "e"]);
+  });
+
+  it("puts a row added since by others in a subgroup not shown after its group's rows", () => {
+    // Given rows grouped by their name's first letter, then by its second
+    const grouped: Row[] = [
+      { id: "a", name: "Ann", start: "", levels: [] },
+      { id: "b", name: "Bea", start: "", levels: [] },
+    ];
+    const { result, rerender } = renderHook(
+      ({ all }: { all: Row[] }) =>
+        ids(
+          useSteadyOrder(
+            all,
+            byName,
+            (some) => applyView(some, columns, byName),
+            (r) => r.id,
+            new Set<string>(),
+            undefined,
+            (r) => [r.name.charAt(0), r.name.charAt(1)],
+          ),
+        ),
+      { initialProps: { all: grouped } },
+    );
+    // When others add rows under new subgroups of both groups, and one in a group not shown
+    rerender({
+      all: [
+        ...grouped,
+        { id: "c", name: "Amy", start: "", levels: [] },
+        { id: "d", name: "Bob", start: "", levels: [] },
+        { id: "e", name: "Cal", start: "", levels: [] },
+      ],
+    });
+    // Then each goes at the end of its own group, so no group is headed twice
     expect(result.current).toEqual(["a", "c", "b", "d", "e"]);
   });
 

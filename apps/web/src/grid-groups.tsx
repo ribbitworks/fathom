@@ -282,7 +282,9 @@ export function useShownRows<Rec extends GridRecord, Change, Request>(
     addedRows,
     table.rowsAsOf,
     ({ group, subgroup }) =>
-      group === undefined ? undefined : `${group.key} ${subgroup?.key ?? ""}`,
+      group === undefined
+        ? []
+        : [group.key, ...(subgroup === undefined ? [] : [subgroup.key])],
   );
   const shownRecords = recordsOf(shownRows);
   const tickedShown =

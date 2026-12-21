@@ -342,11 +342,11 @@ interface Snapshot {
 // The rows to show, kept where they were when the view last changed, so editing a row never moves
 // it or hides it. Rows since deleted drop out. Rows added since come at the end: those the user
 // added, in the order they added them, which stay whether or not they match, then others, in the
-// order given, only if the view shows them; where rows are grouped, another's goes at the end of
-// its group's rows instead, so no group is headed twice. The view's rows are taken afresh whenever the view
-// changes; between changes, `apply` runs only on rows added since. The rows are taken afresh too
-// when what they are as of changes, such as People's day, since then their values change though
-// nobody edited them.
+// order given, only if the view shows them. Where rows are grouped, another's goes instead after
+// the last row sharing the most of its headings, so no heading shows twice. The view's rows are
+// taken afresh whenever the view changes; between changes, `apply` runs only on rows added since.
+// The rows are taken afresh too when what they are as of changes, such as People's day, since then
+// their values change though nobody edited them.
 export function useSteadyOrder<Row>(
   all: readonly Row[],
   view: View,
@@ -354,7 +354,7 @@ export function useSteadyOrder<Row>(
   idOf: (row: Row) => string,
   added: ReadonlySet<string>,
   asOf: string | undefined,
-  groupOf?: (row: Row) => string | undefined,
+  headingsOf?: (row: Row) => readonly string[],
 ): Row[] {
   const viewKey = JSON.stringify([view, asOf]);
   const take = (): Snapshot => ({
@@ -376,17 +376,23 @@ export function useSteadyOrder<Row>(
     const row = byId.get(id);
     return row === undefined ? [] : [row];
   });
-  const groupKey = (row: Row): string | undefined => groupOf?.(row);
+  const keptHeadings = kept.map((row) => headingsOf?.(row) ?? []);
   const left: Row[] = [];
   for (const row of since) {
     if (added.has(idOf(row)) || !matching.has(idOf(row))) continue;
-    const group = groupKey(row);
-    const last =
-      group === undefined
-        ? -1
-        : kept.findLastIndex((each) => groupKey(each) === group);
-    if (last === -1) left.push(row);
-    else kept.splice(last + 1, 0, row);
+    const headings = headingsOf?.(row) ?? [];
+    const under = (depth: number) =>
+      keptHeadings.findLastIndex((each) =>
+        headings.slice(0, depth).every((key, at) => each[at] === key),
+      );
+    const depth = headings.findLastIndex((_, at) => under(at + 1) !== -1);
+    if (depth === -1) {
+      left.push(row);
+      continue;
+    }
+    const after = under(depth + 1) + 1;
+    kept.splice(after, 0, row);
+    keptHeadings.splice(after, 0, headings);
   }
   return [
     ...kept,

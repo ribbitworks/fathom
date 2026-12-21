@@ -518,6 +518,8 @@ export const scopeHistorySchema = z.object({
 
 export type ScopeHistory = z.infer<typeof scopeHistorySchema>;
 
+export type ScopeDrafted = ScopeHistory["drafted"][number];
+
 // The kinds of record that name features, each by the request's field of its records.
 export const featureNamerKeys = {
   project: "projectIds",

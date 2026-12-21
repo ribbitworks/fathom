@@ -362,19 +362,19 @@ export function takenValue(
     if (unique.within !== undefined && (wanted.within ?? null) === null) {
       continue;
     }
-    // A record holding it both live and in its draft is named twice.
-    const holders = versions.flatMap(([id, version]) => {
-      if (id === except || version === undefined) return [];
+    const holds = (version: Recorded | undefined) => {
+      if (version === undefined) return false;
       const key = uniqueKey(unique, version);
-      return key.value === wanted.value && key.within === wanted.within
-        ? [id]
-        : [];
-    });
+      return key.value === wanted.value && key.within === wanted.within;
+    };
+    const holders = versions.flatMap(([id, version]) =>
+      id !== except && holds(version) ? [id] : [],
+    );
     if (holders.length === 0) continue;
     const givenUp = (id: string) =>
-      live.has(id) &&
       drafts.has(id) &&
-      holders.filter((other) => other === id).length === 1;
+      holds(live.get(id)) &&
+      !holds(versionOf(state, kind.type, id));
     return unique.heldMessage !== undefined && holders.every(givenUp)
       ? { ...unique, message: unique.heldMessage }
       : unique;
