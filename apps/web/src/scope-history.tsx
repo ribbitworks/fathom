@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// A project's or proposal's scope history, in its details: a row for each feature given or removed,
-// a draft's first, after its dot and dated when drafted, then each as approved, newest first,
-// with the reason given for removing a feature from a proposal, which a pencil changes in place while
-// the removal is a draft. A row is never removed.
+// A project's or proposal's scope history in its details: a row per feature given or removed, a
+// draft's first, then each as approved, newest first, with a proposal's removal reason, which a
+// pencil changes while the removal is a draft. A row is never removed.
 
 import {
   type Feature,

@@ -1,18 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// A project's or proposal's scope history: the features it was given and those removed from it, as
-// approved, each dated when it was drafted, newest first, read from the change history, with the
-// reason given for removing a feature from a proposal, and when each was last drafted. Part of the
-// data access layer; the caller checks the actor's permissions.
+// A project's or proposal's features given and removed as approved, dated when drafted, newest
+// first, with a proposal's removal reasons and when each feature was last drafted. Part of the data
+// access layer; the caller checks the actor's permissions.
 
 import { changes, changeSets, type Database } from "@fathom/db";
 import {
   removalReasonsIn,
   type ScopeChange,
+  type ScopeDrafted,
   type ScopeHistory,
 } from "@fathom/shared";
-
-type ScopeDrafted = ScopeHistory["drafted"][number];
 import { and, eq, inArray, isNotNull, or } from "drizzle-orm";
 import { strings } from "./history-names.ts";
 import {

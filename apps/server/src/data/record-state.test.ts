@@ -189,6 +189,26 @@ describe("a value taken", () => {
       );
     });
 
+    it("says only that it is taken where the draft moves it onto that day", () => {
+      const state = recordsState({
+        "cycle-pattern": kindState(
+          [["p", pattern({ streamId: stream, startsOn: "2027-04-01" })]],
+          [
+            [
+              "p",
+              draft(
+                "changed",
+                pattern({ streamId: stream, startsOn: "2027-01-01" }),
+              ),
+            ],
+          ],
+        ),
+      });
+      expect(takenValue(patternKind, state, wanted, "q")?.message).toBe(
+        "This schedule already has cycles that change on that day.",
+      );
+    });
+
     it("says only that it is taken where another record holds it too", () => {
       const state = recordsState({
         "cycle-pattern": kindState(

@@ -212,6 +212,27 @@ describe("a project's and proposal's scope history", () => {
     });
   });
 
+  it("shows a drafted change saved privately to its maker alone, until it is published", async () => {
+    // Given a feature added to a project in a change its maker hasn't published
+    const { project } = await liveLinks();
+    const feature = await added("features", (plan) => plan.features);
+    await approve([{ type: "feature", id: feature.id }]);
+    await changeNamers(feature.id, { projectIds: [project.id] });
+    const addition = { featureId: feature.id, added: true };
+    // Then only its maker sees when it was drafted
+    expect(
+      (await readHistory("projects", project.id, approver.cookie)).drafted,
+    ).not.toContainEqual(expect.objectContaining(addition));
+    const saved = (await readHistory("projects", project.id)).drafted;
+    expect(saved).toContainEqual(expect.objectContaining(addition));
+    // When it is published
+    await send("POST", "/api/unpublished/publish");
+    // Then everyone sees it
+    expect(
+      (await readHistory("projects", project.id, approver.cookie)).drafted,
+    ).toContainEqual(expect.objectContaining(addition));
+  });
+
   it("dates a removal drafted again after a discard by its new draft", async () => {
     // Given a removal drafted, then discarded
     const { feature, proposal } = await liveLinks();
