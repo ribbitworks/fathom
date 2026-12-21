@@ -181,9 +181,10 @@ describe("changing a cycle's Duration from its details", () => {
         true,
       );
     });
-    expect(
-      rowTexts().filter((text) => text.startsWith("Fictional ")),
-    ).toEqual(["Fictional Majors4 cycles", "Fictional Minors4 cycles"]);
+    expect(rowTexts().filter((text) => text.startsWith("Fictional "))).toEqual([
+      "Fictional Majors4 cycles",
+      "Fictional Minors4 cycles",
+    ]);
   });
 
   it("refuses a length that would move a release whose removal was rejected, naming it, and sends nothing", async () => {
