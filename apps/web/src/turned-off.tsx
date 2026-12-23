@@ -16,10 +16,12 @@ import {
   type ComponentType,
   type ReactElement,
   type ReactNode,
+  cloneElement,
   useId,
   useMemo,
 } from "react";
 import { NamedWords } from "./named-words.tsx";
+import { type TipTarget, useTipShown } from "./tip-shown.ts";
 
 // The room between a control and its reason line, so the line reads as the control's.
 export const reasonGap = 2;
@@ -47,24 +49,46 @@ export const HiddenReasonLine = ({ id, children }: ReasonLineProps) => (
   <VisuallyHidden id={id}>{children}</VisuallyHidden>
 );
 
-// A control's reason as its tip, on hover or focus, with HiddenReasonLine for screen readers. It stays in the tree with no
-// reason, so a control that turns on where it is keeps its focus.
+// A control's reason as its tip, with HiddenReasonLine for screen readers. It stays in the tree with
+// no reason, so a control that turns on where it is keeps its focus.
 export function ReasonTip({
   reason,
   position,
   children,
 }: {
   reason: string | undefined;
-  children: ReactElement;
+  children: ReactElement<Partial<TipTarget>>;
 } & Pick<TooltipProps, "position">) {
+  const { shown, target } = useTipShown();
+  const own = children.props;
   return (
     <Tooltip
       label={reason}
-      disabled={reason === undefined}
-      events={{ hover: true, focus: true, touch: false }}
+      opened={reason !== undefined && shown}
       {...(position === undefined ? {} : { position })}
     >
-      {children}
+      {cloneElement(children, {
+        onMouseEnter: () => {
+          own.onMouseEnter?.();
+          target.onMouseEnter();
+        },
+        onMouseLeave: () => {
+          own.onMouseLeave?.();
+          target.onMouseLeave();
+        },
+        onFocus: () => {
+          own.onFocus?.();
+          target.onFocus();
+        },
+        onBlur: () => {
+          own.onBlur?.();
+          target.onBlur();
+        },
+        onKeyDown: (event) => {
+          own.onKeyDown?.(event);
+          target.onKeyDown(event);
+        },
+      })}
     </Tooltip>
   );
 }

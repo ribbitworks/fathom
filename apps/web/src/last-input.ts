@@ -13,6 +13,9 @@ export const modifiers: ReadonlySet<string> = new Set([
   "Shift",
 ]);
 
+export const pointingLast = (page: Document = document): boolean =>
+  page.documentElement.hasAttribute(pointingAttribute);
+
 export function followLastInput(page: Document = document) {
   const root = page.documentElement;
   // The pointer moves often, so the mark changes only when the input does.

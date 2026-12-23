@@ -4,7 +4,7 @@
 // focus.
 
 import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { useCutTip } from "./cut-tip.ts";
 
 function Account({ cut }: { cut: boolean }) {
@@ -29,8 +29,11 @@ function Account({ cut }: { cut: boolean }) {
   );
 }
 
+afterEach(() => {
+  document.documentElement.removeAttribute("data-pointing");
+});
+
 const button = () => screen.getByRole("button");
-// Found without the role queries, which read an element's own matches, given its own in the tests.
 const tipShown = () => document.querySelector('[role="tooltip"]') !== null;
 
 describe("a tip for words cut short", () => {
@@ -56,9 +59,6 @@ describe("a tip for words cut short", () => {
     render(<Account cut />);
 
     const account = button();
-    Object.defineProperty(account, "matches", {
-      value: (selector: string) => selector === ":focus-visible",
-    });
     fireEvent.focus(account);
     const whileFocused = tipShown();
     fireEvent.blur(account);
@@ -70,20 +70,17 @@ describe("a tip for words cut short", () => {
     render(<Account cut />);
 
     const account = button();
-    Object.defineProperty(account, "matches", {
-      value: (selector: string) => selector === ":focus-visible",
-    });
     fireEvent.focus(account);
     fireEvent.keyDown(account, { key: "Escape" });
 
     expect(tipShown()).toBe(false);
   });
 
-  it("shows nothing on focus that isn't the keyboard's, such as a menu handing it back", () => {
+  it("shows nothing on focus after the pointer was used, such as a menu handing it back", () => {
     render(<Account cut />);
 
     const account = button();
-    Object.defineProperty(account, "matches", { value: () => false });
+    document.documentElement.setAttribute("data-pointing", "");
     fireEvent.focus(account);
 
     expect(tipShown()).toBe(false);

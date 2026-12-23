@@ -3,7 +3,7 @@
 // Tests for the mark of the input used last, the pointer or the keyboard.
 
 import { afterEach, describe, expect, it } from "vitest";
-import { followLastInput } from "./last-input.ts";
+import { followLastInput, pointingLast } from "./last-input.ts";
 
 let stop: (() => void) | undefined;
 
@@ -16,18 +16,16 @@ afterEach(() => {
 const moved = (by = 1) =>
   new MouseEvent("pointermove", { movementX: by, movementY: 0 });
 
-const pointing = () => document.documentElement.hasAttribute("data-pointing");
-
 describe("the input used last", () => {
   it("is the pointer once it moves or presses, and the keyboard once a key is pressed", () => {
     stop = followLastInput();
-    expect(pointing()).toBe(false);
+    expect(pointingLast()).toBe(false);
     document.dispatchEvent(moved());
-    expect(pointing()).toBe(true);
+    expect(pointingLast()).toBe(true);
     document.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab" }));
-    expect(pointing()).toBe(false);
+    expect(pointingLast()).toBe(false);
     document.dispatchEvent(new Event("pointerdown"));
-    expect(pointing()).toBe(true);
+    expect(pointingLast()).toBe(true);
   });
 
   it("changes the page only when the input does, as the pointer moves often", async () => {
@@ -42,23 +40,23 @@ describe("the input used last", () => {
     await Promise.resolve();
     watching.disconnect();
     expect(changes).toHaveLength(1);
-    expect(pointing()).toBe(true);
+    expect(pointingLast()).toBe(true);
   });
 
   it("ignores a key pressed alone to modify another, and a move with the pointer still", () => {
     stop = followLastInput();
     document.dispatchEvent(new Event("wheel"));
-    expect(pointing()).toBe(true);
+    expect(pointingLast()).toBe(true);
     document.dispatchEvent(new KeyboardEvent("keydown", { key: "Meta" }));
-    expect(pointing()).toBe(true);
+    expect(pointingLast()).toBe(true);
     document.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown" }));
     document.dispatchEvent(moved(0));
-    expect(pointing()).toBe(false);
+    expect(pointingLast()).toBe(false);
   });
 
   it("stops following once stopped", () => {
     followLastInput()();
     document.dispatchEvent(moved());
-    expect(pointing()).toBe(false);
+    expect(pointingLast()).toBe(false);
   });
 });
