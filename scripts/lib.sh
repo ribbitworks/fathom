@@ -489,13 +489,24 @@ fathom_https_url() {
   printf 'https://%s\n' "$url"
 }
 
-# Whether the Node.js on the path has pnpm $1 of its own, where its npm installs global packages: one
-# another Node.js installed may come first on the path, leaving this one without pnpm.
+# Another Node.js's pnpm may come first on the path, so this looks where this one's npm installs.
+# execve, since spawn on Linux has a shell run the script that stands in for pnpm's own program.
 node_has_pnpm() {
-  local own
+  local own started
   command -v node >/dev/null 2>&1 || return 1
   own="$(npm prefix --global 2>/dev/null)/bin/pnpm" || return 1
-  [ -x "$own" ] && [ "$("$own" --version 2>/dev/null || true)" = "$1" ]
+  [ -x "$own" ] || return 1
+  started="$(node -e 'process.execve(process.argv[1], [process.argv[1], "--version"], process.env)' \
+    "$own" 2>/dev/null)" || return 1
+  [ "$started" = "$1" ]
+}
+
+# pnpm's own install script puts its program in place; no other package's install script runs.
+install_node_pnpm() {
+  local packages
+  npm install --global --ignore-scripts "pnpm@$1" >/dev/null || return 1
+  packages="$(npm root --global)" || return 1
+  node "$packages/pnpm/install.js"
 }
 
 require_container_runtime() {
