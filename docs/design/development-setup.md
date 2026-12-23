@@ -410,6 +410,8 @@ A release is made by hand, wherever the repository is hosted, as [ADR 0011](../a
 - **Patch:** anything else.
 - **The first release:** 0.1.0, or the version its candidates led to. Its changelog says only "First release."
 
+**A chosen version:** `pnpm release --version X.Y.Z` makes that version instead, such as a patch whose `ui` commits only fix how things look. It must come after the latest release or candidate, and a breaking change still needs at least the version the commits imply. A patch is refused if the database's migrations have changed since the last full release, since a patch has none. `pnpm release:tag` takes the version from the changelog, so it needs none.
+
 ### Making a Release Candidate
 
 A candidate is a release to try before the full one. It has no changelog or pull request:

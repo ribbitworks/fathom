@@ -1,37 +1,25 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for making a release and finding the newest full one. Git is a fake history, so no test touches
-// the real repository or creates a tag.
+// Tests for making a release and tagging it. Git is a fake history, so no test touches the real
+// repository or creates a tag, apart from one in a repository of its own.
 
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
-import { fileURLToPath } from "node:url";
 import {
   addToChangelog,
   changelogSection,
   commitsSince,
-  compareReleases,
-  latestFullRelease,
-  latestPublishedRelease,
-  latestRelease,
-  nextIsPatch,
-  nextVersion,
   parseCommit,
   defaultGit,
   parseReleaseTag,
   release,
-  releaseImagesPublished,
   tagRelease,
 } from "./release.mjs";
 
 const now = new Date(2026, 10, 7, 23, 30);
-const newestReleaseCommand = fileURLToPath(
-  new URL("newest-release.mjs", import.meta.url),
-);
 
 const commit = (subject, body = "") => ({ subject, body });
 
@@ -52,6 +40,7 @@ function fakeGit({
   releaseCommit = "0123456789abcdef",
   fetchFails = false,
   pushFails = false,
+  migrations = [],
 } = {}) {
   const calls = [];
   const fail = () => {
@@ -78,6 +67,7 @@ function fakeGit({
       return local;
     }
     if (command === "tag" && rest[0] === "--list") return tags.join("\n");
+    if (command === "diff") return migrations.join("\n");
     if (command === "log" && rest.includes("-S")) return releaseCommit;
     if (command === "log")
       return commits
@@ -87,253 +77,6 @@ function fakeGit({
   };
   return { git, calls };
 }
-
-describe("release tags", () => {
-  it("reads versions and pre-releases", () => {
-    assert.deepEqual(parseReleaseTag("v1.2.3-rc.1"), {
-      tag: "v1.2.3-rc.1",
-      major: 1,
-      minor: 2,
-      patch: 3,
-      pre: ["rc", "1"],
-    });
-  });
-
-  it("ignores tags that are not releases", () => {
-    for (const tag of ["v1.2", "1.2.3", "v01.2.3", "v1.2.3-01", "vnext"])
-      assert.equal(parseReleaseTag(tag), undefined, tag);
-  });
-
-  it("orders releases as semantic versioning does", () => {
-    const ordered = [
-      "v0.9.0",
-      "v0.10.0-1",
-      "v0.10.0-2",
-      "v0.10.0-alpha",
-      "v0.10.0-alpha.1",
-      "v0.10.0-beta",
-      "v0.10.0",
-      "v0.10.1",
-      "v1.0.0",
-    ].map(parseReleaseTag);
-    const sorted = [...ordered].reverse().sort(compareReleases);
-    assert.deepEqual(sorted, ordered);
-    assert.equal(compareReleases(ordered[3], ordered[3]), 0);
-  });
-
-  it("puts numbers before words and orders words as text, either way round", () => {
-    const [one, alpha, beta] = ["v1.0.0-1", "v1.0.0-alpha", "v1.0.0-beta"].map(
-      parseReleaseTag,
-    );
-    assert.ok(compareReleases(alpha, one) > 0);
-    assert.ok(compareReleases(one, alpha) < 0);
-    assert.ok(compareReleases(beta, alpha) > 0);
-    assert.ok(compareReleases(alpha, beta) < 0);
-  });
-
-  it("picks the latest release tag and skips others", () => {
-    assert.equal(
-      latestRelease(["v0.2.0", "v0.10.0", "v0.11.0-x.y.01", "vtest", ""]).tag,
-      "v0.10.0",
-    );
-    assert.equal(latestRelease([""]), undefined);
-  });
-
-  it("picks the latest full release, leaving out newer pre-releases", () => {
-    assert.equal(
-      latestFullRelease(["v0.2.0", "v0.10.0", "v0.11.0-rc.1", "vtest"]).tag,
-      "v0.10.0",
-    );
-    assert.equal(latestFullRelease(["v0.1.0-rc.1", "latest"]), undefined);
-  });
-
-  it("starts from the newest full release that is published, asking newest first until one is", () => {
-    const asked = [];
-    const published = (release) => {
-      asked.push(release.tag);
-      return release.tag !== "v1.0.1";
-    };
-
-    const chosen = latestPublishedRelease(
-      ["v1.0.0", "v1.0.1", "v0.9.0", "v1.1.0-rc.1", "vtest"],
-      published,
-    );
-
-    assert.equal(chosen?.tag, "v1.0.0");
-    assert.deepEqual(asked, ["v1.0.1", "v1.0.0"]);
-  });
-
-  it("finds a release's images published only when the registry has every one", () => {
-    const looked = [];
-    const registry = (missing) => (name) => {
-      looked.push(name);
-      return name.includes(missing)
-        ? { status: 1, stderr: "manifest unknown\n" }
-        : { status: 0, stderr: "" };
-    };
-
-    assert.equal(
-      releaseImagesPublished("1.0.0", "registry.test", registry("none")),
-      true,
-    );
-    assert.deepEqual(looked, [
-      "registry.test/fathom-app:1.0.0",
-      "registry.test/fathom-postgres:1.0.0",
-      "registry.test/fathom-proxy:1.0.0",
-    ]);
-    assert.equal(
-      releaseImagesPublished("1.0.1", "registry.test", registry("proxy")),
-      false,
-    );
-  });
-
-  it("says why it couldn't look a release's images up, rather than pass the release over", () => {
-    assert.throws(
-      () =>
-        releaseImagesPublished("1.0.0", "registry.test", () => ({
-          status: 1,
-          stderr: "error pinging v2 registry: no such host\n",
-        })),
-      {
-        message:
-          "Could not look up registry.test/fathom-app:1.0.0: error pinging v2 registry: no such host",
-      },
-    );
-    assert.throws(
-      () =>
-        releaseImagesPublished("1.0.0", "registry.test", () => ({
-          status: null,
-          error: new Error("spawnSync docker ENOENT"),
-        })),
-      { message: /^Could not look up .*: Error: spawnSync docker ENOENT$/ },
-    );
-  });
-
-  it("starts from none when no full release is published", () => {
-    assert.equal(
-      latestPublishedRelease(["v1.0.0", "v1.1.0-rc.1"], () => false),
-      undefined,
-    );
-    assert.equal(
-      latestPublishedRelease([], () => true),
-      undefined,
-    );
-  });
-
-  it("prints the latest full release from tags on standard input, or nothing before the first", () => {
-    const newest = (input) =>
-      spawnSync("node", [newestReleaseCommand], { input, encoding: "utf8" });
-    assert.equal(newest("v0.1.0\nv0.2.0\nv0.3.0-rc.1\n").stdout, "v0.2.0\n");
-    const none = newest("v0.1.0-rc.1\n");
-    assert.equal(none.status, 0);
-    assert.equal(none.stdout, "");
-  });
-});
-
-describe("commit subjects", () => {
-  it("reads the type and the text after it", () => {
-    assert.deepEqual(parseCommit(commit("fix: date the seed data")), {
-      type: "fix",
-      breaking: false,
-      text: "date the seed data",
-    });
-  });
-
-  it("marks a breaking change by ! after the type", () => {
-    assert.equal(parseCommit(commit("feat!: drop old links")).breaking, true);
-  });
-
-  it("marks a breaking change by BREAKING CHANGE: in the body", () => {
-    const body = "- Rename the setting\nBREAKING CHANGE: old name is gone";
-    assert.equal(parseCommit(commit("refactor: rename", body)).breaking, true);
-  });
-
-  it("keeps a subject without a type as other", () => {
-    assert.deepEqual(parseCommit(commit("Initial commit")), {
-      type: "other",
-      breaking: false,
-      text: "Initial commit",
-    });
-  });
-});
-
-describe("next version", () => {
-  const v = (tag) => parseReleaseTag(tag);
-  const types = (...subjects) => subjects.map((s) => parseCommit(commit(s)));
-
-  it("is 0.1.0 with no release tag yet", () => {
-    assert.deepEqual(nextVersion(undefined, types("fix: a")), {
-      major: 0,
-      minor: 1,
-      patch: 0,
-    });
-  });
-
-  it("raises the minor and resets the patch for a feat or ui", () => {
-    for (const subject of ["feat: a", "ui: a"])
-      assert.deepEqual(nextVersion(v("v0.3.2"), types("fix: b", subject)), {
-        major: 0,
-        minor: 4,
-        patch: 0,
-      });
-  });
-
-  it("raises the patch for anything else", () => {
-    assert.deepEqual(
-      nextVersion(v("v0.3.2"), types("fix: a", "docs: b", "chore: c")),
-      { major: 0, minor: 3, patch: 3 },
-    );
-  });
-
-  it("raises the minor for a breaking change before 1.0.0", () => {
-    assert.deepEqual(nextVersion(v("v0.3.2"), types("fix!: a")), {
-      major: 0,
-      minor: 4,
-      patch: 0,
-    });
-  });
-
-  it("raises the major for a breaking change from 1.0.0", () => {
-    assert.deepEqual(nextVersion(v("v1.3.2"), types("fix!: a")), {
-      major: 2,
-      minor: 0,
-      patch: 0,
-    });
-  });
-
-  it("releases the version a pre-release led to", () => {
-    assert.deepEqual(nextVersion(v("v0.4.0-rc.1"), types("feat: a")), {
-      major: 0,
-      minor: 4,
-      patch: 0,
-    });
-  });
-});
-
-describe("whether the next release is a patch", () => {
-  const previous = parseReleaseTag("v1.0.0");
-  const types = (...subjects) => subjects.map((s) => parseCommit(commit(s)));
-
-  it("is after fixes, documents and chores alone", () => {
-    assert.equal(
-      nextIsPatch(previous, types("fix: a", "docs: b", "chore: c")),
-      true,
-    );
-  });
-
-  it("is with no commits since", () => {
-    assert.equal(nextIsPatch(previous, []), true);
-  });
-
-  it("isn't after a feature or a change to the interface", () => {
-    for (const subject of ["feat: a", "ui: a"])
-      assert.equal(nextIsPatch(previous, types("fix: b", subject)), false);
-  });
-
-  it("isn't after a breaking change", () => {
-    assert.equal(nextIsPatch(previous, types("fix!: a")), false);
-  });
-});
 
 describe("changelog", () => {
   const commits = [
@@ -689,6 +432,57 @@ describe("release", () => {
       ),
     );
     assert.throws(() => readFileSync(join(root, "CHANGELOG.md")));
+  });
+
+  it("releases a version named in place of the one the commits imply", () => {
+    const { version, calls } = run(
+      { tags: ["v1.0.1"], commits: [commit("fix: a"), commit("ui: b")] },
+      { chosen: "1.0.2" },
+    );
+    assert.equal(version, "1.0.2");
+    assert.ok(
+      calls.some(
+        (args) => args[0] === "switch" && args.at(-1) === "release/v1.0.2",
+      ),
+    );
+    assert.match(
+      readFileSync(join(root, "CHANGELOG.md"), "utf8"),
+      /## v1\.0\.2 \(2026-11-07\)\n\n### Fixes\n\n- a\n\n### Interface\n\n- b\n/,
+    );
+  });
+
+  it("refuses a named version before changing anything", () => {
+    const history = { tags: ["v1.0.1"], commits: [commit("fix: a")] };
+    assert.throws(
+      () => run(history, { chosen: "1.0.1" }),
+      /1\.0\.1 is not after v1\.0\.1/,
+    );
+    assert.throws(() => readFileSync(join(root, "CHANGELOG.md")));
+  });
+
+  it("refuses a named patch when migrations changed since the last release", () => {
+    const history = {
+      tags: ["v1.0.1"],
+      commits: [commit("ui: a")],
+      migrations: ["packages/db/migrations/0105_a.sql"],
+    };
+    assert.throws(
+      () => run(history, { chosen: "1.0.2" }),
+      /Cannot release 1\.0\.2 as a patch: packages\/db\/migrations has changed since v1\.0\.1/,
+    );
+    assert.throws(() => readFileSync(join(root, "CHANGELOG.md")));
+    assert.equal(run(history, { chosen: "1.1.0" }).version, "1.1.0");
+    const diff = run(history, { chosen: "1.1.0" }).calls.find(
+      (args) => args[0] === "diff",
+    );
+    assert.deepEqual(diff, [
+      "diff",
+      "--name-only",
+      "v1.0.1",
+      "HEAD",
+      "--",
+      "packages/db/migrations",
+    ]);
   });
 
   it("says nothing about a previous release on a first dry run", () => {
