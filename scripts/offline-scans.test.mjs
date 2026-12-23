@@ -23,16 +23,23 @@ import { fileURLToPath } from "node:url";
 
 const scripts = fileURLToPath(new URL(".", import.meta.url));
 
-// Semgrep's image without its digest, read from scripts/lib.sh so the test follows the version
-// Renovate updates there.
-const semgrepRead = spawnSync(
+// The scanners' images without their digests, read from scripts/lib.sh so the test follows the
+// versions Renovate updates there.
+const scannersRead = spawnSync(
   "bash",
-  ["-c", 'source scripts/lib.sh && printf "%s" "${fathom_semgrep_image%%@*}"'],
+  [
+    "-c",
+    'source scripts/lib.sh && printf "%s\\n" "${fathom_trivy_image%%@*}" "${fathom_gitleaks_image%%@*}" "${fathom_semgrep_image%%@*}"',
+  ],
   { cwd: join(scripts, ".."), encoding: "utf8" },
 );
-assert.equal(semgrepRead.status, 0, semgrepRead.stderr);
-const semgrepImage = semgrepRead.stdout;
-assert.match(semgrepImage, /^semgrep\/semgrep:\S+$/, semgrepRead.stderr);
+assert.equal(scannersRead.status, 0, scannersRead.stderr);
+const scannerImages = scannersRead.stdout.trim().split("\n");
+const semgrepImage = scannerImages[2];
+assert.match(semgrepImage, /^semgrep\/semgrep:\S+$/, scannersRead.stderr);
+const ryukImage = "testcontainers/ryuk:0.0.1";
+// Every image preparing pulls, named as the stand-in for docker reads them, so none is already here.
+const noImages = [...scannerImages, ryukImage].join(" ");
 
 // Logs each call; images named in STUB_MISSING aren't present, a step named in STUB_FAIL fails, and
 // each scanner reports nothing found, but for Gitleaks' scan of history. That reads the git folder
@@ -79,7 +86,7 @@ const stubOffline = `import { writeFileSync } from "node:fs";
 const [command, , file] = process.argv.slice(2);
 const fails = (step) => (process.env.STUB_FAIL ?? "").split(" ").includes(step);
 if (command === "online") process.exit(process.env.OFFLINE ? 1 : 0);
-if (command === "ryuk-image") console.log("testcontainers/ryuk:0.0.1");
+if (command === "ryuk-image") console.log("${ryukImage}");
 if (command === "rules") {
   if (fails("rules")) process.exit(1);
   writeFileSync(file, '{"rules":[{"id":"example"}]}');
@@ -157,6 +164,7 @@ function bash(args, environment = {}, cwd = root) {
       PATH: `${join(root, "bin")}:${process.env.PATH ?? ""}`,
       HOME: process.env.HOME,
       STUB_LOG: log,
+      FATHOM_PULL_WAIT_SECONDS: "0",
       ...environment,
     },
   });
@@ -353,13 +361,14 @@ describe("preparing to work offline", () => {
   it("fetches everything, then marks the copy ready with the day's fixes", () => {
     const result = run("offline-prepare.sh", [], {
       FATHOM_SECURITY_FIXES_DATE: "2026-11-07",
+      STUB_MISSING: noImages,
     });
     assert.equal(result.status, 0, result.stderr);
     for (const image of [
       "aquasec/trivy",
       "zricethezav/gitleaks",
       "semgrep/semgrep",
-      "testcontainers/ryuk:0.0.1",
+      ryukImage,
     ])
       assert.ok(
         result.calls.some(
@@ -414,7 +423,10 @@ describe("preparing to work offline", () => {
   for (const step of ["pull", "rules", "database", "build"])
     it(`leaves the copy not ready when the ${step} step fails`, () => {
       prepared();
-      const result = run("offline-prepare.sh", [], { STUB_FAIL: step });
+      const result = run("offline-prepare.sh", [], {
+        STUB_FAIL: step,
+        STUB_MISSING: noImages,
+      });
       assert.equal(result.status, 1);
       assert.equal(existsSync(marker()), false);
     });

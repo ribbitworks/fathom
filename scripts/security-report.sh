@@ -161,6 +161,7 @@ main() {
     require_offline_preparation
   else
     require_connection
+    pull_scanner_images
   fi
 
   report_dir="$PWD/output/security/$(date -u +%Y-%m-%dT%H-%M-%SZ)"

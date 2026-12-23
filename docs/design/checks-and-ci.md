@@ -400,7 +400,8 @@ flowchart TD
     Prepared -- Yes --> Cache
     Offline -- No --> Connected{"Can this computer reach the internet?"}
     Connected -- No --> NoConnection["Fails, naming --offline"]
-    Connected -- Yes --> Cache{"Is this copy's Trivy cache free of another pnpm security, pnpm scan:images or pnpm publish:images?"}
+    Connected -- Yes --> Pull["Pulls each scanner's image not already here, trying again after a wait, so a registry's passing fault doesn't fail the report"]
+    Pull --> Cache{"Is this copy's Trivy cache free of another pnpm security, pnpm scan:images or pnpm publish:images?"}
     Cache -- No --> CacheHeld["Fails, naming the process that holds it"]
     Cache -- Yes --> ImagesChanged{"Online, and did anything the images' scan depends on change since origin/main, or can't that be told?"}
     ImagesChanged -- Yes --> BuildImages["Builds the images, beside the scans"]

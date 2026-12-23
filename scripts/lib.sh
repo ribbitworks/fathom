@@ -281,6 +281,35 @@ trivy_in_cache() {
     --volume "$(clone_name fathom-trivy-cache)":/root/.cache/trivy "$@"
 }
 
+# How often an image's pull is tried, and the wait between tries, so a registry's passing fault,
+# such as a 502 from Docker Hub, doesn't fail a scan.
+fathom_pull_attempts=3
+fathom_pull_wait_seconds="${FATHOM_PULL_WAIT_SECONDS:-10}"
+
+# Pulls an image unless it is already here, trying again after a wait when the pull fails, and
+# fails once every try has. It speaks on standard error, since some callers print a result.
+pull_image_retrying() {
+  local image="$1" attempt
+  docker image inspect "$image" >/dev/null 2>&1 && return 0
+  for ((attempt = 1; attempt <= fathom_pull_attempts; attempt++)); do
+    docker pull --quiet "$image" >/dev/null && return 0
+    if [ "$attempt" -lt "$fathom_pull_attempts" ]; then
+      info "Could not pull ${image%%@*}; trying again in $fathom_pull_wait_seconds seconds" >&2
+      sleep "$fathom_pull_wait_seconds"
+    fi
+  done
+  return 1
+}
+
+# Pulls the security report's scanners, naming any that could not be pulled, whose scans may then
+# not complete.
+pull_scanner_images() {
+  local image
+  for image in "$fathom_trivy_image" "$fathom_gitleaks_image" "$fathom_semgrep_image"; do
+    pull_image_retrying "$image" || info "Could not pull ${image%%@*}, so its scans may not complete"
+  done
+}
+
 # Holds this copy's Trivy cache until release_trivy_cache, so a second scan in the same copy cannot
 # update the database while this one reads it and records its results under its version. Fails,
 # naming the process, while another holds it; a hold whose process has ended is taken over.
@@ -308,6 +337,7 @@ release_trivy_cache() {
 # built, such as 2026-11-07T18:32:58Z. Scans after it skip updating it, so every scan of one report
 # reads the same database, and an earlier result is reused only with the database it was judged by.
 update_trivy_database() {
+  pull_image_retrying "$fathom_trivy_image" || true
   trivy_in_cache "$fathom_trivy_image" image --download-db-only --quiet --skip-version-check \
     --disable-telemetry >&2 &&
     trivy_database
