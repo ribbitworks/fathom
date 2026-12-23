@@ -38,7 +38,7 @@ fnm use --install-if-missing "$node_version" >/dev/null
 pnpm_version="$(node -p "require('./package.json').packageManager.replace(/^pnpm@/, '').split('+')[0]")"
 if ! node_has_pnpm "$pnpm_version"; then
   info "Installing pnpm $pnpm_version"
-  npm install --global --ignore-scripts "pnpm@$pnpm_version" >/dev/null
+  install_node_pnpm "$pnpm_version" || fail "Could not install pnpm $pnpm_version"
 fi
 
 require_container_runtime
