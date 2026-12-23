@@ -40,7 +40,9 @@ Besides a page for each page of Fathom, listed in `docs/help/index.md`, Help hol
   - **The Overview:** the Overview lists these jobs and tasks by heading, so a heading changes only with the Overview's design. A job or task on several role pages has the same heading on each, a task under the same job on each, and shows once.
     - **A starting role:** is shown the jobs and tasks its own page holds and its permissions allow, and any that need a permission it didn't start with.
     - **Any other role:** a role made in Fathom, or a copy, has no page, so it is shown every one its permissions allow.
-  - **Tags:** each heading's area, the permissions it needs and where it's done are tagged in `apps/web/src/overview-jobs.ts`, beside the pages, not read from their text. `overview-jobs.test.ts` checks that every `##` and `###` heading on the role pages has a tag, and that each tag names exactly the role pages holding its heading, so adding, renaming or moving a heading fails it until the tag follows.
+  - **Tags:** each heading's area, the permissions it needs and where it's done are tagged in `apps/web/src/overview-jobs.ts`, beside the pages, not read from their text.
+    - **Their test:** `overview-jobs.test.ts` checks that every `##` and `###` heading on the role pages has a tag, and that each tag names exactly the role pages holding its heading.
+    - **A changed heading:** adding, renaming or moving a heading fails the test until the tag follows.
   - They are led by `docs/help/setting-up-fathom.md`, for each role in turn from an empty database, and `docs/help/how-work-moves-between-roles.md`, from a Product Manager's feature through a Project Manager's plan to an Engineering Manager's staffing, each approved.
 
 ## Before and After
