@@ -36,7 +36,7 @@ import { useForm, useWatch } from "react-hook-form";
 import type { z } from "zod";
 import { accountsQuery, nameProblem } from "./accounts.ts";
 import {
-  fieldRefusals,
+  useFieldRefusals,
   focusFirstRefused,
   focusInOrder,
 } from "./field-refusals.ts";
@@ -166,7 +166,10 @@ function RoleForm({
     ...focusInOrder,
   });
   const { errors } = form.formState;
-  const refusals = fieldRefusals(["name"], form.setError);
+  const { formRef, refuse, footFailure } = useFieldRefusals(
+    ["name"],
+    form.setError,
+  );
   const first = source?.permissions ?? [];
   const [granted, setGranted] = useState<Permission[]>([...first]);
   const changeGranted = (next: Permission[]) => {
@@ -212,7 +215,7 @@ function RoleForm({
     onSettled: () => {
       onBusy(false);
     },
-    onError: refusals.refuse,
+    onError: refuse,
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: rolesQuery.queryKey });
       // The user's own permissions may have changed with a role they hold.
@@ -268,6 +271,7 @@ function RoleForm({
   if (effects !== null) {
     return (
       <form
+        ref={formRef}
         noValidate
         onSubmit={(event) => {
           void submit(event);
@@ -294,6 +298,7 @@ function RoleForm({
 
   return (
     <form
+      ref={formRef}
       noValidate
       onSubmit={(event) => {
         void submit(event).catch(() => undefined);
@@ -307,7 +312,6 @@ function RoleForm({
               name="name"
               label="Name"
               maximum={accountLengths.name}
-              autoFocus
               disabled={busy}
               error={nameProblem(errors.name, "Name needed")}
             />
@@ -346,7 +350,7 @@ function RoleForm({
           <Summary first={first} granted={granted} dataClasses={dataClasses} />
         </SimpleGrid>
         <DialogActions
-          error={refusals.footFailure(saving.error) ?? previewing.error}
+          error={footFailure(saving.error) ?? previewing.error}
           pending={busy}
           label={dialog.kind === "edit" ? "Save" : "Create role"}
           onCancel={onCancel}

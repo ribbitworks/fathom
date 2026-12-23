@@ -323,6 +323,23 @@ describe("the note panel", () => {
     },
   );
 
+  it("asks before Cancel drops a link that cleaning would drop, though the note reads as before", async () => {
+    // Given a note's word made a link that cleaning drops, in the Markdown view
+    const { onClose } = sheet("Help");
+    await userEvent.click(await screen.findByText("Markdown"));
+    await userEvent.clear(markdownBox());
+    await userEvent.paste("[Help](ftp://example.com)");
+
+    // When Cancel is chosen
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+
+    // Then it asks, and closes nothing
+    expect(
+      await screen.findByRole("button", { name: "Keep writing" }),
+    ).toBeTruthy();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
   it.each(["Cancel", "Close note"])(
     "asks before %s drops words written a moment before, not yet drawn",
     async (leaving) => {

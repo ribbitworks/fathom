@@ -41,7 +41,7 @@ import {
   useTellsChanged,
 } from "./discard-question.tsx";
 import {
-  fieldRefusals,
+  useFieldRefusals,
   focusFirstRefused,
   focusInOrder,
 } from "./field-refusals.ts";
@@ -170,15 +170,19 @@ function CreateAccount({
     },
   });
   useTellsChanged(form.formState.isDirty, onChanged);
-  const refusals = fieldRefusals(accountFields, form.setError);
+  const { formRef, refuse, footFailure } = useFieldRefusals(
+    accountFields,
+    form.setError,
+  );
   const creating = useAccountChange(createAccount, onBusy);
   return (
     <form
+      ref={formRef}
       noValidate
       onSubmit={(event) =>
         void form.handleSubmit((values) => {
           creating.mutate(values, {
-            onError: refusals.refuse,
+            onError: refuse,
             onSuccess: ({ account, password }) => {
               onOpen({
                 kind: "generated",
@@ -196,7 +200,7 @@ function CreateAccount({
         <NameAndEmail form={form} />
         <RolesChoice form={form} roles={roles} />
         <DialogActions
-          error={refusals.footFailure(creating.error)}
+          error={footFailure(creating.error)}
           pending={creating.isPending}
           label="Create account"
           onCancel={onCancel}
@@ -253,7 +257,10 @@ function EditAccount({
     },
   });
   useTellsChanged(form.formState.isDirty, onChanged);
-  const refusals = fieldRefusals(accountFields, form.setError);
+  const { formRef, refuse, footFailure } = useFieldRefusals(
+    accountFields,
+    form.setError,
+  );
   const picked = useWatch({ control: form.control, name: "roleIds" });
   const refused = refusedChanges(account, picked, accounts, roles);
   const refreshOwn = useOwnAccountRefresh();
@@ -264,11 +271,12 @@ function EditAccount({
   );
   return (
     <form
+      ref={formRef}
       noValidate
       onSubmit={(event) =>
         void form.handleSubmit((values) => {
           saving.mutate(values, {
-            onError: refusals.refuse,
+            onError: refuse,
             onSuccess: (saved) => {
               onDone(`Saved the account for ${saved.name}.`);
             },
@@ -280,7 +288,7 @@ function EditAccount({
         <NameAndEmail form={form} />
         <RolesChoice form={form} roles={roles} refused={refused.roleIds} />
         <DialogActions
-          error={refusals.footFailure(saving.error)}
+          error={footFailure(saving.error)}
           pending={saving.isPending}
           label="Save"
           onCancel={onCancel}

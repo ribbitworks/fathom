@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// A counted text box held by a react-hook-form form, which focuses it when the form refuses it.
+// A counted text box held by a react-hook-form form, the first a dialog focuses as it opens, which
+// the form focuses when it refuses it.
 
 import {
   type Control,
@@ -18,7 +19,6 @@ export function CountedField<Values extends FieldValues>({
   error,
   description,
   autoComplete,
-  autoFocus = false,
   disabled = false,
 }: {
   control: Control<Values>;
@@ -28,7 +28,6 @@ export function CountedField<Values extends FieldValues>({
   error: string | undefined;
   description?: string;
   autoComplete?: string;
-  autoFocus?: boolean;
   disabled?: boolean;
 }) {
   return (
@@ -42,7 +41,7 @@ export function CountedField<Values extends FieldValues>({
           error={error}
           {...(description === undefined ? {} : { description })}
           {...(autoComplete === undefined ? {} : { autoComplete })}
-          {...(autoFocus ? { "data-autofocus": true } : {})}
+          data-autofocus
           disabled={disabled}
           name={field.name}
           // The forms give every counted field a starting text.

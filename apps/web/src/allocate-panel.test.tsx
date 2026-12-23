@@ -9,6 +9,7 @@ import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import {
   allocationRequest,
+  matchTaken,
   NewAllocationPanel,
   workLoadProblem,
   workNeeded,
@@ -190,6 +191,43 @@ describe("allocationRequest", () => {
   });
 });
 
+describe("matchTaken", () => {
+  // A drawn list of matches, the one at the place given highlighted, and the first turned off.
+  function list(highlighted?: number) {
+    const drawn = document.createElement("div");
+    drawn.id = "work-list";
+    for (const [place, name] of [
+      "Turned off",
+      "Hardening",
+      "Discovery",
+    ].entries()) {
+      const option = document.createElement("div");
+      option.setAttribute("data-combobox-option", "");
+      if (place === 0) option.setAttribute("data-combobox-disabled", "");
+      if (place === highlighted)
+        option.setAttribute("data-combobox-selected", "");
+      option.textContent = name;
+      drawn.append(option);
+    }
+    document.body.replaceChildren(drawn);
+  }
+
+  it("takes the match highlighted", () => {
+    list(2);
+    expect(matchTaken("work-list")?.textContent).toBe("Discovery");
+  });
+
+  it("takes the first match that can be chosen with none highlighted", () => {
+    list();
+    expect(matchTaken("work-list")?.textContent).toBe("Hardening");
+  });
+
+  it("takes none from a list not drawn", () => {
+    document.body.replaceChildren();
+    expect(matchTaken("work-list")).toBeUndefined();
+  });
+});
+
 describe("NewAllocationPanel", () => {
   const panel = (offered: WorkRead, onAllocate = vi.fn()) => (
     <MantineProvider theme={testTheme}>
@@ -279,6 +317,23 @@ describe("NewAllocationPanel", () => {
       work.focus();
     });
     await userEvent.paste("Harden");
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => {
+      expect((work as HTMLInputElement).value).toBe("Hardening");
+    });
+  });
+
+  it("picks the match highlighted in Work with Enter, rather than the first", async () => {
+    open();
+    const work = screen.getByRole("combobox", { name: "Work" });
+    await userEvent.type(work, "in{ArrowDown}");
+    await waitFor(() => {
+      expect(
+        screen
+          .getByRole("option", { name: /^Hardening/u })
+          .hasAttribute("data-combobox-selected"),
+      ).toBe(true);
+    });
     await userEvent.keyboard("{Enter}");
     await waitFor(() => {
       expect((work as HTMLInputElement).value).toBe("Hardening");
