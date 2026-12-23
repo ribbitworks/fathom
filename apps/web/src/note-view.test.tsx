@@ -164,6 +164,11 @@ describe("a note as it reads", () => {
     ).toEqual([null, null, null, null, "https://example.com/"]);
   });
 
+  it("shows a note whose HTML holds broken characters", () => {
+    const shown = view('<strong title="\udc00\udc00">Budget</strong>');
+    expect(shown.querySelector("strong")?.textContent).toBe("Budget");
+  });
+
   it("shows a colour off the palette, or a style of its own, without it", () => {
     const shown = view(
       'Some <span data-colour="sea">sea</span> and <span style="color: red">red</span>',
