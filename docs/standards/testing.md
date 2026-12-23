@@ -3,22 +3,15 @@ title: "Testing Standards"
 category: "Standards"
 audience: "Contributors"
 applies_to: ["**/*"]
-dependencies: ["docs/standards/code-review.md", "docs/standards/typescript.md", "docs/design/checks-and-ci.md"]
-last_updated: "2026-12-19"
+dependencies: ["vendor/ai-toolkit/standards/testing.md", "docs/standards/code-review.md", "docs/standards/typescript.md", "docs/design/checks-and-ci.md"]
+last_updated: "2026-12-23"
 ---
 
 # Testing Standards
 
-How Fathom's changes are tested. Every change that adds or changes behaviour includes its tests in the same change, and [Checks and CI](../design/checks-and-ci.md#before-a-pull-request) says when they run. Test locations for TypeScript are in [TypeScript Standards](typescript.md#tests), and test tools are chosen in the architecture decision records in `docs/adr/`.
+How Fathom's changes are tested, on top of the shared [Testing](https://github.com/ribbitworks/ai-toolkit/blob/main/standards/testing.md) standard, which sets what every change tests, where each test belongs, and how tests are written.
 
-## Principles
-
-- **Behaviour, not implementation:** tests describe what the code does for its users and callers, so they survive refactoring.
-- **Deterministic:** a test gives the same result on every run and every machine. Time, randomness and IDs are injected or controlled by the test, and tests do not depend on test order or on the network.
-- **Isolated:** each test sets up and cleans up its own data, with no shared mutable state between tests.
-- **Fictional data:** test data is invented, never copied or derived from real data, including anonymized copies.
-- **Minimal:** use the fewest tests that cover the required behaviour and its edge cases. Do not test the same path in several suites.
-- **Fast feedback:** most tests are unit tests that run in seconds; slower tests are kept to what needs them.
+[Checks and CI](../design/checks-and-ci.md#before-a-pull-request) says when tests run. Test locations for TypeScript are in [TypeScript Standards](typescript.md#tests), and test tools are chosen in the architecture decision records in `docs/adr/`.
 
 ## Test Types
 
@@ -32,28 +25,14 @@ How Fathom's changes are tested. Every change that adds or changes behaviour inc
 | UI | Key user journeys in a real browser | Every change to a form's behaviour, before its pull request, as [UI Tests](#ui-tests) sets out; otherwise when the maintainer asks, and passing before a stage is complete |
 | Manual | What a person sees and does in a feature, by hand in a real browser, as [Manual Tests](#manual-tests) describes | Before a stage that changes the feature is complete, and when the maintainer asks |
 
-Every new or changed API operation has integration tests, as well as unit tests for its rules.
-
 Every update from the previous release is tested on the built containers, as [Checks and CI § The Update Test](../design/checks-and-ci.md#the-update-test) sets out.
 
 ## The Testing Pyramid
 
-Most tests are unit tests, and integration tests check only what needs the server and the database.
-
-- **Must** write domain rules, calculations and validation as pure functions, with no I/O, in `packages/shared` or a server module, and unit-test each variation of a rule there: each role, edge, state and refusal.
-- **Must** keep integration tests to the wiring: each route, its permission check for every role as [Access Control Tests](#access-control-tests) requires, the queries, and the database's own constraints. One integration test shows that a route applies a rule, such as one refusal with its message; the rule's other variations are unit tests.
-- **Must Not** add an integration test that only re-checks a variation of a rule.
-- **Must** move an area's rules into pure functions when a change next works in it, if they are tested only through the database, and replace the matching integration tests with unit tests. The pull request lists what now covers each integration test it removes. Access control tests keep the roles that [Access Control Tests](#access-control-tests) requires.
+- **Pure functions** live in `packages/shared` or a server module.
+- **Integration tests** also check each route's permission for every role, as [Access Control Tests](#access-control-tests) requires. When an area's rules move to unit tests, its access control tests keep those roles.
 
 The password settings show the split: `packages/shared/src/passwords.test.ts` unit-tests each rule for a password and a recipe, and the order in which a chosen password's problems are named, while `apps/server/src/password-settings.test.ts` checks the routes, the roles, the access history, and one refusal of each kind.
-
-## What Every Change Must Test
-
-- **New behaviour:** unit tests for its rules, and integration tests for each new or changed operation that crosses a boundary (persistence, an API, a device or service).
-- **Bug fixes:** a test that fails without the fix, written before the fix.
-- **Edge cases and errors:** boundaries, empty and missing values, invalid input, and each error path, not only the successful path.
-- **Validation:** every validator is tested with valid input and with each kind of invalid input it rejects.
-- **Configuration:** invalid or missing configuration stops start-up with a clear error, and a test proves it.
 
 ## Access Control Tests
 
@@ -74,41 +53,19 @@ Access control is tested as thoroughly as the features it protects:
 - **Request forgery:** Requests that change data from another origin are rejected.
 - **Rate limiting:** Repeated sign-in attempts are slowed or blocked.
 - **Audit records:** Viewing or changing sensitive data creates the expected audit record, without the sensitive values, and no role can edit or delete audit records.
-- **Logs:** Tests put known marker values in personal fields and check that they never appear in captured logs or audit records.
+- **Logs:** The marker values the shared standard asks for never appear in audit records either.
 - **Network isolation:** Where the project requires it, a container test confirms from inside each container that it cannot reach the internet.
 
-## Coverage
+## Coverage Enforcement
 
-- **Required:** 100% branch coverage of domain logic, validation, service workflows and the data access layer.
-- **Everything else:** measured and reported; significant untested code is explained in the code review.
-- **Does not count:** UI layout and animation, previews, fixtures, generated code, and passthrough wrappers with no logic.
-
-Coverage numbers support review; they do not replace judgment about whether the right behaviour is tested.
-
-### Coverage Enforcement
-
-The coverage tool is configured so the test command fails below the 100% threshold [Coverage](#coverage) requires for the code it covers. `pnpm test:changed`, and so `pnpm check:push`, holds each changed source file to that threshold on its own, so a gap fails locally before GitHub's check finds it, as [Checks and CI](../design/checks-and-ci.md#coverage-of-a-change) describes.
+The coverage tool is configured so the test command fails below the 100% threshold the shared [Coverage](https://github.com/ribbitworks/ai-toolkit/blob/main/standards/testing.md#coverage) rule requires for the code it covers. `pnpm test:changed`, and so `pnpm check:push`, holds each changed source file to that threshold on its own, so a gap fails locally before GitHub's check finds it, as [Checks and CI](../design/checks-and-ci.md#coverage-of-a-change) describes.
 
 Whole files that only start a program or serve the tests, such as the server's `main.ts`, are left out in the coverage settings, with a comment saying why. Other code may be left untested only with a `/* v8 ignore */` comment that says why, and only in two cases:
 
 - **Command-line entry points:** In any package, the lines that start a command when it runs as its own process, where the tests call the command's function instead.
-- **Screen layout:** In the web app, a branch that only arranges the screen or animates it, with no logic, as [Coverage](#coverage)'s "Does not count" allows.
+- **Screen layout:** In the web app, a branch that only arranges the screen or animates it, with no logic, which that rule does not count.
 
 Logic, validation, access checks and data handling are never excluded. The code review judges each exclusion.
-
-## What Not to Test
-
-- UI layout in unit tests; use UI tests when a journey needs it.
-- Framework or third-party library internals.
-- Constants files and one-line getters that encode no rule.
-
-## Writing Tests
-
-- **Names describe behaviour:** for example, "rejects an expired session", never "test session 3". Be consistent within a file.
-- **One behaviour per test:** arrange the data, act once, assert the outcome. Mark the phases with `Given`, `When` and `Then` comments in non-trivial tests.
-- **Drive through the public surface:** set up and mutate state through the same APIs callers use, not by poking storage directly.
-- **No sleeping:** tests wait for conditions or advance a controlled clock, never wait for fixed amounts of time.
-- **Flaky tests:** a test that fails intermittently is fixed, or filed as an issue. Tests are never removed, skipped or weakened without the maintainer's approval.
 
 ## Web App Tests
 
@@ -117,13 +74,6 @@ Logic, validation, access checks and data handling are never excluded. The code 
   - Wait for something the action does show.
   - Check that the control that opens it is absent, when that control is shown exactly when the menu or dialog can open in any way, such as from a key.
 
-## Test Data
-
-- **Factories:** tests build data with factories that produce realistic, fictional records with sensible defaults, overriding only what each test needs.
-- **Seed data:** development and demonstration data comes from a generator with a fixed seed, so it is the same every time.
-- **Schema from migrations:** integration tests build any database schema by applying Fathom's migrations, never another way.
-- **Clean state:** each integration test starts from a known state, such as an in-memory store, a rolled-back transaction or a fresh schema.
-
 ## UI Tests
 
 - **A form's behaviour:** a change to how a form behaves, such as its refusals, where focus goes or what it saves, **Must** have a UI test in a real browser that fails on the code before the change and passes after it.
@@ -131,22 +81,15 @@ Logic, validation, access checks and data handling are never excluded. The code 
   - **Which run:** a change runs only its own files, and the full set runs before a release, as [Checks and CI § Before a Pull Request](../design/checks-and-ci.md#before-a-pull-request) sets out.
 - **The shared test:** a UI test imports `test` and `expect` from `apps/web/e2e/test-fixtures.ts`, so no test leaves a page's last view on the server for the next to open on. A context a test opens itself calls `keepViewsInBrowser`.
 - **Signed in:** a test starts signed in as one of the accounts listed in `apps/web/e2e/test-accounts.ts`, with `test.use({ storageState: signedInAs(…) })`, never through the sign-in page. A new account is added to that list.
-- **Other changes:** UI tests aren't required. A new user flow lists a short UI test roadmap, happy path first, then the main variations, in the pull request or feature document.
-- **Accessibility identifiers:** interactive elements carry them.
+- **Other changes:** UI tests aren't required.
 
 ## Proving a Screen
 
-A screen change is never called ready until its author has seen it work. Before then, the author drives its basic paths in a browser, where the screen has them:
-
-- **Each required field emptied:** the reason shows under the field, focus goes to it, and nothing is saved.
-- **A duplicate,** where a value must be unique: refused the same way.
-- **Each refusal** the change adds or changes: its reason under its field, focus where it should be, and nothing saved.
-
-The pull request lists each path driven, and the test that proves it.
+Fathom's screens are proved in a browser, as the shared standard's [Proving a Screen](https://github.com/ribbitworks/ai-toolkit/blob/main/standards/testing.md#proving-a-screen) sets out. A refusal shows its reason under its field, focus goes to that field, and nothing is saved.
 
 ## Running Tests
 
-Run tests only through Fathom's own commands, never the underlying tools directly. If a category of tests can't run, such as without a container runtime, the change isn't checked: say so in the pull request.
+If a category of tests can't run, such as without a container runtime, the change isn't checked: say so in the pull request too.
 
 [Checks and CI](../design/checks-and-ci.md) sets out what each change runs, before its pull request and on GitHub.
 
@@ -164,11 +107,9 @@ Run tests only through Fathom's own commands, never the underlying tools directl
 - **`pnpm test:containers`:** the container tests.
 - **`pnpm test:ui`:** the UI tests, in a real browser, against the copy's development server, after reseeding its fictional data. Start the server with `pnpm dev` first. With files listed after it, it runs only those.
 
-## Problems Found
-
-A problem a test finds that the change does not fix, whether a failing manual test step, a test that fails now and then, or a gap in coverage, is filed as a GitHub issue through its form, as [Issues](issues.md) sets out, never left in a document or a test's notes.
-
 ## Manual Tests
+
+A failing manual test step that the change does not fix is proposed as an issue, as [Issues](issues.md) sets out, never left in a test's notes.
 
 A manual test is a test specification a test engineer, including one new to Fathom, runs by hand in a browser. Each is kept in `docs/testing/`, named in one of two ways:
 
@@ -244,14 +185,3 @@ Rules:
   - **Workflow tests:** each starting role has one, `docs/testing/<role>-workflows-manual-test.md`. It follows the workflows of its role tutorial in [Help](../help/index.md) on the seed data, so running it checks the page still holds.
   - **Acceptance tests:** kept in `docs/testing/acceptance/`, they use none of the seed data. [Installing Fathom](../testing/acceptance/acceptance-installing-fathom-manual-test.md) runs first. Every later one runs on the installation it makes, straight after the one before, using only what the run has made, with no development accounts.
   - **Their order:** [Acceptance Tests](../testing/acceptance/README.md) gives the order of a whole run, what each test starts from and how long each takes. It's updated in the same change as an acceptance test's cases, time or starting point.
-
-## Checklist
-
-- [ ] New behaviour, bug fixes and error paths are covered.
-- [ ] Tests are deterministic: no real time, randomness, network or test order.
-- [ ] Test data is fictional.
-- [ ] Required coverage holds.
-- [ ] Names describe the behaviour under test.
-- [ ] New UI flows list their UI test roadmap.
-- [ ] A change to a form's behaviour has a UI test that fails without it.
-- [ ] A screen change lists the paths driven, each with the test that proves it.

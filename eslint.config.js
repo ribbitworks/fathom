@@ -3,7 +3,7 @@
 // ESLint settings for all JavaScript and TypeScript in the repository: strict type-aware rules for
 // TypeScript, security rules for all of it, browser globals and React's rules of hooks for the front
 // end, the boundary of the server's data access layer, and import.meta.glob calls written so
-// Vitest's cache sees them, skipping the files git ignores.
+// Vitest's cache sees them, skipping the files git ignores and the submodules.
 
 import { includeIgnoreFile } from "@eslint/compat";
 import js from "@eslint/js";
@@ -18,6 +18,7 @@ const gitignorePath = fileURLToPath(new URL(".gitignore", import.meta.url));
 
 export default defineConfig(
   includeIgnoreFile(gitignorePath),
+  { ignores: ["vendor/**"] },
   js.configs.recommended,
   tseslint.configs.strictTypeChecked,
   security.configs.recommended,

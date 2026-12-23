@@ -101,6 +101,7 @@ flowchart LR
 - **Dependencies:** Packages are installed from the lockfile exactly, and base images are pinned by digest and GitHub Actions by commit.
   - **Security fixes in images:** image builds also install the operating system's security fixes released by `FATHOM_SECURITY_FIXES_DATE`.
   - **Renovate:** Renovate, as a GitHub App, may only open pull requests on branches of its own, which are reviewed and merged like any change.
+  - **The shared standards:** `vendor/ai-toolkit`, which steers the agents that write Fathom's code, is pinned to a commit and changes only in a reviewed pull request. It never reaches an image.
   - **Prebuilt tools:** some development tools, such as jscpd and esbuild, install a native program built by their makers, from npm and the lockfile like any package, and scanned with them. Accepted: it runs only on contributors' computers and in the Check and Speed workflows, never in an image.
   - **Published images only:** a server runs a release's published images, which were scanned before publishing, and never builds; it holds only the release's two settings files and its backup script, not the source, as [Installing Fathom](../operations/installing-fathom.md) sets out. Development, scan and container-test builds are named without a registry, so they can't take a release's name. Checked by `scripts/compose-settings.test.mjs`, `scripts/image-scans.test.mjs` and the [Installing Fathom acceptance test](../testing/acceptance/acceptance-installing-fathom-manual-test.md).
   - **pgBackRest:** an organization may choose to run pgBackRest, from Alpine Linux, inside the database's container for its backups, as [Backing Up Fathom](../operations/backing-up-fathom.md#setting-up-pgbackrest) sets out. Accepted: it isn't part of the release or its scans, and it reads the superuser's password; the page says so, and the other ways to back up need none of it.
@@ -327,6 +328,6 @@ flowchart LR
 ## Source Code Assurance
 
 - **Open source:** Fathom is licensed under Apache 2.0.
-- **Standards:** Code is written to the [core principles](../standards/core-principles.md) and the [TypeScript](../standards/typescript.md) and [shell](../standards/shell.md) standards, and reviewed against the [Code Review Standards](../standards/code-review.md#security-and-data).
+- **Standards:** Code is written to the [core principles](https://github.com/ribbitworks/ai-toolkit/blob/main/standards/core-principles.md) and the [TypeScript](../standards/typescript.md) and [shell](../standards/shell.md) standards, and reviewed against the [Code Review Standards](../standards/code-review.md#security-and-data).
 - **Tests:** [Access control tests](../standards/testing.md#access-control-tests) cover every role and classification, alongside [security tests](../standards/testing.md#security-tests) and static analysis, as the [Testing Standards](../standards/testing.md) set out.
 - **Releases:** Each release is tagged, and its images are built from that tag and labelled with its source and commit, as [ADR 0011](../adr/0011-releases-and-images.md) sets out.

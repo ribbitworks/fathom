@@ -3,16 +3,13 @@ title: "Shell Script Standards"
 category: "Standards"
 audience: "Contributors"
 applies_to: ["**/*.sh"]
-dependencies: ["docs/standards/core-principles.md", "docs/standards/code-review.md"]
-last_updated: "2026-11-23"
+dependencies: ["vendor/ai-toolkit/standards/core-principles.md", "docs/standards/code-review.md"]
+last_updated: "2026-12-23"
 ---
 
 # Shell Script Standards
 
-Rules for Fathom's shell scripts, on top of
-[Core Development Principles](core-principles.md).
-The baseline reference is the
-[Google Shell Style Guide](https://google.github.io/styleguide/shellguide.html).
+Rules for Fathom's shell scripts, on top of the shared [Core Principles](https://github.com/ribbitworks/ai-toolkit/blob/main/standards/core-principles.md). The baseline reference is the [Google Shell Style Guide](https://google.github.io/styleguide/shellguide.html).
 
 ## Automation
 

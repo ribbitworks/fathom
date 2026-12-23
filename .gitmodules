@@ -1,0 +1,3 @@
+[submodule "vendor/ai-toolkit"]
+	path = vendor/ai-toolkit
+	url = https://github.com/ribbitworks/ai-toolkit.git

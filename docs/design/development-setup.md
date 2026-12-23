@@ -4,7 +4,7 @@ category: "Guide"
 audience: "Contributors"
 applies_to: ["package.json", "scripts/**", ".github/**"]
 dependencies: ["docs/design/architecture.md", "docs/standards/testing.md", "docs/design/checks-and-ci.md"]
-last_updated: "2026-12-19"
+last_updated: "2026-12-23"
 ---
 
 # Fathom: Development Setup
@@ -42,6 +42,7 @@ scripts/                  Development, check, and release scripts
 .github/ISSUE_TEMPLATE/   The forms for filing issues on GitHub, one for each kind
 docs/                     Documentation, with the Help pages in docs/help/, which the front end builds in
 LICENSES/                 Licence texts, as the REUSE specification requires
+vendor/ai-toolkit/        The shared standards and agent rules, a git submodule. Fathom runs without it
 ```
 
 - **Data access layer:** `apps/server/src/data/`. Every read of protected data goes through its class checks.
@@ -69,7 +70,8 @@ Fathom is developed on the machines and container runtimes that [Supported Platf
 
 ### First Run
 
-1. Clone the repository and open a terminal in it.
+1. Clone the repository and open a terminal in it. To work with an AI coding agent, also run `git submodule update --init --recursive`, which fetches the shared standards it follows.
+   - Run it again after a pull or a switch that moves them. Until then Git shows `vendor/ai-toolkit` as changed, and `pnpm release` refuses.
 1. Run `bash scripts/dev-bootstrap.sh`.
    - It installs fnm unless it's already there, then the Node.js version in `.node-version`, the pnpm version in `package.json` for that Node.js, even when another Node.js's pnpm is on the path, and the dependencies.
    - It's safe to run again at any time.
@@ -469,7 +471,7 @@ The settings the repository has on GitHub, and where each is set, so they can be
 Under **Settings** → **Rules** → **Rulesets**:
 
 - **main:** on the default branch, with nobody allowed to bypass it.
-  - Changes reach it only through a pull request, merged by rebasing, so each commit lands as written, as the [Agent Workflow](../standards/agent-workflow.md#rules-for-both-modes) sets out. No approving review is required, since the maintainer merges.
+  - Changes reach it only through a pull request, merged by rebasing, so each commit lands as written, as the shared [Agent Workflow](https://github.com/ribbitworks/ai-toolkit/blob/main/standards/agent-workflow.md#commits-and-pull-requests) sets out. No approving review is required, since the maintainer merges.
   - **Full check**, from GitHub Actions, must pass. It needs every other job of the Check workflow, the container tests included, but for a merge queue group that doesn't reach them, as [Checks and CI](checks-and-ci.md#the-check-workflow) sets out.
   - It can't be deleted or force-pushed.
   - **Merge queue:** each group runs the Check workflow on the pull requests rebased onto `main`, so a branch needn't be up to date with it, as [Checks and CI](checks-and-ci.md#the-check-on-github) sets out. Its settings:

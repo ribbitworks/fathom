@@ -3,15 +3,13 @@ title: "TypeScript Standards"
 category: "Standards"
 audience: "Contributors"
 applies_to: ["**/*.ts", "**/*.tsx"]
-dependencies: ["docs/standards/core-principles.md", "docs/standards/code-review.md", "docs/standards/testing.md"]
-last_updated: "2026-12-02"
+dependencies: ["vendor/ai-toolkit/standards/core-principles.md", "docs/standards/code-review.md", "docs/standards/testing.md"]
+last_updated: "2026-12-23"
 ---
 
 # TypeScript Standards
 
-Rules for Fathom's TypeScript code, on top of
-[Core Development Principles](core-principles.md). Its architecture is in the
-design documents, its commands in `AGENTS.md`, and its decisions in `docs/adr/`.
+Rules for Fathom's TypeScript code, on top of the shared [Core Principles](https://github.com/ribbitworks/ai-toolkit/blob/main/standards/core-principles.md). Its architecture is in the design documents, its commands in `AGENTS.md`, and its decisions in `docs/adr/`.
 
 ## Language
 

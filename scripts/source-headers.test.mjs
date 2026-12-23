@@ -7,7 +7,7 @@
 
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -22,7 +22,7 @@ const notSourceCode = [
   /^packages\/db\/migrations\/000[0-6]_[a-z_]+\.sql$/,
   /^LICENSES\//,
   /^(LICENSE|NOTICE|REUSE\.toml|pnpm-lock\.yaml|pnpm-workspace\.yaml)$/,
-  /^\.(editorconfig|gitattributes|gitignore|node-version|prettierignore)$/,
+  /^\.(editorconfig|gitattributes|gitignore|gitmodules|node-version|prettierignore)$/,
 ];
 
 // Source code files, each with the comment markers its header uses: a line comment, or a block
@@ -54,7 +54,14 @@ const projectFiles = execFileSync(
   { cwd: repositoryRoot, encoding: "utf8" },
 )
   .split("\n")
-  .filter((file) => file !== "" && existsSync(join(repositoryRoot, file)));
+  .filter(
+    (file) =>
+      file !== "" &&
+      // Git lists a submodule too, as a folder.
+      statSync(join(repositoryRoot, file), {
+        throwIfNoEntry: false,
+      })?.isFile(),
+  );
 
 function isNotSourceCode(file) {
   return notSourceCode.some((pattern) => pattern.test(file));

@@ -51,6 +51,7 @@ describe("what decides the container images' scan", () => {
       "deploy/compose.env.example",
       "tsconfig.base.json",
       "apps/server/vendor/tool.bin",
+      ".gitmodules",
     ];
     assert.deepEqual(changedImageInputs(decisive), decisive);
   });
@@ -66,6 +67,7 @@ describe("what decides the container images' scan", () => {
         "README.md",
         "scripts/check.sh",
         "scripts/security-summary.test.mjs",
+        "vendor/ai-toolkit",
       ]),
       [],
     );
