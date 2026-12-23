@@ -11,6 +11,8 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 export const changelogFile = "CHANGELOG.md";
 
+const migrationsFolder = "packages/db/migrations";
+
 const firstVersion = { major: 0, minor: 1, patch: 0 };
 
 // The same rule as fathom_is_release_tag in lib.sh: vMAJOR.MINOR.PATCH with an optional
@@ -135,6 +137,28 @@ export function nextIsPatch(last, commits) {
 
 export const formatVersion = ({ major, minor, patch }) =>
   `${major}.${minor}.${patch}`;
+
+// Named in place of the implied version, such as for a patch whose interface commits only fix looks.
+export function chosenVersion(text, last, commits) {
+  const chosen = parseReleaseTag(`v${text}`);
+  if (!chosen)
+    throw new Error(`Cannot release: ${text} is not a version such as 1.0.2.`);
+  if (chosen.pre.length)
+    throw new Error(
+      `Cannot release: ${text} is a candidate, which is tagged by hand, as Making a Release Candidate sets out.`,
+    );
+  if (last && compareReleases(chosen, last) <= 0)
+    throw new Error(`Cannot release: ${text} is not after ${last.tag}.`);
+  const implied = { ...nextVersion(last, commits), pre: [] };
+  if (
+    commits.some((commit) => commit.breaking) &&
+    compareReleases(chosen, implied) < 0
+  )
+    throw new Error(
+      `Cannot release: a breaking change needs ${formatVersion(implied)} or later.`,
+    );
+  return chosen;
+}
 
 const headings = [
   ["Breaking Changes", (commit) => commit.breaking],
@@ -273,6 +297,7 @@ function refuse(action, problems) {
 export function release({
   root,
   dryRun = false,
+  chosen,
   git = (args) => defaultGit(args, root),
   now = new Date(),
   log = console.log,
@@ -295,7 +320,30 @@ export function release({
       `Nothing to release: no commits since ${lastFull?.tag ?? "the start"}.`,
     );
 
-  const version = formatVersion(nextVersion(last, commits));
+  const version = formatVersion(
+    chosen === undefined
+      ? nextVersion(last, commits)
+      : chosenVersion(chosen, last, commits),
+  );
+  // The update test allows migrations whenever the commits imply more than a patch, so a patch
+  // named over them is checked here.
+  if (chosen !== undefined && lastFull) {
+    const named = parseReleaseTag(`v${version}`);
+    const patch =
+      named.major === lastFull.major && named.minor === lastFull.minor;
+    const migrations = git([
+      "diff",
+      "--name-only",
+      lastFull.tag,
+      "HEAD",
+      "--",
+      migrationsFolder,
+    ]);
+    if (patch && migrations)
+      throw new Error(
+        `Cannot release ${version} as a patch: ${migrationsFolder} has changed since ${lastFull.tag}, and a patch has no migrations.`,
+      );
+  }
   const tag = `v${version}`;
   const releaseBranch = `release/${tag}`;
   if (exists(git, `refs/tags/${tag}`))
@@ -393,27 +441,48 @@ export function tagRelease({
   return { version, commit };
 }
 
+const usage =
+  "Usage: pnpm release [--dry-run] [--version X.Y.Z] | pnpm release:tag [--dry-run]";
+
+// A tag takes its version from the changelog, so it takes none here.
+export function parseArguments(args) {
+  const choices = { dryRun: false, tag: false, chosen: undefined };
+  const rest = [...args];
+  while (rest.length) {
+    const arg = rest.shift();
+    if (arg === "--dry-run") choices.dryRun = true;
+    else if (arg === "--tag") choices.tag = true;
+    else if (
+      arg === "--version" &&
+      rest.length &&
+      !rest[0].startsWith("-") &&
+      choices.chosen === undefined
+    )
+      choices.chosen = rest.shift();
+    else return undefined;
+  }
+  if (choices.tag && choices.chosen !== undefined) return undefined;
+  return choices;
+}
+
 // The command-line entry point; the tests call release() and tagRelease() instead.
 /* node:coverage disable */
 if (
   process.argv[1] &&
   import.meta.url === pathToFileURL(process.argv[1]).href
 ) {
-  const args = process.argv.slice(2);
-  const unknown = args.filter((arg) => !["--dry-run", "--tag"].includes(arg));
-  if (unknown.length) {
-    console.error(
-      "Usage: pnpm release [--dry-run] | pnpm release:tag [--dry-run]",
-    );
+  const choices = parseArguments(process.argv.slice(2));
+  if (!choices) {
+    console.error(usage);
     process.exit(2);
   }
   const options = {
     root: fileURLToPath(new URL("..", import.meta.url)),
-    dryRun: args.includes("--dry-run"),
+    dryRun: choices.dryRun,
   };
   try {
-    if (args.includes("--tag")) tagRelease(options);
-    else release(options);
+    if (choices.tag) tagRelease(options);
+    else release({ ...options, chosen: choices.chosen });
   } catch (error) {
     console.error(error.message);
     process.exit(1);

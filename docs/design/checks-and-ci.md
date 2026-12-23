@@ -493,7 +493,7 @@ flowchart TD
 - **The database read:** as the database's superuser, who sees every table: the schema from `pg_dump`, without its comments, and each table's number of rows and a digest of them, in byte order.
   - **Before:** once the previous release's application has stopped, so nothing writes between the reads.
   - **After:** once the change's migrations have run, before its application starts and tidies its stored files.
-- **A patch:** the next release is a patch when the commits since the previous release hold no feature and no breaking change, as `pnpm release` picks the version.
+- **A patch:** the next release is a patch when the commits since the previous release hold no feature and no breaking change, as `pnpm release` picks the version. A patch named with `pnpm release --version` over such commits is refused there instead if the migrations have changed.
   - **In a patch:** nothing in the database may change: not the schema, and not a row, since a patch has no migrations, as [Code Review Standards § Correctness](../standards/code-review.md#correctness) sets out.
   - **Otherwise:** migrations may add and change tables, rows and the schema, converting the data installations hold. Every table still keeps all its rows.
   - **A table dropped or renamed on purpose:** fails as gone, so the migration's pull request changes the test's rule with it.
