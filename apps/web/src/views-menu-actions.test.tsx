@@ -8,7 +8,8 @@ import { MantineProvider } from "@mantine/core";
 import { render, screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { useState } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { followLastInput } from "./last-input.ts";
 import { emptyView, hiddenColumnsOf } from "./table-view.ts";
 import { gadgetColumns } from "./test-gadgets.tsx";
 import { turnedOffItem, viewsMenu } from "./test-menus.tsx";
@@ -75,6 +76,16 @@ const openMenu = async (applied?: SavedView) => {
 };
 
 const unchanged = "The view has no changes.";
+
+// As the app does, so a menu opened with a click focuses its first item with no tip.
+let stopFollowing: () => void = () => undefined;
+beforeEach(() => {
+  stopFollowing = followLastInput();
+});
+afterEach(() => {
+  stopFollowing();
+  document.documentElement.removeAttribute("data-pointing");
+});
 
 const item = (menu: HTMLElement, name: string | RegExp) =>
   within(menu).getByRole("menuitem", { name });
