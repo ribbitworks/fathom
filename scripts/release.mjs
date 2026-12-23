@@ -170,7 +170,7 @@ const headings = [
 ];
 
 // The changelog section for a release: each commit once, under the first heading it fits, in the
-// order the commits were made.
+// order the commits were made. Each heading names its release, as no two in a document may match.
 export function changelogSection(version, date, commits) {
   const groups = new Map(headings.map(([heading]) => [heading, []]));
   for (const commit of commits) {
@@ -180,7 +180,12 @@ export function changelogSection(version, date, commits) {
   const lines = [`## v${version} (${date})`, ""];
   for (const [heading, texts] of groups) {
     if (!texts.length) continue;
-    lines.push(`### ${heading}`, "", ...texts.map((text) => `- ${text}`), "");
+    lines.push(
+      `### ${heading} in v${version}`,
+      "",
+      ...texts.map((text) => `- ${text}`),
+      "",
+    );
   }
   return lines.join("\n");
 }

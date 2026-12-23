@@ -95,27 +95,27 @@ describe("changelog", () => {
       [
         "## v0.2.0 (2026-11-07)",
         "",
-        "### Breaking Changes",
+        "### Breaking Changes in v0.2.0",
         "",
         "- drop old links",
         "",
-        "### Features",
+        "### Features in v0.2.0",
         "",
         "- add views",
         "",
-        "### Fixes",
+        "### Fixes in v0.2.0",
         "",
         "- keep sort order",
         "",
-        "### Interface",
+        "### Interface in v0.2.0",
         "",
         "- move the menu",
         "",
-        "### Documentation",
+        "### Documentation in v0.2.0",
         "",
         "- explain releases",
         "",
-        "### Other",
+        "### Other in v0.2.0",
         "",
         "- wait for menus",
         "- update packages",
@@ -132,7 +132,7 @@ describe("changelog", () => {
     );
     assert.equal(
       section,
-      "## v0.1.1 (2026-11-07)\n\n### Fixes\n\n- keep sort order\n",
+      "## v0.1.1 (2026-11-07)\n\n### Fixes in v0.1.1\n\n- keep sort order\n",
     );
   });
 
@@ -251,7 +251,7 @@ describe("release", () => {
     assert.equal(version, "0.1.1");
     assert.equal(
       readFileSync(join(root, "CHANGELOG.md"), "utf8"),
-      "# Changelog\n\n## v0.1.1 (2026-11-07)\n\n### Fixes\n\n- keep sort order\n\n## v0.1.0 (2026-10-01)\n\n- a\n",
+      "# Changelog\n\n## v0.1.1 (2026-11-07)\n\n### Fixes in v0.1.1\n\n- keep sort order\n\n## v0.1.0 (2026-10-01)\n\n- a\n",
     );
     assert.deepEqual(calls.slice(-5), [
       ["switch", "--quiet", "-c", "release/v0.1.1"],
@@ -317,7 +317,7 @@ describe("release", () => {
     );
     assert.match(
       readFileSync(join(root, "CHANGELOG.md"), "utf8"),
-      /### Features\n\n- a\n\n### Fixes\n\n- b\n/,
+      /### Features in v0\.2\.0\n\n- a\n\n### Fixes in v0\.2\.0\n\n- b\n/,
     );
   });
 
@@ -424,7 +424,7 @@ describe("release", () => {
     assert.deepEqual(output, [
       "Dry run: would push release/v0.2.0 for v0.2.0 after v0.1.0.",
       "Would refuse: The checkout has uncommitted or untracked changes.",
-      "\n## v0.2.0 (2026-11-07)\n\n### Features\n\n- a\n",
+      "\n## v0.2.0 (2026-11-07)\n\n### Features in v0.2.0\n\n- a\n",
     ]);
     assert.ok(
       !calls.some((args) =>
@@ -447,7 +447,7 @@ describe("release", () => {
     );
     assert.match(
       readFileSync(join(root, "CHANGELOG.md"), "utf8"),
-      /## v1\.0\.2 \(2026-11-07\)\n\n### Fixes\n\n- a\n\n### Interface\n\n- b\n/,
+      /## v1\.0\.2 \(2026-11-07\)\n\n### Fixes in v1\.0\.2\n\n- a\n\n### Interface in v1\.0\.2\n\n- b\n/,
     );
   });
 
