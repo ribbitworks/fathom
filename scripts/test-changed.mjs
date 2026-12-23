@@ -10,7 +10,7 @@ import { resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { pathToFileURL } from "node:url";
 import { inCheckTurn } from "./check-turn.mjs";
-import { changedPaths } from "./changed-paths.mjs";
+import { changedPaths, sharedStandards } from "./changed-paths.mjs";
 import { databaseTests } from "./database-tests.mjs";
 import { runPackageTests, runPnpm } from "./package-tests.mjs";
 import { packageGroups, workspaceManifests } from "./workspace.mjs";
@@ -32,7 +32,9 @@ export const typeScriptTest = /\.test\.tsx?$/;
 export function isDocumentation(path) {
   return (
     !path.startsWith(helpPages) &&
-    (path.endsWith(".md") || path.startsWith("docs/"))
+    (path.endsWith(".md") ||
+      path.startsWith("docs/") ||
+      path === sharedStandards)
   );
 }
 

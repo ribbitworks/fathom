@@ -61,7 +61,7 @@ flowchart TD
 1. **Tests while working:** The tests that import the changed code run while the change is made, and again, with `pnpm test:changed`, before each push.
 1. **A separate review:** Another agent, which did not write the change, reviews it against the [Code Review Standards](standards/code-review.md). It rates each focus area from 1 to 5, and the change is ready only when every area rates 5.
    - A faster model may review changes to documents, scripts, on-screen wording and ordinary tests.
-   - Anything that touches security, and any change where the choice is in doubt, is reviewed with the full model, as the [Agent Workflow](standards/agent-workflow.md#rules-for-both-modes) sets out.
+   - Anything that touches security, and any change where the choice is in doubt, is reviewed with the most capable model, as the shared [Agent Workflow](https://github.com/ribbitworks/ai-toolkit/blob/main/standards/agent-workflow.md#choosing-the-reviewer) sets out.
    - Every finding is fixed, or the maintainer agrees in writing to leave it.
 1. **Manual tests:** The maintainer approves or runs a new manual test, or a significant change to one, before it is committed. Every other change is committed, pushed and opened as a pull request once it passes its review.
 1. **The full check:** GitHub runs `pnpm check` on every push to a pull request: the linters, type checks, the unit, integration, access control, security and script tests with coverage, and the security scans.
@@ -84,9 +84,10 @@ Besides the full check and the container tests, GitHub runs:
 
 ## The Standards
 
-Every change follows written standards, kept in [docs/standards](standards/):
+Every change follows written standards:
 
-- Core principles, TypeScript, shell scripts, testing, documentation, Markdown style, Help pages, UI conventions, issues, code review, and how agents work.
+- **Shared with other projects,** from [ai-toolkit](https://github.com/ribbitworks/ai-toolkit): how agents work, core principles, code review, testing, documentation and Markdown style.
+- **Fathom's own,** in [docs/standards](standards/): TypeScript, shell scripts, Help pages, UI conventions and issues, and what Fathom adds to the shared code review, testing and documentation standards.
 
 A few things they demand:
 
@@ -181,5 +182,5 @@ Fathom is licensed under Apache 2.0, and the libraries it uses are open source, 
 The agents run in Claude Code, Anthropic's coding tool, with these models:
 
 - **Claude Opus 5.5 for the agents' own work:** designs, code, tests, documents and coordination.
-- **Claude Opus 5.5 for full reviews:** anything that touches security, and any change where the choice is in doubt.
+- **Claude Opus 5.5 as the most capable model for reviews:** anything that touches security, and any change where the choice is in doubt.
 - **Claude Sonnet 5.5 for faster reviews:** changes to documents, scripts, on-screen wording and ordinary tests.

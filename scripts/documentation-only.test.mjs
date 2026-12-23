@@ -19,6 +19,15 @@ describe("whether a change is documentation alone", () => {
     );
   });
 
+  it("is when the shared standards move to another version", () => {
+    assert.equal(isDocumentationOnly(["vendor/ai-toolkit"]), true);
+  });
+
+  it("isn't when another submodule, or where submodules come from, changed", () => {
+    for (const path of ["vendor/another", ".gitmodules"])
+      assert.equal(isDocumentationOnly([path]), false, path);
+  });
+
   it("isn't when a Help page changed, since they are built into the web app", () => {
     assert.equal(isDocumentationOnly(["docs/help/lists.md"]), false);
   });

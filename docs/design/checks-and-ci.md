@@ -4,7 +4,7 @@ category: "Guide"
 audience: "Contributors"
 applies_to: ["package.json", "scripts/**", ".github/workflows/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md"]
-last_updated: "2026-12-19"
+last_updated: "2026-12-23"
 ---
 
 # Checks and CI
@@ -81,7 +81,7 @@ flowchart TD
     SecurityPassed -- No --> Fix
     SecurityInputs -- No --> TestChanged
     SecurityPassed -- Yes --> TestChanged
-    LocalPassed -- Yes --> Rebased{"Rebased onto the latest origin/main?"}
+    LocalPassed -- Yes --> Rebased{"Pushed before, or rebased onto the latest origin/main?"}
     Rebased -- No --> Rebase["git fetch origin, then rebase onto origin/main"]
     Rebase --> TestChanged
     Rebased -- Yes --> Push["git push, then gh pr create for a new pull request"]
@@ -111,7 +111,7 @@ flowchart TD
 ```
 
 - **Every push** to a pull request runs the full `pnpm check`, its package tests on runners of their own. Every group in the merge queue runs it too, with the server tests and the container tests only when its changes reach them, as [The Check Workflow](#the-check-workflow) sets out.
-- **Documentation alone** means Markdown files, and files under `docs/` other than Help pages, which are built into Fathom. On a pull request or in the merge queue, it leaves out the package tests, their merged coverage and the container tests.
+- **Documentation alone** means Markdown files, and files under `docs/` other than Help pages, which are built into Fathom. A newer version of the shared standards in `vendor/ai-toolkit` counts too. On a pull request or in the merge queue, it leaves out the package tests, their merged coverage and the container tests.
 - **The security report** runs on every pull request, documentation alone included. It scans the container images whenever anything they're built from has changed, as the [Security Plan](../security/security-plan.md#vulnerability-scanning) sets out.
 - **The full suite:** the green check on a pull request's latest push is the full suite's run, once for the whole branch of an [issue batch](../standards/issues.md#issue-batches) too.
 - **Merging:** the merge queue checks each pull request on top of the `main` it lands on, and those ahead of it, so two changes that pass alone are checked together before either reaches `main`. Its settings are in [Development Setup § Rulesets](development-setup.md#rulesets).
@@ -253,7 +253,7 @@ flowchart TD
     SecurityPassed -- No --> Fix
     SecurityInputs -- No --> TestChanged
     SecurityPassed -- Yes --> TestChanged
-    LocalPassed -- Yes --> Rebased{"Rebased onto the latest origin/main?"}
+    LocalPassed -- Yes --> Rebased{"Pushed before, or rebased onto the latest origin/main?"}
     Rebased -- No --> Rebase["git fetch origin, then rebase onto origin/main"]
     Rebase --> TestChanged
     Rebased -- Yes --> Push["git push, then gh pr create for a new pull request"]
@@ -269,7 +269,7 @@ flowchart TD
 ```
 
 - **A new push to a pull request** starts a new run of the Check workflow, which cancels the pull request's older run. A run cancelled before it ends fails Full check rather than passing unchecked.
-- **A rebase** onto `main` changes the code, so the tests run again before the push, and the push runs the Check workflow again.
+- **A rebase** onto `main` comes only before a branch's first push, since pushed commits are never rewritten. It changes the code, so the tests run again before the push.
 - **A merge** goes through the merge queue, which runs the Check workflow on the pull request rebased onto `main`, after those ahead of it, so a branch needn't be up to date, and `main` needs no run of its own.
 - **A failed group** takes its pull request out of the queue. Those behind it are rebuilt without it and checked again.
 - **The dependency cache:** `main` has no Check run of its own, so the Dependency cache workflow fills its pnpm cache each time the lockfile changes there, for pull requests and merge queue groups to restore.

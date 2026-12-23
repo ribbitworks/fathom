@@ -6,6 +6,9 @@
 import { spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 
+// The submodule holding the shared standards, which Git lists as one path.
+export const sharedStandards = "vendor/ai-toolkit";
+
 // A command's standard output, failing with what it said when it can't start or doesn't succeed.
 export function output(command, args, { cwd } = {}) {
   const result = spawnSync(command, args, { encoding: "utf8", cwd });

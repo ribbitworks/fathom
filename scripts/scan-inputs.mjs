@@ -7,7 +7,7 @@ import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { pathToFileURL } from "node:url";
-import { changedPaths } from "./changed-paths.mjs";
+import { changedPaths, sharedStandards } from "./changed-paths.mjs";
 
 export const unchanged = "unchanged";
 
@@ -34,7 +34,11 @@ export const imageInputsDescription =
   "every file other than Fathom's code, tests, documents and pictures, such as the Dockerfiles, the Compose files, the lockfile and the exceptions, and the scan's scripts";
 
 export function canChangeScans(path) {
-  return !path.startsWith("docs/") && !codeAndDocuments.test(path);
+  return (
+    !path.startsWith("docs/") &&
+    path !== sharedStandards &&
+    !codeAndDocuments.test(path)
+  );
 }
 
 // Everything in an image's build folder counts, whatever it is, since the image is built from it.
