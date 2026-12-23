@@ -12,6 +12,7 @@ import { describe, expect, it, vi } from "vitest";
 import { emptyView, hiddenColumnsOf } from "./table-view.ts";
 import { gadgetColumns } from "./test-gadgets.tsx";
 import { turnedOffItem, viewsMenu } from "./test-menus.tsx";
+import { tipOn } from "./test-tips.tsx";
 import { testTheme } from "./test-support.tsx";
 import { type SavedViews, ViewsMenu } from "./views-menu.tsx";
 
@@ -79,15 +80,16 @@ const item = (menu: HTMLElement, name: string | RegExp) =>
   within(menu).getByRole("menuitem", { name });
 
 // An action greyed while the view has no changes, saying so as its tip.
-function greyed(menu: HTMLElement, name: string) {
+async function greyed(menu: HTMLElement, name: string) {
   const action = turnedOffItem(menu, name, unchanged);
-  expect(action.getAttribute("title")).toBe(unchanged);
+  expect(await tipOn(action)).toBe(unchanged);
 }
 
 function on(menu: HTMLElement, name: string) {
   const action = item(menu, name);
   expect(action.hasAttribute("aria-disabled")).toBe(false);
-  expect(action.hasAttribute("title")).toBe(false);
+  // Its tip, were it greyed, would be the line describing it.
+  expect(action.hasAttribute("aria-describedby")).toBe(false);
 }
 
 // Each item's place in the menu, to tell that nothing has moved, whether or not it is ticked.
@@ -103,8 +105,8 @@ describe("the actions under Manage views", () => {
     const { menu } = await openMenu();
 
     // Then Clear view and Save view… are listed, greyed, saying the view has no changes
-    greyed(menu, "Clear view");
-    greyed(menu, "Save view…");
+    await greyed(menu, "Clear view");
+    await greyed(menu, "Save view…");
   });
 
   it("turn on in place as the view changes with the menu open, and grey again as it changes back", async () => {
@@ -122,8 +124,8 @@ describe("the actions under Manage views", () => {
 
     // And when the column is hidden again, they are greyed again
     await userEvent.click(item(menu, /^Show Code/u));
-    greyed(menu, "Clear view");
-    greyed(menu, "Save view…");
+    await greyed(menu, "Clear view");
+    await greyed(menu, "Save view…");
   });
 
   it("do nothing while greyed, keeping the menu open", async () => {
@@ -145,7 +147,7 @@ describe("the actions under Manage views", () => {
     const { menu, saved } = await openMenu(own);
     on(menu, "Clear view");
     on(menu, "Save as new view…");
-    greyed(menu, "Update view");
+    await greyed(menu, "Update view");
     on(menu, "Rename…");
     on(menu, "Delete view");
     const before = places(menu);

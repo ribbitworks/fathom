@@ -18,7 +18,7 @@ import { AppMenu, MenuNote } from "./app-menu.tsx";
 import { type ExportFormat, exportFormats, formatLabel } from "./exports.ts";
 import { hiddenRowWords } from "./hidden-rows.ts";
 import { Icon } from "./icons.tsx";
-import { HiddenReasonLine, useTurnedOff } from "./turned-off.tsx";
+import { HiddenReasonLine, ReasonTip, useTurnedOff } from "./turned-off.tsx";
 
 type Exporter = (format: ExportFormat) => void;
 
@@ -137,10 +137,10 @@ export function PageExportMenu() {
   if (empty) {
     return (
       <>
-        <Tooltip label={nothingToExport}>
+        <ReasonTip reason={nothingToExport}>
           {/* A turned-off control takes no pointer, so its tip shows from around it. */}
           <span>{icon}</span>
-        </Tooltip>
+        </ReasonTip>
         {turnedOff.line}
       </>
     );

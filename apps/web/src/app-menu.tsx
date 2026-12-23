@@ -25,7 +25,7 @@ import {
 import classes from "./app-menu.module.css";
 import { Icon } from "./icons.tsx";
 import { changeWordClasses } from "./page-styles.ts";
-import { HiddenReasonLine, useTurnedOff } from "./turned-off.tsx";
+import { HiddenReasonLine, ReasonTip, useTurnedOff } from "./turned-off.tsx";
 
 export const closesOnBlankClick =
   (close: () => void) => (event: MouseEvent<HTMLElement>) => {
@@ -288,24 +288,36 @@ export function ReasonedItem({
     tipped ? HiddenReasonLine : ItemNote,
   );
   const reasonId = control["aria-describedby"] ?? describedBy;
+  const drawn = (
+    <Menu.Item
+      {...item}
+      {...(reasonId === undefined
+        ? { onClick, className }
+        : {
+            "aria-disabled": true,
+            "aria-describedby": reasonId,
+            closeMenuOnClick: false,
+            className: [changeWordClasses.turnedOffItem, className]
+              .filter(Boolean)
+              .join(" "),
+          })}
+    >
+      {children}
+    </Menu.Item>
+  );
   return (
     <>
-      <Menu.Item
-        {...item}
-        {...(reasonId === undefined
-          ? { onClick, className }
-          : {
-              "aria-disabled": true,
-              "aria-describedby": reasonId,
-              ...(tipped ? { title: reason } : {}),
-              closeMenuOnClick: false,
-              className: [changeWordClasses.turnedOffItem, className]
-                .filter(Boolean)
-                .join(" "),
-            })}
-      >
-        {children}
-      </Menu.Item>
+      {tipped ? (
+        <ReasonTip
+          reason={reason}
+          // Beside the item, clear of the menu's button and the items above.
+          position="right"
+        >
+          {drawn}
+        </ReasonTip>
+      ) : (
+        drawn
+      )}
       {line}
     </>
   );
