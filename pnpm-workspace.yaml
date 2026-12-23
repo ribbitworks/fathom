@@ -8,12 +8,6 @@ strictDepBuilds: true
 minimumReleaseAge: 10080
 blockExoticSubdeps: true
 trustPolicy: no-downgrade
-# A backport to the 6.x line, published in July 2023 without the provenance attestation that newer
-# 7.x releases already had, so the trust policy reads it as a downgrade. eslint-plugin-react-hooks
-# needs it through @babel/core. Only this exact version is excepted, with the owner's approval.
-trustPolicyExclude:
-  - semver@6.3.1
-
 # Install scripts of dependencies are blocked unless listed here. These are denied because none is
 # needed: esbuild's only checks its binary, ssh2 and cpu-features build optional native speed-ups
 # for SSH connections to Docker, which are not used, and protobufjs's only prints a notice.
@@ -39,8 +33,6 @@ overrides:
   smol-toml: 1.9.1
   katex: 0.19.1
   "@esbuild-kit/core-utils>esbuild": 0.28.2
-  # archiver-utils has no release that takes this fix. Testcontainers 12.2.3 no longer uses it.
-  "archiver-utils>glob@<14.0.2": 14.0.6
   # Drizzle can use Kysely, which Better Auth brings in, but Fathom does not, so Drizzle is installed
   # without it; otherwise the server and the database package would each get a separate copy.
   "drizzle-orm>kysely": "-"
