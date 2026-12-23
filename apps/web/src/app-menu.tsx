@@ -25,7 +25,7 @@ import {
 import classes from "./app-menu.module.css";
 import { Icon } from "./icons.tsx";
 import { changeWordClasses } from "./page-styles.ts";
-import { useTurnedOff } from "./turned-off.tsx";
+import { HiddenReasonLine, useTurnedOff } from "./turned-off.tsx";
 
 export const closesOnBlankClick =
   (close: () => void) => (event: MouseEvent<HTMLElement>) => {
@@ -262,6 +262,9 @@ const ItemNote = (props: { id: string; children: ReactNode }) => (
 
 type ReasonedItemProps = {
   reason?: string | undefined;
+  // The reason as the item's tip, with its line for screen readers alone, for an item that turns on
+  // in place with the menu open, whose line would go as it does, moving the items below.
+  tipped?: boolean;
   describedBy?: string | undefined;
   onClick?: () => void;
   children: ReactNode;
@@ -273,13 +276,17 @@ type ReasonedItemProps = {
 // would never reach it to hear why.
 export function ReasonedItem({
   reason,
+  tipped = false,
   describedBy,
   onClick,
   className,
   children,
   ...item
 }: ReasonedItemProps) {
-  const { line, control } = useTurnedOff(reason, ItemNote);
+  const { line, control } = useTurnedOff(
+    reason,
+    tipped ? HiddenReasonLine : ItemNote,
+  );
   const reasonId = control["aria-describedby"] ?? describedBy;
   return (
     <>
@@ -290,6 +297,7 @@ export function ReasonedItem({
           : {
               "aria-disabled": true,
               "aria-describedby": reasonId,
+              ...(tipped ? { title: reason } : {}),
               closeMenuOnClick: false,
               className: [changeWordClasses.turnedOffItem, className]
                 .filter(Boolean)

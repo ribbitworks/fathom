@@ -4,7 +4,7 @@ category: "Standards"
 audience: "Contributors"
 applies_to: ["apps/web/**", "docs/testing/**"]
 dependencies: ["docs/standards/ui-conventions.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-20"
+last_updated: "2026-12-23"
 ---
 
 # Entering and Saving Data
@@ -207,11 +207,12 @@ Part of [UI Conventions](../ui-conventions.md): fields, choices, entering data f
   - **The line:** Short and dimmed, under the control, and tied to it with `aria-describedby`, so a screen reader hears the reason with the control.
   - **In a page's heading:** A button there keeps the heading one line, so its line sits above the table instead, such as New release's No schedule takes new releases now on Releases.
   - **An icon:** An icon button's reason is its tip, such as the Export icon's There's nothing to export, with the line kept for screen readers alone.
+  - **A menu item that turns on in place:** Its reason is its tip, with the line kept for screen readers alone, since a line under it would go as it turns on, moving the items below, such as the Views menu's Clear view with The view has no changes.
   - **A tick box:** Its reason takes the place of its description, which Mantine already ties to the box, so it reads as why the box is greyed, such as the Administrator role in the account dialog for the only account that can manage accounts.
   - **Drawn by:** Each page decides which controls are turned off, and why.
     - **The control:** `useTurnedOff` in `apps/web/src/turned-off.tsx` turns it off and draws its line; its `disabled` replaces the control's own. `WithReason` there sets the control over its line, `ReasonedButton` there is a button with both, and `TableReasonLine` draws the line above a table. A dialog's main button takes its reason through `DialogActions`' `turnedOff` in `apps/web/src/dialog-actions.tsx`, with its line under all the dialog's buttons. A line for screen readers alone, as the Export icon's and the collapsed rail's New page's, whose tips say why, is `HiddenReasonLine` there; New page's line under it in the sidebar is `SidebarReasonLine` in `apps/web/src/mine-section.tsx`.
     - **A table row's Remove:** turned off by its table's `removeTurnedOff` in `apps/web/src/record-table.ts`. For a record others name, `removeTurnedOffBy` in `apps/web/src/plan-table.tsx` words it from what keeps it, as `customerKeptBy`, `proposalKeptBy`, `featureKeptBy`, `projectKeptBy` and `releaseKeptBy` in `packages/shared/src/projects.ts` give it.
-    - **A menu's item:** `ReasonedItem` in `apps/web/src/app-menu.tsx`, which passes `MenuNote` as the hook's second argument, or takes `describedBy` for a line the menu shows elsewhere, such as why a choice is kept, or a `note` for an item left on, such as how many changes wait. It marks the item `aria-disabled` rather than disabled, since the menu's arrow keys skip a disabled item, and a screen reader would never hear why.
+    - **A menu's item:** `ReasonedItem` in `apps/web/src/app-menu.tsx`, which passes `MenuNote` as the hook's second argument, or with `tipped`, `HiddenReasonLine` and the reason as the item's tip, or takes `describedBy` for a line the menu shows elsewhere, such as why a choice is kept, or a `note` for an item left on, such as how many changes wait. It marks the item `aria-disabled` rather than disabled, since the menu's arrow keys skip a disabled item, and a screen reader would never hear why.
     - **A tick box:** passes the reason as its description instead.
     - **A picker's choice:** a column's `choiceTurnedOff` in `apps/web/src/record-table.ts`, drawn by `ChoicePicker` in `apps/web/src/choice-picker.tsx`, greyed with the reason in place of the choice's description. Like a menu's item, it is `aria-disabled` rather than disabled, so the arrow keys reach it and a screen reader hears why; it can't be picked. As on a feature team's Feature lead.
     - **A table's cell:** a column's `readOnlyIn` in `apps/web/src/record-table.ts` gives why one record's cell can't change, shown as the cell's tip on pointing or focus, as on Capacity's past months. A record whose removal was rejected is locked until its draft is discarded, which `heldBackWhy` in `apps/web/src/grid-drafts.ts` says as each locked cell's tip, and `HeldBackLine` in `apps/web/src/column-details.tsx` as a line at the top of its details. How such a cell looks is in [Values](drafts-and-values.md#values), under Past, read only or outside.
