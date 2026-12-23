@@ -70,7 +70,7 @@ Tests are reviewed against [Testing Standards](testing.md) and [TypeScript Stand
 - **Manual tests:** the review checks the manual tests in `docs/testing/` against [Testing Standards § Manual Tests](testing.md#manual-tests).
   - **Kept current:** when the change affects what a manual test covers, or the seed data it relies on, the test is updated in the same change and still follows those rules.
   - **Test cases:** its test cases still test the feature's behaviour, not this change, and every count, name and label they expect still matches the seed and the screens.
-  - **New features:** a change that adds a feature a person must check by hand, before a stage is complete, adds or extends a manual test.
+  - **New features:** a change that adds a feature a person must check by hand adds or extends a manual test.
   - **Scope:** the review also checks that a manual test re-checks nothing that automated tests prove, covers what only a person can judge, and stays short enough to run in the time [Testing Standards § Manual Tests](testing.md#manual-tests) sets.
 
 ### User Experience and Accessibility

@@ -23,7 +23,7 @@ How Fathom's changes are tested, on top of the shared [Testing](https://github.c
 | Security | Input handling, sessions, request forgery protection, rate limiting, audit records, and log contents | Every change |
 | Container | Behaviour that needs the built containers, such as network isolation, and updating from the previous release | On every pull request but documentation alone, and on a merge queue group that changes what the containers are built or tested from; locally, every change that affects the containers, before a stage is complete, and before each release |
 | UI | Key user journeys in a real browser | Every change to a form's behaviour, before its pull request, as [UI Tests](#ui-tests) sets out; otherwise when the maintainer asks, and passing before a stage is complete |
-| Manual | What a person sees and does in a feature, by hand in a real browser, as [Manual Tests](#manual-tests) describes | Before a stage that changes the feature is complete, and when the maintainer asks |
+| Manual | What a person sees and does in a feature, by hand in a real browser, as [Manual Tests](#manual-tests) describes | When the maintainer chooses |
 
 Every update from the previous release is tested on the built containers, as [Checks and CI § The Update Test](../design/checks-and-ci.md#the-update-test) sets out.
 
