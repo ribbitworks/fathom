@@ -259,6 +259,19 @@ function filteredWork(
   );
 }
 
+// The match Enter takes in the list with the id given: the one highlighted, or else the first.
+export function matchTaken(listId: string): HTMLElement | undefined {
+  const options = [
+    ...document.querySelectorAll<HTMLElement>(
+      `#${CSS.escape(listId)} [data-combobox-option]:not([data-combobox-disabled])`,
+    ),
+  ];
+  return (
+    options.find((option) => option.hasAttribute("data-combobox-selected")) ??
+    options[0]
+  );
+}
+
 // Enter takes the match highlighted, or else the first, once the list is drawn, as a cell's picker
 // does. The Select's own Enter is kept from it, as the Select forgets its highlight as its list
 // opens, and none is highlighted before the list is drawn, as straight after a paste.
@@ -274,18 +287,7 @@ function firstMatchOnEnter(event: KeyboardEvent<HTMLInputElement>) {
   event.preventDefault();
   event.stopPropagation();
   actOnceDrawn(
-    () => {
-      const options = [
-        ...document.querySelectorAll<HTMLElement>(
-          `#${CSS.escape(listId)} [data-combobox-option]:not([data-combobox-disabled])`,
-        ),
-      ];
-      return (
-        options.find((option) =>
-          option.hasAttribute("data-combobox-selected"),
-        ) ?? options[0]
-      );
-    },
+    () => matchTaken(listId),
     (option) => {
       option.click();
     },

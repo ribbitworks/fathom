@@ -13,7 +13,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import type { z } from "zod";
 import { changeOwnName, nameProblem } from "./accounts.ts";
-import { fieldRefusals } from "./field-refusals.ts";
+import { useFieldRefusals } from "./field-refusals.ts";
 import { DialogActions, AppDialog } from "./dialog-actions.tsx";
 import { notifySuccess } from "./notices.tsx";
 import { sessionQuery } from "./session.ts";
@@ -36,11 +36,14 @@ function NameForm({
     defaultValues: { name },
   });
   const { errors } = form.formState;
-  const refusals = fieldRefusals(["name"], form.setError);
+  const { formRef, refuse, footFailure } = useFieldRefusals(
+    ["name"],
+    form.setError,
+  );
   // The rest of Fathom, such as the top bar, then shows the new name.
   const changing = useMutation({
     mutationFn: changeOwnName,
-    onError: refusals.refuse,
+    onError: refuse,
     onMutate: () => {
       onBusy(true);
     },
@@ -56,6 +59,7 @@ function NameForm({
   });
   return (
     <form
+      ref={formRef}
       noValidate
       onSubmit={(event) =>
         void form.handleSubmit((values) => {
@@ -71,11 +75,10 @@ function NameForm({
           maximum={accountLengths.name}
           description="Only an Administrator can change the email address."
           autoComplete="name"
-          autoFocus
           error={nameProblem(errors.name, "Name needed")}
         />
         <DialogActions
-          error={refusals.footFailure(changing.error)}
+          error={footFailure(changing.error)}
           pending={changing.isPending}
           label="Save"
           onCancel={onDone}

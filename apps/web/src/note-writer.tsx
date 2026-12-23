@@ -467,10 +467,13 @@ export function useNoteWriter({
     } else setMarkdown(kept);
     setView(next);
   };
-  const changed = view === "editor" ? edited : clean(markdown) !== original;
+  // A link cleaning would drop is a change, though the note cleaned reads as it did.
+  const markdownChanged = () =>
+    clean(markdown) !== original || droppedLink() !== undefined;
+  const changed = view === "editor" ? edited : markdownChanged();
   // Whether the note is changed as it is asked, which `changed` gives only once drawn.
   const changedNow = (): boolean =>
-    view === "editor" ? editedNow.current : clean(markdown) !== original;
+    view === "editor" ? editedNow.current : markdownChanged();
   const empty = view === "editor" ? blank : clean(markdown) === "";
   const focusesEditor = useRef(false);
   const write = () => {

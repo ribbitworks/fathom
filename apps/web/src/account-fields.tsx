@@ -67,7 +67,6 @@ export function NameAndEmail({
         label="Name"
         maximum={accountLengths.name}
         error={nameProblem(errors.name, "Name needed")}
-        autoFocus
       />
       <EmailField
         refused={errors.email !== undefined}
