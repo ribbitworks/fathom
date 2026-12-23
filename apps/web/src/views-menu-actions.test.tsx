@@ -11,6 +11,7 @@ import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { emptyView, hiddenColumnsOf } from "./table-view.ts";
 import { gadgetColumns } from "./test-gadgets.tsx";
+import { turnedOffItem, viewsMenu } from "./test-menus.tsx";
 import { testTheme } from "./test-support.tsx";
 import { type SavedViews, ViewsMenu } from "./views-menu.tsx";
 
@@ -68,23 +69,26 @@ const openMenu = async (applied?: SavedView) => {
   const saved = savedViews(applied);
   const onClear = vi.fn();
   render(<Menu saved={saved} onClear={onClear} />);
-  await userEvent.click(
-    screen.getByRole("button", { name: /^Views|^Harbour/ }),
-  );
-  const menu = await screen.findByRole("menu");
+  const menu = await viewsMenu();
   return { menu, saved, onClear };
 };
+
+const unchanged = "The view has no changes.";
 
 const item = (menu: HTMLElement, name: string | RegExp) =>
   within(menu).getByRole("menuitem", { name });
 
-const greyed = (element: HTMLElement) =>
-  element.getAttribute("aria-disabled") === "true";
+// An action greyed while the view has no changes, saying so as its tip.
+function greyed(menu: HTMLElement, name: string) {
+  const action = turnedOffItem(menu, name, unchanged);
+  expect(action.getAttribute("title")).toBe(unchanged);
+}
 
-// What an item is described by, as a screen reader reads it after its name.
-const description = (element: HTMLElement) =>
-  document.getElementById(element.getAttribute("aria-describedby") ?? "")
-    ?.textContent;
+function on(menu: HTMLElement, name: string) {
+  const action = item(menu, name);
+  expect(action.hasAttribute("aria-disabled")).toBe(false);
+  expect(action.hasAttribute("title")).toBe(false);
+}
 
 // Each item's place in the menu, to tell that nothing has moved, whether or not it is ticked.
 const places = (menu: HTMLElement) =>
@@ -99,12 +103,8 @@ describe("the actions under Manage views", () => {
     const { menu } = await openMenu();
 
     // Then Clear view and Save view… are listed, greyed, saying the view has no changes
-    for (const name of ["Clear view", "Save view…"]) {
-      const action = item(menu, name);
-      expect(greyed(action)).toBe(true);
-      expect(description(action)).toBe("The view has no changes.");
-      expect(action.getAttribute("title")).toBe("The view has no changes.");
-    }
+    greyed(menu, "Clear view");
+    greyed(menu, "Save view…");
   });
 
   it("turn on in place as the view changes with the menu open, and grey again as it changes back", async () => {
@@ -116,15 +116,14 @@ describe("the actions under Manage views", () => {
     await userEvent.click(item(menu, "Show Code"));
 
     // Then Clear view and Save view… turn on, and nothing in the menu moves
-    expect(greyed(item(menu, "Clear view"))).toBe(false);
-    expect(greyed(item(menu, "Save view…"))).toBe(false);
-    expect(item(menu, "Save view…").getAttribute("title")).toBeNull();
+    on(menu, "Clear view");
+    on(menu, "Save view…");
     expect(places(menu)).toEqual(before);
 
     // And when the column is hidden again, they are greyed again
     await userEvent.click(item(menu, /^Show Code/u));
-    expect(greyed(item(menu, "Clear view"))).toBe(true);
-    expect(greyed(item(menu, "Save view…"))).toBe(true);
+    greyed(menu, "Clear view");
+    greyed(menu, "Save view…");
   });
 
   it("do nothing while greyed, keeping the menu open", async () => {
@@ -144,11 +143,11 @@ describe("the actions under Manage views", () => {
   it("with a view of one's own applied, grey only Update view until the view changes", async () => {
     // Given a view of one's own applied, with no changes
     const { menu, saved } = await openMenu(own);
-    expect(greyed(item(menu, "Clear view"))).toBe(false);
-    expect(greyed(item(menu, "Save as new view…"))).toBe(false);
-    expect(greyed(item(menu, "Update view"))).toBe(true);
-    expect(greyed(item(menu, "Rename…"))).toBe(false);
-    expect(greyed(item(menu, "Delete view"))).toBe(false);
+    on(menu, "Clear view");
+    on(menu, "Save as new view…");
+    greyed(menu, "Update view");
+    on(menu, "Rename…");
+    on(menu, "Delete view");
     const before = places(menu);
 
     // When a hidden column is shown, then Update view is picked
