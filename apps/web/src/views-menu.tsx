@@ -11,7 +11,7 @@ import {
   type UnusableView,
   type ViewScope,
 } from "@fathom/shared";
-import { Fragment, type ReactNode, useId, useRef, useState } from "react";
+import { Fragment, type ReactNode, useRef, useState } from "react";
 import { type ShownPageFilter } from "./filter-pills.tsx";
 import { focusOnceGone } from "./focus.ts";
 import { tableCellOrHeading } from "./grid-row.tsx";
@@ -482,7 +482,6 @@ function ViewsMenuItems(props: ViewsMenuProps) {
   // tick that changes the view moves nothing under the pointer.
   const { empty, savable } = offeredFor(view, props);
   const { shownAs, current, timeChanged, changed } = startedFrom(view, props);
-  const unchangedId = useId();
   const views = saved?.views ?? [];
   const unusable = saved?.unusable ?? [];
   // Each level of the sort, in order, with its column; a column the table does not have is left
@@ -593,14 +592,11 @@ function ViewsMenuItems(props: ViewsMenuProps) {
   const clears = !empty || current !== undefined || timeChanged;
   const saves = saved !== undefined && savable;
   const owns = saved !== undefined && current?.canChange === true;
-  // Why an action is greyed, in a hidden line and its tip rather than a line under it, which would
-  // go as it turns on, moving what is below.
-  const unchanged = {
-    describedBy: unchangedId,
-    title: unchangedReason,
-  };
-  const greyed =
-    !clears || (saved !== undefined && !saves) || (owns && !changed);
+  // Why an action is greyed while the view has no changes, said as its tip, so it turns on in place.
+  const unchangedUnless = (on: boolean) => ({
+    tipped: true,
+    reason: on ? undefined : unchangedReason,
+  });
   const hiddenShown = laysOutColumns ? hidden : [];
   // A choice showing records otherwise left out goes under Hidden; one keeping only some, such as
   // Over, hides nothing, so it stands apart before it.
@@ -659,15 +655,12 @@ function ViewsMenuItems(props: ViewsMenuProps) {
       ))}
       {(listed || sections.length > 0) && <Menu.Divider />}
       <Menu.Label>Manage views</Menu.Label>
-      {greyed && (
-        <VisuallyHidden id={unchangedId}>{unchangedReason}</VisuallyHidden>
-      )}
-      <ReasonedItem {...(clears ? { onClick: onClear } : unchanged)}>
+      <ReasonedItem {...unchangedUnless(clears)} onClick={onClear}>
         Clear view
       </ReasonedItem>
       {saved !== undefined && (
         <ReasonedItem
-          {...(saves ? {} : unchanged)}
+          {...unchangedUnless(saves)}
           onClick={() => {
             saved.onSave(
               view,
@@ -686,7 +679,7 @@ function ViewsMenuItems(props: ViewsMenuProps) {
       {owns && (
         <>
           <ReasonedItem
-            {...(changed ? {} : unchanged)}
+            {...unchangedUnless(changed)}
             onClick={() => {
               saved.onUpdate(current, view);
             }}
