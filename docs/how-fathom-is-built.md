@@ -7,9 +7,9 @@ AI agents write most of Fathom's code and documents, under a human's direction a
 - **100% test coverage, enforced:** Every tested package fails its tests below 100% of branches, functions, lines and statements. What is left out, and why, is set out under [Coverage](#coverage).
 - **Manual tests that act as requirements:** Each feature has a written manual test of numbered cases with exact expected results, from a person's side.
   - **Workflow and acceptance tests:** Each role has a workflow test that follows its daily work, and acceptance tests set Fathom up from nothing and work between roles.
-  - **Run by the maintainer:** The maintainer has run them all, and runs them again as features change.
+  - **Run by the maintainer:** The maintainer runs a feature's manual test before a stage that changes the feature is complete.
 - **Every screen seen by a person:** The maintainer looks at every screen change before it is tested or reviewed.
-- **Every change reviewed, every merge approved:** A separate agent reviews each change against written standards, and the maintainer approves every merge, after checking every screen change and every new or significantly changed manual test.
+- **Every change reviewed, every merge approved:** A separate agent reviews each change against written standards, and the maintainer approves every merge, after checking every screen change.
 - **Security checked on every pull request:** Dependency, source code and secret scans run with the tests on every push to a pull request and every group in the merge queue, and the container images are scanned again whenever what they're built from changes.
   - **Failing findings:** The scans fail on a fix that is overdue or any other critical or high finding.
   - **CodeQL:** CodeQL also scans the code on GitHub for each pull request.
@@ -47,10 +47,7 @@ flowchart TD
     Screens -- No --> Tests
     Check --> Tests["Targeted tests"]
     Tests --> Review["Review by a separate agent"]
-    Review --> Manual{"Does it add or significantly change a manual test?"}
-    Manual -- Yes --> TestCheck["The maintainer approves or runs the manual test"]
-    Manual -- No --> Commit["Commit, push and open the pull request"]
-    TestCheck --> Commit
+    Review --> Commit["Push and open the pull request"]
     Commit --> Full["Full check on GitHub: linters, types, tests with coverage, security scans"]
     Full --> Merge["The maintainer approves the merge"]
 ```
@@ -59,11 +56,12 @@ flowchart TD
 1. **Small pull requests:** Each pull request covers one task, usually in one reviewed commit. A batch of issue fixes in one area commits each fix on its own, has one review for the whole branch, and stays under about 1,500 added lines, as [Issues](standards/issues.md#issue-batches) sets out.
 1. **The screen check:** The maintainer looks at every screen change, in a browser, before the tests and the review. Nothing goes further until the maintainer is satisfied with the screen.
 1. **Tests while working:** The tests that import the changed code run while the change is made, and again, with `pnpm test:changed`, before each push.
+1. **Manual tests:** The same change updates each manual test it affects, and adds or extends one for a new feature a person must check by hand. The review checks them. The maintainer doesn't approve each one.
 1. **A separate review:** Another agent, which did not write the change, reviews it against the [Code Review Standards](standards/code-review.md). It rates each focus area from 1 to 5, and the change is ready only when every area rates 5.
    - A faster model may review changes to documents, scripts, on-screen wording and ordinary tests.
    - Anything that touches security, and any change where the choice is in doubt, is reviewed with the most capable model, as the shared [Agent Workflow](https://github.com/ribbitworks/ai-toolkit/blob/main/standards/agent-workflow.md#choosing-the-reviewer) sets out.
    - Every finding is fixed, or the maintainer agrees in writing to leave it.
-1. **Manual tests:** The maintainer approves or runs a new manual test, or a significant change to one, before it is committed. Every other change is committed, pushed and opened as a pull request once it passes its review.
+1. **The pull request:** A change is pushed and opened as a pull request once it passes its review.
 1. **The full check:** GitHub runs `pnpm check` on every push to a pull request: the linters, type checks, the unit, integration, access control, security and script tests with coverage, and the security scans.
    - A change to documentation alone leaves out the unit, integration, access control and security tests, and the container tests.
    - Every other change runs them.
@@ -138,7 +136,7 @@ Automated tests can't judge how a screen looks and reads, a journey across pages
 - **Feature tests:** each feature has one in [docs/testing](testing/), written as numbered cases, each with one action per step and its exact expected result. Each doubles as the feature's requirements: what it must do, step by step, from a person's side.
 - **Role workflow tests:** each role has one in [docs/testing](testing/), following the workflows of its role tutorial in [Help](help/index.md) as that person would do them, on the fictional seed data.
 - **Acceptance tests:** in [docs/testing/acceptance](testing/acceptance/), they install Fathom, set it up from nothing, and follow work as it passes between roles, in the order [Acceptance Tests](testing/acceptance/README.md) gives.
-- **Run by the maintainer:** the maintainer has run every one, and runs them again as features change.
+- **Run by the maintainer:** the maintainer runs a feature's manual test before a stage that changes the feature is complete.
 
 They leave out what automated tests already prove, such as each validation message, so each runs in about 30 minutes, or an acceptance test in about an hour.
 
