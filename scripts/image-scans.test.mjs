@@ -319,7 +319,7 @@ describe("the daily image scan", () => {
     for (const tag of ["v0.1.0", "v0.2.0", "v0.3.0-rc.1"]) git("tag", tag);
     const result = scanImages();
     assert.equal(result.status, 0, result.stdout + result.stderr);
-    assert.deepEqual(logged(/^pull /), [
+    assert.deepEqual(logged(/^pull .*registry\.example\.test/), [
       "pull --quiet --platform linux/amd64 registry.example.test/team/fathom-app:0.2.0",
       "pull --quiet --platform linux/amd64 registry.example.test/team/fathom-proxy:0.2.0",
     ]);

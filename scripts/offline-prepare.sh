@@ -27,7 +27,7 @@ main() {
   info "Pulling the scanners' images, and the image Testcontainers starts beside each test database"
   ryuk="$(node scripts/offline.mjs ryuk-image)"
   for image in "$fathom_trivy_image" "$fathom_gitleaks_image" "$fathom_semgrep_image" "$ryuk"; do
-    docker pull --quiet "$image" >/dev/null || fail "Could not pull $image"
+    pull_image_retrying "$image" || fail "Could not pull $image"
   done
 
   info "Keeping a copy of Semgrep's rules in $fathom_semgrep_rules"
