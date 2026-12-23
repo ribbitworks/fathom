@@ -39,7 +39,10 @@ The password settings show the split: `packages/shared/src/passwords.test.ts` un
 Access control is tested as thoroughly as the features it protects:
 
 - **Every role, allowed and denied:** For each protected operation, a test for every role that should be allowed and every role that should be denied, except as the next rule allows. Denials matter as much as allowed access.
-- **One rule over many kinds:** where one unit-tested rule decides access for many kinds of a thing, and the kinds differ only in what they give that rule, such as the class each type of column maps to, every role is checked on one kind, and each other kind checks its wiring with one role allowed and one denied. A kind with sight logic of its own keeps a test for every role.
+- **One rule over many kinds:** where one unit-tested rule decides access for many kinds of a thing, and the kinds differ only in what they give that rule, such as the class each type of column maps to:
+  - **One kind:** every role is checked on it.
+  - **Each other kind:** checks its wiring with one role allowed and one denied.
+- **Sight logic of its own:** A kind with sight logic of its own keeps a test for every role.
 - **Signed out:** Every protected operation rejects requests without a valid session.
 - **Data, not just screens:** Responses are checked to contain no fields above the caller's access, rather than relying on the user interface to hide them.
 - **Every path to the data:** Lists, single records, search, exports, and every other way the project reads data are each tested.
@@ -175,7 +178,9 @@ Rules:
 - **Must** save a run's marked copy outside the repository before clearing its marks and notes, as [Recording Results](../testing/manual-test-basics.md#recording-results) sets out.
 - **Must** be updated in the same change as the behaviour or the seed data it tests, together with [Visual Design](../design/visual-design.md) or the page's document in `docs/design/pages/` where that changes too. When a step fails because the behaviour is wrong, the behaviour is fixed, not the step.
 - **Must Not** depend on data a tester adds by hand, other than through the steps themselves, or on real data.
-- **Must Not** repeat a check another test case makes. A test case removed because another covers it keeps its heading, with one line under it linking to the case that covers it, so the other cases keep their numbers and links to them still lead somewhere. A test case removed because automated tests prove it keeps its heading the same way, with one line naming the tests, such as "Proved by automated tests in `apps/web/src/notes.test.tsx`."
+- **Must Not** repeat a check another test case makes.
+  - **Covered by another case:** a test case removed because another covers it keeps its heading, with one line under it linking to the case that covers it, so the other cases keep their numbers and links to them still lead somewhere.
+  - **Proved by automated tests:** a test case removed because automated tests prove it keeps its heading the same way, with one line naming the tests, such as "Proved by automated tests in `apps/web/src/notes.test.tsx`."
 - **Must Not** re-check what automated tests prove: each validation message, each refusal of a rule, API responses, permissions by typing addresses, each access-history sentence, or each combination of settings. One case for a rule is enough to confirm the screen shows it.
 - **Must** check only what Fathom shows, on screen or in the output of its own commands.
 - **Must Not** check the address bar's web address, the browser's storage or other internals: how Fathom keeps a view in its web address is proved by automated tests. A step may still use the address bar as a field outside Fathom, such as to paste into.
