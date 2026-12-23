@@ -44,7 +44,7 @@ test("refuses a link in a note's Markdown that isn't a web address, keeping what
   const row = page.getByRole("row").filter({ has: nameCell(page, feature) });
   await row.locator('[id^="cell-"][id$="-note"]').dblclick();
   const panel = page.getByRole("region", { name: "Notes" });
-  await panel.getByRole("radio", { name: "Markdown" }).click();
+  await panel.getByText("Markdown", { exact: true }).click();
   const markdown = panel.getByRole("textbox", { name: "Markdown" });
   const typed = "[Help](javascript:alert(1))";
   await markdown.fill(typed);
