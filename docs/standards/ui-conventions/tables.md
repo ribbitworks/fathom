@@ -4,7 +4,7 @@ category: "Standards"
 audience: "Contributors"
 applies_to: ["apps/web/**", "docs/testing/**"]
 dependencies: ["docs/standards/ui-conventions.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-20"
+last_updated: "2026-12-23"
 ---
 
 # Tables, Addresses and Search
@@ -168,7 +168,7 @@ Part of [UI Conventions](../ui-conventions.md): tables, their views and grouping
 - **Group by starts with none:** Every table, and every view showing the same records another way, such as a board, opens with its rows in one list, unless [the last view](#tables) groups them. A board keeps a grouping chosen in its table where both offer it.
   - **The menu:** The Group by menu lists None first, then the table's groupings, such as Cycle, Release and Needed by on Features. Choosing None leaves nothing in the address.
   - **The button:** While nothing is grouped, the menu's button reads Group by alone, not Group by: None. Once a grouping is chosen, the button names it, such as Group by: Cycle.
-  - **Clear grouping:** While rows are grouped, Clear grouping puts them back in one list, and clears Then by's grouping too. It is set apart at the end of the menu, as Clear view is in the Views menu.
+  - **Clear grouping:** While rows are grouped, Clear grouping puts them back in one list, and clears Then by's grouping too. It is set apart at the end of the menu.
   - **Drawn by:** The `groupings` of a table in `apps/web/src/record-table.ts`, read by `activeGrouping` in `apps/web/src/table-view.ts` and the Group by menu in `apps/web/src/table-controls.tsx`.
   - **Example:** On Features, choose Feature team in Group by, then switch to Board: the rows are feature teams.
 - **The groups' order:** Groups run in their first order: earliest first, A to Z, or in their list's order. The group for none, such as No date, No manager or Later, comes last, on every table and board.
