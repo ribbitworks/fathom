@@ -8,9 +8,17 @@ import {
   Stack,
   Text,
   type TextProps,
+  Tooltip,
+  type TooltipProps,
   VisuallyHidden,
 } from "@mantine/core";
-import { type ComponentType, type ReactNode, useId, useMemo } from "react";
+import {
+  type ComponentType,
+  type ReactElement,
+  type ReactNode,
+  useId,
+  useMemo,
+} from "react";
 import { NamedWords } from "./named-words.tsx";
 
 // The room between a control and its reason line, so the line reads as the control's.
@@ -38,6 +46,28 @@ export function ReasonLine({
 export const HiddenReasonLine = ({ id, children }: ReasonLineProps) => (
   <VisuallyHidden id={id}>{children}</VisuallyHidden>
 );
+
+// A control's reason as its tip, on hover or focus, with HiddenReasonLine for screen readers. It stays in the tree with no
+// reason, so a control that turns on where it is keeps its focus.
+export function ReasonTip({
+  reason,
+  position,
+  children,
+}: {
+  reason: string | undefined;
+  children: ReactElement;
+} & Pick<TooltipProps, "position">) {
+  return (
+    <Tooltip
+      label={reason}
+      disabled={reason === undefined}
+      events={{ hover: true, focus: true, touch: false }}
+      {...(position === undefined ? {} : { position })}
+    >
+      {children}
+    </Tooltip>
+  );
+}
 
 // The line above a table saying why a control in its page's heading is turned off, kept apart from
 // the heading so the heading stays one line.
